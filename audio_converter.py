@@ -62,12 +62,13 @@ class AudioConverter:
         try:
             # Special handling for video files
             if self.is_video_format(file_extension):
-                logger.info(f"Using moviepy to extract audio from video file: {temp_input_path}")
-                video_clip = mp.VideoFileClip(temp_input_path)
-                audio_clip = video_clip.audio
-                audio_clip.write_audiofile(temp_output_path, logger=None)
-                audio_clip.close()
-                video_clip.close()
+                logger.info(f"Using FFmpeg to extract audio from video file: {temp_input_path}")
+                # Use FFmpeg directly to extract audio from video
+                subprocess.run(
+                    ['ffmpeg', '-i', temp_input_path, '-vn', '-acodec', 'pcm_s16le', 
+                     '-ar', '44100', '-ac', '2', '-y', temp_output_path],
+                    check=True, capture_output=True
+                )
                 
                 # Read the WAV file
                 audio_array, sample_rate = sf.read(temp_output_path)
@@ -129,12 +130,13 @@ class AudioConverter:
         try:
             # Special handling for video files
             if self.is_video_format(file_extension):
-                logger.info(f"Using moviepy to extract audio from video file: {input_path}")
-                video_clip = mp.VideoFileClip(input_path)
-                audio_clip = video_clip.audio
-                audio_clip.write_audiofile(temp_output_path, logger=None)
-                audio_clip.close()
-                video_clip.close()
+                logger.info(f"Using FFmpeg to extract audio from video file: {input_path}")
+                # Use FFmpeg directly to extract audio from video
+                subprocess.run(
+                    ['ffmpeg', '-i', input_path, '-vn', '-acodec', 'pcm_s16le', 
+                     '-ar', '44100', '-ac', '2', '-y', temp_output_path],
+                    check=True, capture_output=True
+                )
                 
                 # Read the WAV file
                 audio_array, sample_rate = sf.read(temp_output_path)
