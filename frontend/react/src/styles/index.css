@@ -1,17 +1,20 @@
-/* Base styles and CSS variables */
+/* Base styles and CSS variables - Apple RED Collection inspired */
 :root {
-  --primary-color: #E41E3f;
-  --secondary-color: #D32F2F;
-  --accent-color: #F44336;
-  --bright-red: #E41E3f;
-  --dark-red: #B71C1C;
-  --light-red: #EF5350;
-  --dark-text: #333333;
-  --light-text: #FFFFFF;
-  --gradient-main: linear-gradient(135deg, #333333 0%, #1A1A1A 100%);
-  --gradient-accent: linear-gradient(90deg, #E41E3f 0%, #D32F2F 100%);
-  --gradient-btn: linear-gradient(45deg, #D32F2F 0%, #E41E3f 100%);
-  --shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  --primary-color: #FF3B30; /* Apple's Product RED color */
+  --secondary-color: #FF2D55; /* Apple's pink-red accent */
+  --accent-color: #FF453A; /* iOS 13 red accent */
+  --bright-red: #FF3A30;
+  --dark-red: #D70015;
+  --light-red: #FF6054;
+  --bg-color: #F2F2F7; /* iOS light background */
+  --card-bg: #FFFFFF; /* Card background */
+  --dark-text: #1D1D1F; /* Apple's dark text */
+  --medium-text: #515154; /* Apple's medium gray text */
+  --light-text: #86868B; /* Apple's light gray text */
+  --gradient-main: linear-gradient(145deg, #FFFFFF 0%, #F2F2F7 100%); /* Subtle light gradient */
+  --gradient-accent: linear-gradient(90deg, #FF3B30 0%, #FF2D55 100%);
+  --gradient-btn: linear-gradient(45deg, #FF3B30 0%, #FF453A 100%);
+  --shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
   --border-radius: 8px;
   --transition: all 0.3s ease;
 }
@@ -25,8 +28,8 @@
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   line-height: 1.6;
-  color: var(--light-text);
-  background: var(--gradient-main);
+  color: var(--dark-text);
+  background: var(--bg-color);
   background-attachment: fixed;
   min-height: 100vh;
 }
@@ -44,17 +47,16 @@ button, input, select, textarea {
   -webkit-text-fill-color: transparent;
 }
 
-/* Loading animation */
+/* Loading animation - Apple style */
 .loader {
-  width: 48px;
-  height: 48px;
-  border: 5px solid rgba(255, 255, 255, 0.3);
-  border-bottom-color: var(--accent-color);
+  width: 36px;
+  height: 36px;
+  border: 3px solid rgba(0, 0, 0, 0.1);
+  border-bottom-color: var(--primary-color);
   border-radius: 50%;
   display: inline-block;
   box-sizing: border-box;
   animation: rotation 1s linear infinite;
-  box-shadow: 0 0 10px rgba(255, 51, 102, 0.5);
 }
 
 @keyframes rotation {
@@ -69,37 +71,37 @@ button, input, select, textarea {
 /* Subtle highlight effect */
 @keyframes glow {
   0% {
-    box-shadow: 0 0 3px rgba(228, 30, 63, 0.3);
+    box-shadow: 0 0 0 2px rgba(255, 59, 48, 0.1);
   }
   50% {
-    box-shadow: 0 0 8px rgba(228, 30, 63, 0.5);
+    box-shadow: 0 0 0 3px rgba(255, 59, 48, 0.15);
   }
   100% {
-    box-shadow: 0 0 3px rgba(228, 30, 63, 0.3);
+    box-shadow: 0 0 0 2px rgba(255, 59, 48, 0.1);
   }
 }
 
-/* Custom scrollbar */
+/* Custom scrollbar - Apple style */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(0, 0, 0, 0.2);
+  background: rgba(0, 0, 0, 0.05);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--gradient-accent);
+  background: rgba(0, 0, 0, 0.15);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--accent-color);
+  background: rgba(0, 0, 0, 0.25);
 }
 
-/* Forms styling */
+/* Forms styling - Apple style */
 input[type="text"],
 input[type="number"],
 input[type="email"],
@@ -109,11 +111,12 @@ select {
   width: 100%;
   padding: 0.8rem;
   margin-bottom: 1rem;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(0, 0, 0, 0.1);
   border-radius: var(--border-radius);
-  background-color: rgba(40, 40, 40, 0.6);
-  color: white;
+  background-color: #FFFFFF;
+  color: var(--dark-text);
   transition: var(--transition);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
 input[type="text"]:focus,
@@ -124,114 +127,123 @@ textarea:focus,
 select:focus {
   outline: none;
   border-color: var(--accent-color);
-  box-shadow: 0 0 5px rgba(228, 30, 63, 0.3);
+  box-shadow: 0 0 0 3px rgba(255, 59, 48, 0.15);
 }
 
+/* Apple-style buttons */
 button {
   cursor: pointer;
   border: none;
   background: var(--primary-color);
   color: white;
-  padding: 0.8rem 1.5rem;
-  border-radius: var(--border-radius);
+  padding: 0.7rem 1.5rem;
+  border-radius: 8px;
   font-weight: 500;
   transition: var(--transition);
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
-  letter-spacing: 0.5px;
+  box-shadow: none;
+  letter-spacing: 0.2px;
+  font-size: 0.95rem;
 }
 
 button:hover {
-  background: var(--gradient-btn);
-  transform: translateY(-1px);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+  opacity: 0.9;
+  transform: scale(0.98);
 }
 
 button:active {
-  transform: translateY(0);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transform: scale(0.96);
+  opacity: 0.85;
 }
 
 button:disabled {
-  background: #555555;
-  opacity: 0.6;
+  background: #AEAEB2;
+  opacity: 0.7;
   cursor: not-allowed;
   transform: none;
-  box-shadow: none;
 }
 
-/* Table styles */
+/* Secondary button */
+button.secondary {
+  background-color: transparent;
+  border: 1px solid var(--primary-color);
+  color: var(--primary-color);
+}
+
+/* Table styles - Apple inspired */
 table {
   width: 100%;
   border-collapse: collapse;
   margin: 1rem 0;
-  background-color: rgba(40, 40, 40, 0.7);
+  background-color: #FFFFFF;
   border-radius: var(--border-radius);
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-  border: 1px solid rgba(70, 70, 70, 0.5);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(0, 0, 0, 0.05);
 }
 
 th, td {
   padding: 0.8rem;
   text-align: left;
-  border-bottom: 1px solid rgba(70, 70, 70, 0.5);
-  color: var(--light-text);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  color: var(--dark-text);
 }
 
 th {
-  background-color: rgba(228, 30, 63, 0.15);
+  background-color: rgba(255, 59, 48, 0.05);
   font-weight: 600;
-  color: white;
-  letter-spacing: 0.5px;
+  color: var(--dark-text);
+  letter-spacing: 0.3px;
 }
 
 tr:hover {
-  background-color: rgba(228, 30, 63, 0.08);
+  background-color: rgba(255, 59, 48, 0.03);
 }
 
-/* Card styles */
+/* Card styles - Apple inspired */
 .card {
-  background: rgba(40, 40, 40, 0.7);
+  background: #FFFFFF;
   border-radius: var(--border-radius);
   padding: 1.5rem;
   margin-bottom: 1.5rem;
-  box-shadow: var(--shadow);
-  border: 1px solid rgba(70, 70, 70, 0.5);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(0, 0, 0, 0.05);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-  border-color: var(--primary-color);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  border-color: rgba(255, 59, 48, 0.2);
 }
 
-/* Alerts and notifications */
+/* Alerts and notifications - Apple style */
 .alert {
-  padding: 1rem;
+  padding: 0.8rem 1rem;
   border-radius: var(--border-radius);
   margin-bottom: 1rem;
-  font-weight: 500;
-  background-color: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(5px);
+  font-weight: 400;
+  background-color: #FFFFFF;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  color: var(--dark-text);
 }
 
 .alert-success {
-  border-left: 4px solid #2ecc71;
-  color: #2ecc71;
+  border-left: 4px solid #34C759; /* Apple iOS green */
+  color: var(--dark-text);
 }
 
 .alert-error {
-  border-left: 4px solid var(--bright-red);
-  color: var(--light-red);
+  border-left: 4px solid var(--primary-color);
+  color: var(--dark-text);
 }
 
 .alert-warning {
-  border-left: 4px solid #f39c12;
-  color: #f39c12;
+  border-left: 4px solid #FF9500; /* Apple iOS orange */
+  color: var(--dark-text);
 }
 
-/* Professional Red Accent Elements */
+/* Apple RED Accent Elements */
 .accent-text {
   color: var(--primary-color);
 }
@@ -242,32 +254,32 @@ tr:hover {
 }
 
 .grad-heading {
-  font-size: 2rem;
+  font-size: 1.8rem;
   font-weight: 600;
-  color: var(--primary-color);
-  margin-bottom: 1.5rem;
+  color: var(--dark-text);
+  margin-bottom: 1.2rem;
 }
 
 .professional-container {
-  background: rgba(40, 40, 40, 0.7);
+  background: #FFFFFF;
   border-radius: var(--border-radius);
-  border: 1px solid rgba(70, 70, 70, 0.5);
+  border: 1px solid rgba(0, 0, 0, 0.05);
   padding: 1.5rem;
   margin: 1.5rem 0;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
 .highlight-text {
-  color: #fff;
+  color: var(--dark-text);
   font-weight: 500;
 }
 
-/* Audio controller styling */
+/* Audio controller styling - Apple style */
 .audio-control {
   position: relative;
-  height: 6px;
-  background: rgba(70, 70, 70, 0.5);
-  border-radius: 3px;
+  height: 5px;
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 2.5px;
   overflow: hidden;
   margin: 1rem 0;
   cursor: pointer;
@@ -283,14 +295,14 @@ tr:hover {
 }
 
 .audio-control:hover .audio-progress {
-  background: var(--gradient-accent);
+  background: var(--secondary-color);
 }
 
 .volume-slider {
   -webkit-appearance: none;
   width: 100%;
   height: 4px;
-  background: rgba(70, 70, 70, 0.5);
+  background: rgba(0, 0, 0, 0.1);
   border-radius: 2px;
   outline: none;
 }
@@ -298,19 +310,23 @@ tr:hover {
 .volume-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 12px;
-  height: 12px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
-  background: var(--primary-color);
+  background: #FFFFFF;
+  border: 1px solid rgba(0, 0, 0, 0.1);
   cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
 
 .volume-slider::-moz-range-thumb {
-  width: 12px;
-  height: 12px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
-  background: var(--primary-color);
+  background: #FFFFFF;
+  border: 1px solid rgba(0, 0, 0, 0.1);
   cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
 
 /* Responsive design */
