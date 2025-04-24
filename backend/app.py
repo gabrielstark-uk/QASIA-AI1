@@ -18,6 +18,7 @@ from audio_processor import AudioProcessor
 from voice_detector import VoiceDetector
 from audio_splitter import AudioSplitter
 from transcription import AudioTranscriber
+from backend.api.real_time_endpoints import real_time_bp  # Import the real-time monitoring blueprint
 
 app = Flask(__name__)
 CORS(app)
@@ -592,6 +593,9 @@ def convert_to_wav_from_path(self, file_path):
 
 # Add the method to AudioConverter
 AudioConverter.convert_to_wav_from_path = convert_to_wav_from_path
+
+# Register the real-time monitoring blueprint
+app.register_blueprint(real_time_bp, url_prefix='/api/real-time')
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5001, debug=True)
