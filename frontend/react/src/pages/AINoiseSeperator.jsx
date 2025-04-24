@@ -258,6 +258,33 @@ const AINoiseSeperator = () => {
   // References to audio elements
   const audioRefs = useRef({});
 
+  // Helper functions for component display
+  const formatComponentName = (name) => {
+    // Convert snake_case or component_1 to readable format
+    if (name === 'primary_sound') return 'Primary Sound';
+    if (name === 'background_noise') return 'Background Noise';
+    
+    // Replace underscores with spaces and capitalize
+    return name.split('_')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ')
+      .replace(/Component (\d+)/i, 'Sound Component $1');
+  };
+  
+  const getComponentType = (name) => {
+    if (name === 'primary_sound') return 'voice';
+    if (name === 'background_noise') return 'noise';
+    return 'sound';
+  };
+  
+  const getComponentDescription = (name) => {
+    if (name === 'primary_sound') return 'Main audio source, usually contains human voice or primary sounds';
+    if (name === 'background_noise') return 'Background ambient noise and less prominent sounds';
+    if (name.includes('component_1')) return 'Distinct sound component with unique spectral characteristics';
+    if (name.includes('component_2')) return 'Secondary sound component with mid-range frequency profile';
+    return 'Isolated sound component detected by AI separation algorithm';
+  };
+
   // Get supported formats on mount
   useEffect(() => {
     audioApi.getFormats()
@@ -323,12 +350,13 @@ const AINoiseSeperator = () => {
       setLoadingStep('Generating waveforms...');
       
       // Create components data
-      const componentsList = response.components.map(comp => ({
-        id: comp.id,
-        name: comp.name,
-        type: comp.type,
-        description: comp.description,
-        url: audioApi.getNoiseComponentUrl(sessionId, comp.id),
+      // The backend returns an array of component names, not objects
+      const componentsList = response.components.map(compName => ({
+        id: compName, // Use the name as ID since that's what we have
+        name: formatComponentName(compName),
+        type: getComponentType(compName),
+        description: getComponentDescription(compName),
+        url: audioApi.getNoiseComponentUrl(sessionId, compName),
         volume: 1.0,
         muted: false
       }));
