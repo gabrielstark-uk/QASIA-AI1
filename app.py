@@ -11,13 +11,18 @@ from voice_detector import VoiceDetector
 from audio_visualizer import visualize_audio, visualize_voice_detection
 from audio_converter import AudioConverter
 from transcription import AudioTranscriber
+import database as db
 
 # Set page configuration
 st.set_page_config(
-    page_title="Voice Enhancer",
+    page_title="Voice Enhancer Pro",
     page_icon="🎙️",
     layout="wide"
 )
+
+# Apply custom CSS
+with open('style.css') as f:
+    st.markdown(f'<style>{f.read()}</style>', unsafe_allow_html=True)
 
 # Initialize session state variables
 if 'recording' not in st.session_state:
@@ -58,11 +63,11 @@ def main():
         if input_method == "Upload Audio/Video File":
             # Display supported formats
             formats = audio_converter.get_supported_formats()
-            format_text = ", ".join([f".{fmt}" for fmt in formats.keys()])
+            format_text = ", ".join([f".{fmt}" for fmt in formats])
             st.caption(f"Supported formats: {format_text}")
             
             # File uploader
-            uploaded_file = st.file_uploader("Upload audio or video file", type=list(formats.keys()))
+            uploaded_file = st.file_uploader("Upload audio or video file", type=formats)
             
             if uploaded_file is not None and uploaded_file != st.session_state.uploaded_file:
                 st.session_state.uploaded_file = uploaded_file
@@ -121,35 +126,55 @@ def main():
                     break
         
         if st.session_state.recorded_audio is not None:
-            # Audio processing controls
+            # Audio processing controls - Logic Pro / Final Cut Pro style
             st.subheader("Processing Parameters")
             
-            voice_threshold = st.slider(
-                "Voice Detection Sensitivity", 
-                min_value=0.0, 
-                max_value=1.0, 
-                value=0.5, 
-                step=0.05,
-                help="Higher values detect more sounds as voices"
-            )
+            st.markdown('<div class="pro-controls">', unsafe_allow_html=True)
             
-            amplification_factor = st.slider(
-                "Voice Amplification", 
-                min_value=1.0, 
-                max_value=5.0, 
-                value=2.0, 
-                step=0.1,
-                help="Amplify detected voices by this factor"
-            )
-            
-            noise_reduction = st.slider(
-                "Noise Reduction", 
-                min_value=0.0, 
-                max_value=1.0, 
-                value=0.7, 
-                step=0.05,
-                help="Higher values remove more background noise"
-            )
+            col1, col2 = st.columns(2)
+            with col1:
+                st.markdown("<h4 style='color:#FF3B30;margin-bottom:0'>Voice Detection</h4>", unsafe_allow_html=True)
+                voice_threshold = st.slider(
+                    "Sensitivity", 
+                    min_value=0.0, 
+                    max_value=1.0, 
+                    value=0.5, 
+                    step=0.05,
+                    help="Higher values detect more sounds as voices"
+                )
+                
+                st.markdown("<h4 style='color:#FF9500;margin-bottom:0;margin-top:15px'>Distant Voice Enhancement</h4>", unsafe_allow_html=True)
+                distant_focus = st.slider(
+                    "Focus", 
+                    min_value=0.0, 
+                    max_value=1.0, 
+                    value=0.7, 
+                    step=0.05,
+                    help="Higher values focus more on distant voices"
+                )
+                
+            with col2:
+                st.markdown("<h4 style='color:#FF3B30;margin-bottom:0'>Amplification</h4>", unsafe_allow_html=True)
+                amplification_factor = st.slider(
+                    "Power", 
+                    min_value=1.0, 
+                    max_value=5.0, 
+                    value=2.0, 
+                    step=0.1,
+                    help="Amplify detected voices by this factor"
+                )
+                
+                st.markdown("<h4 style='color:#FF9500;margin-bottom:0;margin-top:15px'>Noise Reduction</h4>", unsafe_allow_html=True)
+                noise_reduction = st.slider(
+                    "Strength", 
+                    min_value=0.0, 
+                    max_value=1.0, 
+                    value=0.7, 
+                    step=0.05,
+                    help="Higher values remove more background noise"
+                )
+                
+            st.markdown('</div>', unsafe_allow_html=True)
             
             if st.button("Process Audio", type="primary"):
                 with st.spinner("Processing audio..."):
@@ -174,10 +199,51 @@ def main():
                     st.session_state.processed_audio = (enhanced_audio, sample_rate)
                     st.success("Audio processing complete!")
             
+            # Save to database option
+            if st.button("Save to Database", type="secondary"):
+                with st.spinner("Saving to database..."):
+                    try:
+                        # Save original audio file info
+                        filename = "recorded_audio.wav"
+                        if st.session_state.uploaded_file:
+                            filename = st.session_state.uploaded_file.name
+                            
+                        audio_data, sample_rate = st.session_state.recorded_audio
+                        file_duration = len(audio_data) / sample_rate
+                        
+                        # Save to database
+                        file_id = db.save_audio_file(
+                            filename=filename,
+                            file_format=os.path.splitext(filename)[1][1:],
+                            duration=file_duration,
+                            sample_rate=sample_rate
+                        )
+                        
+                        # Save processing parameters
+                        if st.session_state.processed_audio:
+                            process_id = db.save_processed_audio(
+                                original_file_id=file_id,
+                                amplification_factor=amplification_factor,
+                                noise_reduction=noise_reduction,
+                                voice_threshold=voice_threshold
+                            )
+                            
+                        # Save transcript if available
+                        if st.session_state.transcript:
+                            segment_ids = db.save_voice_segments(
+                                file_id=file_id,
+                                segments=st.session_state.transcript
+                            )
+                            
+                        st.success(f"Saved to database with ID: {file_id}")
+                    except Exception as e:
+                        st.error(f"Error saving to database: {str(e)}")
+            
             # Reset recording
             if st.button("New Recording"):
                 st.session_state.recorded_audio = None
                 st.session_state.processed_audio = None
+                st.session_state.transcript = None
                 st.rerun()
 
     # Main area displaying audio, visualizations, and transcriptions
@@ -218,9 +284,8 @@ def main():
                 st.pyplot(fig)
                 
                 # Add voice detection visualization
-                detect_threshold = 0.5  # Default threshold value
-                if "voice_threshold" in locals():
-                    detect_threshold = voice_threshold
+                # Use threshold value from the slider
+                detect_threshold = voice_threshold
                 
                 if st.checkbox("Show Voice Detection", value=False):
                     voice_mask = voice_detector.detect_voice(

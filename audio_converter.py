@@ -1,6 +1,6 @@
 import os
-import subprocess
 import tempfile
+import subprocess
 import numpy as np
 import soundfile as sf
 from pydub import AudioSegment
@@ -8,28 +8,19 @@ from pydub import AudioSegment
 class AudioConverter:
     def __init__(self):
         """Initialize the audio converter."""
-        # Supported audio formats
-        self.supported_formats = {
-            # Common formats
-            'mp3': 'MP3',
-            'wav': 'WAV',
-            'm4a': 'M4A (Apple)',
-            'aac': 'AAC',
-            'flac': 'FLAC',
-            'ogg': 'OGG Vorbis',
-            'wma': 'WMA',
-            'aiff': 'AIFF (Apple)',
-            'alac': 'ALAC (Apple Lossless)',
+        # Define supported file formats
+        self.supported_formats = [
+            # Standard audio formats
+            'wav', 'mp3', 'ogg', 'flac', 'aac', 'wma',
+            # Apple formats
+            'm4a', 'aiff', 'alac',
             # Video formats
-            'mp4': 'MP4 Video',
-            'mov': 'MOV (QuickTime)',
-            'avi': 'AVI',
-            'mkv': 'MKV',
-            'webm': 'WebM'
-        }
-        # Video formats 
-        self.video_formats = ['mp4', 'mov', 'avi', 'mkv', 'webm']
+            'mp4', 'mov', 'avi', 'mkv', 'webm'
+        ]
         
+        # Define video formats
+        self.video_formats = ['mp4', 'mov', 'avi', 'mkv', 'webm']
+    
     def get_supported_formats(self):
         """Return a list of supported file formats."""
         return self.supported_formats
@@ -49,15 +40,19 @@ class AudioConverter:
             tuple: (audio_array, sample_rate, temp_path)
         """
         # Get file extension
-        file_name = uploaded_file.name
-        file_extension = file_name.split('.')[-1].lower()
+        file_extension = os.path.splitext(uploaded_file.name)[1][1:].lower()
         
-        # Create a temporary file to store the uploaded content
-        with tempfile.NamedTemporaryFile(delete=False, suffix=f'.{file_extension}') as temp_input:
-            temp_input.write(uploaded_file.getvalue())
-            temp_input_path = temp_input.name
+        # Check if format is supported
+        if file_extension not in self.supported_formats:
+            raise ValueError(f"Unsupported file format: {file_extension}")
         
-        # Create temp output path for WAV
+        # Create temporary file for uploaded file
+        temp_input = tempfile.NamedTemporaryFile(delete=False, suffix=f'.{file_extension}')
+        temp_input_path = temp_input.name
+        temp_input.write(uploaded_file.getvalue())
+        temp_input.close()
+        
+        # Create temporary file for output WAV
         temp_output = tempfile.NamedTemporaryFile(delete=False, suffix='.wav')
         temp_output_path = temp_output.name
         temp_output.close()
