@@ -6,6 +6,7 @@ import VoiceEnhancement from './pages/VoiceEnhancement';
 import AudioSplitter from './pages/AudioSplitter';
 import Transcription from './pages/Transcription';
 import AINoiseSeperator from './pages/AINoiseSeperator';
+import RealTimeMonitoring from './pages/RealTimeMonitoring';
 import './styles/index.css';
 
 // Styled Components
@@ -244,6 +245,7 @@ const App = () => {
               <NavLink to="/audio-splitter">Audio Splitter</NavLink>
               <NavLink to="/transcription">Transcription</NavLink>
               <NavLink to="/ai-noise-separator">AI Noise Separator</NavLink>
+              <NavLink to="/real-time-monitoring">Real-Time Monitoring</NavLink>
             </Nav>
             
             <MobileMenuButton onClick={toggleMobileMenu}>
@@ -257,6 +259,7 @@ const App = () => {
             <MobileNavLink to="/audio-splitter" onClick={closeMobileMenu}>Audio Splitter</MobileNavLink>
             <MobileNavLink to="/transcription" onClick={closeMobileMenu}>Transcription</MobileNavLink>
             <MobileNavLink to="/ai-noise-separator" onClick={closeMobileMenu}>AI Noise Separator</MobileNavLink>
+            <MobileNavLink to="/real-time-monitoring" onClick={closeMobileMenu}>Real-Time Monitoring</MobileNavLink>
           </MobileMenu>
         </Header>
         
@@ -267,6 +270,7 @@ const App = () => {
             <Route path="/audio-splitter" element={<AudioSplitter />} />
             <Route path="/transcription" element={<Transcription />} />
             <Route path="/ai-noise-separator" element={<AINoiseSeperator />} />
+            <Route path="/real-time-monitoring" element={<RealTimeMonitoring />} />
           </Routes>
         </main>
         
@@ -279,6 +283,7 @@ const App = () => {
               <Link to="/audio-splitter">Audio Splitter</Link>
               <Link to="/transcription">Transcription</Link>
               <Link to="/ai-noise-separator">AI Noise Separator</Link>
+              <Link to="/real-time-monitoring">Real-Time Monitoring</Link>
             </FooterLinks>
             
             <Copyright>© {new Date().getFullYear()} Voice Enhancer Pro</Copyright>
