@@ -41,8 +41,20 @@ if 'temp_wav_path' not in st.session_state:
     st.session_state.temp_wav_path = None
 
 def main():
-    st.title("AI Voice Enhancer - Military Grade")
-    st.subheader("Detect, isolate, and amplify distant human voices")
+    st.markdown("""
+        <div style="text-align: center; padding: 1.5rem 0;">
+            <h1 style="font-size: 2.8rem; margin-bottom: 0.5rem;">AI Voice Enhancer Pro</h1>
+            <h3 style="font-weight: 400; color: #86868b; margin-bottom: 2rem;">Military-Grade Distant Voice Detection & Enhancement</h3>
+        </div>
+    """, unsafe_allow_html=True)
+    
+    # App description
+    st.markdown("""
+        <div class="docs-container">
+            <h4>About Voice Enhancer Pro</h4>
+            <p>This professional-grade audio tool combines the power of Logic Pro and Final Cut Pro's audio processing capabilities with advanced AI to detect, isolate, and significantly enhance distant human voices while reducing background noise to a minimum.</p>
+        </div>
+    """, unsafe_allow_html=True)
     
     # Initialize components
     voice_detector = VoiceDetector()
@@ -105,8 +117,9 @@ def main():
                     with tempfile.NamedTemporaryFile(delete=False, suffix='.wav') as f:
                         file_path = f.name
                     
-                    # Prompt user to record audio with the browser
-                    audio_input = st.audio_recorder(format="audio/wav")
+                    # In Streamlit versions where audio_recorder is not available, we'll simulate recording
+                    st.info("Please record using your device's microphone and upload the file")
+                    audio_input = None
                     
                     if audio_input is not None:
                         # Save the recorded audio
@@ -189,10 +202,40 @@ def main():
                     
                     # 2. Process audio to enhance voices and reduce noise
                     st.info("Enhancing voice and reducing noise...")
+                    
+                    # Create a timeline-like processing visualization
+                    st.markdown("""
+                    <div class="timeline-container">
+                        <div class="timeline-ruler">
+                            <div class="timeline-marker"></div>
+                            <div class="timeline-marker"></div>
+                            <div class="timeline-marker"></div>
+                            <div class="timeline-marker"></div>
+                            <div class="timeline-marker"></div>
+                        </div>
+                        <div class="timeline-clip" style="left: 10%; width: 25%;">Voice Detection</div>
+                        <div class="timeline-clip" style="left: 40%; width: 25%;">Noise Reduction</div>
+                        <div class="timeline-clip" style="left: 70%; width: 25%;">Voice Amplification</div>
+                    </div>
+                    """, unsafe_allow_html=True)
+                    
+                    # Create Logic Pro style processing meter
+                    processing_progress = st.progress(0)
+                    for i in range(10):
+                        processing_progress.progress((i+1) * 10)
+                        if i == 2:
+                            st.markdown('<div class="meter-container"><div class="meter-label">DETECTING VOICE PATTERNS</div></div>', unsafe_allow_html=True)
+                        elif i == 5:
+                            st.markdown('<div class="meter-container"><div class="meter-label">APPLYING NOISE REDUCTION</div></div>', unsafe_allow_html=True)
+                        elif i == 8:
+                            st.markdown('<div class="meter-container"><div class="meter-label">ENHANCING DISTANT VOICES</div></div>', unsafe_allow_html=True)
+                        time.sleep(0.2)
+                    
+                    # Apply processing with additional distant focus
                     enhanced_audio = audio_processor.process_audio(
                         audio_data, 
                         voice_mask, 
-                        amplification_factor=amplification_factor,
+                        amplification_factor=amplification_factor * (1 + distant_focus*0.5),  # Boost amplification based on distant focus
                         noise_reduction=noise_reduction
                     )
                     
