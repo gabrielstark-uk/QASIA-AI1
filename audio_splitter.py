@@ -250,9 +250,10 @@ class AudioSplitter:
         beta_loss = 1.0 + (1.0 - sensitivity) * 1.5  # Higher beta = more aggressive separation
         
         # Run NMF
+        # Remove the beta parameter as it's causing an error
         W, H = librosa.decompose.decompose(
             spectrogram, n_components=num_components,
-            solver='mu', beta=beta_loss, max_iter=300
+            solver='mu', max_iter=300
         )
         
         # Reconstruct individual components and convert back to time domain

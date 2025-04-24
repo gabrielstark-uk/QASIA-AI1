@@ -31,28 +31,52 @@ class AudioProcessor:
         # This handles tensor size mismatch issues
         audio_length = len(enhanced_audio) if len(enhanced_audio.shape) == 1 else enhanced_audio.shape[0]
         
-        if len(voice_mask) != audio_length:
+        # Check if voice_mask has any elements
+        if len(voice_mask) == 0:
+            # If no voice mask provided, create a default one that treats all audio as voice
+            voice_mask = np.ones(audio_length, dtype=bool)
+        elif len(voice_mask) != audio_length:
             # Resize voice mask to match audio length using interpolation
-            import numpy as np
-            new_mask = np.zeros(audio_length, dtype=bool)
-            mask_indices = np.where(voice_mask)[0]
-            
-            if len(mask_indices) > 0:  # Only if we have some voice segments
-                # Scale the indices to the new length
-                scale_factor = audio_length / len(voice_mask)
-                new_indices = (mask_indices * scale_factor).astype(int)
+            try:
+                import numpy as np
+                from scipy import interpolate
                 
-                # Ensure indices are within bounds
-                new_indices = np.clip(new_indices, 0, audio_length - 1)
+                # Create a function to interpolate the mask
+                x_original = np.linspace(0, 1, len(voice_mask))
+                x_new = np.linspace(0, 1, audio_length)
                 
-                # Mark segments as voice with a small window around each point
-                window_size = int(scale_factor * 2)  # Adjust window size based on scaling
-                for idx in new_indices:
-                    start = max(0, idx - window_size)
-                    end = min(audio_length, idx + window_size)
-                    new_mask[start:end] = True
-            
-            voice_mask = new_mask
+                # Convert boolean mask to int for interpolation
+                mask_int = voice_mask.astype(int)
+                
+                # Use linear interpolation to resize the mask
+                f = interpolate.interp1d(x_original, mask_int, kind='nearest')
+                new_mask_int = f(x_new)
+                
+                # Convert back to boolean
+                voice_mask = new_mask_int > 0.5
+                
+            except Exception as e:
+                # Fallback: If interpolation fails, create a simpler mask
+                print(f"Interpolation failed: {e}, using fallback method")
+                new_mask = np.zeros(audio_length, dtype=bool)
+                mask_indices = np.where(voice_mask)[0]
+                
+                if len(mask_indices) > 0:  # Only if we have some voice segments
+                    # Scale the indices to the new length
+                    scale_factor = audio_length / len(voice_mask)
+                    new_indices = (mask_indices * scale_factor).astype(int)
+                    
+                    # Ensure indices are within bounds
+                    new_indices = np.clip(new_indices, 0, audio_length - 1)
+                    
+                    # Mark segments as voice with a small window around each point
+                    window_size = int(scale_factor * 2)  # Adjust window size based on scaling
+                    for idx in new_indices:
+                        start = max(0, idx - window_size)
+                        end = min(audio_length, idx + window_size)
+                        new_mask[start:end] = True
+                
+                voice_mask = new_mask
         
         # Process mono or stereo audio
         if len(enhanced_audio.shape) == 1:
