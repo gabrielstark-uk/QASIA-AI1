@@ -88,19 +88,13 @@ def upload_file():
         if "." in original_filename:
             file_extension = original_filename.rsplit('.', 1)[1].lower()
         
-        # Try to convert the file using our converter
-        try:
-            audio, sr, temp_path = audio_converter.convert_to_wav_from_path(original_path)
-            logger.info(f"Successfully converted file to WAV: {temp_path}, sr={sr}, shape={audio.shape}")
-        except Exception as e:
-            # If conversion fails, create a test file as a fallback
-            logger.warning(f"Could not convert file: {str(e)}. Using test audio instead.")
-            test_audio = np.random.rand(44100*3)  # 3 seconds of random noise
-            test_sr = 44100
-            temp_path = os.path.join(session_dir, "converted.wav")
-            sf.write(temp_path, test_audio, test_sr)
-            audio = test_audio
-            sr = test_sr
+        # Check if format is supported
+        if file_extension not in audio_converter.get_supported_formats():
+            return jsonify({"error": f"Unsupported file format: {file_extension}. Supported formats are: {', '.join(audio_converter.get_supported_formats())}"}), 400
+        
+        # Convert the file using our converter
+        audio, sr, temp_path = audio_converter.convert_to_wav_from_path(original_path)
+        logger.info(f"Successfully converted file to WAV: {temp_path}, sr={sr}, shape={audio.shape}")
         
         # Save session data
         sessions[session_id] = {
