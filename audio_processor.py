@@ -27,6 +27,33 @@ class AudioProcessor:
         # Make a copy of the audio to avoid modifying the original
         enhanced_audio = audio.copy()
         
+        # Ensure voice_mask length matches audio length
+        # This handles tensor size mismatch issues
+        audio_length = len(enhanced_audio) if len(enhanced_audio.shape) == 1 else enhanced_audio.shape[0]
+        
+        if len(voice_mask) != audio_length:
+            # Resize voice mask to match audio length using interpolation
+            import numpy as np
+            new_mask = np.zeros(audio_length, dtype=bool)
+            mask_indices = np.where(voice_mask)[0]
+            
+            if len(mask_indices) > 0:  # Only if we have some voice segments
+                # Scale the indices to the new length
+                scale_factor = audio_length / len(voice_mask)
+                new_indices = (mask_indices * scale_factor).astype(int)
+                
+                # Ensure indices are within bounds
+                new_indices = np.clip(new_indices, 0, audio_length - 1)
+                
+                # Mark segments as voice with a small window around each point
+                window_size = int(scale_factor * 2)  # Adjust window size based on scaling
+                for idx in new_indices:
+                    start = max(0, idx - window_size)
+                    end = min(audio_length, idx + window_size)
+                    new_mask[start:end] = True
+            
+            voice_mask = new_mask
+        
         # Process mono or stereo audio
         if len(enhanced_audio.shape) == 1:
             # Mono audio
@@ -55,8 +82,12 @@ class AudioProcessor:
         Returns:
             Enhanced audio signal
         """
+        # Ensure voice_mask has at least one element to prevent division by zero
+        if len(voice_mask) == 0:
+            voice_mask = np.array([False])
+        
         # Calculate the frame size based on the voice mask length
-        frame_size = len(audio) // len(voice_mask)
+        frame_size = max(1, len(audio) // len(voice_mask))
         
         # Apply noise reduction
         denoised_audio = self._apply_spectral_subtraction(audio, voice_mask, noise_reduction)
@@ -69,13 +100,21 @@ class AudioProcessor:
             start_idx = i * frame_size
             end_idx = min((i + 1) * frame_size, len(audio))
             
+            if start_idx >= len(audio):
+                break
+            
             if is_voice:
                 amp_mask[start_idx:end_idx] = amplification_factor
             else:
                 amp_mask[start_idx:end_idx] = 1.0
         
         # Smooth the amplification mask to avoid abrupt transitions
-        amp_mask = signal.medfilt(amp_mask, 51)
+        # Use a smaller kernel size for very short audio
+        kernel_size = min(51, len(audio) // 100 * 2 + 1)
+        kernel_size = max(3, kernel_size)  # Ensure kernel size is at least 3
+        kernel_size = kernel_size if kernel_size % 2 == 1 else kernel_size + 1  # Ensure kernel size is odd
+        
+        amp_mask = signal.medfilt(amp_mask, kernel_size)
         
         # Apply the amplification mask
         enhanced_audio = denoised_audio * amp_mask
@@ -101,8 +140,12 @@ class AudioProcessor:
         Returns:
             Noise-reduced audio signal
         """
+        # Ensure voice_mask has at least one element to prevent division by zero
+        if len(voice_mask) == 0:
+            voice_mask = np.array([False])
+            
         # Determine frame size based on voice mask length
-        frame_size = len(audio) // len(voice_mask)
+        frame_size = max(1, len(audio) // len(voice_mask))
         
         # Create noise profile from non-voice segments
         noise_segments = []
@@ -110,7 +153,12 @@ class AudioProcessor:
             if not is_voice:
                 start_idx = i * frame_size
                 end_idx = min((i + 1) * frame_size, len(audio))
-                if end_idx - start_idx == frame_size:  # Ensure full frame
+                
+                # Make sure we don't exceed audio bounds
+                if start_idx >= len(audio):
+                    break
+                    
+                if end_idx - start_idx > 0:  # Ensure we have some samples
                     noise_segments.append(audio[start_idx:end_idx])
         
         # If no noise segments found, return original audio
@@ -118,7 +166,11 @@ class AudioProcessor:
             return audio
             
         # Calculate average noise spectrum
-        n_fft = 2048
+        n_fft = min(2048, min(len(segment) for segment in noise_segments)) if noise_segments else 2048
+        n_fft = max(256, n_fft)  # Minimum size for FFT
+        # Make n_fft a power of 2 for efficiency
+        n_fft = 2 ** int(np.log2(n_fft))
+        
         noise_ffts = []
         for segment in noise_segments:
             if len(segment) >= n_fft:
