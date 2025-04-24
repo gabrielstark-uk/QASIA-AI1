@@ -149,7 +149,7 @@ def enhance_audio():
         logger.info(f"Detecting voice with threshold: {voice_threshold}")
         voice_mask = voice_detector.detect_voice(audio, sr, threshold=voice_threshold)
         
-        # Enhance audio with Logic Pro style processing
+        # Enhance audio with professional-grade processing
         logger.info(f"Processing audio with amp factor: {amplification_factor}, noise reduction: {noise_reduction}")
         enhanced_audio = audio_processor.process_audio(audio, voice_mask, 
                                                      amplification_factor=amplification_factor,

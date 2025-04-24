@@ -11,7 +11,7 @@ from scipy import signal, linalg
 class AudioSplitter:
     """
     Class for splitting audio into separate tracks and components.
-    Provides professional-grade audio splitting capabilities similar to Logic Pro.
+    Provides professional-grade audio splitting capabilities with advanced algorithms.
     This class also includes AI-powered noise separation algorithms.
     """
     

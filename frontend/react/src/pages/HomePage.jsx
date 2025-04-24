@@ -105,14 +105,14 @@ const HomePage = () => {
       <Hero>
         <Title>AI Voice Enhancer Pro</Title>
         <Subtitle>Military-Grade Voice Detection & Enhancement</Subtitle>
-        <Badge>Logic Pro + Final Cut Pro Power</Badge>
+        <Badge>Professional Audio Processing</Badge>
       </Hero>
 
       <AboutCard>
         <h2 style={{ marginBottom: '1rem' }}>About Voice Enhancer Pro</h2>
         <p style={{ marginBottom: '1rem', lineHeight: '1.6' }}>
-          This professional-grade audio tool combines the advanced capabilities of Logic Pro and 
-          Final Cut Pro with military-grade AI algorithms to:
+          This professional-grade audio tool combines advanced audio processing technology
+          with military-grade AI algorithms to:
         </p>
         <ul style={{ marginLeft: '1.5rem' }}>
           <li style={{ marginBottom: '0.5rem' }}>

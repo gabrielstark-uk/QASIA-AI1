@@ -442,7 +442,7 @@ const VoiceEnhancement = () => {
           <Card>
             <h3 style={{ color: '#FF3B30', marginBottom: '1rem' }}>Enhancement Controls</h3>
             <p style={{ marginBottom: '1.5rem' }}>
-              Professional Logic Pro / Final Cut Pro style controls
+              Professional audio processing controls
             </p>
             
             <SliderContainer>

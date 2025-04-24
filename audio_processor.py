@@ -8,7 +8,7 @@ class AudioProcessor:
     
     def process_audio(self, audio, voice_mask, amplification_factor=2.0, noise_reduction=0.7):
         """
-        Process audio to enhance voices and reduce noise with professional Logic Pro / Final Cut Pro-style 
+        Process audio to enhance voices and reduce noise with professional-grade
         processing capabilities.
         
         This high-precision algorithm combines advanced spectral filtering, military-grade
