@@ -1,102 +1,215 @@
-import axios from 'axios';
-
-const API_BASE_URL = '/api';
-
 /**
  * Service for interacting with audio processing API
  */
+const API_BASE_URL = 'http://localhost:5000/api';
+
 export const audioApi = {
   /**
    * Check API health
    */
-  healthCheck: async () => {
-    const response = await axios.get(`${API_BASE_URL}/health`);
-    return response.data;
+  async healthCheck() {
+    try {
+      const response = await fetch(`${API_BASE_URL}/health`);
+      return await response.json();
+    } catch (error) {
+      console.error('Health check failed:', error);
+      throw error;
+    }
   },
-  
+
   /**
    * Get supported file formats
    */
-  getFormats: async () => {
-    const response = await axios.get(`${API_BASE_URL}/formats`);
-    return response.data.formats;
+  async getFormats() {
+    try {
+      const response = await fetch(`${API_BASE_URL}/formats`);
+      const data = await response.json();
+      return data.formats || [];
+    } catch (error) {
+      console.error('Failed to get formats:', error);
+      return ['wav', 'mp3', 'aac', 'ogg', 'm4a', 'flac']; // Default formats
+    }
   },
-  
+
   /**
    * Upload and convert an audio file
    * @param {File} file - The file to upload
    */
-  uploadFile: async (file) => {
-    const formData = new FormData();
-    formData.append('file', file);
-    
-    const response = await axios.post(`${API_BASE_URL}/upload`, formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data'
+  async uploadFile(file) {
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const response = await fetch(`${API_BASE_URL}/upload`, {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error(`Upload failed with status: ${response.status}`);
       }
-    });
-    
-    return response.data;
+
+      return await response.json();
+    } catch (error) {
+      console.error('Upload failed:', error);
+      throw error;
+    }
   },
-  
+
   /**
    * Get audio preview URL
    * @param {string} sessionId - The session ID
    */
-  getPreviewUrl: (sessionId) => {
+  getPreviewUrl(sessionId) {
     return `${API_BASE_URL}/preview/${sessionId}`;
   },
-  
+
   /**
    * Enhance audio with voice detection
    * @param {Object} params - Enhancement parameters
    */
-  enhanceAudio: async (params) => {
-    const response = await axios.post(`${API_BASE_URL}/enhance`, params);
-    return response.data;
+  async enhanceAudio(params) {
+    try {
+      const response = await fetch(`${API_BASE_URL}/enhance`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(params),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Enhancement failed with status: ${response.status}`);
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Enhancement failed:', error);
+      throw error;
+    }
   },
-  
+
   /**
    * Get enhanced audio URL
    * @param {string} sessionId - The session ID
    */
-  getEnhancedUrl: (sessionId) => {
+  getEnhancedUrl(sessionId) {
     return `${API_BASE_URL}/enhanced/${sessionId}`;
   },
-  
+
   /**
    * Split audio using different methods
    * @param {Object} params - Split parameters
    */
-  splitAudio: async (params) => {
-    const response = await axios.post(`${API_BASE_URL}/split`, params);
-    return response.data;
+  async splitAudio(params) {
+    try {
+      const response = await fetch(`${API_BASE_URL}/split`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(params),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Split failed with status: ${response.status}`);
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Split failed:', error);
+      throw error;
+    }
   },
-  
+
   /**
    * Get split component URL
    * @param {string} sessionId - The session ID
    * @param {string} component - The component name
    */
-  getSplitComponentUrl: (sessionId, component) => {
-    return `${API_BASE_URL}/split/${sessionId}/${component}`;
+  getSplitComponentUrl(sessionId, component) {
+    return `${API_BASE_URL}/split-component/${sessionId}/${component}`;
   },
-  
+
   /**
    * Transcribe audio
    * @param {Object} params - Transcription parameters
    */
-  transcribeAudio: async (params) => {
-    const response = await axios.post(`${API_BASE_URL}/transcribe`, params);
-    return response.data;
+  async transcribeAudio(params) {
+    try {
+      const response = await fetch(`${API_BASE_URL}/transcribe`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(params),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Transcription failed with status: ${response.status}`);
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Transcription failed:', error);
+      throw error;
+    }
   },
-  
+
   /**
    * Clean up session
    * @param {string} sessionId - The session ID
    */
-  cleanupSession: async (sessionId) => {
-    const response = await axios.delete(`${API_BASE_URL}/cleanup/${sessionId}`);
-    return response.data;
+  async cleanupSession(sessionId) {
+    try {
+      const response = await fetch(`${API_BASE_URL}/cleanup/${sessionId}`, {
+        method: 'POST',
+      });
+
+      if (!response.ok) {
+        console.error(`Cleanup failed with status: ${response.status}`);
+      }
+
+      return true;
+    } catch (error) {
+      console.error('Cleanup failed:', error);
+      return false;
+    }
+  },
+  
+  /**
+   * AI separate noise components
+   * @param {Object} params - Separation parameters
+   */
+  async separateNoiseComponents(params) {
+    try {
+      const response = await fetch(`${API_BASE_URL}/separate-noise`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(params),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Noise separation failed with status: ${response.status}`);
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Noise separation failed:', error);
+      throw error;
+    }
+  },
+  
+  /**
+   * Get noise component URL
+   * @param {string} sessionId - The session ID
+   * @param {string} componentId - The component ID
+   */
+  getNoiseComponentUrl(sessionId, componentId) {
+    return `${API_BASE_URL}/noise-component/${sessionId}/${componentId}`;
   }
 };
+
+export default audioApi;

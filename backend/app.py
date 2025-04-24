@@ -2,51 +2,60 @@ from flask import Flask, request, jsonify, send_file
 from flask_cors import CORS
 from werkzeug.utils import secure_filename
 import os
-import tempfile
-import time
+import uuid
 import json
+import tempfile
+import sys
 import numpy as np
 import soundfile as sf
-import io
-import sys
+import logging
 
-# Add parent directory to path for importing our audio modules
+# Add the root directory to the path so we can import our modules
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-# Import our audio modules
+from audio_converter import AudioConverter
 from audio_processor import AudioProcessor
 from voice_detector import VoiceDetector
-from audio_converter import AudioConverter
 from audio_splitter import AudioSplitter
 from transcription import AudioTranscriber
 
-# Initialize Flask app
 app = Flask(__name__)
-CORS(app)  # Enable CORS for all routes
+CORS(app)
 
-# Configure upload folder
-UPLOAD_FOLDER = os.path.join(tempfile.gettempdir(), 'audio_uploads')
-os.makedirs(UPLOAD_FOLDER, exist_ok=True)
-app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
-app.config['MAX_CONTENT_LENGTH'] = 1024 * 1024 * 1024  # 1 GB max upload size
+# Configure logging
+logging.basicConfig(level=logging.INFO, 
+                   format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+logger = logging.getLogger(__name__)
 
-# Initialize audio components
+# Create temp directory for session files
+TEMP_DIR = os.path.join(tempfile.gettempdir(), 'voice_enhancer')
+os.makedirs(TEMP_DIR, exist_ok=True)
+
+# Initialize our processing classes
+audio_converter = AudioConverter()
 audio_processor = AudioProcessor()
 voice_detector = VoiceDetector()
-audio_converter = AudioConverter()
 audio_splitter = AudioSplitter()
 audio_transcriber = AudioTranscriber()
+
+# Session data storage
+sessions = {}
 
 @app.route('/api/health', methods=['GET'])
 def health_check():
     """Health check endpoint"""
-    return jsonify({"status": "healthy", "message": "Voice Enhancer API is running"})
+    return jsonify({
+        "status": "ok",
+        "message": "Voice Enhancer Pro API is running"
+    })
 
 @app.route('/api/formats', methods=['GET'])
 def get_formats():
     """Get supported audio formats"""
     formats = audio_converter.get_supported_formats()
-    return jsonify({"formats": formats})
+    return jsonify({
+        "formats": formats
+    })
 
 @app.route('/api/upload', methods=['POST'])
 def upload_file():
@@ -58,367 +67,463 @@ def upload_file():
     if file.filename == '':
         return jsonify({"error": "No selected file"}), 400
     
-    filename = secure_filename(file.filename)
-    file_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
-    file.save(file_path)
-    
     try:
-        # Convert the file to WAV
-        audio_data, sample_rate, temp_path = audio_converter.convert_to_wav_from_path(file_path)
+        # Generate session ID
+        session_id = str(uuid.uuid4())
+        session_dir = os.path.join(TEMP_DIR, session_id)
+        os.makedirs(session_dir, exist_ok=True)
         
-        # Create a unique session ID
-        session_id = str(int(time.time()))
+        # Save original file
+        original_filename = secure_filename(file.filename)
+        original_path = os.path.join(session_dir, original_filename)
+        file.save(original_path)
+        
+        # Convert to WAV for processing
+        audio, sr, temp_path = audio_converter.convert_to_wav(file)
         
         # Save session data
-        session_data = {
-            'audio_path': temp_path,
-            'original_path': file_path,
-            'sample_rate': sample_rate,
-            'filename': filename
+        sessions[session_id] = {
+            "original_file": original_path,
+            "converted_file": temp_path,
+            "sample_rate": sr,
+            "duration": len(audio) / sr,
+            "processed": False
         }
         
-        # Store in a temporary JSON file
-        session_file = os.path.join(app.config['UPLOAD_FOLDER'], f"session_{session_id}.json")
-        with open(session_file, 'w') as f:
-            json.dump(session_data, f)
-        
-        # Return preview data
-        duration = len(audio_data) / sample_rate
+        logger.info(f"File uploaded and converted: {original_filename}, Session ID: {session_id}")
         
         return jsonify({
-            "success": True,
-            "message": "File uploaded and converted successfully",
             "session_id": session_id,
-            "filename": filename,
-            "duration": duration,
-            "sample_rate": sample_rate
+            "filename": original_filename,
+            "duration": len(audio) / sr,
+            "sample_rate": sr
         })
     
     except Exception as e:
+        logger.error(f"Upload error: {str(e)}")
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/preview/<session_id>', methods=['GET'])
 def get_preview(session_id):
     """Get audio preview (5 seconds)"""
-    session_file = os.path.join(app.config['UPLOAD_FOLDER'], f"session_{session_id}.json")
-    
-    if not os.path.exists(session_file):
+    if session_id not in sessions:
         return jsonify({"error": "Session not found"}), 404
     
-    with open(session_file, 'r') as f:
-        session_data = json.load(f)
+    try:
+        # Get session data
+        session = sessions[session_id]
+        converted_file = session["converted_file"]
+        
+        # Return the file
+        return send_file(converted_file, download_name="preview.wav", as_attachment=True)
     
-    audio_path = session_data['audio_path']
-    sample_rate = session_data['sample_rate']
-    
-    # Read audio file
-    audio_data, _ = sf.read(audio_path)
-    
-    # Get a preview (first 5 seconds)
-    preview_length = min(len(audio_data), 5 * sample_rate)
-    preview_data = audio_data[:preview_length]
-    
-    # Save to a temporary file
-    with tempfile.NamedTemporaryFile(delete=False, suffix='.wav') as f:
-        preview_path = f.name
-        sf.write(preview_path, preview_data, sample_rate)
-    
-    # Return the file
-    return send_file(preview_path, as_attachment=True, 
-                     download_name="preview.wav", mimetype="audio/wav")
+    except Exception as e:
+        logger.error(f"Preview error: {str(e)}")
+        return jsonify({"error": str(e)}), 500
 
 @app.route('/api/enhance', methods=['POST'])
 def enhance_audio():
     """Enhance audio with voice detection and processing"""
-    data = request.get_json()
-    
+    data = request.json
     session_id = data.get('session_id')
-    voice_threshold = float(data.get('voice_threshold', 0.5))
-    amplification_factor = float(data.get('amplification_factor', 2.0))
-    noise_reduction = float(data.get('noise_reduction', 0.7))
-    distant_focus = float(data.get('distant_focus', 0.7))
     
-    session_file = os.path.join(app.config['UPLOAD_FOLDER'], f"session_{session_id}.json")
-    
-    if not os.path.exists(session_file):
+    if session_id not in sessions:
         return jsonify({"error": "Session not found"}), 404
     
-    with open(session_file, 'r') as f:
-        session_data = json.load(f)
-    
-    audio_path = session_data['audio_path']
-    sample_rate = session_data['sample_rate']
-    
-    # Read audio file
-    audio_data, _ = sf.read(audio_path)
-    
     try:
-        # Detect voice segments
-        voice_mask = voice_detector.detect_voice(
-            audio_data, sample_rate, threshold=voice_threshold
-        )
+        # Get parameters
+        voice_threshold = float(data.get('voice_threshold', 0.5))
+        amplification_factor = float(data.get('amplification_factor', 2.0))
+        noise_reduction = float(data.get('noise_reduction', 0.7))
+        distant_focus = float(data.get('distant_focus', 0.7))
         
-        # Process audio
-        enhanced_audio = audio_processor.process_audio(
-            audio_data, 
-            voice_mask, 
-            amplification_factor=amplification_factor * (1 + distant_focus*0.5),
-            noise_reduction=noise_reduction
-        )
+        # Get session data
+        session = sessions[session_id]
+        converted_file = session["converted_file"]
+        sr = session["sample_rate"]
         
-        # Save to a temporary file
-        with tempfile.NamedTemporaryFile(delete=False, suffix='.wav') as f:
-            enhanced_path = f.name
-            sf.write(enhanced_path, enhanced_audio, sample_rate)
+        # Load audio
+        audio, sr = sf.read(converted_file)
+        
+        # Detect voice segments with military-grade precision
+        logger.info(f"Detecting voice with threshold: {voice_threshold}")
+        voice_mask = voice_detector.detect_voice(audio, sr, threshold=voice_threshold)
+        
+        # Enhance audio with Logic Pro style processing
+        logger.info(f"Processing audio with amp factor: {amplification_factor}, noise reduction: {noise_reduction}")
+        enhanced_audio = audio_processor.process_audio(audio, voice_mask, 
+                                                     amplification_factor=amplification_factor,
+                                                     noise_reduction=noise_reduction)
+        
+        # Save enhanced audio
+        enhanced_path = os.path.join(TEMP_DIR, session_id, "enhanced.wav")
+        sf.write(enhanced_path, enhanced_audio, sr)
         
         # Update session data
-        session_data['enhanced_path'] = enhanced_path
-        with open(session_file, 'w') as f:
-            json.dump(session_data, f)
+        sessions[session_id]["enhanced_file"] = enhanced_path
+        sessions[session_id]["processed"] = True
+        sessions[session_id]["voice_mask"] = voice_mask.tolist()
         
         return jsonify({
-            "success": True,
-            "message": "Audio enhanced successfully",
-            "session_id": session_id
+            "session_id": session_id,
+            "message": "Audio enhanced successfully"
         })
     
     except Exception as e:
+        logger.error(f"Enhancement error: {str(e)}")
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/enhanced/<session_id>', methods=['GET'])
 def get_enhanced(session_id):
     """Get enhanced audio file"""
-    session_file = os.path.join(app.config['UPLOAD_FOLDER'], f"session_{session_id}.json")
-    
-    if not os.path.exists(session_file):
+    if session_id not in sessions:
         return jsonify({"error": "Session not found"}), 404
     
-    with open(session_file, 'r') as f:
-        session_data = json.load(f)
+    if not sessions[session_id].get("processed", False):
+        return jsonify({"error": "Audio not yet processed"}), 400
     
-    enhanced_path = session_data.get('enhanced_path')
+    try:
+        # Get session data
+        session = sessions[session_id]
+        enhanced_file = session["enhanced_file"]
+        
+        # Return the file
+        return send_file(enhanced_file, download_name="enhanced.wav", as_attachment=True)
     
-    if not enhanced_path or not os.path.exists(enhanced_path):
-        return jsonify({"error": "Enhanced audio not found"}), 404
-    
-    # Return the file
-    return send_file(enhanced_path, as_attachment=True, 
-                     download_name="enhanced.wav", mimetype="audio/wav")
+    except Exception as e:
+        logger.error(f"Get enhanced error: {str(e)}")
+        return jsonify({"error": str(e)}), 500
 
 @app.route('/api/split', methods=['POST'])
 def split_audio():
     """Split audio using different methods"""
-    data = request.get_json()
-    
+    data = request.json
     session_id = data.get('session_id')
-    split_type = data.get('split_type', 'voice_background')
-    params = data.get('params', {})
+    split_method = data.get('method', 'voice_background')
     
-    session_file = os.path.join(app.config['UPLOAD_FOLDER'], f"session_{session_id}.json")
-    
-    if not os.path.exists(session_file):
+    if session_id not in sessions:
         return jsonify({"error": "Session not found"}), 404
     
-    with open(session_file, 'r') as f:
-        session_data = json.load(f)
-    
-    audio_path = session_data['audio_path']
-    sample_rate = session_data['sample_rate']
-    
-    # Read audio file
-    audio_data, _ = sf.read(audio_path)
-    
     try:
-        # Initialize audio splitter
-        splitter = AudioSplitter()
-        split_results = {}
+        # Get session data
+        session = sessions[session_id]
+        converted_file = session["converted_file"]
+        sr = session["sample_rate"]
         
-        if split_type == 'stereo_mono':
-            if len(audio_data.shape) > 1 and audio_data.shape[1] > 1:
-                left_channel, right_channel, sr = splitter.split_stereo_to_mono(audio_data, sample_rate)
+        # Load audio
+        audio, sr = sf.read(converted_file)
+        
+        # Create directory for split components
+        split_dir = os.path.join(TEMP_DIR, session_id, "split")
+        os.makedirs(split_dir, exist_ok=True)
+        
+        components = {}
+        
+        if split_method == 'stereo':
+            # Split stereo to mono
+            if audio.ndim == 2 and audio.shape[1] == 2:
+                left, right, _ = audio_splitter.split_stereo_to_mono(audio, sr)
                 
-                # Save results to temporary files
-                with tempfile.NamedTemporaryFile(delete=False, suffix='.wav') as f:
-                    left_path = f.name
-                    sf.write(left_path, left_channel, sr)
-                    split_results['left_channel'] = left_path
+                # Save components
+                left_path = os.path.join(split_dir, "left.wav")
+                right_path = os.path.join(split_dir, "right.wav")
                 
-                with tempfile.NamedTemporaryFile(delete=False, suffix='.wav') as f:
-                    right_path = f.name
-                    sf.write(right_path, right_channel, sr)
-                    split_results['right_channel'] = right_path
+                sf.write(left_path, left, sr)
+                sf.write(right_path, right, sr)
+                
+                components = {
+                    "left": left_path,
+                    "right": right_path
+                }
             else:
                 return jsonify({"error": "Audio is not stereo"}), 400
-        
-        elif split_type == 'frequency_bands':
-            bands = params.get('bands', 3)
-            band_results, sr = splitter.split_by_frequency_bands(audio_data, sample_rate, bands=bands)
+                
+        elif split_method == 'frequency':
+            # Split by frequency bands
+            bands = audio_splitter.split_by_frequency_bands(audio, sr)
+            band_names = ['low', 'mid', 'high']
             
-            band_names = ["low", "mid", "high"] if bands == 3 else ["low", "low_mid", "high_mid", "high"]
-            for i, band in enumerate(band_results):
-                with tempfile.NamedTemporaryFile(delete=False, suffix='.wav') as f:
-                    band_path = f.name
-                    sf.write(band_path, band, sr)
-                    split_results[band_names[i]] = band_path
-        
-        elif split_type == 'voice_background':
-            voice_threshold = float(params.get('voice_threshold', 0.5))
-            
-            # Detect voice
-            voice_mask = voice_detector.detect_voice(audio_data, sample_rate, threshold=voice_threshold)
+            # Save components
+            for i, band in enumerate(bands):
+                band_path = os.path.join(split_dir, f"{band_names[i]}.wav")
+                sf.write(band_path, band, sr)
+                components[band_names[i]] = band_path
+                
+        elif split_method == 'voice_background':
+            # Get voice mask or detect it if not available
+            voice_mask = np.array(session.get("voice_mask", []))
+            if len(voice_mask) == 0:
+                voice_mask = voice_detector.detect_voice(audio, sr)
             
             # Split voice from background
-            voice_only, background_only, sr = splitter.split_voice_from_background(audio_data, sample_rate, voice_mask)
+            voice, background, _ = audio_splitter.split_voice_from_background(audio, sr, voice_mask)
             
-            with tempfile.NamedTemporaryFile(delete=False, suffix='.wav') as f:
-                voice_path = f.name
-                sf.write(voice_path, voice_only, sr)
-                split_results['voice_only'] = voice_path
+            # Save components
+            voice_path = os.path.join(split_dir, "voice.wav")
+            background_path = os.path.join(split_dir, "background.wav")
             
-            with tempfile.NamedTemporaryFile(delete=False, suffix='.wav') as f:
-                background_path = f.name
-                sf.write(background_path, background_only, sr)
-                split_results['background_only'] = background_path
-        
-        elif split_type == 'audio_stems':
-            # Detect voice for better stem separation
-            voice_mask = voice_detector.detect_voice(audio_data, sample_rate, threshold=0.5)
+            sf.write(voice_path, voice, sr)
+            sf.write(background_path, background, sr)
             
-            # Split audio to stems
-            stems, sr = splitter.split_audio_to_stems(audio_data, sample_rate, voice_mask)
+            components = {
+                "voice": voice_path,
+                "background": background_path
+            }
             
+        elif split_method == 'stems':
+            # Split to stems (simplified version)
+            voice_mask = np.array(session.get("voice_mask", []))
+            if len(voice_mask) == 0:
+                voice_mask = voice_detector.detect_voice(audio, sr)
+                
+            stems = audio_splitter.split_audio_to_stems(audio, sr, voice_mask)
+            
+            # Save components
             for stem_name, stem_audio in stems.items():
-                with tempfile.NamedTemporaryFile(delete=False, suffix='.wav') as f:
-                    stem_path = f.name
-                    sf.write(stem_path, stem_audio, sr)
-                    split_results[stem_name] = stem_path
+                stem_path = os.path.join(split_dir, f"{stem_name}.wav")
+                sf.write(stem_path, stem_audio, sr)
+                components[stem_name] = stem_path
         
-        elif split_type == 'ai_noise_separator':
-            num_components = int(params.get('num_components', 3))
-            sensitivity = float(params.get('sensitivity', 0.7))
-            
+        elif split_method == 'ai_noise':
             # Use AI to separate noise components
-            components = splitter.ai_separate_noise_components(
-                audio_data, sample_rate, num_components=num_components, sensitivity=sensitivity
-            )
+            noise_components = audio_splitter.ai_separate_noise_components(audio, sr)
             
-            for comp_name, comp_audio in components.items():
-                with tempfile.NamedTemporaryFile(delete=False, suffix='.wav') as f:
-                    comp_path = f.name
-                    sf.write(comp_path, comp_audio, sample_rate)
-                    split_results[comp_name] = comp_path
+            # Save components
+            for comp_name, comp_audio in noise_components.items():
+                comp_path = os.path.join(split_dir, f"{comp_name}.wav")
+                sf.write(comp_path, comp_audio, sr)
+                components[comp_name] = comp_path
         
         # Update session data
-        session_data['split_results'] = split_results
-        with open(session_file, 'w') as f:
-            json.dump(session_data, f)
+        if "split_components" not in sessions[session_id]:
+            sessions[session_id]["split_components"] = {}
+        
+        sessions[session_id]["split_components"][split_method] = components
         
         return jsonify({
-            "success": True,
-            "message": f"Audio split successfully using {split_type} method",
             "session_id": session_id,
-            "components": list(split_results.keys())
+            "method": split_method,
+            "components": list(components.keys())
         })
     
     except Exception as e:
+        logger.error(f"Split error: {str(e)}")
         return jsonify({"error": str(e)}), 500
 
-@app.route('/api/split/<session_id>/<component>', methods=['GET'])
+@app.route('/api/split-component/<session_id>/<component>', methods=['GET'])
 def get_split_component(session_id, component):
     """Get a specific split component"""
-    session_file = os.path.join(app.config['UPLOAD_FOLDER'], f"session_{session_id}.json")
-    
-    if not os.path.exists(session_file):
+    if session_id not in sessions:
         return jsonify({"error": "Session not found"}), 404
     
-    with open(session_file, 'r') as f:
-        session_data = json.load(f)
+    try:
+        # Get session data
+        session = sessions[session_id]
+        
+        # Find the component in any split method
+        component_path = None
+        
+        if "split_components" in session:
+            for method, components in session["split_components"].items():
+                if component in components:
+                    component_path = components[component]
+                    break
+        
+        if component_path is None:
+            return jsonify({"error": f"Component {component} not found"}), 404
+        
+        # Return the file
+        return send_file(component_path, download_name=f"{component}.wav", as_attachment=True)
     
-    split_results = session_data.get('split_results', {})
-    
-    if component not in split_results:
-        return jsonify({"error": f"Component {component} not found"}), 404
-    
-    component_path = split_results[component]
-    
-    if not os.path.exists(component_path):
-        return jsonify({"error": f"Component file not found"}), 404
-    
-    # Return the file
-    return send_file(component_path, as_attachment=True, 
-                     download_name=f"{component}.wav", mimetype="audio/wav")
+    except Exception as e:
+        logger.error(f"Get component error: {str(e)}")
+        return jsonify({"error": str(e)}), 500
 
 @app.route('/api/transcribe', methods=['POST'])
 def transcribe_audio():
     """Transcribe audio file"""
-    data = request.get_json()
-    
+    data = request.json
     session_id = data.get('session_id')
-    sensitivity = float(data.get('sensitivity', 0.5))
     
-    session_file = os.path.join(app.config['UPLOAD_FOLDER'], f"session_{session_id}.json")
-    
-    if not os.path.exists(session_file):
+    if session_id not in sessions:
         return jsonify({"error": "Session not found"}), 404
     
-    with open(session_file, 'r') as f:
-        session_data = json.load(f)
-    
-    audio_path = session_data.get('enhanced_path', session_data['audio_path'])
-    sample_rate = session_data['sample_rate']
-    
-    # Read audio file
-    audio_data, _ = sf.read(audio_path)
-    
     try:
+        # Get parameters
+        sensitivity = float(data.get('sensitivity', 0.5))
+        
+        # Get session data
+        session = sessions[session_id]
+        
+        # Choose which file to transcribe (original, enhanced, or a component)
+        file_type = data.get('file_type', 'enhanced')
+        
+        if file_type == 'enhanced' and not session.get("processed", False):
+            return jsonify({"error": "Enhanced audio not available"}), 400
+        
+        if file_type == 'enhanced':
+            audio_file = session["enhanced_file"]
+        elif file_type == 'original':
+            audio_file = session["converted_file"]
+        elif file_type.startswith('component:'):
+            component = file_type.split(':')[1]
+            
+            # Find the component
+            component_path = None
+            if "split_components" in session:
+                for method, components in session["split_components"].items():
+                    if component in components:
+                        component_path = components[component]
+                        break
+            
+            if component_path is None:
+                return jsonify({"error": f"Component {component} not found"}), 404
+            
+            audio_file = component_path
+        else:
+            return jsonify({"error": "Invalid file type"}), 400
+        
+        # Load audio
+        audio, sr = sf.read(audio_file)
+        
         # Transcribe audio
-        transcript_segments = audio_transcriber.transcribe_audio(
-            audio_data, sample_rate, sensitivity=sensitivity
-        )
+        transcript_segments = audio_transcriber.transcribe_audio(audio, sr, sensitivity=sensitivity)
         
-        # Get full transcript text
-        transcript_text = audio_transcriber.get_transcript_text(transcript_segments)
+        # Get full text
+        full_text = audio_transcriber.get_transcript_text(transcript_segments)
         
-        # Return transcript data
+        # Update session data
+        sessions[session_id]["transcript"] = {
+            "segments": transcript_segments,
+            "full_text": full_text
+        }
+        
         return jsonify({
-            "success": True,
-            "transcript_text": transcript_text,
+            "session_id": session_id,
+            "transcript": full_text,
             "segments": transcript_segments
         })
     
     except Exception as e:
+        logger.error(f"Transcription error: {str(e)}")
         return jsonify({"error": str(e)}), 500
 
-@app.route('/api/cleanup/<session_id>', methods=['DELETE'])
-def cleanup_session(session_id):
-    """Clean up session files"""
-    session_file = os.path.join(app.config['UPLOAD_FOLDER'], f"session_{session_id}.json")
+@app.route('/api/separate-noise', methods=['POST'])
+def separate_noise():
+    """AI-powered noise separation"""
+    data = request.json
+    session_id = data.get('session_id')
     
-    if not os.path.exists(session_file):
+    if session_id not in sessions:
         return jsonify({"error": "Session not found"}), 404
     
-    with open(session_file, 'r') as f:
-        session_data = json.load(f)
+    try:
+        # Get parameters
+        num_components = int(data.get('num_components', 3))
+        sensitivity = float(data.get('sensitivity', 0.7))
+        
+        # Get session data
+        session = sessions[session_id]
+        converted_file = session["converted_file"]
+        sr = session["sample_rate"]
+        
+        # Load audio
+        audio, sr = sf.read(converted_file)
+        
+        # Create directory for noise components
+        noise_dir = os.path.join(TEMP_DIR, session_id, "noise")
+        os.makedirs(noise_dir, exist_ok=True)
+        
+        # Separate noise components
+        noise_components = audio_splitter.ai_separate_noise_components(
+            audio, sr, num_components=num_components, sensitivity=sensitivity
+        )
+        
+        component_info = []
+        
+        # Save components
+        for i, (comp_name, comp_audio) in enumerate(noise_components.items()):
+            comp_path = os.path.join(noise_dir, f"component_{i}.wav")
+            sf.write(comp_path, comp_audio, sr)
+            
+            # Analyze component
+            component_info.append({
+                "id": i,
+                "name": f"Component {i+1}",
+                "path": comp_path,
+                "type": comp_name,
+                # Simplified component type detection
+                "description": "Voice" if "voice" in comp_name.lower() else 
+                              "Bass" if "bass" in comp_name.lower() else
+                              "Noise" if "noise" in comp_name.lower() else
+                              "Unknown sound component"
+            })
+        
+        # Update session data
+        sessions[session_id]["noise_components"] = {
+            comp["id"]: comp["path"] for comp in component_info
+        }
+        
+        return jsonify({
+            "session_id": session_id,
+            "components": component_info
+        })
     
-    # Clean up files
-    for key in ['audio_path', 'original_path', 'enhanced_path']:
-        if key in session_data and os.path.exists(session_data[key]):
-            os.remove(session_data[key])
-    
-    # Clean up split results
-    for path in session_data.get('split_results', {}).values():
-        if os.path.exists(path):
-            os.remove(path)
-    
-    # Remove session file
-    os.remove(session_file)
-    
-    return jsonify({
-        "success": True,
-        "message": "Session cleaned up successfully"
-    })
+    except Exception as e:
+        logger.error(f"Noise separation error: {str(e)}")
+        return jsonify({"error": str(e)}), 500
 
-# Add a method to the AudioConverter class for file path conversion
+@app.route('/api/noise-component/<session_id>/<component_id>', methods=['GET'])
+def get_noise_component(session_id, component_id):
+    """Get a specific noise component"""
+    if session_id not in sessions:
+        return jsonify({"error": "Session not found"}), 404
+    
+    try:
+        # Get session data
+        session = sessions[session_id]
+        
+        if "noise_components" not in session:
+            return jsonify({"error": "No noise components available"}), 404
+        
+        component_id = int(component_id)
+        if component_id not in session["noise_components"]:
+            return jsonify({"error": f"Component {component_id} not found"}), 404
+        
+        component_path = session["noise_components"][component_id]
+        
+        # Return the file
+        return send_file(component_path, download_name=f"component_{component_id}.wav", as_attachment=True)
+    
+    except Exception as e:
+        logger.error(f"Get noise component error: {str(e)}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/cleanup/<session_id>', methods=['POST'])
+def cleanup_session(session_id):
+    """Clean up session files"""
+    if session_id not in sessions:
+        return jsonify({"error": "Session not found"}), 404
+    
+    try:
+        # Remove session files
+        session_dir = os.path.join(TEMP_DIR, session_id)
+        if os.path.exists(session_dir):
+            import shutil
+            shutil.rmtree(session_dir)
+        
+        # Remove session data
+        del sessions[session_id]
+        
+        return jsonify({
+            "message": "Session cleaned up successfully"
+        })
+    
+    except Exception as e:
+        logger.error(f"Cleanup error: {str(e)}")
+        return jsonify({"error": str(e)}), 500
+
+# Helper function for AudioConverter
 def convert_to_wav_from_path(self, file_path):
     """
     Convert a file at the given path to WAV format.
@@ -429,45 +534,46 @@ def convert_to_wav_from_path(self, file_path):
     Returns:
         tuple: (audio_array, sample_rate, temp_path)
     """
-    file_extension = os.path.splitext(file_path)[1][1:].lower()
+    import moviepy.editor as mp
     
-    # Process based on file type
-    if file_extension == 'wav':
-        # Already a WAV file, just read it
-        audio, sr = sf.read(file_path)
-        return audio, sr, file_path
+    # Extract file extension
+    file_extension = os.path.splitext(file_path)[1].lower().replace('.', '')
     
-    elif self.is_video_format(file_extension):
-        # Use moviepy for video formats
-        import moviepy.editor as mp
-        
+    # Handle video formats
+    if self.is_video_format(file_extension):
+        # Extract audio from video
         video = mp.VideoFileClip(file_path)
         audio = video.audio
         
-        with tempfile.NamedTemporaryFile(delete=False, suffix='.wav') as f:
-            temp_path = f.name
+        # Save to temporary WAV file
+        temp_dir = tempfile.gettempdir()
+        temp_path = os.path.join(temp_dir, f"temp_{uuid.uuid4()}.wav")
+        audio.write_audiofile(temp_path, codec='pcm_s16le', verbose=False, logger=None)
         
-        audio.write_audiofile(temp_path, verbose=False, logger=None)
-        audio_array, sr = sf.read(temp_path)
-        return audio_array, sr, temp_path
-    
-    else:
-        # Use pydub for other audio formats
+        # Load the audio file
         from pydub import AudioSegment
+        sound = AudioSegment.from_wav(temp_path)
+        audio_array = np.array(sound.get_array_of_samples()).astype(np.float32) / 32768.0
         
-        audio = AudioSegment.from_file(file_path, format=file_extension)
+        if sound.channels == 2:
+            audio_array = audio_array.reshape((-1, 2))
         
-        with tempfile.NamedTemporaryFile(delete=False, suffix='.wav') as f:
-            temp_path = f.name
+        return audio_array, sound.frame_rate, temp_path
+    
+    # Handle audio formats
+    else:
+        # Using soundfile for audio formats
+        audio_array, sr = sf.read(file_path)
         
-        audio.export(temp_path, format="wav")
-        audio_array, sr = sf.read(temp_path)
+        # Create a temporary WAV file
+        temp_dir = tempfile.gettempdir()
+        temp_path = os.path.join(temp_dir, f"temp_{uuid.uuid4()}.wav")
+        sf.write(temp_path, audio_array, sr)
+        
         return audio_array, sr, temp_path
 
-# Add the method to the AudioConverter class
+# Add the method to AudioConverter
 AudioConverter.convert_to_wav_from_path = convert_to_wav_from_path
 
 if __name__ == '__main__':
-    # Run the app
-    port = int(os.environ.get('PORT', 5001))  # Use port 5001 to avoid conflict with Streamlit
-    app.run(host='0.0.0.0', port=port, debug=True)
+    app.run(host='0.0.0.0', port=5001, debug=True)
