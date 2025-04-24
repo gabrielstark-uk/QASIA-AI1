@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
+import { useNavigate } from 'react-router-dom';
 import { audioApi } from '../api/audioApi';
 import AudioWaveform from '../components/AudioWaveform';
 
@@ -214,6 +215,7 @@ const DownloadButton = styled.a`
 `;
 
 const VoiceEnhancement = () => {
+  const navigate = useNavigate();
   const [supportedFormats, setSupportedFormats] = useState([]);
   const [selectedFile, setSelectedFile] = useState(null);
   const [isDragActive, setIsDragActive] = useState(false);
@@ -579,10 +581,22 @@ const VoiceEnhancement = () => {
                 progressColor="#FF3B30"
               />
               
-              <div style={{ textAlign: 'center' }}>
+              <div style={{ textAlign: 'center', display: 'flex', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap' }}>
                 <DownloadButton href={enhancedAudioUrl} download="enhanced_audio.wav">
                   Download Enhanced Audio
                 </DownloadButton>
+                <Button 
+                  onClick={() => navigate('/spatial-audio', { 
+                    state: { 
+                      sessionId: sessionId,
+                      previewUrl: originalAudioUrl,
+                      processedUrl: enhancedAudioUrl
+                    } 
+                  })}
+                  style={{ background: '#333', marginTop: '1rem' }}
+                >
+                  Apply Dolby Atmos Spatial Audio
+                </Button>
               </div>
             </Card>
           )}

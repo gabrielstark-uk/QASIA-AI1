@@ -596,7 +596,7 @@ def get_spatial_formats():
     formats = {
         "stereo": "2.0 Stereo",
         "surround": "5.1 Surround",
-        "surround_7_1": "7.1 Surround",
+        "surround_7_1": "7.1 Surround", 
         "atmos_7_1_4": "7.1.4 Dolby Atmos",
         "binaural": "Binaural for headphones"
     }
