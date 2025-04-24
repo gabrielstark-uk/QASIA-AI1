@@ -78,8 +78,17 @@ def main():
             format_text = ", ".join([f".{fmt}" for fmt in formats])
             st.caption(f"Supported formats: {format_text}")
             
-            # File uploader
-            uploaded_file = st.file_uploader("Upload audio or video file", type=formats)
+            # File uploader with improved UX for MacOS Sonoma style
+            st.markdown("""
+            <div style="margin-bottom: 1rem;">
+                <p style="font-size: 0.85rem; color: #86868b; margin-bottom: 0.5rem;">
+                    Drop your audio or video file below to begin voice enhancement.
+                </p>
+            </div>
+            """, unsafe_allow_html=True)
+            
+            # File uploader with MacOS Sonoma style
+            uploaded_file = st.file_uploader("Upload Audio/Video", type=formats, accept_multiple_files=False)
             
             if uploaded_file is not None and uploaded_file != st.session_state.uploaded_file:
                 st.session_state.uploaded_file = uploaded_file
@@ -327,8 +336,11 @@ def main():
                 st.pyplot(fig)
                 
                 # Add voice detection visualization
-                # Use threshold value from the slider
-                detect_threshold = voice_threshold
+                # Fix any variables that might be undefined
+                if 'voice_threshold' in locals() or 'voice_threshold' in globals():
+                    detect_threshold = voice_threshold
+                else:
+                    detect_threshold = 0.5  # Default threshold value
                 
                 if st.checkbox("Show Voice Detection", value=False):
                     voice_mask = voice_detector.detect_voice(

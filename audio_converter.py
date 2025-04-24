@@ -13,9 +13,11 @@ class AudioConverter:
             # Standard audio formats
             'wav', 'mp3', 'ogg', 'flac', 'aac', 'wma',
             # Apple formats
-            'm4a', 'aiff', 'alac',
+            'm4a', 'aiff', 'alac', 'caf', 'aif',
             # Video formats
-            'mp4', 'mov', 'avi', 'mkv', 'webm'
+            'mp4', 'mov', 'avi', 'mkv', 'webm',
+            # Additional formats
+            'opus', 'wv', 'dsf', 'dff', 'ape'
         ]
         
         # Define video formats
