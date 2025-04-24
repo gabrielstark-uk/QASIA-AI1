@@ -195,8 +195,24 @@ class AudioProcessor:
             frame_magnitude = np.abs(frame_fft)
             frame_phase = np.angle(frame_fft)
             
+            # Ensure proper shape alignment for subtraction
+            if len(frame_magnitude) != len(avg_noise_spectrum):
+                # Resize avg_noise_spectrum to match frame_magnitude
+                if len(frame_magnitude) > len(avg_noise_spectrum):
+                    # Pad with zeros
+                    avg_noise_spectrum_resized = np.pad(
+                        avg_noise_spectrum, 
+                        (0, len(frame_magnitude) - len(avg_noise_spectrum)),
+                        'constant'
+                    )
+                else:
+                    # Trim to match
+                    avg_noise_spectrum_resized = avg_noise_spectrum[:len(frame_magnitude)]
+            else:
+                avg_noise_spectrum_resized = avg_noise_spectrum
+                
             # Subtract noise spectrum
-            cleaned_magnitude = frame_magnitude - noise_reduction * avg_noise_spectrum
+            cleaned_magnitude = frame_magnitude - noise_reduction * avg_noise_spectrum_resized
             # Apply spectral floor
             cleaned_magnitude = np.maximum(cleaned_magnitude, 0.01 * frame_magnitude)
             
@@ -211,7 +227,9 @@ class AudioProcessor:
         for i, frame in enumerate(enhanced_frames):
             pos = i * hop_length
             if pos + len(frame) <= len(enhanced_audio):
-                enhanced_audio[pos:pos+len(frame)] += frame
+                # Ensure the frame length matches what we're adding to
+                frame_len = min(len(frame), hop_length)
+                enhanced_audio[pos:pos+frame_len] += frame[:frame_len]
         
         # Apply normalization
         if np.max(np.abs(enhanced_audio)) > 0:

@@ -44,6 +44,8 @@ class ProcessedAudio(Base):
     amplification_factor = Column(Float)
     noise_reduction = Column(Float)
     voice_threshold = Column(Float)
+    distant_focus = Column(Float, default=0.7)
+    model_type = Column(String(50), default='advanced')
     created_at = Column(DateTime, default=datetime.utcnow)
     
     def to_dict(self):
@@ -53,6 +55,8 @@ class ProcessedAudio(Base):
             "amplification_factor": self.amplification_factor,
             "noise_reduction": self.noise_reduction,
             "voice_threshold": self.voice_threshold,
+            "distant_focus": self.distant_focus,
+            "model_type": self.model_type,
             "created_at": self.created_at.isoformat() if self.created_at else None
         }
 
@@ -80,6 +84,58 @@ class VoiceSegment(Base):
             "confidence": self.confidence,
             "content": self.content
         }
+        
+class SpatialAudio(Base):
+    """Model for storing spatial audio processing information."""
+    __tablename__ = "spatial_audio"
+    
+    id = Column(Integer, primary_key=True)
+    file_id = Column(Integer, nullable=False)
+    format = Column(String(50), nullable=False)  # e.g., 'stereo', 'binaural', 'atmos_7_1_4'
+    elevation = Column(Float, default=0.0)
+    azimuth = Column(Float, default=0.0)
+    distance = Column(Float, default=1.0)
+    room_size = Column(Float, default=0.5)
+    reverb_amount = Column(Float, default=0.2)
+    file_path = Column(String(255))
+    created_at = Column(DateTime, default=datetime.utcnow)
+    
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "file_id": self.file_id,
+            "format": self.format,
+            "elevation": self.elevation,
+            "azimuth": self.azimuth,
+            "distance": self.distance,
+            "room_size": self.room_size,
+            "reverb_amount": self.reverb_amount,
+            "file_path": self.file_path,
+            "created_at": self.created_at.isoformat() if self.created_at else None
+        }
+
+class NoiseComponent(Base):
+    """Model for storing AI-separated noise components."""
+    __tablename__ = "noise_components"
+    
+    id = Column(Integer, primary_key=True)
+    file_id = Column(Integer, nullable=False)
+    component_name = Column(String(50), nullable=False)  # e.g., 'component_1', 'component_2'
+    volume = Column(Float, default=1.0)
+    is_active = Column(Boolean, default=True)
+    file_path = Column(String(255))
+    created_at = Column(DateTime, default=datetime.utcnow)
+    
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "file_id": self.file_id,
+            "component_name": self.component_name,
+            "volume": self.volume,
+            "is_active": self.is_active,
+            "file_path": self.file_path,
+            "created_at": self.created_at.isoformat() if self.created_at else None
+        }
 
 # Create all tables
 Base.metadata.create_all(engine)
@@ -106,14 +162,16 @@ def save_audio_file(filename, file_format, duration=None, sample_rate=None):
     session.close()
     return file_id
 
-def save_processed_audio(original_file_id, amplification_factor, noise_reduction, voice_threshold):
+def save_processed_audio(original_file_id, amplification_factor, noise_reduction, voice_threshold, distant_focus=0.7, model_type='advanced'):
     """Save processed audio information to database."""
     session = get_session()
     processed_audio = ProcessedAudio(
         original_file_id=original_file_id,
         amplification_factor=amplification_factor,
         noise_reduction=noise_reduction,
-        voice_threshold=voice_threshold
+        voice_threshold=voice_threshold,
+        distant_focus=distant_focus,
+        model_type=model_type
     )
     session.add(processed_audio)
     session.commit()
@@ -157,5 +215,69 @@ def get_voice_segments_by_file_id(file_id):
     session = get_session()
     segments = session.query(VoiceSegment).filter(VoiceSegment.file_id == file_id).order_by(VoiceSegment.segment_number).all()
     result = [segment.to_dict() for segment in segments]
+    session.close()
+    return result
+
+def save_spatial_audio(file_id, format, elevation=0.0, azimuth=0.0, distance=1.0, room_size=0.5, reverb_amount=0.2, file_path=None):
+    """Save spatial audio processing information to database."""
+    session = get_session()
+    spatial_audio = SpatialAudio(
+        file_id=file_id,
+        format=format,
+        elevation=elevation,
+        azimuth=azimuth,
+        distance=distance,
+        room_size=room_size,
+        reverb_amount=reverb_amount,
+        file_path=file_path
+    )
+    session.add(spatial_audio)
+    session.commit()
+    spatial_id = spatial_audio.id
+    session.close()
+    return spatial_id
+
+def get_spatial_audio_by_file_id(file_id):
+    """Get all spatial audio configurations for a file from database."""
+    session = get_session()
+    spatial_audios = session.query(SpatialAudio).filter(SpatialAudio.file_id == file_id).all()
+    result = [spatial.to_dict() for spatial in spatial_audios]
+    session.close()
+    return result
+
+def save_noise_component(file_id, component_name, volume=1.0, is_active=True, file_path=None):
+    """Save noise component information to database."""
+    session = get_session()
+    noise_component = NoiseComponent(
+        file_id=file_id,
+        component_name=component_name,
+        volume=volume,
+        is_active=is_active,
+        file_path=file_path
+    )
+    session.add(noise_component)
+    session.commit()
+    component_id = noise_component.id
+    session.close()
+    return component_id
+
+def update_noise_component_volume(component_id, volume):
+    """Update the volume of a noise component."""
+    session = get_session()
+    component = session.query(NoiseComponent).filter(NoiseComponent.id == component_id).first()
+    if component:
+        component.volume = volume
+        session.commit()
+        result = True
+    else:
+        result = False
+    session.close()
+    return result
+
+def get_noise_components_by_file_id(file_id):
+    """Get all noise components for a file from database."""
+    session = get_session()
+    components = session.query(NoiseComponent).filter(NoiseComponent.file_id == file_id).all()
+    result = [component.to_dict() for component in components]
     session.close()
     return result
