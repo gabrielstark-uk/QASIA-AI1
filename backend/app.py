@@ -433,6 +433,7 @@ def separate_noise():
         session = sessions[session_id]
         converted_file = session["converted_file"]
         sr = session["sample_rate"]
+        file_id = session.get("file_id")
         
         # Load audio
         audio, sr = sf.read(converted_file)
@@ -446,10 +447,25 @@ def separate_noise():
         
         # Save components
         component_paths = {}
+        
+        # Save to database if file_id is available
+        from database import save_noise_component
+        
         for i, (comp_name, comp_audio) in enumerate(noise_components.items()):
             comp_path = os.path.join(noise_dir, f"{comp_name}.wav")
             sf.write(comp_path, comp_audio, sr)
             component_paths[comp_name] = comp_path
+            
+            # Save to database if file_id exists
+            if file_id:
+                # Save the component to the database
+                save_noise_component(
+                    file_id=file_id,
+                    component_name=comp_name,
+                    volume=1.0,
+                    is_active=True,
+                    file_path=comp_path
+                )
         
         # Update session data
         sessions[session_id]["noise_components"] = component_paths
@@ -512,6 +528,7 @@ def apply_spatial_audio():
         session = sessions[session_id]
         source_file = session.get("enhanced_file") if session.get("processed", False) else session["converted_file"]
         sr = session["sample_rate"]
+        file_id = session.get("file_id")
         
         # Load audio
         audio, sr = sf.read(source_file)
@@ -555,6 +572,20 @@ def apply_spatial_audio():
             sessions[session_id]["spatial_audio"] = {}
         
         sessions[session_id]["spatial_audio"][output_format] = output_path
+        
+        # Save to database if file_id is available
+        if file_id:
+            from database import save_spatial_audio
+            save_spatial_audio(
+                file_id=file_id,
+                format=output_format,
+                elevation=elevation,
+                azimuth=azimuth,
+                distance=distance,
+                room_size=room_size,
+                reverb_amount=reverb_amount,
+                file_path=output_path
+            )
         
         return jsonify({
             "session_id": session_id,
@@ -623,6 +654,7 @@ def process_all_spatial_formats(session_id):
         session = sessions[session_id]
         source_file = session.get("enhanced_file") if session.get("processed", False) else session["converted_file"]
         sr = session["sample_rate"]
+        file_id = session.get("file_id")
         
         # Load audio
         audio, sr = sf.read(source_file)
@@ -634,6 +666,10 @@ def process_all_spatial_formats(session_id):
         # List of formats to process
         formats = ['stereo', 'binaural', 'surround', 'surround_7_1', 'atmos_7_1_4']
         
+        # Import database functions if needed
+        if file_id:
+            from database import save_spatial_audio
+            
         # Process each format
         results = {}
         for format in formats:
@@ -666,6 +702,19 @@ def process_all_spatial_formats(session_id):
                 
                 sessions[session_id]["spatial_audio"][format] = output_path
                 results[format] = "success"
+                
+                # Save to database if file_id is available
+                if file_id:
+                    save_spatial_audio(
+                        file_id=file_id,
+                        format=format,
+                        elevation=elevation,
+                        azimuth=azimuth,
+                        distance=distance,
+                        room_size=room_size,
+                        reverb_amount=reverb_amount,
+                        file_path=output_path
+                    )
                 
             except Exception as e:
                 logger.error(f"Error processing {format} format: {str(e)}")
@@ -707,6 +756,48 @@ def cleanup_session(session_id):
     
     except Exception as e:
         logger.error(f"Cleanup error: {str(e)}")
+        return jsonify({"error": str(e)}), 500
+
+# Database query endpoints
+@app.route('/api/db/spatial-configs/<file_id>', methods=['GET'])
+def get_spatial_configs(file_id):
+    """Get all spatial audio configurations for a file from database"""
+    try:
+        from database import get_spatial_audio_by_file_id
+        configs = get_spatial_audio_by_file_id(int(file_id))
+        return jsonify({
+            "file_id": file_id,
+            "configurations": configs
+        })
+    except Exception as e:
+        logger.error(f"Database query error: {str(e)}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/db/noise-components/<file_id>', methods=['GET'])
+def get_noise_components(file_id):
+    """Get all noise components for a file from database"""
+    try:
+        from database import get_noise_components_by_file_id
+        components = get_noise_components_by_file_id(int(file_id))
+        return jsonify({
+            "file_id": file_id,
+            "components": components
+        })
+    except Exception as e:
+        logger.error(f"Database query error: {str(e)}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/db/audio-files', methods=['GET'])
+def get_audio_files():
+    """Get all audio files from database"""
+    try:
+        from database import get_all_audio_files
+        files = get_all_audio_files()
+        return jsonify({
+            "files": files
+        })
+    except Exception as e:
+        logger.error(f"Database query error: {str(e)}")
         return jsonify({"error": str(e)}), 500
 
 # Register the real-time monitoring blueprint
