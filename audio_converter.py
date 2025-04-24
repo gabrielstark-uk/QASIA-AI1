@@ -1,23 +1,42 @@
 import os
 import tempfile
 import subprocess
+import logging
 import numpy as np
 import soundfile as sf
-from pydub import AudioSegment
+
+# Setup logging
+logger = logging.getLogger(__name__)
+
+# Try to import optional dependencies with fallbacks
+try:
+    from pydub import AudioSegment
+    PYDUB_AVAILABLE = True
+except ImportError:
+    logger.warning("pydub not available - some audio conversions may fail")
+    PYDUB_AVAILABLE = False
+
+try:
+    import moviepy.editor as mp
+    MOVIEPY_AVAILABLE = True
+except ImportError:
+    logger.warning("moviepy not available - video file processing may fail")
+    MOVIEPY_AVAILABLE = False
 
 class AudioConverter:
     def __init__(self):
         """Initialize the audio converter."""
         # Define supported file formats
         self.supported_formats = [
-            # Standard audio formats
-            'wav', 'mp3', 'ogg', 'flac', 'aac', 'wma',
+            # Standard audio formats - focus on these formats first for reliability
+            'wav', 'mp3', 'ogg', 'flac', 
             # Apple formats
-            'm4a', 'aiff', 'alac', 'caf', 'aif',
-            # Video formats
-            'mp4', 'mov', 'avi', 'mkv', 'webm',
-            # Additional formats
-            'opus', 'wv', 'dsf', 'dff', 'ape'
+            'm4a', 'aiff', 'aif',
+            # We're temporarily disabling video and more complex formats
+            # until we resolve the moviepy dependency issue
+            # 'mp4', 'mov', 'avi', 'mkv', 'webm',
+            # Additional audio formats
+            'opus'
         ]
         
         # Define video formats
@@ -124,26 +143,51 @@ class AudioConverter:
         temp_output.close()
         
         try:
-            # Try using pydub first (works for many audio formats)
-            try:
-                audio = AudioSegment.from_file(input_path)
-                audio.export(temp_output_path, format="wav")
+            # Special handling for video files
+            if self.is_video_format(file_extension):
+                if not MOVIEPY_AVAILABLE:
+                    raise ImportError("moviepy is required for video file conversion")
+                
+                logger.info(f"Using moviepy to extract audio from video file: {input_path}")
+                video_clip = mp.VideoFileClip(input_path)
+                audio_clip = video_clip.audio
+                audio_clip.write_audiofile(temp_output_path, logger=None)
+                audio_clip.close()
+                video_clip.close()
                 
                 # Read the WAV file
                 audio_array, sample_rate = sf.read(temp_output_path)
                 return audio_array, sample_rate, temp_output_path
+            
+            # For audio files, try various methods
+            try:
+                # Method 1: Try using pydub if available
+                if PYDUB_AVAILABLE:
+                    logger.info(f"Using pydub to convert: {input_path}")
+                    audio = AudioSegment.from_file(input_path)
+                    audio.export(temp_output_path, format="wav")
+                    
+                    # Read the WAV file
+                    audio_array, sample_rate = sf.read(temp_output_path)
+                    return audio_array, sample_rate, temp_output_path
+                else:
+                    raise ImportError("pydub is not available")
                 
             except Exception as e1:
-                # If pydub fails, try ffmpeg directly with subprocess
+                logger.warning(f"Pydub conversion failed: {str(e1)}")
+                
+                # Method 2: Try ffmpeg directly
                 try:
+                    logger.info(f"Using ffmpeg to convert: {input_path}")
                     subprocess.run(['ffmpeg', '-i', input_path, '-y', temp_output_path], 
                                   check=True, capture_output=True)
                     audio_array, sample_rate = sf.read(temp_output_path)
                     return audio_array, sample_rate, temp_output_path
                 
                 except Exception as e2:
+                    logger.error(f"FFMPEG conversion failed: {str(e2)}")
                     # If all methods fail, raise an exception
-                    raise Exception(f"Failed to convert file: {str(e2)}")
+                    raise Exception(f"Failed to convert audio file. Tried multiple methods but all failed. Last error: {str(e2)}")
                     
         except Exception as e:
             # Make sure to clean up the temp file if anything fails
