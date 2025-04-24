@@ -1,6 +1,7 @@
 import axios from 'axios';
 
-const API_URL = 'http://localhost:5001/api/real-time';
+// Use relative URL for API endpoint to work in both development and production
+const API_URL = '/api/real-time';
 
 /**
  * Service for real-time audio monitoring and adaptive enhancement.
