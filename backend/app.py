@@ -34,7 +34,7 @@ os.makedirs(TEMP_DIR, exist_ok=True)
 # Initialize our processing classes
 audio_converter = AudioConverter()
 audio_processor = AudioProcessor()
-voice_detector = VoiceDetector()
+voice_detector = VoiceDetector(model_type='advanced')  # Initialize with advanced model by default
 audio_splitter = AudioSplitter()
 audio_transcriber = AudioTranscriber()
 
@@ -136,6 +136,7 @@ def enhance_audio():
         amplification_factor = float(data.get('amplification_factor', 2.0))
         noise_reduction = float(data.get('noise_reduction', 0.7))
         distant_focus = float(data.get('distant_focus', 0.7))
+        model_type = data.get('model_type', 'advanced')  # Get model type (basic, cnn, transformer, advanced, ensemble)
         
         # Get session data
         session = sessions[session_id]
@@ -146,8 +147,8 @@ def enhance_audio():
         audio, sr = sf.read(converted_file)
         
         # Detect voice segments with military-grade precision
-        logger.info(f"Detecting voice with threshold: {voice_threshold}")
-        voice_mask = voice_detector.detect_voice(audio, sr, threshold=voice_threshold)
+        logger.info(f"Detecting voice with threshold: {voice_threshold}, model: {model_type}")
+        voice_mask = voice_detector.detect_voice(audio, sr, threshold=voice_threshold, model_type=model_type)
         
         # Enhance audio with professional-grade processing
         logger.info(f"Processing audio with amp factor: {amplification_factor}, noise reduction: {noise_reduction}")
@@ -253,7 +254,8 @@ def split_audio():
             # Get voice mask or detect it if not available
             voice_mask = np.array(session.get("voice_mask", []))
             if len(voice_mask) == 0:
-                voice_mask = voice_detector.detect_voice(audio, sr)
+                # Use the default advanced model
+                voice_mask = voice_detector.detect_voice(audio, sr, model_type='advanced')
             
             # Split voice from background
             voice, background, _ = audio_splitter.split_voice_from_background(audio, sr, voice_mask)
@@ -274,7 +276,8 @@ def split_audio():
             # Split to stems (simplified version)
             voice_mask = np.array(session.get("voice_mask", []))
             if len(voice_mask) == 0:
-                voice_mask = voice_detector.detect_voice(audio, sr)
+                # Use the default advanced model
+                voice_mask = voice_detector.detect_voice(audio, sr, model_type='advanced')
                 
             stems = audio_splitter.split_audio_to_stems(audio, sr, voice_mask)
             
