@@ -1,7 +1,8 @@
 /**
  * Service for interacting with audio processing API
  */
-const API_BASE_URL = 'http://localhost:5000/api';
+// Use relative URL to work with Replit's proxy
+const API_BASE_URL = '/api';
 
 export const audioApi = {
   /**
