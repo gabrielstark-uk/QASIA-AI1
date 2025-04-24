@@ -11,6 +11,7 @@ from voice_detector import VoiceDetector
 from audio_visualizer import visualize_audio, visualize_voice_detection
 from audio_converter import AudioConverter
 from transcription import AudioTranscriber
+from audio_splitter import AudioSplitter
 import database as db
 
 # Set page configuration
@@ -85,6 +86,7 @@ def main():
     audio_processor = AudioProcessor()
     audio_converter = AudioConverter()
     audio_transcriber = AudioTranscriber()
+    audio_splitter = AudioSplitter()
     
     # Setup sidebar for controls
     with st.sidebar:
@@ -323,7 +325,7 @@ def main():
                 st.rerun()
 
     # Main area displaying audio, visualizations, and transcriptions
-    tabs = st.tabs(["Audio Processing", "Transcription & Analysis"])
+    tabs = st.tabs(["Audio Processing", "Transcription & Analysis", "Audio Splitter"])
     
     with tabs[0]:
         col1, col2 = st.columns(2)

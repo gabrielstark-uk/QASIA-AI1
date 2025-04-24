@@ -1,12 +1,15 @@
-/* MacOS Sonoma-inspired styles with proper gradient */
+/* MacOS Sonoma-inspired styles with full red gradient theme */
 
 /* Main page background and containers */
 .stApp {
-    background: linear-gradient(135deg, #ffffff 0%, #f5f5f7 100%);
+    background: linear-gradient(135deg, #FF3B30 0%, #FF2D55 50%, #FF9500 100%);
 }
 
 .main {
     padding: 1rem 2rem;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
 }
 
 /* Headers in MacOS Sonoma style */
@@ -27,14 +30,15 @@ h1 {
     font-size: 2.5rem;
 }
 
-/* Cards in macOS frosted glass style */
+/* Cards in macOS frosted glass style with red accents */
 .element-container, div.stTabs [data-baseweb="tab-panel"] {
     border-radius: 12px;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-    background: rgba(255, 255, 255, 0.7);
+    background: rgba(255, 255, 255, 0.85);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     transition: all 0.3s ease;
+    border: 1px solid rgba(255, 59, 48, 0.2);
 }
 
 /* Buttons - macOS style */
@@ -239,20 +243,21 @@ audio {
 
 /* Sidebar styles */
 [data-testid="stSidebar"] {
-    background: rgba(245, 245, 247, 0.7);
+    background: linear-gradient(180deg, #1D1D1F 0%, #2D2D2F 100%);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
+    color: white;
 }
 
 [data-testid="stSidebar"] > div:first-child {
-    border-right: 1px solid #E5E5E5;
+    border-right: 1px solid #3D3D3F;
 }
 
 [data-testid="stSidebar"] header {
     background: linear-gradient(90deg, #FF3B30 0%, #FF9500 100%);
     padding: 1.5rem 1rem;
     margin-bottom: 1rem;
-    border-bottom: 1px solid #E5E5E5;
+    border-bottom: 1px solid #FF3B30;
 }
 
 [data-testid="stSidebar"] header h1 {
@@ -261,6 +266,34 @@ audio {
     -webkit-text-fill-color: white;
     border-bottom: none;
     margin-bottom: 0;
+}
+
+/* Label colors in sidebar */
+[data-testid="stSidebar"] label, 
+[data-testid="stSidebar"] .stRadio label,
+[data-testid="stSidebar"] .stSelectbox label,
+[data-testid="stSidebar"] .stSubheader {
+    color: white !important;
+}
+
+[data-testid="stSidebar"] .stRadio > div {
+    color: white;
+}
+
+[data-testid="stSidebar"] .stCaption {
+    color: rgba(255, 255, 255, 0.7) !important;
+}
+
+/* Make sidebar components stand out with red accents */
+[data-testid="stSidebar"] .stRadio > div > label > div[data-testid="stMarkdownContainer"] > p {
+    color: white;
+}
+
+/* Radio buttons in sidebar */
+[data-testid="stSidebar"] .stRadio [role="radiogroup"] {
+    background-color: rgba(255, 59, 48, 0.1);
+    border-radius: 8px;
+    padding: 0.5rem;
 }
 
 /* Caption text */
