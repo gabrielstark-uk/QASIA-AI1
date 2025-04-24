@@ -100,3 +100,53 @@ class AudioConverter:
         """
         sf.write(output_path, audio, sr)
         return output_path
+        
+    def convert_to_wav_from_path(self, input_path):
+        """
+        Convert a file at the given path to WAV format.
+        
+        Args:
+            input_path: Path to the file to convert
+            
+        Returns:
+            tuple: (audio_array, sample_rate, temp_path)
+        """
+        # Get file extension
+        file_extension = os.path.splitext(input_path)[1][1:].lower()
+        
+        # Check if format is supported
+        if file_extension not in self.supported_formats:
+            raise ValueError(f"Unsupported file format: {file_extension}")
+        
+        # Create temporary file for output WAV
+        temp_output = tempfile.NamedTemporaryFile(delete=False, suffix='.wav')
+        temp_output_path = temp_output.name
+        temp_output.close()
+        
+        try:
+            # Try using pydub first (works for many audio formats)
+            try:
+                audio = AudioSegment.from_file(input_path)
+                audio.export(temp_output_path, format="wav")
+                
+                # Read the WAV file
+                audio_array, sample_rate = sf.read(temp_output_path)
+                return audio_array, sample_rate, temp_output_path
+                
+            except Exception as e1:
+                # If pydub fails, try ffmpeg directly with subprocess
+                try:
+                    subprocess.run(['ffmpeg', '-i', input_path, '-y', temp_output_path], 
+                                  check=True, capture_output=True)
+                    audio_array, sample_rate = sf.read(temp_output_path)
+                    return audio_array, sample_rate, temp_output_path
+                
+                except Exception as e2:
+                    # If all methods fail, raise an exception
+                    raise Exception(f"Failed to convert file: {str(e2)}")
+                    
+        except Exception as e:
+            # Make sure to clean up the temp file if anything fails
+            if os.path.exists(temp_output_path):
+                os.unlink(temp_output_path)
+            raise e
