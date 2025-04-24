@@ -110,22 +110,45 @@ def upload_file():
         audio, sr, temp_path = audio_converter.convert_to_wav_from_path(original_path)
         logger.info(f"Successfully converted file to WAV: {temp_path}, sr={sr}, shape={audio.shape}")
         
+        # Calculate duration
+        duration = len(audio) / sr
+        
+        # Save to database
+        file_id = None
+        try:
+            from database import save_audio_file
+            file_id = save_audio_file(
+                filename=original_filename,
+                file_format=file_extension,
+                duration=duration,
+                sample_rate=sr
+            )
+            logger.info(f"Saved file info to database with ID: {file_id}")
+        except Exception as db_error:
+            logger.error(f"Database error: {str(db_error)}")
+            # Continue even if database saving fails
+            
         # Save session data
         sessions[session_id] = {
             "original_file": original_path,
             "converted_file": temp_path,
             "sample_rate": sr,
-            "duration": len(audio) / sr,
+            "duration": duration,
             "processed": False
         }
+        
+        # Add file_id to session if available
+        if file_id:
+            sessions[session_id]["file_id"] = file_id
         
         logger.info(f"File uploaded and converted: {original_filename}, Session ID: {session_id}")
         
         return jsonify({
             "session_id": session_id,
             "filename": original_filename,
-            "duration": len(audio) / sr,
-            "sample_rate": sr
+            "duration": duration,
+            "sample_rate": sr,
+            "file_id": file_id
         })
     
     except Exception as e:
@@ -171,6 +194,7 @@ def enhance_audio():
         session = sessions[session_id]
         converted_file = session["converted_file"]
         sr = session["sample_rate"]
+        file_id = session.get("file_id")
         
         # Load audio
         audio, sr = sf.read(converted_file)
@@ -193,6 +217,52 @@ def enhance_audio():
         sessions[session_id]["enhanced_file"] = enhanced_path
         sessions[session_id]["processed"] = True
         sessions[session_id]["voice_mask"] = voice_mask.tolist()
+        
+        # Save to database if file_id is available
+        if file_id:
+            from database import save_processed_audio, save_voice_segments
+            
+            # Save processing parameters
+            processed_id = save_processed_audio(
+                original_file_id=file_id,
+                amplification_factor=amplification_factor,
+                noise_reduction=noise_reduction,
+                voice_threshold=voice_threshold,
+                distant_focus=distant_focus,
+                model_type=model_type
+            )
+            
+            # Extract and save voice segments
+            voice_segments = []
+            is_voice = False
+            start_time = 0
+            segment_count = 0
+            
+            for i, is_voice_frame in enumerate(voice_mask):
+                frame_time = i * 512 / sr  # Convert frame to time
+                
+                if is_voice_frame and not is_voice:
+                    # Voice segment start
+                    is_voice = True
+                    start_time = frame_time
+                elif not is_voice_frame and is_voice:
+                    # Voice segment end
+                    is_voice = False
+                    segment_count += 1
+                    
+                    # Create segment data
+                    segment = {
+                        'segment': segment_count,
+                        'start_time': f"{start_time:.2f}s",
+                        'end_time': f"{frame_time:.2f}s",
+                        'is_distant': False,  # Could be calculated based on energy
+                        'confidence': "95%"   # Placeholder, should be calculated
+                    }
+                    voice_segments.append(segment)
+            
+            # Save voice segments if any were found
+            if voice_segments:
+                save_voice_segments(file_id, voice_segments)
         
         return jsonify({
             "session_id": session_id,
