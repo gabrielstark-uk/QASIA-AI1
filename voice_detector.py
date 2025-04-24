@@ -11,7 +11,7 @@ class PositionalEncoding(nn.Module):
     Positional encoding for transformer-based models.
     This adds information about the position of each frame in the sequence.
     """
-    def __init__(self, d_model, max_seq_length=5000):
+    def __init__(self, d_model, max_seq_length=10000):
         super(PositionalEncoding, self).__init__()
         
         # Create positional encoding matrix
@@ -411,14 +411,35 @@ class VoiceDetector:
         features = self.extract_basic_features(audio, sr)
         
         # In a real application, we would use a trained Transformer model here
-        # For now, we'll simulate the Transformer processing
+        # Handle large feature arrays by processing in chunks
+        max_length = 8000
         
-        # Convert to PyTorch tensor
-        features_tensor = torch.tensor(features, dtype=torch.float32).unsqueeze(0)  # Add batch dimension
-        
-        # Detect voice frames
-        with torch.no_grad():
-            predictions = self.transformer_model(features_tensor).squeeze().numpy()
+        if len(features) > max_length:
+            # Process in chunks and combine results
+            chunk_size = max_length
+            num_chunks = (len(features) + chunk_size - 1) // chunk_size
+            predictions = np.zeros(len(features))
+            
+            for i in range(num_chunks):
+                start_idx = i * chunk_size
+                end_idx = min(start_idx + chunk_size, len(features))
+                chunk = features[start_idx:end_idx]
+                
+                # Convert to PyTorch tensor
+                chunk_tensor = torch.tensor(chunk, dtype=torch.float32).unsqueeze(0)
+                
+                # Detect voice frames in this chunk
+                with torch.no_grad():
+                    chunk_predictions = self.transformer_model(chunk_tensor).squeeze().numpy()
+                
+                predictions[start_idx:end_idx] = chunk_predictions
+        else:
+            # Convert to PyTorch tensor
+            features_tensor = torch.tensor(features, dtype=torch.float32).unsqueeze(0)
+            
+            # Detect voice frames
+            with torch.no_grad():
+                predictions = self.transformer_model(features_tensor).squeeze().numpy()
         
         # Create binary mask with threshold
         voice_mask = predictions > threshold
