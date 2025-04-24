@@ -31,7 +31,8 @@ if not os.path.exists(os.path.join(os.path.dirname(__file__), 'api')):
 from backend.api.real_time_endpoints import real_time_bp
 
 app = Flask(__name__)
-CORS(app)
+# Configure CORS to allow requests from any origin
+CORS(app, resources={r"/*": {"origins": "*", "supports_credentials": True, "methods": ["GET", "POST", "OPTIONS"]}})
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, 

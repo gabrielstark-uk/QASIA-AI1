@@ -354,7 +354,27 @@ const RealTimeMonitoring = () => {
             )}
             
             <WaveformContainer>
-              <AudioWaveform isRecording={isRecording} />
+              {isRecording ? (
+                <AudioWaveform 
+                  isRecording={true} 
+                  waveColor={environmentType === 'quiet' ? '#34C759' : 
+                             environmentType === 'noisy' ? '#FF3B30' : '#30B0FF'} 
+                  height={150}
+                  showControls={false}
+                />
+              ) : (
+                <div style={{ 
+                  height: '150px', 
+                  display: 'flex', 
+                  alignItems: 'center', 
+                  justifyContent: 'center', 
+                  color: 'var(--medium-text)',
+                  border: '1px dashed rgba(0, 0, 0, 0.1)',
+                  borderRadius: '8px'
+                }}>
+                  Start monitoring to see real-time audio visualization
+                </div>
+              )}
             </WaveformContainer>
           </Card>
         </div>

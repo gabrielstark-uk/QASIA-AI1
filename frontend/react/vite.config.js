@@ -40,10 +40,21 @@ export default defineConfig({
     // Proxy API requests to the Flask backend
     proxy: {
       '/api': {
-        target: 'http://172.31.128.37:5001',  // Updated to match the IP shown in backend logs
+        target: 'http://localhost:5001',  // Using localhost for proxy
         changeOrigin: true,
         secure: false,
-        rewrite: (path) => path.replace(/^\/api/, '/api'),
+        ws: true,  // Support WebSockets
+        configure: (proxy, _options) => {
+          proxy.on('error', (err, _req, _res) => {
+            console.log('proxy error', err);
+          });
+          proxy.on('proxyReq', (proxyReq, req, _res) => {
+            console.log('Sending Request:', req.method, req.url);
+          });
+          proxy.on('proxyRes', (proxyRes, req, _res) => {
+            console.log('Received Response:', proxyRes.statusCode, req.url);
+          });
+        },
       },
     },
   },
