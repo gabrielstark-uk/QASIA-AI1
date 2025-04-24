@@ -4,9 +4,13 @@ import soundfile as sf
 import time
 import tempfile
 import os
+import base64
+import io
 from audio_processor import AudioProcessor
 from voice_detector import VoiceDetector
-from audio_visualizer import visualize_audio
+from audio_visualizer import visualize_audio, visualize_voice_detection
+from audio_converter import AudioConverter
+from transcription import AudioTranscriber
 
 # Set page configuration
 st.set_page_config(
@@ -24,20 +28,57 @@ if 'processed_audio' not in st.session_state:
     st.session_state.processed_audio = None
 if 'original_sr' not in st.session_state:
     st.session_state.original_sr = 44100
+if 'transcript' not in st.session_state:
+    st.session_state.transcript = None
+if 'uploaded_file' not in st.session_state:
+    st.session_state.uploaded_file = None
+if 'temp_wav_path' not in st.session_state:
+    st.session_state.temp_wav_path = None
 
 def main():
-    st.title("AI Voice Enhancer")
+    st.title("AI Voice Enhancer - Military Grade")
     st.subheader("Detect, isolate, and amplify distant human voices")
     
     # Initialize components
     voice_detector = VoiceDetector()
     audio_processor = AudioProcessor()
+    audio_converter = AudioConverter()
+    audio_transcriber = AudioTranscriber()
     
     # Setup sidebar for controls
     with st.sidebar:
-        st.header("Controls")
+        st.header("Input Options")
         
-        if not st.session_state.recording and st.session_state.recorded_audio is None:
+        # Add file upload option
+        input_method = st.radio(
+            "Choose Input Method",
+            ["Upload Audio/Video File", "Record Audio"]
+        )
+        
+        if input_method == "Upload Audio/Video File":
+            # Display supported formats
+            formats = audio_converter.get_supported_formats()
+            format_text = ", ".join([f".{fmt}" for fmt in formats.keys()])
+            st.caption(f"Supported formats: {format_text}")
+            
+            # File uploader
+            uploaded_file = st.file_uploader("Upload audio or video file", type=list(formats.keys()))
+            
+            if uploaded_file is not None and uploaded_file != st.session_state.uploaded_file:
+                st.session_state.uploaded_file = uploaded_file
+                
+                with st.spinner(f"Converting {uploaded_file.name}..."):
+                    try:
+                        # Convert the file to WAV
+                        audio_data, sample_rate, temp_path = audio_converter.convert_to_wav(uploaded_file)
+                        st.session_state.recorded_audio = (audio_data, sample_rate)
+                        st.session_state.original_sr = sample_rate
+                        st.session_state.temp_wav_path = temp_path
+                        st.success(f"File converted successfully: {uploaded_file.name}")
+                    except Exception as e:
+                        st.error(f"Error converting file: {str(e)}")
+        
+        elif input_method == "Record Audio" and st.session_state.recorded_audio is None:
             # Record audio
             if st.button("Start Recording", type="primary"):
                 st.session_state.recording = True
@@ -53,8 +94,6 @@ def main():
                 time.sleep(0.05)  # Simulate 5-second recording
                 progress_bar.progress(i + 1)
                 if stop_button or i == 99:
-                    # In a real app, we would capture actual audio here
-                    # For demonstration, we'll use a dummy recording
                     st.session_state.recording = False
                     
                     # Create a temporary WAV file for recording
@@ -73,11 +112,10 @@ def main():
                         audio_data, sample_rate = sf.read(file_path)
                         st.session_state.recorded_audio = (audio_data, sample_rate)
                         st.session_state.original_sr = sample_rate
-                        
-                        # Clean up
-                        os.unlink(file_path)
+                        st.session_state.temp_wav_path = file_path
                     else:
                         st.error("No audio recorded. Please try again.")
+                        os.unlink(file_path)
                     
                     st.rerun()
                     break
@@ -142,47 +180,142 @@ def main():
                 st.session_state.processed_audio = None
                 st.rerun()
 
-    # Main area for displaying audio and visualizations
-    col1, col2 = st.columns(2)
+    # Main area displaying audio, visualizations, and transcriptions
+    tabs = st.tabs(["Audio Processing", "Transcription & Analysis"])
     
-    with col1:
+    with tabs[0]:
+        col1, col2 = st.columns(2)
+        
+        with col1:
+            if st.session_state.recorded_audio is not None:
+                st.subheader("Original Audio")
+                audio_data, sample_rate = st.session_state.recorded_audio
+                
+                # Create a unique key based on file name or timestamp
+                file_key = "original_audio"
+                if st.session_state.uploaded_file:
+                    file_key += "_" + st.session_state.uploaded_file.name
+                
+                # Save to temporary file for playback
+                with tempfile.NamedTemporaryFile(delete=False, suffix='.wav') as f:
+                    sf.write(f.name, audio_data, sample_rate)
+                    st.audio(f.name, format="audio/wav", key=file_key)
+                    
+                    # Store the path for potential use in transcription
+                    if not st.session_state.temp_wav_path:
+                        st.session_state.temp_wav_path = f.name
+                    else:
+                        # If we already have a temp file, remove the old one first
+                        if os.path.exists(st.session_state.temp_wav_path) and st.session_state.temp_wav_path != f.name:
+                            try:
+                                os.unlink(st.session_state.temp_wav_path)
+                            except:
+                                pass
+                        st.session_state.temp_wav_path = f.name
+                
+                # Visualize original audio
+                fig = visualize_audio(audio_data, sample_rate, title="Original Audio Waveform")
+                st.pyplot(fig)
+                
+                # Add voice detection visualization
+                detect_threshold = 0.5  # Default threshold value
+                if "voice_threshold" in locals():
+                    detect_threshold = voice_threshold
+                
+                if st.checkbox("Show Voice Detection", value=False):
+                    voice_mask = voice_detector.detect_voice(
+                        audio_data, sample_rate, threshold=detect_threshold
+                    )
+                    fig = visualize_voice_detection(audio_data, sample_rate, voice_mask)
+                    st.pyplot(fig)
+        
+        with col2:
+            if st.session_state.processed_audio is not None:
+                st.subheader("Enhanced Audio")
+                enhanced_audio, sample_rate = st.session_state.processed_audio
+                
+                # Save to temporary file for playback
+                with tempfile.NamedTemporaryFile(delete=False, suffix='.wav') as f:
+                    sf.write(f.name, enhanced_audio, sample_rate)
+                    st.audio(f.name, format="audio/wav", key="enhanced_audio")
+                    os.unlink(f.name)
+                
+                # Visualize enhanced audio
+                fig = visualize_audio(enhanced_audio, sample_rate, title="Enhanced Audio Waveform")
+                st.pyplot(fig)
+                
+                # Download button for processed audio
+                bio = io.BytesIO()
+                sf.write(bio, enhanced_audio, sample_rate, format='WAV')
+                bio.seek(0)
+                
+                st.download_button(
+                    label="Download Enhanced Audio",
+                    data=bio.read(),
+                    file_name="enhanced_audio.wav",
+                    mime="audio/wav"
+                )
+    
+    with tabs[1]:
+        # Transcription and analysis tab
+        st.subheader("Distant Voice Transcription")
+        
         if st.session_state.recorded_audio is not None:
-            st.subheader("Original Audio")
-            audio_data, sample_rate = st.session_state.recorded_audio
+            # Transcribe button
+            transcribe_col, settings_col = st.columns([2, 1])
             
-            # Save to temporary file for playback
-            with tempfile.NamedTemporaryFile(delete=False, suffix='.wav') as f:
-                sf.write(f.name, audio_data, sample_rate)
-                st.audio(f.name, format="audio/wav")
-                os.unlink(f.name)
+            with settings_col:
+                sensitivity = st.slider("Detection Sensitivity", 0.1, 0.9, 0.5, 0.05)
             
-            # Visualize original audio
-            fig = visualize_audio(audio_data, sample_rate, title="Original Audio Waveform")
-            st.pyplot(fig)
-    
-    with col2:
-        if st.session_state.processed_audio is not None:
-            st.subheader("Enhanced Audio")
-            enhanced_audio, sample_rate = st.session_state.processed_audio
+            with transcribe_col:
+                if st.button("Detect and Transcribe Distant Voices", type="primary"):
+                    with st.spinner("Analyzing audio for distant voices..."):
+                        audio_data, sample_rate = st.session_state.recorded_audio
+                        
+                        # Transcribe audio
+                        transcriber = AudioTranscriber()
+                        transcript_segments = transcriber.transcribe_audio(
+                            audio_data, sample_rate, sensitivity=sensitivity
+                        )
+                        
+                        # Store transcript in session state
+                        st.session_state.transcript = transcript_segments
+                        
+                        # If we have distant voices, enhance them specifically
+                        distant_segments = [s for s in transcript_segments if s.get("is_distant", False)]
+                        if distant_segments:
+                            enhanced_distant = transcriber.enhance_distant_voices(
+                                audio_data, sample_rate, transcript_segments
+                            )
+                            st.session_state.processed_audio = (enhanced_distant, sample_rate)
             
-            # Save to temporary file for playback
-            with tempfile.NamedTemporaryFile(delete=False, suffix='.wav') as f:
-                sf.write(f.name, enhanced_audio, sample_rate)
-                st.audio(f.name, format="audio/wav")
-                os.unlink(f.name)
-            
-            # Visualize enhanced audio
-            fig = visualize_audio(enhanced_audio, sample_rate, title="Enhanced Audio Waveform")
-            st.pyplot(fig)
-            
-            # Download button for processed audio
-            if st.download_button(
-                label="Download Enhanced Audio",
-                data=sf.write(tempfile.NamedTemporaryFile(delete=False, suffix='.wav').name, enhanced_audio, sample_rate),
-                file_name="enhanced_audio.wav",
-                mime="audio/wav"
-            ):
-                st.success("Download initiated!")
+            # Display transcript if available
+            if st.session_state.transcript:
+                st.subheader("Voice Segments Detected")
+                
+                # Count distant voices
+                distant_count = sum(1 for s in st.session_state.transcript if s.get("is_distant", False))
+                
+                # Display summary
+                st.info(f"Found {len(st.session_state.transcript)} voice segments, {distant_count} classified as distant voices.")
+                
+                # Display detailed transcript
+                for segment in st.session_state.transcript:
+                    with st.expander(f"Segment {segment['segment']} ({segment['start_time']} to {segment['end_time']})"):
+                        st.write(f"**Content:** {segment['content']}")
+                        st.write(f"**Duration:** {segment['duration']}")
+                        st.write(f"**Confidence:** {segment['confidence']}")
+                        st.write(f"**Distance classification:** {'Distant' if segment.get('is_distant', False) else 'Near/Medium'}")
+                
+                # Option to download transcript
+                audio_tr = AudioTranscriber()
+                transcript_text = audio_tr.get_transcript_text(st.session_state.transcript)
+                st.download_button(
+                    label="Download Transcript",
+                    data=transcript_text,
+                    file_name="voice_transcript.txt",
+                    mime="text/plain"
+                )
 
 if __name__ == "__main__":
     main()
