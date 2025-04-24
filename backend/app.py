@@ -18,7 +18,17 @@ from audio_processor import AudioProcessor
 from voice_detector import VoiceDetector
 from audio_splitter import AudioSplitter
 from transcription import AudioTranscriber
-from backend.api.real_time_endpoints import real_time_bp  # Import the real-time monitoring blueprint
+
+# Create the API folder if it doesn't exist
+import os
+if not os.path.exists(os.path.join(os.path.dirname(__file__), 'api')):
+    os.makedirs(os.path.join(os.path.dirname(__file__), 'api'))
+    # Create an __init__.py file in the api folder
+    with open(os.path.join(os.path.dirname(__file__), 'api', '__init__.py'), 'w') as f:
+        f.write('# API package\n')
+
+# Import the real-time monitoring blueprint
+from backend.api.real_time_endpoints import real_time_bp
 
 app = Flask(__name__)
 CORS(app)

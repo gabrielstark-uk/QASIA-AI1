@@ -74,14 +74,41 @@ class AudioConverter:
                 audio_array, sample_rate = sf.read(temp_output_path)
                 return audio_array, sample_rate, temp_output_path
             
-            # For audio files, use pydub for conversion
-            logger.info(f"Using pydub to convert: {temp_input_path}")
-            audio = AudioSegment.from_file(temp_input_path)
-            audio.export(temp_output_path, format="wav")
+            # Special handling for m4a files that often cause issues with pydub
+            if file_extension == 'm4a':
+                logger.info(f"Using FFmpeg directly for m4a file: {temp_input_path}")
+                # Use FFmpeg directly for m4a files
+                subprocess.run(
+                    ['ffmpeg', '-i', temp_input_path, '-acodec', 'pcm_s16le', 
+                     '-ar', '44100', '-ac', '2', '-y', temp_output_path],
+                    check=True, capture_output=True
+                )
+                
+                # Read the WAV file
+                audio_array, sample_rate = sf.read(temp_output_path)
+                return audio_array, sample_rate, temp_output_path
             
-            # Read the WAV file
-            audio_array, sample_rate = sf.read(temp_output_path)
-            return audio_array, sample_rate, temp_output_path
+            # For other audio files, use pydub for conversion
+            logger.info(f"Using pydub to convert: {temp_input_path}")
+            try:
+                audio = AudioSegment.from_file(temp_input_path)
+                audio.export(temp_output_path, format="wav")
+                
+                # Read the WAV file
+                audio_array, sample_rate = sf.read(temp_output_path)
+                return audio_array, sample_rate, temp_output_path
+            except Exception as e:
+                logger.warning(f"Pydub conversion failed: {str(e)}. Falling back to FFmpeg.")
+                # Fallback to FFmpeg if pydub fails
+                subprocess.run(
+                    ['ffmpeg', '-i', temp_input_path, '-acodec', 'pcm_s16le', 
+                     '-ar', '44100', '-ac', '2', '-y', temp_output_path],
+                    check=True, capture_output=True
+                )
+                
+                # Read the WAV file
+                audio_array, sample_rate = sf.read(temp_output_path)
+                return audio_array, sample_rate, temp_output_path
         
         except Exception as e:
             # Make sure to clean up the temp files if anything fails
@@ -142,14 +169,41 @@ class AudioConverter:
                 audio_array, sample_rate = sf.read(temp_output_path)
                 return audio_array, sample_rate, temp_output_path
             
-            # For audio files, use pydub for conversion
-            logger.info(f"Using pydub to convert: {input_path}")
-            audio = AudioSegment.from_file(input_path)
-            audio.export(temp_output_path, format="wav")
+            # Special handling for m4a files that often cause issues with pydub
+            if file_extension == 'm4a':
+                logger.info(f"Using FFmpeg directly for m4a file: {input_path}")
+                # Use FFmpeg directly for m4a files
+                subprocess.run(
+                    ['ffmpeg', '-i', input_path, '-acodec', 'pcm_s16le', 
+                     '-ar', '44100', '-ac', '2', '-y', temp_output_path],
+                    check=True, capture_output=True
+                )
+                
+                # Read the WAV file
+                audio_array, sample_rate = sf.read(temp_output_path)
+                return audio_array, sample_rate, temp_output_path
             
-            # Read the WAV file
-            audio_array, sample_rate = sf.read(temp_output_path)
-            return audio_array, sample_rate, temp_output_path
+            # For other audio files, use pydub for conversion
+            logger.info(f"Using pydub to convert: {input_path}")
+            try:
+                audio = AudioSegment.from_file(input_path)
+                audio.export(temp_output_path, format="wav")
+                
+                # Read the WAV file
+                audio_array, sample_rate = sf.read(temp_output_path)
+                return audio_array, sample_rate, temp_output_path
+            except Exception as e:
+                logger.warning(f"Pydub conversion failed: {str(e)}. Falling back to FFmpeg.")
+                # Fallback to FFmpeg if pydub fails
+                subprocess.run(
+                    ['ffmpeg', '-i', input_path, '-acodec', 'pcm_s16le', 
+                     '-ar', '44100', '-ac', '2', '-y', temp_output_path],
+                    check=True, capture_output=True
+                )
+                
+                # Read the WAV file
+                audio_array, sample_rate = sf.read(temp_output_path)
+                return audio_array, sample_rate, temp_output_path
                 
         except Exception as e:
             # Make sure to clean up the temp file if anything fails
