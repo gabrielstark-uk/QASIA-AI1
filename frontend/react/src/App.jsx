@@ -11,15 +11,17 @@ import './styles/index.css';
 // Styled Components
 const AppContainer = styled.div`
   min-height: 100vh;
-  background: linear-gradient(135deg, #f5f5f7 0%, #ffffff 100%);
+  background: var(--gradient-main);
+  background-attachment: fixed;
   display: flex;
   flex-direction: column;
 `;
 
 const Header = styled.header`
-  background: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(15px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2), 0 0 10px rgba(255, 0, 51, 0.3);
+  border-bottom: 1px solid rgba(255, 51, 102, 0.3);
   position: sticky;
   top: 0;
   z-index: 100;
@@ -39,25 +41,29 @@ const Logo = styled(Link)`
   font-size: 1.3rem;
   font-weight: 700;
   text-decoration: none;
-  background: linear-gradient(90deg, #FF3B30 0%, #FF9500 100%);
+  background: linear-gradient(90deg, #FF0033, #FF3366);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  text-shadow: 0 0 10px rgba(255, 0, 51, 0.5);
 `;
 
 const LogoIcon = styled.div`
-  width: 24px;
-  height: 24px;
-  background: linear-gradient(90deg, #FF3B30 0%, #FF9500 100%);
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(45deg, #FF0033, #FF3366);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   color: white;
-  font-size: 14px;
+  font-size: 16px;
+  box-shadow: 0 0 10px rgba(255, 0, 51, 0.7);
 `;
 
 const Nav = styled.nav`
@@ -71,11 +77,13 @@ const Nav = styled.nav`
 
 const NavLink = styled(Link)`
   text-decoration: none;
-  color: #1d1d1f;
+  color: var(--light-text);
   font-weight: 500;
   font-size: 0.9rem;
   padding: 0.5rem 0;
   position: relative;
+  text-transform: uppercase;
+  letter-spacing: 1px;
   
   &:after {
     content: '';
@@ -84,12 +92,18 @@ const NavLink = styled(Link)`
     left: 0;
     width: 0;
     height: 2px;
-    background: linear-gradient(90deg, #FF3B30 0%, #FF9500 100%);
-    transition: width 0.3s ease;
+    background: linear-gradient(90deg, #FF0033, #FF3366);
+    transition: width 0.3s ease, box-shadow 0.3s ease;
+  }
+  
+  &:hover {
+    color: #ffffff;
+    text-shadow: 0 0 5px rgba(255, 0, 51, 0.5);
   }
   
   &:hover:after {
     width: 100%;
+    box-shadow: 0 0 8px rgba(255, 0, 51, 0.8);
   }
 `;
 
@@ -99,6 +113,7 @@ const MobileMenuButton = styled.button`
   border: none;
   cursor: pointer;
   font-size: 1.5rem;
+  color: var(--light-text);
   
   @media (max-width: 768px) {
     display: block;
@@ -110,9 +125,10 @@ const MobileMenu = styled.div`
   top: 70px;
   left: 0;
   right: 0;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  background: rgba(0, 0, 0, 0.9);
+  backdrop-filter: blur(15px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 0, 51, 0.3);
+  border-bottom: 1px solid rgba(255, 51, 102, 0.3);
   padding: 1rem;
   display: ${props => props.isOpen ? 'flex' : 'none'};
   flex-direction: column;
@@ -122,23 +138,29 @@ const MobileMenu = styled.div`
 
 const MobileNavLink = styled(Link)`
   text-decoration: none;
-  color: #1d1d1f;
+  color: var(--light-text);
   font-weight: 500;
   padding: 0.8rem;
   border-radius: 8px;
-  transition: background 0.3s ease;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
   
   &:hover {
-    background: rgba(255, 59, 48, 0.1);
+    background: rgba(255, 0, 51, 0.2);
+    transform: translateX(5px);
+    color: #ffffff;
+    text-shadow: 0 0 5px rgba(255, 0, 51, 0.5);
   }
 `;
 
 const Footer = styled.footer`
-  background: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(10px);
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(15px);
   padding: 2rem 0;
   margin-top: auto;
-  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.2), 0 0 10px rgba(255, 0, 51, 0.2);
+  border-top: 1px solid rgba(255, 51, 102, 0.2);
 `;
 
 const FooterContent = styled.div`
@@ -160,10 +182,12 @@ const FooterLogo = styled(Link)`
   font-size: 1.2rem;
   font-weight: 700;
   text-decoration: none;
-  background: linear-gradient(90deg, #FF3B30 0%, #FF9500 100%);
+  background: linear-gradient(90deg, #FF0033, #FF3366);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
+  text-transform: uppercase;
+  letter-spacing: 1px;
 `;
 
 const FooterLinks = styled.div`
@@ -172,18 +196,20 @@ const FooterLinks = styled.div`
   
   a {
     text-decoration: none;
-    color: #86868b;
+    color: var(--light-text);
     font-size: 0.9rem;
-    transition: color 0.3s ease;
+    transition: all 0.3s ease;
     
     &:hover {
-      color: #FF3B30;
+      color: #ffffff;
+      text-shadow: 0 0 5px rgba(255, 0, 51, 0.7);
+      transform: translateY(-2px);
     }
   }
 `;
 
 const Copyright = styled.div`
-  color: #86868b;
+  color: rgba(255, 255, 255, 0.6);
   font-size: 0.8rem;
 `;
 
