@@ -15,36 +15,29 @@ def visualize_audio(audio, sr, title="Audio Waveform"):
     Returns:
         Matplotlib figure
     """
-    # Handle mono/stereo conversion for visualization
+    # Ensure audio is mono for visualization
     if len(audio.shape) > 1 and audio.shape[1] > 1:
-        # If stereo, convert to mono for visualization
-        audio_mono = np.mean(audio, axis=1)
-    else:
-        audio_mono = audio
-    
-    # Create figure with subplots
+        audio = np.mean(audio, axis=1)
+        
+    # Create figure and subplots
     fig, axes = plt.subplots(2, 1, figsize=(10, 8))
+    fig.suptitle(title, fontsize=16)
     
     # Plot waveform
-    t = np.linspace(0, len(audio_mono) / sr, len(audio_mono))
-    axes[0].plot(t, audio_mono, color='b', alpha=0.7)
-    axes[0].set_title(f"{title}", fontsize=12)
+    axes[0].set_title("Waveform")
+    librosa.display.waveshow(audio, sr=sr, ax=axes[0])
     axes[0].set_xlabel("Time (s)")
     axes[0].set_ylabel("Amplitude")
-    axes[0].grid(True, alpha=0.3)
     
     # Plot spectrogram
-    D = librosa.stft(audio_mono, n_fft=2048, hop_length=512)
-    S_db = librosa.amplitude_to_db(np.abs(D), ref=np.max)
-    librosa.display.specshow(S_db, sr=sr, hop_length=512, x_axis='time', y_axis='log', ax=axes[1])
-    axes[1].set_title("Spectrogram", fontsize=12)
+    axes[1].set_title("Spectrogram")
+    D = librosa.amplitude_to_db(np.abs(librosa.stft(audio)), ref=np.max)
+    img = librosa.display.specshow(D, x_axis='time', y_axis='log', sr=sr, ax=axes[1])
     axes[1].set_xlabel("Time (s)")
     axes[1].set_ylabel("Frequency (Hz)")
+    fig.colorbar(img, ax=axes[1], format="%+2.0f dB")
     
-    # Add colorbar
-    plt.colorbar(axes[1].images[0], ax=axes[1], format="%+2.0f dB")
-    
-    # Adjust layout
+    # Layout adjustment
     plt.tight_layout()
     
     return fig
@@ -62,47 +55,49 @@ def visualize_voice_detection(audio, sr, voice_mask, title="Voice Detection"):
     Returns:
         Matplotlib figure
     """
-    # Handle mono/stereo conversion for visualization
+    # Ensure audio is mono for visualization
     if len(audio.shape) > 1 and audio.shape[1] > 1:
-        # If stereo, convert to mono for visualization
-        audio_mono = np.mean(audio, axis=1)
-    else:
-        audio_mono = audio
+        audio = np.mean(audio, axis=1)
     
     # Create figure
     fig, ax = plt.subplots(figsize=(10, 4))
+    fig.suptitle(title, fontsize=16)
     
     # Plot waveform
-    t = np.linspace(0, len(audio_mono) / sr, len(audio_mono))
-    ax.plot(t, audio_mono, color='b', alpha=0.7)
+    librosa.display.waveshow(audio, sr=sr, ax=ax)
+    ax.set_xlabel("Time (s)")
+    ax.set_ylabel("Amplitude")
     
-    # Highlight voice segments
-    voice_regions = []
+    # Determine voice segments (consecutive True values in voice_mask)
+    segments = []
     start_idx = None
     
     for i, is_voice in enumerate(voice_mask):
         if is_voice and start_idx is None:
             start_idx = i
         elif not is_voice and start_idx is not None:
-            voice_regions.append((start_idx, i))
+            segments.append((start_idx, i))
             start_idx = None
     
-    # Add the last region if it ends with voice
+    # Add the last segment if it ends with voice
     if start_idx is not None:
-        voice_regions.append((start_idx, len(voice_mask)-1))
+        segments.append((start_idx, len(voice_mask) - 1))
     
-    # Highlight each voice region
-    for start, end in voice_regions:
-        ax.axvspan(start/sr, end/sr, color='r', alpha=0.2)
-    
-    ax.set_title(title, fontsize=12)
-    ax.set_xlabel("Time (s)")
-    ax.set_ylabel("Amplitude")
-    ax.grid(True, alpha=0.3)
+    # Highlight voice segments
+    for start, end in segments:
+        # Convert frame indices to time
+        start_time = start / sr
+        end_time = end / sr
+        
+        # Highlight segment
+        ax.axvspan(start_time, end_time, alpha=0.3, color='green')
     
     # Add legend
-    ax.legend(['Audio', 'Voice Detected'], loc='upper right')
+    from matplotlib.patches import Patch
+    legend_elements = [Patch(facecolor='green', alpha=0.3, label='Voice Detected')]
+    ax.legend(handles=legend_elements, loc='upper right')
     
+    # Layout adjustment
     plt.tight_layout()
     
     return fig

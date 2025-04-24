@@ -101,7 +101,7 @@ def main():
                         file_path = f.name
                     
                     # Prompt user to record audio with the browser
-                    audio_input = st.audio(key="recorder", format="audio/wav")
+                    audio_input = st.audio_recorder(format="audio/wav")
                     
                     if audio_input is not None:
                         # Save the recorded audio

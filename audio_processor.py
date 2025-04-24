@@ -1,6 +1,5 @@
 import numpy as np
-import librosa
-import scipy.signal as signal
+from scipy import signal
 
 class AudioProcessor:
     def __init__(self):
@@ -20,24 +19,22 @@ class AudioProcessor:
         Returns:
             Enhanced audio signal
         """
-        # Handle mono/stereo
-        is_stereo = len(audio.shape) > 1 and audio.shape[1] > 1
+        # Make a copy of the audio to avoid modifying the original
+        enhanced_audio = audio.copy()
         
-        if is_stereo:
-            # Process each channel separately
-            left_channel = self._process_single_channel(
-                audio[:, 0], voice_mask, amplification_factor, noise_reduction
-            )
-            right_channel = self._process_single_channel(
-                audio[:, 1], voice_mask, amplification_factor, noise_reduction
-            )
-            enhanced_audio = np.stack([left_channel, right_channel], axis=1)
-        else:
-            # Process mono audio
+        # Process mono or stereo audio
+        if len(enhanced_audio.shape) == 1:
+            # Mono audio
             enhanced_audio = self._process_single_channel(
-                audio, voice_mask, amplification_factor, noise_reduction
+                enhanced_audio, voice_mask, amplification_factor, noise_reduction
             )
-            
+        else:
+            # Stereo audio - process each channel separately
+            for channel in range(enhanced_audio.shape[1]):
+                enhanced_audio[:, channel] = self._process_single_channel(
+                    enhanced_audio[:, channel], voice_mask, amplification_factor, noise_reduction
+                )
+                
         return enhanced_audio
     
     def _process_single_channel(self, audio, voice_mask, amplification_factor, noise_reduction):
@@ -53,26 +50,38 @@ class AudioProcessor:
         Returns:
             Enhanced audio signal
         """
-        # Create a copy of the audio to avoid modifying the original
-        enhanced_audio = audio.copy()
+        # Calculate the frame size based on the voice mask length
+        frame_size = len(audio) // len(voice_mask)
         
-        # Step 1: Spectral subtraction for noise reduction
-        if noise_reduction > 0:
-            enhanced_audio = self._apply_spectral_subtraction(
-                enhanced_audio, voice_mask, noise_reduction
-            )
+        # Apply noise reduction
+        denoised_audio = self._apply_spectral_subtraction(audio, voice_mask, noise_reduction)
         
-        # Step 2: Amplify voice segments
-        if amplification_factor > 1.0:
-            enhanced_audio[voice_mask] *= amplification_factor
+        # Create a smoothed amplification mask
+        amp_mask = np.zeros_like(audio)
+        
+        # Fill the amplification mask based on voice segments
+        for i, is_voice in enumerate(voice_mask):
+            start_idx = i * frame_size
+            end_idx = min((i + 1) * frame_size, len(audio))
             
-            # Normalize to prevent clipping
-            if np.max(np.abs(enhanced_audio)) > 1.0:
-                enhanced_audio = enhanced_audio / np.max(np.abs(enhanced_audio))
+            if is_voice:
+                amp_mask[start_idx:end_idx] = amplification_factor
+            else:
+                amp_mask[start_idx:end_idx] = 1.0
         
-        # Step 3: Apply gentle bandpass filter to focus on voice frequencies (300-3400 Hz)
+        # Smooth the amplification mask to avoid abrupt transitions
+        amp_mask = signal.medfilt(amp_mask, 51)
+        
+        # Apply the amplification mask
+        enhanced_audio = denoised_audio * amp_mask
+        
+        # Apply bandpass filter to focus on voice frequencies
         enhanced_audio = self._apply_bandpass_filter(enhanced_audio)
         
+        # Normalize to avoid clipping
+        if np.max(np.abs(enhanced_audio)) > 0.99:
+            enhanced_audio = enhanced_audio / np.max(np.abs(enhanced_audio)) * 0.99
+            
         return enhanced_audio
     
     def _apply_spectral_subtraction(self, audio, voice_mask, noise_reduction):
@@ -87,34 +96,72 @@ class AudioProcessor:
         Returns:
             Noise-reduced audio signal
         """
-        # Get noise profile from non-voice segments
-        noise_mask = ~voice_mask
-        if np.any(noise_mask):
-            noise_sample = audio[noise_mask]
+        # Determine frame size based on voice mask length
+        frame_size = len(audio) // len(voice_mask)
+        
+        # Create noise profile from non-voice segments
+        noise_segments = []
+        for i, is_voice in enumerate(voice_mask):
+            if not is_voice:
+                start_idx = i * frame_size
+                end_idx = min((i + 1) * frame_size, len(audio))
+                if end_idx - start_idx == frame_size:  # Ensure full frame
+                    noise_segments.append(audio[start_idx:end_idx])
+        
+        # If no noise segments found, return original audio
+        if not noise_segments:
+            return audio
             
-            # Perform FFT on audio
-            n_fft = 2048
-            D = librosa.stft(audio, n_fft=n_fft)
+        # Calculate average noise spectrum
+        n_fft = 2048
+        noise_ffts = []
+        for segment in noise_segments:
+            if len(segment) >= n_fft:
+                # Zero-pad to n_fft if needed
+                segment = segment[:n_fft]
+                noise_fft = np.abs(np.fft.rfft(segment))
+                noise_ffts.append(noise_fft)
+        
+        if not noise_ffts:
+            return audio
             
-            # Estimate noise spectrum
-            noise_D = librosa.stft(noise_sample, n_fft=n_fft)
-            noise_spectrum = np.mean(np.abs(noise_D)**2, axis=1)
+        avg_noise_spectrum = np.mean(np.array(noise_ffts), axis=0)
+        
+        # Process the audio in overlapping frames
+        hop_length = n_fft // 4
+        enhanced_frames = []
+        
+        # Apply spectral subtraction
+        for i in range(0, len(audio) - n_fft, hop_length):
+            frame = audio[i:i+n_fft]
+            frame_fft = np.fft.rfft(frame)
+            frame_magnitude = np.abs(frame_fft)
+            frame_phase = np.angle(frame_fft)
             
-            # Spectral subtraction
-            magnitude = np.abs(D)
-            phase = np.angle(D)
-            
-            # Subtract noise spectrum with scaling factor
-            magnitude_subtracted = magnitude - (noise_reduction * np.reshape(noise_spectrum, (-1, 1)))
-            magnitude_subtracted = np.maximum(magnitude_subtracted, 0.01 * magnitude)  # Spectral floor
+            # Subtract noise spectrum
+            cleaned_magnitude = frame_magnitude - noise_reduction * avg_noise_spectrum
+            # Apply spectral floor
+            cleaned_magnitude = np.maximum(cleaned_magnitude, 0.01 * frame_magnitude)
             
             # Reconstruct signal
-            D_subtracted = magnitude_subtracted * np.exp(1j * phase)
-            enhanced_audio = librosa.istft(D_subtracted, length=len(audio))
+            cleaned_fft = cleaned_magnitude * np.exp(1j * frame_phase)
+            cleaned_frame = np.fft.irfft(cleaned_fft)
             
-            return enhanced_audio
-        else:
-            return audio
+            enhanced_frames.append(cleaned_frame[:hop_length])
+        
+        # Reconstruct the signal
+        enhanced_audio = np.zeros_like(audio)
+        for i, frame in enumerate(enhanced_frames):
+            pos = i * hop_length
+            if pos + len(frame) <= len(enhanced_audio):
+                enhanced_audio[pos:pos+len(frame)] += frame
+        
+        # Apply normalization
+        if np.max(np.abs(enhanced_audio)) > 0:
+            scale_factor = np.max(np.abs(audio)) / np.max(np.abs(enhanced_audio))
+            enhanced_audio = enhanced_audio * scale_factor
+        
+        return enhanced_audio
     
     def _apply_bandpass_filter(self, audio, sr=44100, low_freq=300, high_freq=3400):
         """
@@ -129,19 +176,17 @@ class AudioProcessor:
         Returns:
             Filtered audio signal
         """
-        # Normalize frequencies
+        # Design bandpass filter
         nyquist = 0.5 * sr
         low = low_freq / nyquist
         high = high_freq / nyquist
-        
-        # Design filter
         b, a = signal.butter(4, [low, high], btype='band')
         
         # Apply filter
-        filtered_audio = signal.lfilter(b, a, audio)
+        filtered_audio = signal.filtfilt(b, a, audio)
         
         return filtered_audio
-    
+        
     def detect_distant_voices(self, audio, sr):
         """
         Specifically identify distant voices based on volume and frequency characteristics.
@@ -153,23 +198,27 @@ class AudioProcessor:
         Returns:
             Boolean mask indicating distant voice segments
         """
-        # Calculate the short-time energy
+        # Ensure audio is mono
+        if len(audio.shape) > 1 and audio.shape[1] > 1:
+            audio = np.mean(audio, axis=1)
+        
+        # Calculate frame-wise energy
         frame_length = 1024
         hop_length = 512
-        energy = librosa.feature.rms(y=audio, frame_length=frame_length, hop_length=hop_length)[0]
+        energy = np.array([
+            np.sum(audio[i:i+frame_length]**2) 
+            for i in range(0, len(audio)-frame_length, hop_length)
+        ])
         
         # Normalize energy
-        energy_normalized = energy / np.max(energy) if np.max(energy) > 0 else energy
+        energy_norm = (energy - np.min(energy)) / (np.max(energy) - np.min(energy) + 1e-10)
         
-        # Low energy segments (below 30% of max) might be distant voices or noise
-        low_energy_mask = energy_normalized < 0.3
+        # Distant voices typically have lower energy
+        # Threshold for distant voice (adjust based on actual use case)
+        distant_threshold = 0.3
+        distant_mask = (energy_norm > 0.05) & (energy_norm < distant_threshold)
         
-        # Extend mask to full audio length
-        full_mask = np.zeros_like(audio, dtype=bool)
-        for i, is_low in enumerate(low_energy_mask):
-            start = i * hop_length
-            end = min(start + frame_length, len(audio))
-            if is_low:
-                full_mask[start:end] = True
-                
-        return full_mask
+        # Apply median filter to smooth the detection
+        distant_mask = signal.medfilt(distant_mask.astype(int), 5).astype(bool)
+        
+        return distant_mask

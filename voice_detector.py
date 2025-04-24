@@ -3,6 +3,7 @@ import librosa
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from scipy import signal
 
 class VoiceDetectorModel(nn.Module):
     """
@@ -10,22 +11,24 @@ class VoiceDetectorModel(nn.Module):
     """
     def __init__(self, input_features=40):
         super(VoiceDetectorModel, self).__init__()
-        self.fc1 = nn.Linear(input_features, 128)
-        self.fc2 = nn.Linear(128, 64)
-        self.fc3 = nn.Linear(64, 1)
+        self.fc1 = nn.Linear(input_features, 32)
+        self.fc2 = nn.Linear(32, 16)
+        self.fc3 = nn.Linear(16, 1)
+        self.dropout = nn.Dropout(0.3)
         
     def forward(self, x):
         x = F.relu(self.fc1(x))
+        x = self.dropout(x)
         x = F.relu(self.fc2(x))
         x = torch.sigmoid(self.fc3(x))
         return x
 
 class VoiceDetector:
     def __init__(self):
+        """Initialize the voice detector with a statistical model."""
+        # This is a placeholder for a pre-trained model
+        # In a real-world scenario, we'd load a trained model here
         self.model = VoiceDetectorModel()
-        # In a real application, we would load pre-trained weights
-        # self.model.load_state_dict(torch.load('voice_detector_weights.pth'))
-        self.model.eval()
         
     def extract_features(self, audio, sr, n_mfcc=40):
         """
@@ -39,18 +42,17 @@ class VoiceDetector:
         Returns:
             numpy array of MFCC features
         """
-        # Handle mono/stereo conversion
+        # Ensure audio is mono
         if len(audio.shape) > 1 and audio.shape[1] > 1:
-            audio = np.mean(audio, axis=1)  # Convert stereo to mono
+            audio = np.mean(audio, axis=1)
             
         # Extract MFCCs
-        try:
-            mfccs = librosa.feature.mfcc(y=audio, sr=sr, n_mfcc=n_mfcc)
-            mfccs_normalized = np.mean(mfccs.T, axis=0)  # Normalize
-            return mfccs_normalized
-        except Exception as e:
-            print(f"Error extracting audio features: {e}")
-            return np.zeros(n_mfcc)
+        mfccs = librosa.feature.mfcc(y=audio, sr=sr, n_mfcc=n_mfcc)
+        
+        # Normalize features
+        mfccs = (mfccs - np.mean(mfccs)) / np.std(mfccs)
+        
+        return mfccs.T  # Transpose to get frames as rows
     
     def detect_voice(self, audio, sr, threshold=0.5, frame_length=1024, hop_length=512):
         """
@@ -66,42 +68,61 @@ class VoiceDetector:
         Returns:
             Boolean mask indicating frames with voice
         """
-        # Handle mono/stereo conversion
+        # Ensure audio is mono
         if len(audio.shape) > 1 and audio.shape[1] > 1:
-            audio = np.mean(audio, axis=1)  # Convert stereo to mono
+            audio = np.mean(audio, axis=1)
             
-        # For demonstration purposes, we'll use a simpler method based on energy and zero-crossing
-        # In a real application, we would use the neural network model
-        
-        # Calculate energy
-        energy = librosa.feature.rms(y=audio, frame_length=frame_length, hop_length=hop_length)[0]
-        energy_normalized = energy / np.max(energy) if np.max(energy) > 0 else energy
+        # Calculate short-time energy
+        energy = np.array([
+            np.sum(audio[i:i+frame_length]**2) 
+            for i in range(0, len(audio)-frame_length, hop_length)
+        ])
         
         # Calculate zero-crossing rate
-        zcr = librosa.feature.zero_crossing_rate(audio, frame_length=frame_length, hop_length=hop_length)[0]
-        zcr_normalized = zcr / np.max(zcr) if np.max(zcr) > 0 else zcr
+        zcr = np.array([
+            np.sum(np.abs(np.diff(np.signbit(audio[i:i+frame_length])))) / (2 * frame_length)
+            for i in range(0, len(audio)-frame_length, hop_length)
+        ])
         
-        # Use spectral contrast to help identify voice
-        contrast = librosa.feature.spectral_contrast(y=audio, sr=sr, n_fft=frame_length, hop_length=hop_length)
-        contrast_mean = np.mean(contrast, axis=0)
-        contrast_normalized = contrast_mean / np.max(contrast_mean) if np.max(contrast_mean) > 0 else contrast_mean
+        # Calculate spectral centroid
+        spec_cent = librosa.feature.spectral_centroid(
+            y=audio, sr=sr, hop_length=hop_length, n_fft=frame_length
+        )[0]
         
-        # Simple voice detection heuristic
-        # Voice typically has higher energy, moderate ZCR, and specific spectral patterns
-        voice_probability = energy_normalized * (1 - 0.5 * zcr_normalized) * contrast_normalized
+        # Adjust spectral centroid length to match energy and zcr
+        if len(spec_cent) > len(energy):
+            spec_cent = spec_cent[:len(energy)]
+        elif len(spec_cent) < len(energy):
+            # Pad with last value
+            spec_cent = np.pad(
+                spec_cent, 
+                (0, len(energy) - len(spec_cent)), 
+                'constant', 
+                constant_values=(spec_cent[-1])
+            )
         
-        # Apply threshold
-        voice_mask = voice_probability > threshold
+        # Normalize features
+        energy_norm = (energy - np.min(energy)) / (np.max(energy) - np.min(energy) + 1e-10)
+        zcr_norm = (zcr - np.min(zcr)) / (np.max(zcr) - np.min(zcr) + 1e-10)
+        spec_cent_norm = (spec_cent - np.min(spec_cent)) / (np.max(spec_cent) - np.min(spec_cent) + 1e-10)
         
-        # Extend mask to full audio length
-        full_mask = np.zeros_like(audio, dtype=bool)
-        for i, is_voice in enumerate(voice_mask):
-            start = i * hop_length
-            end = min(start + frame_length, len(audio))
-            if is_voice:
-                full_mask[start:end] = True
-                
-        return full_mask
+        # Apply rule-based detection
+        # Human voice typically has:
+        # - Higher energy than silence
+        # - Moderate zero-crossing rate (not too high like noise, not too low like steady tones)
+        # - Spectral centroid in the range of human voice (around 1000-3000 Hz)
+        voice_mask = (
+            (energy_norm > threshold * 0.5) &  # Energy above threshold
+            (zcr_norm < 0.7) &               # Not too high ZCR (like noise)
+            (zcr_norm > 0.1) &               # Not too low ZCR (like steady tones)
+            (spec_cent_norm > 0.2) &         # Not too low frequencies
+            (spec_cent_norm < 0.8)           # Not too high frequencies
+        )
+        
+        # Apply median filter to remove isolated detections
+        voice_mask = signal.medfilt(voice_mask.astype(int), 5).astype(bool)
+        
+        return voice_mask
     
     def detect_voice_neural(self, audio, sr, threshold=0.5):
         """
@@ -119,10 +140,11 @@ class VoiceDetector:
         # Extract features
         features = self.extract_features(audio, sr)
         
-        # Make prediction
-        with torch.no_grad():
-            features_tensor = torch.FloatTensor(features).unsqueeze(0)
-            prediction = self.model(features_tensor).item()
-            
-        # Apply threshold
-        return prediction > threshold
+        # In a real application, we would:
+        # 1. Convert features to PyTorch tensor
+        # 2. Pass through model
+        # 3. Apply threshold to get binary mask
+        # 4. Return the mask
+        
+        # For demonstration, fall back to statistical method
+        return self.detect_voice(audio, sr, threshold)
