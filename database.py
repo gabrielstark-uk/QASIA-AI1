@@ -150,57 +150,93 @@ def get_session():
 def save_audio_file(filename, file_format, duration=None, sample_rate=None):
     """Save audio file information to database."""
     session = get_session()
-    audio_file = AudioFile(
-        filename=filename,
-        file_format=file_format,
-        duration=duration,
-        sample_rate=sample_rate
-    )
-    session.add(audio_file)
-    session.commit()
-    file_id = audio_file.id
-    session.close()
-    return file_id
+    try:
+        audio_file = AudioFile(
+            filename=filename,
+            file_format=file_format,
+            duration=duration,
+            sample_rate=sample_rate
+        )
+        session.add(audio_file)
+        session.commit()
+        file_id = audio_file.id
+        print(f"Successfully saved audio file to database with ID: {file_id}")
+        return file_id
+    except Exception as e:
+        session.rollback()
+        print(f"Error saving audio file: {str(e)}")
+        raise
+    finally:
+        session.close()
 
 def save_processed_audio(original_file_id, amplification_factor, noise_reduction, voice_threshold, distant_focus=0.7, model_type='advanced'):
     """Save processed audio information to database."""
     session = get_session()
-    processed_audio = ProcessedAudio(
-        original_file_id=original_file_id,
-        amplification_factor=amplification_factor,
-        noise_reduction=noise_reduction,
-        voice_threshold=voice_threshold,
-        distant_focus=distant_focus,
-        model_type=model_type
-    )
-    session.add(processed_audio)
-    session.commit()
-    processed_id = processed_audio.id
-    session.close()
-    return processed_id
+    try:
+        processed_audio = ProcessedAudio(
+            original_file_id=original_file_id,
+            amplification_factor=amplification_factor,
+            noise_reduction=noise_reduction,
+            voice_threshold=voice_threshold,
+            distant_focus=distant_focus,
+            model_type=model_type
+        )
+        session.add(processed_audio)
+        session.commit()
+        processed_id = processed_audio.id
+        return processed_id
+    except Exception as e:
+        session.rollback()
+        print(f"Error saving processed audio: {str(e)}")
+        raise
+    finally:
+        session.close()
 
 def save_voice_segments(file_id, segments):
     """Save detected voice segments to database."""
     session = get_session()
     segment_ids = []
     
-    for i, segment in enumerate(segments):
-        voice_segment = VoiceSegment(
-            file_id=file_id,
-            segment_number=segment.get('segment', i + 1),
-            start_time=float(segment.get('start_time', '0').replace('s', '')),
-            end_time=float(segment.get('end_time', '0').replace('s', '')),
-            is_distant=segment.get('is_distant', False),
-            confidence=float(segment.get('confidence', '0').replace('%', '')),
-            content=segment.get('content', '')
-        )
-        session.add(voice_segment)
-        session.flush()
-        segment_ids.append(voice_segment.id)
-    
-    session.commit()
-    session.close()
-    return segment_ids
+    try:
+        for i, segment in enumerate(segments):
+            try:
+                # Try to properly convert values with error checking
+                start_time = segment.get('start_time', '0')
+                if isinstance(start_time, str):
+                    start_time = float(start_time.replace('s', ''))
+                
+                end_time = segment.get('end_time', '0')
+                if isinstance(end_time, str):
+                    end_time = float(end_time.replace('s', ''))
+                
+                confidence = segment.get('confidence', '0')
+                if isinstance(confidence, str):
+                    confidence = float(confidence.replace('%', ''))
+                
+                voice_segment = VoiceSegment(
+                    file_id=file_id,
+                    segment_number=segment.get('segment', i + 1),
+                    start_time=start_time,
+                    end_time=end_time,
+                    is_distant=segment.get('is_distant', False),
+                    confidence=confidence,
+                    content=segment.get('content', '')
+                )
+                session.add(voice_segment)
+                session.flush()
+                segment_ids.append(voice_segment.id)
+            except Exception as segment_error:
+                print(f"Error processing segment {i}: {str(segment_error)}")
+                continue
+        
+        session.commit()
+        return segment_ids
+    except Exception as e:
+        session.rollback()
+        print(f"Error saving voice segments: {str(e)}")
+        raise
+    finally:
+        session.close()
 
 def get_all_audio_files():
     """Get all audio files from database."""
@@ -221,21 +257,28 @@ def get_voice_segments_by_file_id(file_id):
 def save_spatial_audio(file_id, format, elevation=0.0, azimuth=0.0, distance=1.0, room_size=0.5, reverb_amount=0.2, file_path=None):
     """Save spatial audio processing information to database."""
     session = get_session()
-    spatial_audio = SpatialAudio(
-        file_id=file_id,
-        format=format,
-        elevation=elevation,
-        azimuth=azimuth,
-        distance=distance,
-        room_size=room_size,
-        reverb_amount=reverb_amount,
-        file_path=file_path
-    )
-    session.add(spatial_audio)
-    session.commit()
-    spatial_id = spatial_audio.id
-    session.close()
-    return spatial_id
+    try:
+        spatial_audio = SpatialAudio(
+            file_id=file_id,
+            format=format,
+            elevation=elevation,
+            azimuth=azimuth,
+            distance=distance,
+            room_size=room_size,
+            reverb_amount=reverb_amount,
+            file_path=file_path
+        )
+        session.add(spatial_audio)
+        session.commit()
+        spatial_id = spatial_audio.id
+        print(f"Successfully saved spatial audio to database with ID: {spatial_id}")
+        return spatial_id
+    except Exception as e:
+        session.rollback()
+        print(f"Error saving spatial audio: {str(e)}")
+        raise
+    finally:
+        session.close()
 
 def get_spatial_audio_by_file_id(file_id):
     """Get all spatial audio configurations for a file from database."""
@@ -248,18 +291,25 @@ def get_spatial_audio_by_file_id(file_id):
 def save_noise_component(file_id, component_name, volume=1.0, is_active=True, file_path=None):
     """Save noise component information to database."""
     session = get_session()
-    noise_component = NoiseComponent(
-        file_id=file_id,
-        component_name=component_name,
-        volume=volume,
-        is_active=is_active,
-        file_path=file_path
-    )
-    session.add(noise_component)
-    session.commit()
-    component_id = noise_component.id
-    session.close()
-    return component_id
+    try:
+        noise_component = NoiseComponent(
+            file_id=file_id,
+            component_name=component_name,
+            volume=volume,
+            is_active=is_active,
+            file_path=file_path
+        )
+        session.add(noise_component)
+        session.commit()
+        component_id = noise_component.id
+        print(f"Successfully saved noise component '{component_name}' to database with ID: {component_id}")
+        return component_id
+    except Exception as e:
+        session.rollback()
+        print(f"Error saving noise component: {str(e)}")
+        raise
+    finally:
+        session.close()
 
 def update_noise_component_volume(component_id, volume):
     """Update the volume of a noise component."""
