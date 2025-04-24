@@ -230,6 +230,7 @@ const VoiceEnhancement = () => {
   const [amplificationFactor, setAmplificationFactor] = useState(2.0);
   const [noiseReduction, setNoiseReduction] = useState(0.7);
   const [distantFocus, setDistantFocus] = useState(0.7);
+  const [modelType, setModelType] = useState('advanced');
   
   // Get supported formats on component mount
   useEffect(() => {
@@ -326,7 +327,8 @@ const VoiceEnhancement = () => {
         voice_threshold: voiceThreshold,
         amplification_factor: amplificationFactor,
         noise_reduction: noiseReduction,
-        distant_focus: distantFocus
+        distant_focus: distantFocus,
+        model_type: modelType
       };
       
       await new Promise(resolve => {
@@ -444,6 +446,39 @@ const VoiceEnhancement = () => {
             <p style={{ marginBottom: '1.5rem' }}>
               Professional audio processing controls
             </p>
+            
+            <div style={{ marginBottom: '1.5rem' }}>
+              <SliderLabel>
+                <div style={{ color: '#FF3B30', fontWeight: 'bold' }}>Voice Detection Model</div>
+                <span>{modelType}</span>
+              </SliderLabel>
+              <SliderLabel style={{ fontSize: '0.8rem', marginTop: '-0.4rem', marginBottom: '0.5rem' }}>
+                <div>ML Model Type</div>
+                <div>Choose the AI model to detect voices</div>
+              </SliderLabel>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '0.5rem' }}>
+                <select 
+                  value={modelType}
+                  onChange={(e) => setModelType(e.target.value)}
+                  disabled={!sessionId}
+                  style={{
+                    width: '100%',
+                    padding: '0.5rem',
+                    borderRadius: '8px',
+                    border: '1px solid #ccc',
+                    background: 'white',
+                    color: '#333',
+                    fontSize: '1rem'
+                  }}
+                >
+                  <option value="basic">Basic (Statistical)</option>
+                  <option value="cnn">CNN (Deep Learning)</option>
+                  <option value="transformer">Transformer (Military-Grade)</option>
+                  <option value="advanced">Advanced Hybrid (Default)</option>
+                  <option value="ensemble">Ensemble (Most Accurate)</option>
+                </select>
+              </div>
+            </div>
             
             <SliderContainer>
               <SliderLabel>
