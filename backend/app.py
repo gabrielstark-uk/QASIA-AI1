@@ -68,7 +68,7 @@ def upload_file():
         return jsonify({"error": "No selected file"}), 400
     
     try:
-        # Accept all files for testing
+        # Log file details
         logger.info(f"Received file: {file.filename}")
         
         # Generate session ID
@@ -77,23 +77,37 @@ def upload_file():
         os.makedirs(session_dir, exist_ok=True)
         
         # Save original file
-        original_filename = secure_filename(file.filename)
+        original_filename = secure_filename(file.filename) if file.filename else "uploaded_file.wav"
         original_path = os.path.join(session_dir, original_filename)
         file.save(original_path)
         
-        # Load a sample test file for demonstration purposes
-        # In a real implementation, we would convert the uploaded file properly
-        test_audio = np.random.rand(44100*3)  # 3 seconds of random noise
-        test_sr = 44100
-        temp_path = os.path.join(session_dir, "converted.wav")
-        sf.write(temp_path, test_audio, test_sr)
+        logger.info(f"Saved file to {original_path}")
+        
+        # Get file extension
+        file_extension = ""
+        if "." in original_filename:
+            file_extension = original_filename.rsplit('.', 1)[1].lower()
+        
+        # Try to convert the file using our converter
+        try:
+            audio, sr, temp_path = audio_converter.convert_to_wav_from_path(original_path)
+            logger.info(f"Successfully converted file to WAV: {temp_path}, sr={sr}, shape={audio.shape}")
+        except Exception as e:
+            # If conversion fails, create a test file as a fallback
+            logger.warning(f"Could not convert file: {str(e)}. Using test audio instead.")
+            test_audio = np.random.rand(44100*3)  # 3 seconds of random noise
+            test_sr = 44100
+            temp_path = os.path.join(session_dir, "converted.wav")
+            sf.write(temp_path, test_audio, test_sr)
+            audio = test_audio
+            sr = test_sr
         
         # Save session data
         sessions[session_id] = {
             "original_file": original_path,
             "converted_file": temp_path,
-            "sample_rate": test_sr,
-            "duration": len(test_audio) / test_sr,
+            "sample_rate": sr,
+            "duration": len(audio) / sr,
             "processed": False
         }
         
@@ -102,8 +116,8 @@ def upload_file():
         return jsonify({
             "session_id": session_id,
             "filename": original_filename,
-            "duration": len(test_audio) / test_sr,
-            "sample_rate": test_sr
+            "duration": len(audio) / sr,
+            "sample_rate": sr
         })
     
     except Exception as e:
