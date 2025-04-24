@@ -41,18 +41,42 @@ if 'temp_wav_path' not in st.session_state:
     st.session_state.temp_wav_path = None
 
 def main():
+    # Add CSS class for macOS-like title container
     st.markdown("""
-        <div style="text-align: center; padding: 1.5rem 0;">
-            <h1 style="font-size: 2.8rem; margin-bottom: 0.5rem;">AI Voice Enhancer Pro</h1>
-            <h3 style="font-weight: 400; color: #86868b; margin-bottom: 2rem;">Military-Grade Distant Voice Detection & Enhancement</h3>
+        <style>
+        .macos-container {
+            text-align: center;
+            padding: 2rem 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.8) 0%, rgba(245,245,247,0.8) 100%);
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        </style>
+        
+        <div class="macos-container">
+            <h1 style="font-size: 2.8rem; margin-bottom: 0.5rem; background: linear-gradient(90deg, #FF3B30 0%, #FF2D55 50%, #FF9500 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">AI Voice Enhancer Pro</h1>
+            <h3 style="font-weight: 400; color: #86868b; margin-bottom: 1.5rem;">Military-Grade Distant Voice Detection & Enhancement</h3>
+            <div style="display: inline-block; padding: 0.4rem 1rem; background: linear-gradient(90deg, #FF3B30, #FF9500); color: white; border-radius: 20px; font-size: 0.8rem; font-weight: 500;">Logic Pro + Final Cut Pro Power</div>
         </div>
     """, unsafe_allow_html=True)
     
-    # App description
+    # App description with more professional styling
     st.markdown("""
-        <div class="docs-container">
-            <h4>About Voice Enhancer Pro</h4>
-            <p>This professional-grade audio tool combines the power of Logic Pro and Final Cut Pro's audio processing capabilities with advanced AI to detect, isolate, and significantly enhance distant human voices while reducing background noise to a minimum.</p>
+        <div class="docs-container" style="background: rgba(255,255,255,0.8); border-radius: 12px; padding: 1.5rem; border-left: 4px solid #FF3B30; margin-bottom: 2rem; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+            <h4 style="color: #1D1D1F; margin-bottom: 0.8rem; font-size: 1.1rem;">About Voice Enhancer Pro</h4>
+            <p style="color: #494949; line-height: 1.6; font-size: 0.95rem;">
+                This professional-grade audio tool combines the advanced capabilities of Logic Pro and Final Cut Pro with military-grade AI algorithms to:
+            </p>
+            <ul style="color: #494949; margin-left: 1.5rem; margin-top: 0.5rem;">
+                <li style="margin-bottom: 0.5rem;">Detect and isolate human voices even from significant distances</li>
+                <li style="margin-bottom: 0.5rem;">Precisely enhance and amplify voice frequencies while preserving natural tone</li>
+                <li style="margin-bottom: 0.5rem;">Dramatically reduce background noise to near-zero levels</li>
+                <li>Process and transcribe distant voice segments with high accuracy</li>
+            </ul>
         </div>
     """, unsafe_allow_html=True)
     
