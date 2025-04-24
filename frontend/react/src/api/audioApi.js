@@ -210,6 +210,73 @@ export const audioApi = {
    */
   getNoiseComponentUrl(sessionId, componentId) {
     return `${API_BASE_URL}/noise-component/${sessionId}/${componentId}`;
+  },
+  
+  /**
+   * Get all noise components for a file from database
+   * @param {number} fileId - The file ID
+   */
+  async getNoiseComponentsFromDb(fileId) {
+    try {
+      const response = await fetch(`${API_BASE_URL}/db/noise-components/${fileId}`);
+      
+      if (!response.ok) {
+        throw new Error(`Failed to get noise components with status: ${response.status}`);
+      }
+      
+      return await response.json();
+    } catch (error) {
+      console.error('Failed to get noise components from database:', error);
+      throw error;
+    }
+  },
+  
+  /**
+   * Update noise component volume in database
+   * @param {number} componentId - The component ID
+   * @param {number} volume - New volume value (0.0-2.0)
+   * @param {boolean} isActive - Whether the component is active
+   */
+  async updateNoiseComponentVolume(componentId, volume, isActive = true) {
+    try {
+      const response = await fetch(`${API_BASE_URL}/db/update-noise-component/${componentId}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          volume: volume,
+          is_active: isActive
+        }),
+      });
+      
+      if (!response.ok) {
+        throw new Error(`Failed to update noise component with status: ${response.status}`);
+      }
+      
+      return await response.json();
+    } catch (error) {
+      console.error('Failed to update noise component:', error);
+      throw error;
+    }
+  },
+  
+  /**
+   * Get all processed audio files from database
+   */
+  async getAudioFilesFromDb() {
+    try {
+      const response = await fetch(`${API_BASE_URL}/db/audio-files`);
+      
+      if (!response.ok) {
+        throw new Error(`Failed to get audio files with status: ${response.status}`);
+      }
+      
+      return await response.json();
+    } catch (error) {
+      console.error('Failed to get audio files from database:', error);
+      throw error;
+    }
   }
 };
 

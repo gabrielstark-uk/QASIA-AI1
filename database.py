@@ -1,8 +1,12 @@
 import os
-from datetime import datetime
+import logging
+from datetime import datetime 
 from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime, Boolean, Text, LargeBinary
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
+
+# Set up logging
+logger = logging.getLogger(__name__)
 
 # Get database URL from environment
 DATABASE_URL = os.environ.get("DATABASE_URL")
@@ -311,18 +315,26 @@ def save_noise_component(file_id, component_name, volume=1.0, is_active=True, fi
     finally:
         session.close()
 
-def update_noise_component_volume(component_id, volume):
-    """Update the volume of a noise component."""
+def update_noise_component_volume(component_id, volume, is_active=True):
+    """Update the volume and active state of a noise component."""
     session = get_session()
-    component = session.query(NoiseComponent).filter(NoiseComponent.id == component_id).first()
-    if component:
-        component.volume = volume
-        session.commit()
-        result = True
-    else:
-        result = False
-    session.close()
-    return result
+    try:
+        component = session.query(NoiseComponent).filter(NoiseComponent.id == component_id).first()
+        if component:
+            component.volume = volume
+            component.is_active = is_active
+            session.commit()
+            result = True
+        else:
+            result = False
+            
+        return result
+    except Exception as e:
+        session.rollback()
+        print(f"Failed to update noise component: {str(e)}")
+        return False
+    finally:
+        session.close()
 
 def get_noise_components_by_file_id(file_id):
     """Get all noise components for a file from database."""

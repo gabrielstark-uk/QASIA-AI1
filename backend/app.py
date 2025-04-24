@@ -857,6 +857,45 @@ def get_noise_components(file_id):
         logger.error(f"Database query error: {str(e)}")
         return jsonify({"error": str(e)}), 500
 
+@app.route('/api/db/update-noise-component/<component_id>', methods=['POST'])
+def update_noise_component(component_id):
+    """Update noise component settings"""
+    try:
+        data = request.json
+        volume = data.get('volume', 1.0)
+        is_active = data.get('is_active', True)
+        
+        # Validate parameters
+        try:
+            component_id = int(component_id)
+            volume = float(volume)
+            if volume < 0:
+                volume = 0
+            elif volume > 2:
+                volume = 2
+        except ValueError:
+            return jsonify({"error": "Invalid parameter values"}), 400
+        
+        # Import inside function to avoid circular imports
+        from database import update_noise_component_volume
+        success = update_noise_component_volume(component_id, volume, is_active)
+        
+        if success:
+            logger.info(f"Updated noise component {component_id}: volume={volume}, is_active={is_active}")
+            return jsonify({
+                "component_id": component_id,
+                "volume": volume,
+                "is_active": is_active,
+                "success": True
+            })
+        else:
+            logger.error(f"Component {component_id} not found")
+            return jsonify({"error": "Component not found"}), 404
+            
+    except Exception as e:
+        logger.error(f"Update noise component error: {str(e)}")
+        return jsonify({"error": str(e)}), 500
+
 @app.route('/api/db/audio-files', methods=['GET'])
 def get_audio_files():
     """Get all audio files from database"""

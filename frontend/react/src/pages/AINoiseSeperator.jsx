@@ -386,18 +386,49 @@ const AINoiseSeperator = () => {
     if (audioRefs.current[id]) {
       audioRefs.current[id].volume = value * masterVolume;
     }
+    
+    // If the component has a numeric ID (from database), update in database
+    if (!isNaN(id) && Number.isInteger(Number(id))) {
+      // We're working with a database component, update in DB
+      audioApi.updateNoiseComponentVolume(id, value)
+        .then(response => {
+          console.log('Component volume updated in database:', response);
+        })
+        .catch(error => {
+          console.error('Failed to update component volume in database:', error);
+        });
+    }
   };
 
   // Handle mute toggle
   const handleMuteToggle = (id) => {
+    // Get the current component to check if it's being muted or unmuted
+    const component = components.find(comp => comp.id === id);
+    const newMutedState = !component.muted;
+    
     setComponents(prev => 
       prev.map(comp => 
-        comp.id === id ? { ...comp, muted: !comp.muted } : comp
+        comp.id === id ? { ...comp, muted: newMutedState } : comp
       )
     );
     
     if (audioRefs.current[id]) {
-      audioRefs.current[id].muted = !audioRefs.current[id].muted;
+      audioRefs.current[id].muted = newMutedState;
+    }
+    
+    // If the component has a numeric ID (from database), update in database
+    // Set volume to 0 when muted, or restore original volume when unmuted
+    if (!isNaN(id) && Number.isInteger(Number(id))) {
+      // When muting, we'll set is_active to false in the database
+      const volumeValue = newMutedState ? 0 : component.volume;
+      
+      audioApi.updateNoiseComponentVolume(id, volumeValue, !newMutedState)
+        .then(response => {
+          console.log('Component mute state updated in database:', response);
+        })
+        .catch(error => {
+          console.error('Failed to update component mute state in database:', error);
+        });
     }
   };
 
