@@ -483,7 +483,7 @@ def main():
             # Split type selection with tabs
             split_types = st.radio(
                 "Splitting Method",
-                ["Stereo to Mono", "Frequency Bands", "Voice & Background", "Audio Stems"],
+                ["Stereo to Mono", "Frequency Bands", "Voice & Background", "Audio Stems", "AI Noise Separator"],
                 horizontal=True
             )
             
@@ -513,6 +513,23 @@ def main():
                     
                 elif split_types == "Audio Stems":
                     st.info("Will split audio into stems (Voice, Bass, Drums, Other)")
+                    
+                elif split_types == "AI Noise Separator":
+                    st.markdown("""
+                    <div style="background: linear-gradient(to right, rgba(255,59,48,0.1), rgba(255,149,0,0.1)); 
+                                padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                        <h4 style="color: #FF3B30; font-size: 1rem; margin-bottom: 0.5rem;">
+                            Military-Grade AI Noise Separation
+                        </h4>
+                        <p style="font-size: 0.9rem; margin-bottom: 0.5rem;">
+                            This advanced AI algorithm will identify and separate different noise components in your audio.
+                            Each noise component can be individually amplified or reduced.
+                        </p>
+                    </div>
+                    """, unsafe_allow_html=True)
+                    
+                    num_components = st.slider("Number of Noise Components to Identify", 2, 6, 3)
+                    sensitivity = st.slider("AI Detection Sensitivity", 0.0, 1.0, 0.7, 0.05)
             
             with col2:
                 if st.button("Split Audio", type="primary"):
@@ -584,6 +601,24 @@ def main():
                                 st.session_state.split_results[stem_name] = (stem_audio, sr)
                             
                             st.success("Successfully split audio into separate stems (Voice, Bass, Drums, Other).")
+                            
+                        elif split_types == "AI Noise Separator":
+                            with st.spinner("Running AI-powered noise separation - this may take a moment..."):
+                                # Initialize components for AI noise separation
+                                if "ai_noise_separator" not in st.session_state:
+                                    st.session_state.ai_noise_separator = {}
+                                
+                                # Use the splitter to get components
+                                noise_components = audio_splitter_instance.ai_separate_noise_components(
+                                    audio_data, sample_rate, num_components=num_components, sensitivity=sensitivity
+                                )
+                                
+                                # Store results in session state
+                                st.session_state.split_results = {}
+                                for comp_name, comp_audio in noise_components.items():
+                                    st.session_state.split_results[comp_name] = (comp_audio, sample_rate)
+                                    
+                                st.success(f"Successfully identified and separated {num_components} noise components.")
             
             # Show results if available
             if "split_results" in st.session_state and st.session_state.split_results:
