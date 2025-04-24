@@ -1,8 +1,8 @@
-modules = ["python-3.11", "postgresql-16", "nodejs-20"]
+modules = ["python-3.11", "postgresql-16", "nodejs-20", "python3"]
 
 [nix]
 channel = "stable-24_05"
-packages = ["cairo", "ffmpeg", "ffmpeg-full", "freetype", "ghostscript", "gobject-introspection", "gtk3", "imagemagickBig", "libsndfile", "libxcrypt", "pkg-config", "qhull", "tcl", "tk", "xsimd"]
+packages = ["alsa-lib", "cairo", "ffmpeg", "ffmpeg-full", "freetype", "ghostscript", "gobject-introspection", "gtk3", "imagemagickBig", "libsndfile", "libxcrypt", "pkg-config", "portaudio", "qhull", "tcl", "tk", "xsimd"]
 
 [deployment]
 deploymentTarget = "autoscale"

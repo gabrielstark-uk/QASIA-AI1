@@ -18,6 +18,7 @@ from audio_processor import AudioProcessor
 from voice_detector import VoiceDetector
 from audio_splitter import AudioSplitter
 from transcription import AudioTranscriber
+from spatial_audio import SpatialAudioProcessor
 
 # Create the API folder if it doesn't exist
 import os
@@ -49,6 +50,7 @@ audio_processor = AudioProcessor()
 voice_detector = VoiceDetector(model_type='advanced')  # Initialize with advanced model by default
 audio_splitter = AudioSplitter()
 audio_transcriber = AudioTranscriber()
+spatial_processor = SpatialAudioProcessor()  # Initialize spatial audio processor
 
 # Session data storage
 sessions = {}
@@ -350,23 +352,25 @@ def get_split_component(session_id, component):
         # Get session data
         session = sessions[session_id]
         
-        # Find the component in any split method
+        # Check if any split components exist
+        if "split_components" not in session:
+            return jsonify({"error": "No split components available"}), 400
+        
+        # Find the component in any of the split methods
         component_path = None
+        for method, components in session["split_components"].items():
+            if component in components:
+                component_path = components[component]
+                break
         
-        if "split_components" in session:
-            for method, components in session["split_components"].items():
-                if component in components:
-                    component_path = components[component]
-                    break
-        
-        if component_path is None:
-            return jsonify({"error": f"Component {component} not found"}), 404
+        if not component_path:
+            return jsonify({"error": f"Component '{component}' not found"}), 404
         
         # Return the file
         return send_file(component_path, download_name=f"{component}.wav", as_attachment=True)
     
     except Exception as e:
-        logger.error(f"Get component error: {str(e)}")
+        logger.error(f"Get split component error: {str(e)}")
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/transcribe', methods=['POST'])
@@ -379,59 +383,35 @@ def transcribe_audio():
         return jsonify({"error": "Session not found"}), 404
     
     try:
-        # Get parameters
-        sensitivity = float(data.get('sensitivity', 0.5))
-        
         # Get session data
         session = sessions[session_id]
-        
-        # Choose which file to transcribe (original, enhanced, or a component)
-        file_type = data.get('file_type', 'enhanced')
-        
-        if file_type == 'enhanced' and not session.get("processed", False):
-            return jsonify({"error": "Enhanced audio not available"}), 400
-        
-        if file_type == 'enhanced':
-            audio_file = session["enhanced_file"]
-        elif file_type == 'original':
-            audio_file = session["converted_file"]
-        elif file_type.startswith('component:'):
-            component = file_type.split(':')[1]
-            
-            # Find the component
-            component_path = None
-            if "split_components" in session:
-                for method, components in session["split_components"].items():
-                    if component in components:
-                        component_path = components[component]
-                        break
-            
-            if component_path is None:
-                return jsonify({"error": f"Component {component} not found"}), 404
-            
-            audio_file = component_path
-        else:
-            return jsonify({"error": "Invalid file type"}), 400
+        file_path = session.get("enhanced_file") if session.get("processed", False) else session["converted_file"]
+        sr = session["sample_rate"]
         
         # Load audio
-        audio, sr = sf.read(audio_file)
+        audio, sr = sf.read(file_path)
         
         # Transcribe audio
-        transcript_segments = audio_transcriber.transcribe_audio(audio, sr, sensitivity=sensitivity)
+        transcript = audio_transcriber.transcribe_audio(audio, sr)
         
-        # Get full text
-        full_text = audio_transcriber.get_transcript_text(transcript_segments)
+        # Save transcript to session data
+        sessions[session_id]["transcript"] = transcript
         
-        # Update session data
-        sessions[session_id]["transcript"] = {
-            "segments": transcript_segments,
-            "full_text": full_text
-        }
+        # Format transcript for response
+        formatted_transcript = []
+        for segment in transcript:
+            formatted_transcript.append({
+                "start_time": segment["start_time"],
+                "end_time": segment["end_time"],
+                "text": segment["text"],
+                "confidence": segment.get("confidence", 1.0),
+                "is_distant": segment.get("is_distant", False)
+            })
         
         return jsonify({
             "session_id": session_id,
-            "transcript": full_text,
-            "segments": transcript_segments
+            "transcript": formatted_transcript,
+            "full_text": audio_transcriber.get_transcript_text(transcript)
         })
     
     except Exception as e:
@@ -443,15 +423,12 @@ def separate_noise():
     """AI-powered noise separation"""
     data = request.json
     session_id = data.get('session_id')
+    num_components = int(data.get('num_components', 3))
     
     if session_id not in sessions:
         return jsonify({"error": "Session not found"}), 404
     
     try:
-        # Get parameters
-        num_components = int(data.get('num_components', 3))
-        sensitivity = float(data.get('sensitivity', 0.7))
-        
         # Get session data
         session = sessions[session_id]
         converted_file = session["converted_file"]
@@ -465,38 +442,21 @@ def separate_noise():
         os.makedirs(noise_dir, exist_ok=True)
         
         # Separate noise components
-        noise_components = audio_splitter.ai_separate_noise_components(
-            audio, sr, num_components=num_components, sensitivity=sensitivity
-        )
-        
-        component_info = []
+        noise_components = audio_splitter.ai_separate_noise_components(audio, sr, num_components=num_components)
         
         # Save components
+        component_paths = {}
         for i, (comp_name, comp_audio) in enumerate(noise_components.items()):
-            comp_path = os.path.join(noise_dir, f"component_{i}.wav")
+            comp_path = os.path.join(noise_dir, f"{comp_name}.wav")
             sf.write(comp_path, comp_audio, sr)
-            
-            # Analyze component
-            component_info.append({
-                "id": i,
-                "name": f"Component {i+1}",
-                "path": comp_path,
-                "type": comp_name,
-                # Simplified component type detection
-                "description": "Voice" if "voice" in comp_name.lower() else 
-                              "Bass" if "bass" in comp_name.lower() else
-                              "Noise" if "noise" in comp_name.lower() else
-                              "Unknown sound component"
-            })
+            component_paths[comp_name] = comp_path
         
         # Update session data
-        sessions[session_id]["noise_components"] = {
-            comp["id"]: comp["path"] for comp in component_info
-        }
+        sessions[session_id]["noise_components"] = component_paths
         
         return jsonify({
             "session_id": session_id,
-            "components": component_info
+            "components": list(component_paths.keys())
         })
     
     except Exception as e:
@@ -513,20 +473,212 @@ def get_noise_component(session_id, component_id):
         # Get session data
         session = sessions[session_id]
         
+        # Check if noise components exist
         if "noise_components" not in session:
-            return jsonify({"error": "No noise components available"}), 404
+            return jsonify({"error": "No noise components available"}), 400
         
-        component_id = int(component_id)
+        # Get the specific component
         if component_id not in session["noise_components"]:
             return jsonify({"error": f"Component {component_id} not found"}), 404
         
         component_path = session["noise_components"][component_id]
         
         # Return the file
-        return send_file(component_path, download_name=f"component_{component_id}.wav", as_attachment=True)
+        return send_file(component_path, download_name=f"noise_{component_id}.wav", as_attachment=True)
     
     except Exception as e:
         logger.error(f"Get noise component error: {str(e)}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/spatial-audio', methods=['POST'])
+def apply_spatial_audio():
+    """Apply spatial audio processing with Dolby Atmos-like encoding"""
+    data = request.json
+    session_id = data.get('session_id')
+    
+    if session_id not in sessions:
+        return jsonify({"error": "Session not found"}), 404
+    
+    try:
+        # Get parameters
+        output_format = data.get('output_format', 'stereo')  # stereo, surround, surround_7_1, atmos_7_1_4, binaural
+        elevation = float(data.get('elevation', 0.0))  # -90 to 90 degrees
+        azimuth = float(data.get('azimuth', 0.0))      # -180 to 180 degrees
+        distance = float(data.get('distance', 1.0))    # 0.1 to 10.0
+        room_size = float(data.get('room_size', 0.5))  # 0.0 to 1.0
+        reverb_amount = float(data.get('reverb_amount', 0.2))  # 0.0 to 1.0
+        
+        # Choose source file (enhanced if available, otherwise original)
+        session = sessions[session_id]
+        source_file = session.get("enhanced_file") if session.get("processed", False) else session["converted_file"]
+        sr = session["sample_rate"]
+        
+        # Load audio
+        audio, sr = sf.read(source_file)
+        
+        # Create directory for spatial audio outputs
+        spatial_dir = os.path.join(TEMP_DIR, session_id, "spatial")
+        os.makedirs(spatial_dir, exist_ok=True)
+        
+        # Apply spatial processing
+        if output_format == 'binaural':
+            # For binaural processing, we need to apply Atmos encoding and then convert to binaural
+            logger.info(f"Applying Atmos-to-binaural processing with azimuth={azimuth}, elevation={elevation}")
+            
+            # First create multichannel Atmos format
+            atmos_audio, atmos_sr, _ = spatial_processor.apply_spatial_encoding(
+                audio, sr, output_channels='atmos_7_1_4',
+                elevation=elevation, azimuth=azimuth, 
+                distance=distance, room_size=room_size,
+                reverb_amount=reverb_amount
+            )
+            
+            # Then convert to binaural for headphone playback
+            spatial_audio = spatial_processor.create_binaural_output(atmos_audio, 'atmos_7_1_4')
+            output_path = os.path.join(spatial_dir, "binaural.wav")
+        else:
+            # Apply direct multichannel spatial encoding
+            logger.info(f"Applying {output_format} spatial encoding with azimuth={azimuth}, elevation={elevation}")
+            spatial_audio, _, _ = spatial_processor.apply_spatial_encoding(
+                audio, sr, output_channels=output_format,
+                elevation=elevation, azimuth=azimuth, 
+                distance=distance, room_size=room_size,
+                reverb_amount=reverb_amount
+            )
+            output_path = os.path.join(spatial_dir, f"{output_format}.wav")
+        
+        # Save the spatially processed audio
+        sf.write(output_path, spatial_audio, sr)
+        
+        # Update session data
+        if "spatial_audio" not in sessions[session_id]:
+            sessions[session_id]["spatial_audio"] = {}
+        
+        sessions[session_id]["spatial_audio"][output_format] = output_path
+        
+        return jsonify({
+            "session_id": session_id,
+            "output_format": output_format,
+            "message": "Spatial audio processing complete"
+        })
+    
+    except Exception as e:
+        logger.error(f"Spatial audio processing error: {str(e)}")
+        return jsonify({"error": str(e)}), 500
+        
+@app.route('/api/spatial-audio/<session_id>/<format>', methods=['GET'])
+def get_spatial_audio(session_id, format):
+    """Get spatially processed audio file"""
+    if session_id not in sessions:
+        return jsonify({"error": "Session not found"}), 404
+    
+    try:
+        # Get session data
+        session = sessions[session_id]
+        
+        # Check if spatial audio files exist
+        if "spatial_audio" not in session or format not in session["spatial_audio"]:
+            return jsonify({"error": f"Spatial audio in {format} format not found. Process the audio first."}), 404
+        
+        # Get the file path
+        spatial_file = session["spatial_audio"][format]
+        
+        # Return the file
+        return send_file(spatial_file, download_name=f"spatial_{format}.wav", as_attachment=True)
+    
+    except Exception as e:
+        logger.error(f"Get spatial audio error: {str(e)}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/spatial-formats', methods=['GET'])
+def get_spatial_formats():
+    """Get supported spatial audio formats"""
+    formats = {
+        "stereo": "2.0 Stereo",
+        "surround": "5.1 Surround",
+        "surround_7_1": "7.1 Surround",
+        "atmos_7_1_4": "7.1.4 Dolby Atmos",
+        "binaural": "Binaural for headphones"
+    }
+    
+    return jsonify({
+        "formats": formats
+    })
+
+@app.route('/api/spatial-all/<session_id>', methods=['POST'])
+def process_all_spatial_formats(session_id):
+    """Process audio in all supported spatial formats"""
+    if session_id not in sessions:
+        return jsonify({"error": "Session not found"}), 404
+    
+    try:
+        # Get parameters from request or use defaults
+        elevation = float(request.json.get('elevation', 0.0))
+        azimuth = float(request.json.get('azimuth', 0.0))
+        distance = float(request.json.get('distance', 1.0))
+        room_size = float(request.json.get('room_size', 0.5))
+        reverb_amount = float(request.json.get('reverb_amount', 0.2))
+        
+        # Choose source file (enhanced if available, otherwise original)
+        session = sessions[session_id]
+        source_file = session.get("enhanced_file") if session.get("processed", False) else session["converted_file"]
+        sr = session["sample_rate"]
+        
+        # Load audio
+        audio, sr = sf.read(source_file)
+        
+        # Create directory for spatial audio outputs
+        spatial_dir = os.path.join(TEMP_DIR, session_id, "spatial")
+        os.makedirs(spatial_dir, exist_ok=True)
+        
+        # List of formats to process
+        formats = ['stereo', 'binaural', 'surround', 'surround_7_1', 'atmos_7_1_4']
+        
+        # Process each format
+        results = {}
+        for format in formats:
+            try:
+                if format == 'binaural':
+                    # Create Atmos first, then convert to binaural
+                    atmos_audio, _, _ = spatial_processor.apply_spatial_encoding(
+                        audio, sr, output_channels='atmos_7_1_4',
+                        elevation=elevation, azimuth=azimuth, 
+                        distance=distance, room_size=room_size,
+                        reverb_amount=reverb_amount
+                    )
+                    spatial_audio = spatial_processor.create_binaural_output(atmos_audio, 'atmos_7_1_4')
+                else:
+                    # Direct spatial encoding
+                    spatial_audio, _, _ = spatial_processor.apply_spatial_encoding(
+                        audio, sr, output_channels=format,
+                        elevation=elevation, azimuth=azimuth, 
+                        distance=distance, room_size=room_size,
+                        reverb_amount=reverb_amount
+                    )
+                
+                # Save the file
+                output_path = os.path.join(spatial_dir, f"{format}.wav")
+                sf.write(output_path, spatial_audio, sr)
+                
+                # Store in session data
+                if "spatial_audio" not in sessions[session_id]:
+                    sessions[session_id]["spatial_audio"] = {}
+                
+                sessions[session_id]["spatial_audio"][format] = output_path
+                results[format] = "success"
+                
+            except Exception as e:
+                logger.error(f"Error processing {format} format: {str(e)}")
+                results[format] = f"error: {str(e)}"
+        
+        return jsonify({
+            "session_id": session_id,
+            "results": results,
+            "message": "Spatial audio processing complete for all formats"
+        })
+    
+    except Exception as e:
+        logger.error(f"Batch spatial processing error: {str(e)}")
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/cleanup/<session_id>', methods=['POST'])
@@ -536,74 +688,26 @@ def cleanup_session(session_id):
         return jsonify({"error": "Session not found"}), 404
     
     try:
-        # Remove session files
+        # Delete session files
         session_dir = os.path.join(TEMP_DIR, session_id)
-        if os.path.exists(session_dir):
-            import shutil
-            shutil.rmtree(session_dir)
+        for root, dirs, files in os.walk(session_dir, topdown=False):
+            for file in files:
+                os.remove(os.path.join(root, file))
+            for dir in dirs:
+                os.rmdir(os.path.join(root, dir))
+        os.rmdir(session_dir)
         
         # Remove session data
         del sessions[session_id]
         
         return jsonify({
-            "message": "Session cleaned up successfully"
+            "success": True,
+            "message": f"Session {session_id} cleaned up"
         })
     
     except Exception as e:
         logger.error(f"Cleanup error: {str(e)}")
         return jsonify({"error": str(e)}), 500
-
-# Helper function for AudioConverter
-def convert_to_wav_from_path(self, file_path):
-    """
-    Convert a file at the given path to WAV format.
-    
-    Args:
-        file_path: Path to the file to convert
-        
-    Returns:
-        tuple: (audio_array, sample_rate, temp_path)
-    """
-    import moviepy.editor as mp
-    
-    # Extract file extension
-    file_extension = os.path.splitext(file_path)[1].lower().replace('.', '')
-    
-    # Handle video formats
-    if self.is_video_format(file_extension):
-        # Extract audio from video
-        video = mp.VideoFileClip(file_path)
-        audio = video.audio
-        
-        # Save to temporary WAV file
-        temp_dir = tempfile.gettempdir()
-        temp_path = os.path.join(temp_dir, f"temp_{uuid.uuid4()}.wav")
-        audio.write_audiofile(temp_path, codec='pcm_s16le', verbose=False, logger=None)
-        
-        # Load the audio file
-        from pydub import AudioSegment
-        sound = AudioSegment.from_wav(temp_path)
-        audio_array = np.array(sound.get_array_of_samples()).astype(np.float32) / 32768.0
-        
-        if sound.channels == 2:
-            audio_array = audio_array.reshape((-1, 2))
-        
-        return audio_array, sound.frame_rate, temp_path
-    
-    # Handle audio formats
-    else:
-        # Using soundfile for audio formats
-        audio_array, sr = sf.read(file_path)
-        
-        # Create a temporary WAV file
-        temp_dir = tempfile.gettempdir()
-        temp_path = os.path.join(temp_dir, f"temp_{uuid.uuid4()}.wav")
-        sf.write(temp_path, audio_array, sr)
-        
-        return audio_array, sr, temp_path
-
-# Add the method to AudioConverter
-AudioConverter.convert_to_wav_from_path = convert_to_wav_from_path
 
 # Register the real-time monitoring blueprint
 app.register_blueprint(real_time_bp, url_prefix='/api/real-time')
