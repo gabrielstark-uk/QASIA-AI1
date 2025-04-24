@@ -332,7 +332,7 @@ def main():
         
         with col1:
             if st.session_state.recorded_audio is not None:
-                st.subheader("Original Audio")
+                st.markdown("<h3 style='background: linear-gradient(90deg, #FF3B30, #FF9500); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: inline-block;'>Original Audio</h3>", unsafe_allow_html=True)
                 audio_data, sample_rate = st.session_state.recorded_audio
                 
                 # Create a unique key based on file name or timestamp
@@ -377,7 +377,7 @@ def main():
         
         with col2:
             if st.session_state.processed_audio is not None:
-                st.subheader("Enhanced Audio")
+                st.markdown("<h3 style='background: linear-gradient(90deg, #FF3B30, #FF9500); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: inline-block;'>Enhanced Audio</h3>", unsafe_allow_html=True)
                 enhanced_audio, sample_rate = st.session_state.processed_audio
                 
                 # Save to temporary file for playback
@@ -404,7 +404,7 @@ def main():
     
     with tabs[1]:
         # Transcription and analysis tab
-        st.subheader("Distant Voice Transcription")
+        st.markdown("<h3 style='background: linear-gradient(90deg, #FF3B30, #FF9500); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: inline-block;'>Distant Voice Transcription</h3>", unsafe_allow_html=True)
         
         if st.session_state.recorded_audio is not None:
             # Transcribe button
@@ -462,6 +462,158 @@ def main():
                     file_name="voice_transcript.txt",
                     mime="text/plain"
                 )
+
+    with tabs[2]:
+        # Audio Splitter tab
+        st.markdown("<h3 style='background: linear-gradient(90deg, #FF3B30, #FF9500); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: inline-block;'>Audio Splitter</h3>", unsafe_allow_html=True)
+        
+        if st.session_state.recorded_audio is not None:
+            audio_data, sample_rate = st.session_state.recorded_audio
+            
+            # Create Logic Pro style splitter UI
+            st.markdown("""
+            <div style="background: #1D1D1F; padding: 1.5rem; border-radius: 12px; margin-bottom: 1.5rem; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); border: 1px solid #3D3D3F;">
+                <h4 style="color: white; font-size: 1rem; margin-bottom: 1rem;">Professional Audio Splitting</h4>
+                <p style="color: rgba(255,255,255,0.8); font-size: 0.9rem; margin-bottom: 1rem;">
+                    Split your audio into separate components with professional Logic Pro-style tools.
+                </p>
+            </div>
+            """, unsafe_allow_html=True)
+            
+            # Split type selection with tabs
+            split_types = st.radio(
+                "Splitting Method",
+                ["Stereo to Mono", "Frequency Bands", "Voice & Background", "Audio Stems"],
+                horizontal=True
+            )
+            
+            # Detect if audio is stereo
+            is_stereo = len(audio_data.shape) > 1 and audio_data.shape[1] > 1
+            
+            # Container for split settings and buttons
+            col1, col2 = st.columns([2, 1])
+            
+            with col1:
+                if split_types == "Stereo to Mono":
+                    if is_stereo:
+                        st.success("Stereo audio detected. Ready to split into separate channels.")
+                    else:
+                        st.warning("This audio is already mono. Stereo splitting is not needed.")
+                    
+                elif split_types == "Frequency Bands":
+                    bands = st.slider("Number of Frequency Bands", 3, 4, 3)
+                    st.info(f"Will split audio into {bands} frequency bands (Low, Mid, High)" + 
+                            (", Ultra-High" if bands == 4 else ""))
+                    
+                elif split_types == "Voice & Background":
+                    voice_detect_threshold = st.slider(
+                        "Voice Detection Sensitivity",
+                        0.0, 1.0, 0.5, 0.05
+                    )
+                    
+                elif split_types == "Audio Stems":
+                    st.info("Will split audio into stems (Voice, Bass, Drums, Other)")
+            
+            with col2:
+                if st.button("Split Audio", type="primary"):
+                    with st.spinner(f"Splitting audio using {split_types} method..."):
+                        # Initialize audio splitter
+                        audio_splitter_instance = AudioSplitter()
+                        
+                        if split_types == "Stereo to Mono" and is_stereo:
+                            # Split stereo to mono
+                            left_channel, right_channel, sr = audio_splitter_instance.split_stereo_to_mono(
+                                audio_data, sample_rate
+                            )
+                            
+                            # Create a dictionary for session state
+                            st.session_state.split_results = {
+                                "left_channel": (left_channel, sr),
+                                "right_channel": (right_channel, sr)
+                            }
+                            st.success("Successfully split stereo audio into left and right channels.")
+                            
+                        elif split_types == "Frequency Bands":
+                            # Split by frequency bands
+                            band_results, sr = audio_splitter_instance.split_by_frequency_bands(
+                                audio_data, sample_rate, bands=bands
+                            )
+                            
+                            # Create a dictionary for session state
+                            st.session_state.split_results = {}
+                            band_names = ["Low", "Mid", "High"] if bands == 3 else ["Low", "Low-Mid", "High-Mid", "High"]
+                            for i, band in enumerate(band_results):
+                                st.session_state.split_results[band_names[i]] = (band, sr)
+                            
+                            st.success(f"Successfully split audio into {bands} frequency bands.")
+                            
+                        elif split_types == "Voice & Background":
+                            # First detect voice
+                            voice_detector_instance = VoiceDetector()
+                            voice_mask = voice_detector_instance.detect_voice(
+                                audio_data, sample_rate, threshold=voice_detect_threshold
+                            )
+                            
+                            # Split voice from background
+                            voice_only, background_only, sr = audio_splitter_instance.split_voice_from_background(
+                                audio_data, sample_rate, voice_mask
+                            )
+                            
+                            # Create a dictionary for session state
+                            st.session_state.split_results = {
+                                "voice_only": (voice_only, sr),
+                                "background_only": (background_only, sr)
+                            }
+                            st.success("Successfully split audio into voice and background components.")
+                            
+                        elif split_types == "Audio Stems":
+                            # First detect voice for better stem separation
+                            voice_detector_instance = VoiceDetector()
+                            voice_mask = voice_detector_instance.detect_voice(
+                                audio_data, sample_rate, threshold=0.5
+                            )
+                            
+                            # Split audio to stems
+                            stems, sr = audio_splitter_instance.split_audio_to_stems(
+                                audio_data, sample_rate, voice_mask
+                            )
+                            
+                            # Create a dictionary for session state
+                            st.session_state.split_results = {}
+                            for stem_name, stem_audio in stems.items():
+                                st.session_state.split_results[stem_name] = (stem_audio, sr)
+                            
+                            st.success("Successfully split audio into separate stems (Voice, Bass, Drums, Other).")
+            
+            # Show results if available
+            if "split_results" in st.session_state and st.session_state.split_results:
+                st.markdown("<h4 style='margin-top: 2rem; margin-bottom: 1rem;'>Split Results</h4>", unsafe_allow_html=True)
+                
+                # Create a column for each result
+                columns = st.columns(len(st.session_state.split_results))
+                
+                for i, (name, (audio_part, sr)) in enumerate(st.session_state.split_results.items()):
+                    with columns[i]:
+                        st.markdown(f"<h5 style='color: #FF3B30'>{name.replace('_', ' ').title()}</h5>", unsafe_allow_html=True)
+                        
+                        # Save to temporary file for playback
+                        with tempfile.NamedTemporaryFile(delete=False, suffix='.wav') as f:
+                            sf.write(f.name, audio_part, sr)
+                            st.audio(f.name, format="audio/wav", key=f"split_{name}")
+                            os.unlink(f.name)
+                        
+                        # Add download button
+                        bio = io.BytesIO()
+                        sf.write(bio, audio_part, sr, format='WAV')
+                        bio.seek(0)
+                        
+                        st.download_button(
+                            label=f"Download {name.replace('_', ' ').title()}",
+                            data=bio.read(),
+                            file_name=f"{name}.wav",
+                            mime="audio/wav",
+                            key=f"download_{name}"
+                        )
 
 if __name__ == "__main__":
     main()
