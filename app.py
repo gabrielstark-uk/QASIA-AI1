@@ -343,7 +343,7 @@ def main():
                 # Save to temporary file for playback
                 with tempfile.NamedTemporaryFile(delete=False, suffix='.wav') as f:
                     sf.write(f.name, audio_data, sample_rate)
-                    st.audio(f.name, format="audio/wav", key=file_key)
+                    st.audio(f.name, format="audio/wav")
                     
                     # Store the path for potential use in transcription
                     if not st.session_state.temp_wav_path:
@@ -383,7 +383,7 @@ def main():
                 # Save to temporary file for playback
                 with tempfile.NamedTemporaryFile(delete=False, suffix='.wav') as f:
                     sf.write(f.name, enhanced_audio, sample_rate)
-                    st.audio(f.name, format="audio/wav", key="enhanced_audio")
+                    st.audio(f.name, format="audio/wav")
                     os.unlink(f.name)
                 
                 # Visualize enhanced audio
@@ -599,7 +599,7 @@ def main():
                         # Save to temporary file for playback
                         with tempfile.NamedTemporaryFile(delete=False, suffix='.wav') as f:
                             sf.write(f.name, audio_part, sr)
-                            st.audio(f.name, format="audio/wav", key=f"split_{name}")
+                            st.audio(f.name, format="audio/wav")
                             os.unlink(f.name)
                         
                         # Add download button
