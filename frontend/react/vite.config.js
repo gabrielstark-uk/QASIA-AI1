@@ -40,7 +40,7 @@ export default defineConfig({
     // Proxy API requests to the Flask backend
     proxy: {
       '/api': {
-        target: 'http://172.31.128.28:5001',  // Updated to match the IP shown in backend logs
+        target: 'http://172.31.128.37:5001',  // Updated to match the IP shown in backend logs
         changeOrigin: true,
         secure: false,
         rewrite: (path) => path.replace(/^\/api/, '/api'),
