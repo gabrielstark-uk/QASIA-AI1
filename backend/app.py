@@ -20,6 +20,9 @@ from audio_splitter import AudioSplitter
 from transcription import AudioTranscriber
 from spatial_audio import SpatialAudioProcessor
 
+# Import API modules
+from api.preset_endpoints import register_preset_endpoints
+
 # Create the API folder if it doesn't exist
 import os
 if not os.path.exists(os.path.join(os.path.dirname(__file__), 'api')):

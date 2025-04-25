@@ -1,5 +1,6 @@
 import os
 import logging
+import json
 from datetime import datetime 
 from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime, Boolean, Text, LargeBinary
 from sqlalchemy.ext.declarative import declarative_base
@@ -139,6 +140,33 @@ class NoiseComponent(Base):
             "is_active": self.is_active,
             "file_path": self.file_path,
             "created_at": self.created_at.isoformat() if self.created_at else None
+        }
+
+class Preset(Base):
+    """Model for storing user-created processing presets."""
+    __tablename__ = "presets"
+    
+    id = Column(Integer, primary_key=True)
+    name = Column(String(100), nullable=False)
+    description = Column(Text)
+    preset_type = Column(String(50), nullable=False)  # e.g., 'voice_enhancement', 'spatial_audio'
+    settings = Column(Text, nullable=False)  # JSON string of settings
+    is_default = Column(Boolean, default=False)
+    user_id = Column(Integer)  # For future user account integration
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "name": self.name,
+            "description": self.description,
+            "preset_type": self.preset_type,
+            "settings": json.loads(self.settings) if isinstance(self.settings, str) else self.settings,
+            "is_default": self.is_default,
+            "user_id": self.user_id,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+            "updated_at": self.updated_at.isoformat() if self.updated_at else None
         }
 
 # Create all tables
@@ -341,5 +369,184 @@ def get_noise_components_by_file_id(file_id):
     session = get_session()
     components = session.query(NoiseComponent).filter(NoiseComponent.file_id == file_id).all()
     result = [component.to_dict() for component in components]
+    session.close()
+    return result
+
+# Preset Management Functions
+def save_preset(name, preset_type, settings, description=None, is_default=False, user_id=None):
+    """Save a new preset to the database.
+    
+    Args:
+        name: Name of the preset
+        preset_type: Type of preset (e.g., 'voice_enhancement', 'spatial_audio')
+        settings: Dictionary of settings to save
+        description: Optional description
+        is_default: Whether this is a default preset
+        user_id: Optional user ID for future user account integration
+        
+    Returns:
+        ID of the created preset
+    """
+    session = get_session()
+    try:
+        # If this is a default preset, unset any existing defaults of this type
+        if is_default:
+            existing_defaults = session.query(Preset).filter(
+                Preset.preset_type == preset_type,
+                Preset.is_default == True
+            ).all()
+            for preset in existing_defaults:
+                preset.is_default = False
+        
+        # Convert settings dict to JSON string
+        if isinstance(settings, dict):
+            settings_json = json.dumps(settings)
+        else:
+            settings_json = settings
+            
+        preset = Preset(
+            name=name,
+            description=description,
+            preset_type=preset_type,
+            settings=settings_json,
+            is_default=is_default,
+            user_id=user_id
+        )
+        session.add(preset)
+        session.commit()
+        preset_id = preset.id
+        print(f"Successfully saved preset '{name}' to database with ID: {preset_id}")
+        return preset_id
+    except Exception as e:
+        session.rollback()
+        print(f"Error saving preset: {str(e)}")
+        raise
+    finally:
+        session.close()
+
+def update_preset(preset_id, name=None, description=None, settings=None, is_default=None):
+    """Update an existing preset.
+    
+    Args:
+        preset_id: ID of the preset to update
+        name: New name (optional)
+        description: New description (optional)
+        settings: New settings dictionary (optional)
+        is_default: New default status (optional)
+        
+    Returns:
+        Boolean indicating success
+    """
+    session = get_session()
+    try:
+        preset = session.query(Preset).filter(Preset.id == preset_id).first()
+        if not preset:
+            return False
+            
+        # Update fields if provided
+        if name is not None:
+            preset.name = name
+        if description is not None:
+            preset.description = description
+        if settings is not None:
+            if isinstance(settings, dict):
+                preset.settings = json.dumps(settings)
+            else:
+                preset.settings = settings
+        if is_default is not None:
+            # If setting as default, unset any existing defaults of this type
+            if is_default and not preset.is_default:
+                existing_defaults = session.query(Preset).filter(
+                    Preset.preset_type == preset.preset_type,
+                    Preset.is_default == True,
+                    Preset.id != preset_id
+                ).all()
+                for p in existing_defaults:
+                    p.is_default = False
+            preset.is_default = is_default
+        
+        session.commit()
+        return True
+    except Exception as e:
+        session.rollback()
+        print(f"Error updating preset: {str(e)}")
+        return False
+    finally:
+        session.close()
+
+def delete_preset(preset_id):
+    """Delete a preset from the database.
+    
+    Args:
+        preset_id: ID of the preset to delete
+        
+    Returns:
+        Boolean indicating success
+    """
+    session = get_session()
+    try:
+        preset = session.query(Preset).filter(Preset.id == preset_id).first()
+        if preset:
+            session.delete(preset)
+            session.commit()
+            return True
+        return False
+    except Exception as e:
+        session.rollback()
+        print(f"Error deleting preset: {str(e)}")
+        return False
+    finally:
+        session.close()
+
+def get_preset_by_id(preset_id):
+    """Get a preset by its ID.
+    
+    Args:
+        preset_id: ID of the preset to retrieve
+        
+    Returns:
+        Preset dictionary or None if not found
+    """
+    session = get_session()
+    try:
+        preset = session.query(Preset).filter(Preset.id == preset_id).first()
+        if preset:
+            return preset.to_dict()
+        return None
+    finally:
+        session.close()
+
+def get_presets_by_type(preset_type):
+    """Get all presets of a specific type.
+    
+    Args:
+        preset_type: Type of presets to retrieve
+        
+    Returns:
+        List of preset dictionaries
+    """
+    session = get_session()
+    presets = session.query(Preset).filter(
+        Preset.preset_type == preset_type
+    ).order_by(Preset.is_default.desc(), Preset.name).all()
+    result = [preset.to_dict() for preset in presets]
+    session.close()
+    return result
+
+def get_default_preset(preset_type):
+    """Get the default preset for a specific type.
+    
+    Args:
+        preset_type: Type of preset to retrieve
+        
+    Returns:
+        Default preset dictionary or None if not found
+    """
+    session = get_session()
+    preset = session.query(Preset).filter(
+        Preset.preset_type == preset_type,
+        Preset.is_default == True
+    ).first()
+    result = preset.to_dict() if preset else None
     session.close()
     return result
