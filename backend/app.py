@@ -560,6 +560,73 @@ def split_audio():
                 comp_path = os.path.join(split_dir, f"{comp_name}.wav")
                 sf.write(comp_path, comp_audio, sr)
                 components[comp_name] = comp_path
+                
+        elif split_method == 'silent_sections':
+            # Get parameters
+            min_silence_len = int(data.get('min_silence_len', 1000))
+            silence_thresh = int(data.get('silence_thresh', -40))  # Convert to int to match the expected parameter type
+            keep_silence = int(data.get('keep_silence', 500))
+            
+            # Split by silent sections
+            segments = audio_splitter.split_by_silent_sections(
+                audio, sr, 
+                min_silence_len=min_silence_len,
+                silence_thresh=silence_thresh,
+                keep_silence=keep_silence
+            )
+            
+            # Save segments
+            for i, segment in enumerate(segments):
+                segment_audio = segment.get('audio', None)
+                if segment_audio is not None:
+                    segment_path = os.path.join(split_dir, f"segment_{i+1}.wav")
+                    sf.write(segment_path, segment_audio, sr)
+                    # Don't store the audio in the components dictionary to save memory
+                    segment.pop('audio')
+                    segment['file'] = segment_path
+                    components[f"segment_{i+1}"] = segment_path
+            
+            # Store segment metadata in session
+            sessions[session_id]["silent_segments"] = segments
+            
+        elif split_method == 'speaker_turn':
+            # Get parameters
+            min_segment_duration = float(data.get('min_segment_duration', 1.0))
+            threshold = float(data.get('threshold', 0.7))
+            
+            # We need a speaker recognizer for this method
+            from speaker_recognizer import SpeakerRecognizer
+            speaker_recognizer = SpeakerRecognizer()
+            
+            # Split by speaker turns
+            speaker_segments = audio_splitter.split_by_speaker_turn(
+                audio, sr, 
+                voice_detector,
+                speaker_recognizer,
+                min_segment_duration=min_segment_duration,
+                threshold=threshold
+            )
+            
+            # Create directory for speaker segments
+            speakers_dir = os.path.join(split_dir, "speakers")
+            os.makedirs(speakers_dir, exist_ok=True)
+            
+            # Extract segments to files
+            segment_files = audio_splitter.extract_segments_to_files(
+                speaker_segments, sr, output_dir=speakers_dir
+            )
+            
+            # Create components mapping
+            for i, file_path in enumerate(segment_files):
+                file_name = os.path.basename(file_path)
+                components[f"speaker_{i+1}"] = file_path
+            
+            # Store segment metadata in session (without audio data)
+            for segment in speaker_segments:
+                if 'audio' in segment:
+                    segment.pop('audio')
+                    
+            sessions[session_id]["speaker_segments"] = speaker_segments
         
         # Update session data
         if "split_components" not in sessions[session_id]:
@@ -634,11 +701,87 @@ def transcribe_audio():
         # Load audio
         audio, sr = sf.read(file_path)
         
+        # Get transcription options from request
+        analyze_sentiment = data.get('analyze_sentiment', False)
+        extract_keywords = data.get('extract_keywords', False)
+        improve_alignment = data.get('improve_alignment', False)
+        max_keywords = int(data.get('max_keywords', 5))
+        
         # Transcribe audio
         transcript = audio_transcriber.transcribe_audio(audio, sr)
         
-        # Save transcript to session data
+        # Improve alignment if requested
+        if improve_alignment:
+            transcript = audio_transcriber.align_transcript_with_audio(transcript, audio, sr)
+        
+        # Analyze sentiment if requested
+        # Helper function to calculate overall sentiment
+        def _calculate_overall_sentiment(segments_with_sentiment):
+            if not segments_with_sentiment:
+                return {"score": 0.0, "category": "neutral"}
+                
+            # Calculate weighted average of segment sentiment scores
+            total_score = 0.0
+            total_duration = 0.0
+            
+            for segment in segments_with_sentiment:
+                if "sentiment" not in segment:
+                    continue
+                    
+                # Get segment duration
+                start_time = float(segment["start_time"].replace("s", ""))
+                end_time = float(segment["end_time"].replace("s", ""))
+                duration = end_time - start_time
+                
+                # Add weighted score
+                total_score += segment["sentiment"]["score"] * duration
+                total_duration += duration
+                
+            # Calculate average
+            if total_duration > 0:
+                avg_score = total_score / total_duration
+            else:
+                avg_score = 0.0
+                
+            # Determine category
+            if avg_score > 0.3:
+                category = "positive"
+            elif avg_score < -0.3:
+                category = "negative"
+            else:
+                category = "neutral"
+                
+            return {
+                "score": avg_score,
+                "category": category
+            }
+        
+        sentiment_analysis = None
+        if analyze_sentiment:
+            transcript_with_sentiment = audio_transcriber.analyze_transcript_sentiment(transcript)
+            sentiment_analysis = {
+                "segments": transcript_with_sentiment,
+                "overall": _calculate_overall_sentiment(transcript_with_sentiment)
+            }
+        
+        # Extract keywords if requested
+        keywords = None
+        if extract_keywords:
+            keywords = audio_transcriber.extract_keywords(transcript, max_keywords=max_keywords)
+        
+        # Save transcript and additional analyses to session data
         sessions[session_id]["transcript"] = transcript
+        if sentiment_analysis:
+            sessions[session_id]["sentiment_analysis"] = sentiment_analysis
+        if keywords:
+            sessions[session_id]["keywords"] = keywords
+        
+        # Save transcript to files
+        transcript_dir = os.path.join(TEMP_DIR, session_id, "transcript")
+        os.makedirs(transcript_dir, exist_ok=True)
+        transcript_file_path = os.path.join(transcript_dir, "transcript")
+        transcript_files = audio_transcriber.save_transcript_to_file(transcript, transcript_file_path)
+        sessions[session_id]["transcript_files"] = transcript_files
         
         # Save sessions to disk
         try:
@@ -651,22 +794,49 @@ def transcribe_audio():
         # Format transcript for response
         formatted_transcript = []
         for segment in transcript:
-            formatted_transcript.append({
+            formatted_segment = {
                 "start_time": segment["start_time"],
                 "end_time": segment["end_time"],
-                "text": segment["text"],
-                "confidence": segment.get("confidence", 1.0),
+                "content": segment["content"],
+                "confidence": segment.get("confidence", "0.0%"),
                 "is_distant": segment.get("is_distant", False)
-            })
+            }
+            
+            # Add alignment confidence if available
+            if "alignment_confidence" in segment:
+                formatted_segment["alignment_confidence"] = segment["alignment_confidence"]
+                
+            formatted_transcript.append(formatted_segment)
         
-        return jsonify({
+        # Prepare response
+        response = {
             "session_id": session_id,
             "transcript": formatted_transcript,
             "full_text": audio_transcriber.get_transcript_text(transcript)
-        })
+        }
+        
+        # Add sentiment analysis if available
+        if sentiment_analysis:
+            response["sentiment_analysis"] = sentiment_analysis
+            
+        # Add keywords if available
+        if keywords:
+            response["keywords"] = keywords
+            
+        # Add file paths
+        if "transcript_files" in sessions[session_id]:
+            response["files"] = {
+                "text": os.path.basename(sessions[session_id]["transcript_files"]["text"]),
+                "json": os.path.basename(sessions[session_id]["transcript_files"]["json"]),
+                "srt": os.path.basename(sessions[session_id]["transcript_files"]["srt"])
+            }
+            
+        return jsonify(response)
     
     except Exception as e:
-        logger.error(f"Transcription error: {str(e)}")
+        import traceback
+        error_details = traceback.format_exc()
+        logger.error(f"Transcription error: {str(e)}\n{error_details}")
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/separate-noise', methods=['POST'])

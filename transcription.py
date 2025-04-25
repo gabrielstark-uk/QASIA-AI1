@@ -230,3 +230,261 @@ class AudioTranscriber:
             transcript_text += segment_text
             
         return transcript_text
+        
+    def analyze_transcript_sentiment(self, transcript_segments):
+        """
+        Analyze the sentiment of transcript segments.
+        
+        Args:
+            transcript_segments: List of transcript segments
+            
+        Returns:
+            List of transcript segments with sentiment information
+        """
+        # Make a copy of segments to avoid modifying original
+        segments_with_sentiment = []
+        
+        for segment in transcript_segments:
+            # Create a copy of the segment
+            segment_copy = segment.copy()
+            
+            # Get the content/text of the segment
+            text = segment_copy.get('content', '')
+            
+            # Simple rule-based sentiment analysis (this would be replaced with a proper model)
+            positive_words = ['good', 'great', 'excellent', 'happy', 'pleased', 'joy', 'love', 'positive']
+            negative_words = ['bad', 'awful', 'terrible', 'sad', 'unhappy', 'anger', 'hate', 'negative']
+            
+            # Count positive and negative words
+            pos_count = sum(1 for word in positive_words if word in text.lower())
+            neg_count = sum(1 for word in negative_words if word in text.lower())
+            
+            # Calculate sentiment score (-1 to 1)
+            if pos_count == 0 and neg_count == 0:
+                sentiment_score = 0.0  # Neutral
+            else:
+                sentiment_score = (pos_count - neg_count) / (pos_count + neg_count)
+                
+            # Determine sentiment category
+            if sentiment_score > 0.3:
+                sentiment = 'positive'
+            elif sentiment_score < -0.3:
+                sentiment = 'negative'
+            else:
+                sentiment = 'neutral'
+                
+            # Add sentiment information to segment
+            segment_copy['sentiment'] = {
+                'score': sentiment_score,
+                'category': sentiment
+            }
+            
+            segments_with_sentiment.append(segment_copy)
+            
+        return segments_with_sentiment
+        
+    def extract_keywords(self, transcript_segments, max_keywords=5):
+        """
+        Extract key phrases and topics from transcript segments.
+        
+        Args:
+            transcript_segments: List of transcript segments
+            max_keywords: Maximum number of keywords to extract
+            
+        Returns:
+            List of keywords and their importance scores
+        """
+        # Combine all segment text
+        all_text = ' '.join([segment.get('content', '') for segment in transcript_segments])
+        
+        # Convert to lowercase and split into words
+        words = all_text.lower().split()
+        
+        # Remove common stop words (would use a proper NLP library)
+        stop_words = ['i', 'me', 'my', 'myself', 'we', 'our', 'ours', 'ourselves', 
+                      'you', 'your', 'yours', 'yourself', 'he', 'him', 'his', 'she', 
+                      'her', 'hers', 'it', 'its', 'they', 'them', 'their', 'what', 
+                      'which', 'who', 'whom', 'this', 'that', 'these', 'those', 'am', 
+                      'is', 'are', 'was', 'were', 'be', 'been', 'being', 'have', 'has', 
+                      'had', 'having', 'do', 'does', 'did', 'doing', 'a', 'an', 'the', 
+                      'and', 'but', 'if', 'or', 'because', 'as', 'until', 'while', 'of', 
+                      'at', 'by', 'for', 'with', 'about', 'against', 'between', 'into', 
+                      'through', 'during', 'before', 'after', 'above', 'below', 'to', 
+                      'from', 'up', 'down', 'in', 'out', 'on', 'off', 'over', 'under', 
+                      'again', 'further', 'then', 'once', 'here', 'there', 'when', 'where', 
+                      'why', 'how', 'all', 'any', 'both', 'each', 'few', 'more', 'most', 
+                      'other', 'some', 'such', 'no', 'nor', 'not', 'only', 'own', 'same', 
+                      'so', 'than', 'too', 'very', 's', 't', 'can', 'will', 'just', 'don', 
+                      'should', 'now', 'voice', 'energy', 'detected']
+                      
+        # Filter out stop words and non-alphabetic words
+        filtered_words = [word for word in words if word not in stop_words and word.isalpha()]
+        
+        # Count word frequency
+        word_count = {}
+        for word in filtered_words:
+            if word in word_count:
+                word_count[word] += 1
+            else:
+                word_count[word] = 1
+                
+        # Sort by frequency
+        sorted_words = sorted(word_count.items(), key=lambda x: x[1], reverse=True)
+        
+        # Return top keywords with scores
+        keywords = []
+        for word, count in sorted_words[:max_keywords]:
+            # Calculate importance score (0-1 range)
+            score = min(1.0, count / max(len(filtered_words) * 0.1, 1))
+            keywords.append({
+                'word': word,
+                'score': score,
+                'count': count
+            })
+            
+        return keywords
+        
+    def save_transcript_to_file(self, transcript_segments, file_path=None):
+        """
+        Save transcript to a file in multiple formats.
+        
+        Args:
+            transcript_segments: List of transcript segments
+            file_path: Path to save the transcript (without extension)
+            
+        Returns:
+            Dictionary with paths to saved files
+        """
+        # If no file path provided, create a temporary one
+        if file_path is None:
+            temp_dir = tempfile.mkdtemp()
+            file_path = os.path.join(temp_dir, "transcript")
+        
+        # Ensure the directory exists
+        os.makedirs(os.path.dirname(os.path.abspath(file_path)), exist_ok=True)
+        
+        # Save as plain text
+        text_path = f"{file_path}.txt"
+        with open(text_path, "w") as f:
+            f.write(self.get_transcript_text(transcript_segments))
+            
+        # Save as JSON
+        json_path = f"{file_path}.json"
+        with open(json_path, "w") as f:
+            json.dump(transcript_segments, f, indent=2)
+            
+        # Save as SRT (subtitle format)
+        srt_path = f"{file_path}.srt"
+        with open(srt_path, "w") as f:
+            for i, segment in enumerate(transcript_segments):
+                # Extract times
+                start_time = float(segment["start_time"].replace("s", ""))
+                end_time = float(segment["end_time"].replace("s", ""))
+                
+                # Convert to SRT format (HH:MM:SS,mmm)
+                start_srt = self._format_srt_time(start_time)
+                end_srt = self._format_srt_time(end_time)
+                
+                # Write SRT entry
+                f.write(f"{i+1}\n")
+                f.write(f"{start_srt} --> {end_srt}\n")
+                f.write(f"{segment['content']}\n\n")
+                
+        return {
+            "text": text_path,
+            "json": json_path,
+            "srt": srt_path
+        }
+        
+    def _format_srt_time(self, seconds):
+        """Format time in seconds to SRT time format (HH:MM:SS,mmm)"""
+        hours = int(seconds / 3600)
+        minutes = int((seconds % 3600) / 60)
+        seconds = seconds % 60
+        milliseconds = int((seconds - int(seconds)) * 1000)
+        
+        return f"{hours:02d}:{minutes:02d}:{int(seconds):02d},{milliseconds:03d}"
+        
+    def align_transcript_with_audio(self, transcript_segments, audio, sr):
+        """
+        Improve time alignment of transcript segments with audio.
+        
+        Args:
+            transcript_segments: List of transcript segments
+            audio: Audio signal
+            sr: Sample rate
+            
+        Returns:
+            List of transcript segments with improved time alignment
+        """
+        # Make a copy of segments to avoid modifying original
+        aligned_segments = []
+        
+        # Ensure audio is mono
+        if len(audio.shape) > 1:
+            audio = np.mean(audio, axis=1)
+            
+        # Calculate energy envelope of the audio
+        frame_length = 1024
+        hop_length = 512
+        n_frames = 1 + (len(audio) - frame_length) // hop_length
+        
+        # Compute RMS energy for each frame
+        energy = np.zeros(n_frames)
+        for i in range(n_frames):
+            start = i * hop_length
+            end = start + frame_length
+            frame = audio[start:end]
+            energy[i] = np.sqrt(np.mean(frame**2))
+        
+        # Normalize energy
+        if np.max(energy) > 0:
+            energy = energy / np.max(energy)
+            
+        # For each segment, refine boundaries based on energy
+        for segment in transcript_segments:
+            # Create a copy of the segment
+            segment_copy = segment.copy()
+            
+            # Get start and end times
+            start_time = float(segment["start_time"].replace("s", ""))
+            end_time = float(segment["end_time"].replace("s", ""))
+            
+            # Convert to frame indices
+            start_frame = int(start_time * sr / hop_length)
+            end_frame = int(end_time * sr / hop_length)
+            
+            # Ensure indices are within range
+            start_frame = max(0, min(start_frame, len(energy) - 1))
+            end_frame = max(0, min(end_frame, len(energy) - 1))
+            
+            # Look for more precise start (first significant energy rise)
+            energy_thresh = 0.1
+            for i in range(start_frame, min(start_frame + 50, end_frame)):
+                if energy[i] > energy_thresh:
+                    start_frame = i
+                    break
+                    
+            # Look for more precise end (last significant energy)
+            for i in range(end_frame, max(start_frame, end_frame - 50), -1):
+                if energy[i] > energy_thresh:
+                    end_frame = i
+                    break
+                    
+            # Update segment times
+            segment_copy["original_start_time"] = segment["start_time"]
+            segment_copy["original_end_time"] = segment["end_time"]
+            segment_copy["start_time"] = f"{start_frame * hop_length / sr:.2f}s"
+            segment_copy["end_time"] = f"{end_frame * hop_length / sr:.2f}s"
+            
+            # Calculate refined duration
+            refined_start = start_frame * hop_length / sr
+            refined_end = end_frame * hop_length / sr
+            segment_copy["duration"] = f"{refined_end - refined_start:.2f}s"
+            
+            # Add confidence in alignment
+            segment_copy["alignment_confidence"] = f"{min(100, sum(energy[start_frame:end_frame+1]) / (end_frame - start_frame + 1) * 100):.1f}%"
+            
+            aligned_segments.append(segment_copy)
+            
+        return aligned_segments
