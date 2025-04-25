@@ -1,0 +1,1477 @@
+import React, { useState, useEffect, useRef } from 'react';
+import styled from 'styled-components';
+import { FaUserTag, FaSignal, FaChartLine, FaRadiation, FaWaveSquare, FaVolumeUp } from 'react-icons/fa';
+import axios from 'axios';
+import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, BarElement } from 'chart.js';
+import { Line, Bar } from 'react-chartjs-2';
+import { v4 as uuidv4 } from 'uuid';
+
+// Register Chart.js components
+ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, Title, Tooltip, Legend);
+
+const Container = styled.div`
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem;
+  
+  @media (max-width: 768px) {
+    padding: 1rem;
+  }
+`;
+
+const Header = styled.div`
+  text-align: center;
+  margin-bottom: 2rem;
+  background: linear-gradient(135deg, rgba(15, 15, 25, 0.7) 0%, rgba(40, 40, 50, 0.8) 100%);
+  padding: 2rem;
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 0, 51, 0.2);
+  border: 1px solid var(--border-color);
+`;
+
+const PageTitle = styled.h1`
+  margin-bottom: 1rem;
+  font-size: 2.5rem;
+  background: linear-gradient(90deg, #FF3B30 0%, #FF2D55 50%, #FF9500 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+`;
+
+const Subtitle = styled.p`
+  color: var(--light-text);
+  font-size: 1.1rem;
+  max-width: 800px;
+  margin: 0 auto;
+  line-height: 1.6;
+`;
+
+const ControlPanel = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+`;
+
+const Card = styled.div`
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: var(--shadow);
+  backdrop-filter: var(--blur-backdrop);
+  border: 1px solid var(--border-color);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+`;
+
+const CardHeader = styled.div`
+  display: flex;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border-color);
+`;
+
+const CardIcon = styled.div`
+  font-size: 1.5rem;
+  color: var(--primary-color);
+  margin-right: 1rem;
+`;
+
+const CardTitle = styled.h2`
+  font-size: 1.25rem;
+  color: var(--light-text);
+  margin: 0;
+`;
+
+const Button = styled.button`
+  background: ${props => props.secondary ? 'transparent' : 'linear-gradient(90deg, var(--primary-color), var(--accent-color))'};
+  color: ${props => props.secondary ? 'var(--primary-color)' : 'white'};
+  border: ${props => props.secondary ? '1px solid var(--primary-color)' : 'none'};
+  padding: 0.6rem 1.25rem;
+  border-radius: 50px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: all 0.3s ease;
+  margin-top: ${props => props.marginTop ? props.marginTop : '0'};
+  margin-right: ${props => props.marginRight ? props.marginRight : '0'};
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 0, 51, 0.25);
+  }
+
+  &:disabled {
+    background: #555;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+  
+  svg {
+    margin-right: 0.5rem;
+  }
+`;
+
+const ButtonGroup = styled.div`
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  flex-wrap: wrap;
+`;
+
+const GridContainer = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+  
+  @media (max-width: 992px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+const SpeakerProfile = styled.div`
+  display: flex;
+  align-items: center;
+  padding: 0.75rem;
+  margin-bottom: 0.75rem;
+  background: ${props => props.active ? 'rgba(255, 59, 48, 0.1)' : 'transparent'};
+  border-radius: 8px;
+  cursor: pointer;
+  border: 1px solid ${props => props.active ? 'var(--primary-color)' : 'transparent'};
+  
+  &:hover {
+    background: rgba(255, 59, 48, 0.05);
+  }
+`;
+
+const SpeakerAvatar = styled.div`
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: bold;
+  margin-right: 1rem;
+`;
+
+const SpeakerInfo = styled.div`
+  flex: 1;
+`;
+
+const SpeakerName = styled.div`
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+`;
+
+const SpeakerDetails = styled.div`
+  font-size: 0.85rem;
+  color: var(--medium-text);
+`;
+
+const TransmitterGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+`;
+
+const TransmitterCard = styled.div`
+  background: rgba(30, 30, 40, 0.5);
+  border-radius: 8px;
+  padding: 1rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--border-color);
+  position: relative;
+  overflow: hidden;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: ${props => props.warning ? 'orange' : props.critical ? 'red' : 'var(--primary-color)'};
+  }
+`;
+
+const TransmitterName = styled.div`
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  
+  svg {
+    margin-right: 0.5rem;
+    color: ${props => props.warning ? 'orange' : props.critical ? 'red' : 'var(--primary-color)'};
+  }
+`;
+
+const TransmitterDetails = styled.div`
+  font-size: 0.85rem;
+  color: var(--medium-text);
+  margin-top: 0.5rem;
+  
+  div {
+    margin-bottom: 0.25rem;
+    display: flex;
+    justify-content: space-between;
+  }
+  
+  span:last-child {
+    font-weight: 500;
+    color: var(--light-text);
+  }
+`;
+
+const TransmitterSignal = styled.div`
+  height: 30px;
+  margin-top: 0.5rem;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+`;
+
+const SignalBar = styled.div`
+  width: 4px;
+  height: ${props => props.height}%;
+  background: ${props => props.active ? 'var(--primary-color)' : 'rgba(255, 255, 255, 0.2)'};
+  border-radius: 1px;
+`;
+
+const AudioWaveform = styled.div`
+  height: 50px;
+  margin-top: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+`;
+
+const AudioBar = styled.div`
+  flex: 1;
+  height: ${props => props.height}px;
+  background: ${props => props.color || 'var(--primary-color)'};
+  border-radius: 1px;
+`;
+
+const StatusIndicator = styled.div`
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: ${props => props.active ? '#4CD964' : props.warning ? '#FFC107' : props.error ? '#FF3B30' : '#CCC'};
+  margin-right: 0.5rem;
+`;
+
+const StatusBadge = styled.span`
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 50px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: ${props => props.active ? 'rgba(76, 217, 100, 0.2)' : props.warning ? 'rgba(255, 193, 7, 0.2)' : props.error ? 'rgba(255, 59, 48, 0.2)' : 'rgba(153, 153, 153, 0.2)'};
+  color: ${props => props.active ? '#4CD964' : props.warning ? '#FFC107' : props.error ? '#FF3B30' : '#999'};
+  margin-left: auto;
+`;
+
+const TabContainer = styled.div`
+  margin-bottom: 1.5rem;
+`;
+
+const TabButtons = styled.div`
+  display: flex;
+  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 1.5rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  
+  &::-webkit-scrollbar {
+    height: 4px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 2px;
+  }
+`;
+
+const TabButton = styled.button`
+  padding: 0.75rem 1.25rem;
+  background: none;
+  border: none;
+  color: ${props => props.active ? 'var(--primary-color)' : 'var(--medium-text)'};
+  font-weight: ${props => props.active ? '600' : '400'};
+  cursor: pointer;
+  position: relative;
+  white-space: nowrap;
+  
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: ${props => props.active ? 'var(--primary-color)' : 'transparent'};
+  }
+  
+  &:hover {
+    color: ${props => props.active ? 'var(--primary-color)' : 'var(--light-text)'};
+  }
+  
+  svg {
+    margin-right: 0.5rem;
+  }
+`;
+
+const TabContent = styled.div`
+  min-height: 300px;
+`;
+
+const FormGroup = styled.div`
+  margin-bottom: 1.25rem;
+`;
+
+const Label = styled.label`
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+  color: var(--light-text);
+`;
+
+const Input = styled.input`
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: rgba(30, 30, 40, 0.5);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--light-text);
+  font-size: 1rem;
+  
+  &:focus {
+    outline: none;
+    border-color: var(--primary-color);
+  }
+`;
+
+const Select = styled.select`
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: rgba(30, 30, 40, 0.5);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--light-text);
+  font-size: 1rem;
+  
+  &:focus {
+    outline: none;
+    border-color: var(--primary-color);
+  }
+`;
+
+const DropZone = styled.div`
+  border: 2px dashed ${props => props.isDragActive ? 'var(--primary-color)' : 'var(--border-color)'};
+  border-radius: 8px;
+  padding: 2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: ${props => props.isDragActive ? 'rgba(255, 59, 48, 0.05)' : 'transparent'};
+  
+  &:hover {
+    border-color: var(--primary-color);
+    background: rgba(255, 59, 48, 0.05);
+  }
+`;
+
+const ProgressContainer = styled.div`
+  margin-top: 1.5rem;
+`;
+
+const ProgressBar = styled.div`
+  height: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 0.5rem;
+`;
+
+const ProgressFill = styled.div`
+  height: 100%;
+  background: var(--primary-color);
+  width: ${props => props.progress}%;
+  transition: width 0.3s ease;
+`;
+
+const ProgressLabel = styled.div`
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  color: var(--medium-text);
+`;
+
+const AlertBox = styled.div`
+  background: ${props => props.warning ? 'rgba(255, 193, 7, 0.1)' : props.error ? 'rgba(255, 59, 48, 0.1)' : 'rgba(76, 217, 100, 0.1)'};
+  border-left: 3px solid ${props => props.warning ? '#FFC107' : props.error ? '#FF3B30' : '#4CD964'};
+  padding: 1rem;
+  border-radius: 4px;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  
+  svg {
+    margin-right: 0.75rem;
+    font-size: 1.25rem;
+    color: ${props => props.warning ? '#FFC107' : props.error ? '#FF3B30' : '#4CD964'};
+  }
+`;
+
+const AlertText = styled.div`
+  font-size: 0.9rem;
+  color: var(--light-text);
+`;
+
+const ChartContainer = styled.div`
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow);
+  backdrop-filter: var(--blur-backdrop);
+  border: 1px solid var(--border-color);
+`;
+
+const ChartHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+`;
+
+const ChartTitle = styled.h3`
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--light-text);
+`;
+
+// Mock data generators
+const generateSpeakers = () => {
+  return [
+    { id: 1, name: 'John Smith', confidence: 0.92, audioSamples: 3, lastDetected: '2 hours ago' },
+    { id: 2, name: 'Alice Johnson', confidence: 0.88, audioSamples: 5, lastDetected: '1 day ago' },
+    { id: 3, name: 'Robert Chen', confidence: 0.79, audioSamples: 2, lastDetected: '3 days ago' },
+    { id: 4, name: 'Unknown 1', confidence: 0.64, audioSamples: 1, lastDetected: '30 minutes ago' },
+  ];
+};
+
+const generateTransmitters = () => {
+  return [
+    {
+      id: 1,
+      name: 'Transmitter Alpha',
+      frequency: '433.92 MHz',
+      signalStrength: 0.85,
+      status: 'active',
+      lastActive: 'Active now',
+      batteryLevel: '78%',
+      distance: '~120m'
+    },
+    {
+      id: 2,
+      name: 'Transmitter Beta',
+      frequency: '868.3 MHz',
+      signalStrength: 0.65,
+      status: 'warning',
+      lastActive: '5 min ago',
+      batteryLevel: '32%',
+      distance: '~350m'
+    },
+    {
+      id: 3,
+      name: 'Transmitter Gamma',
+      frequency: '2.4 GHz',
+      signalStrength: 0.92,
+      status: 'active',
+      lastActive: 'Active now',
+      batteryLevel: '91%',
+      distance: '~45m'
+    },
+    {
+      id: 4,
+      name: 'Transmitter Delta',
+      frequency: '315 MHz',
+      signalStrength: 0.22,
+      status: 'critical',
+      lastActive: '2 hours ago',
+      batteryLevel: '12%',
+      distance: '~820m'
+    }
+  ];
+};
+
+const generateLineChartData = () => {
+  const labels = [];
+  const now = new Date();
+  
+  for (let i = 10; i >= 0; i--) {
+    const time = new Date(now);
+    time.setMinutes(now.getMinutes() - i * 5);
+    labels.push(time.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}));
+  }
+  
+  return {
+    labels,
+    datasets: [
+      {
+        label: 'Signal Strength',
+        data: Array.from({length: 11}, () => Math.random() * 0.6 + 0.3),
+        borderColor: 'rgba(255, 59, 48, 1)',
+        backgroundColor: 'rgba(255, 59, 48, 0.2)',
+        tension: 0.4,
+        fill: true
+      },
+      {
+        label: 'Background Noise',
+        data: Array.from({length: 11}, () => Math.random() * 0.3 + 0.1),
+        borderColor: 'rgba(0, 122, 255, 1)',
+        backgroundColor: 'rgba(0, 122, 255, 0.2)',
+        tension: 0.4,
+        fill: true
+      }
+    ]
+  };
+};
+
+const generateBarChartData = () => {
+  return {
+    labels: ['Alpha', 'Beta', 'Gamma', 'Delta'],
+    datasets: [
+      {
+        label: 'Signal Strength',
+        data: [0.85, 0.65, 0.92, 0.22],
+        backgroundColor: [
+          'rgba(255, 59, 48, 0.8)',
+          'rgba(255, 149, 0, 0.8)',
+          'rgba(255, 59, 48, 0.8)',
+          'rgba(255, 45, 85, 0.8)'
+        ],
+        borderColor: [
+          'rgba(255, 59, 48, 1)',
+          'rgba(255, 149, 0, 1)',
+          'rgba(255, 59, 48, 1)',
+          'rgba(255, 45, 85, 1)'
+        ],
+        borderWidth: 1
+      }
+    ]
+  };
+};
+
+// Component for signal strength bars
+const SignalStrengthBars = ({ strength }) => {
+  const numBars = 8;
+  const activeBars = Math.floor(strength * numBars);
+  
+  return (
+    <TransmitterSignal>
+      {[...Array(numBars)].map((_, i) => (
+        <SignalBar key={i} height={(i + 1) * (100 / numBars)} active={i < activeBars} />
+      ))}
+    </TransmitterSignal>
+  );
+};
+
+// Component for audio waveform visualization
+const AudioWaveformViz = ({ samples = 20 }) => {
+  // Generate random heights for the audio bars
+  const heights = Array.from({ length: samples }, () => Math.random() * 40 + 5);
+  
+  return (
+    <AudioWaveform>
+      {heights.map((height, i) => (
+        <AudioBar key={i} height={height} color={`rgba(255, ${Math.floor(Math.random() * 50) + 30}, ${Math.floor(Math.random() * 70) + 30}, 0.8)`} />
+      ))}
+    </AudioWaveform>
+  );
+};
+
+const MergedMonitoringSystem = () => {
+  const [activeTab, setActiveTab] = useState('monitoring');
+  const [activeTransmitter, setActiveTransmitter] = useState(null);
+  const [activeSpeaker, setActiveSpeaker] = useState(null);
+  const [isRecording, setIsRecording] = useState(false);
+  const [monitoringActive, setMonitoringActive] = useState(true);
+  const [speakers, setSpeakers] = useState([]);
+  const [transmitters, setTransmitters] = useState([]);
+  const [lineChartData, setLineChartData] = useState(generateLineChartData());
+  const [barChartData, setBarChartData] = useState(generateBarChartData());
+  const [alerts, setAlerts] = useState([]);
+  const chartRef = useRef(null);
+  const audioContextRef = useRef(null);
+  const analyserRef = useRef(null);
+  const sourceRef = useRef(null);
+  const rafIdRef = useRef(null);
+  const recordingInterval = useRef(null);
+  const [recordingTime, setRecordingTime] = useState(0);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [processingProgress, setProcessingProgress] = useState(0);
+  const [speakerSearchTerm, setSpeakerSearchTerm] = useState('');
+  
+  // Load initial data
+  useEffect(() => {
+    // Fetch speakers from API (using mock data for now)
+    const loadSpeakers = async () => {
+      try {
+        // For simplicity, using mock data here. In a real app, you'd fetch from API:
+        // const response = await axios.get('/api/speakers');
+        // setSpeakers(response.data);
+        setSpeakers(generateSpeakers());
+      } catch (error) {
+        console.error('Failed to load speakers:', error);
+      }
+    };
+    
+    // Fetch transmitters from API (using mock data for now)
+    const loadTransmitters = async () => {
+      try {
+        // For simplicity, using mock data here. In a real app, you'd fetch from API:
+        // const response = await axios.get('/api/transmitters');
+        // setTransmitters(response.data);
+        setTransmitters(generateTransmitters());
+      } catch (error) {
+        console.error('Failed to load transmitters:', error);
+      }
+    };
+    
+    loadSpeakers();
+    loadTransmitters();
+    
+    // Initialize default active items
+    setTimeout(() => {
+      setActiveTransmitter(1);
+      setActiveSpeaker(1);
+    }, 500);
+    
+    // Simulate receiving alerts
+    const alertTypes = [
+      { type: 'info', message: 'New transmitter detected in range' },
+      { type: 'warning', message: 'Transmitter Beta battery level low' },
+      { type: 'error', message: 'Lost connection with Transmitter Delta' }
+    ];
+    
+    setAlerts(alertTypes);
+    
+    // Update chart data periodically
+    const chartUpdateInterval = setInterval(() => {
+      setLineChartData(generateLineChartData());
+    }, 5000);
+    
+    return () => {
+      clearInterval(chartUpdateInterval);
+      if (recordingInterval.current) {
+        clearInterval(recordingInterval.current);
+      }
+      if (rafIdRef.current) {
+        cancelAnimationFrame(rafIdRef.current);
+      }
+      if (audioContextRef.current && audioContextRef.current.state !== 'closed') {
+        audioContextRef.current.close();
+      }
+    };
+  }, []);
+
+  // Filter speakers based on search term
+  const filteredSpeakers = speakers.filter(speaker => 
+    speaker.name.toLowerCase().includes(speakerSearchTerm.toLowerCase())
+  );
+  
+  // Handle recording start/stop
+  const toggleRecording = () => {
+    if (isRecording) {
+      // Stop recording
+      setIsRecording(false);
+      clearInterval(recordingInterval.current);
+      
+      // Simulate processing the recorded audio
+      setIsProcessing(true);
+      let progress = 0;
+      const processingInterval = setInterval(() => {
+        progress += 5;
+        setProcessingProgress(progress);
+        if (progress >= 100) {
+          clearInterval(processingInterval);
+          setIsProcessing(false);
+          setProcessingProgress(0);
+          
+          // Simulate detecting a new speaker
+          const newSpeakerId = speakers.length + 1;
+          setSpeakers([...speakers, {
+            id: newSpeakerId,
+            name: `New Speaker ${newSpeakerId}`,
+            confidence: 0.77,
+            audioSamples: 1,
+            lastDetected: 'Just now'
+          }]);
+          
+          // Show success alert
+          setAlerts([
+            { type: 'info', message: 'New speaker profile created successfully' },
+            ...alerts.slice(0, 2)
+          ]);
+        }
+      }, 100);
+    } else {
+      // Start recording
+      setIsRecording(true);
+      setRecordingTime(0);
+      recordingInterval.current = setInterval(() => {
+        setRecordingTime(prev => prev + 1);
+      }, 1000);
+      
+      // Simulated audio visualization (would use Web Audio API in real implementation)
+      if (!audioContextRef.current) {
+        audioContextRef.current = new (window.AudioContext || window.webkitAudioContext)();
+        analyserRef.current = audioContextRef.current.createAnalyser();
+        analyserRef.current.fftSize = 256;
+        
+        // In a real app, we would get user media and connect source
+        // For now, use oscillator as fake source
+        const oscillator = audioContextRef.current.createOscillator();
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(440, audioContextRef.current.currentTime);
+        
+        sourceRef.current = oscillator;
+        sourceRef.current.connect(analyserRef.current);
+        sourceRef.current.connect(audioContextRef.current.destination);
+        sourceRef.current.start();
+      }
+    }
+  };
+  
+  // Toggle real-time monitoring
+  const toggleMonitoring = () => {
+    setMonitoringActive(prev => !prev);
+    
+    // Show appropriate alert
+    if (!monitoringActive) {
+      setAlerts([
+        { type: 'info', message: 'Real-time monitoring activated' },
+        ...alerts.slice(0, 2)
+      ]);
+    } else {
+      setAlerts([
+        { type: 'warning', message: 'Real-time monitoring paused' },
+        ...alerts.slice(0, 2)
+      ]);
+    }
+  };
+  
+  // Format recording time
+  const formatTime = (seconds) => {
+    const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+    const secs = (seconds % 60).toString().padStart(2, '0');
+    return `${mins}:${secs}`;
+  };
+  
+  // Handle file upload
+  const handleFileUpload = (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    
+    // Simulate processing the file
+    setIsProcessing(true);
+    let progress = 0;
+    const processingInterval = setInterval(() => {
+      progress += 3;
+      setProcessingProgress(progress);
+      if (progress >= 100) {
+        clearInterval(processingInterval);
+        setIsProcessing(false);
+        setProcessingProgress(0);
+        
+        // Show success alert
+        setAlerts([
+          { type: 'info', message: `File "${file.name}" processed successfully` },
+          ...alerts.slice(0, 2)
+        ]);
+      }
+    }, 100);
+  };
+  
+  // Chart options
+  const lineChartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    scales: {
+      y: {
+        beginAtZero: true,
+        grid: {
+          color: 'rgba(255, 255, 255, 0.1)'
+        },
+        ticks: {
+          color: 'rgba(255, 255, 255, 0.7)'
+        }
+      },
+      x: {
+        grid: {
+          color: 'rgba(255, 255, 255, 0.1)'
+        },
+        ticks: {
+          color: 'rgba(255, 255, 255, 0.7)'
+        }
+      }
+    },
+    plugins: {
+      legend: {
+        labels: {
+          color: 'rgba(255, 255, 255, 0.7)'
+        }
+      }
+    }
+  };
+  
+  const barChartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    scales: {
+      y: {
+        beginAtZero: true,
+        max: 1,
+        grid: {
+          color: 'rgba(255, 255, 255, 0.1)'
+        },
+        ticks: {
+          color: 'rgba(255, 255, 255, 0.7)'
+        }
+      },
+      x: {
+        grid: {
+          color: 'rgba(255, 255, 255, 0.1)'
+        },
+        ticks: {
+          color: 'rgba(255, 255, 255, 0.7)'
+        }
+      }
+    },
+    plugins: {
+      legend: {
+        labels: {
+          color: 'rgba(255, 255, 255, 0.7)'
+        }
+      }
+    }
+  };
+  
+  return (
+    <Container>
+      <Header>
+        <PageTitle>Advanced Monitoring System</PageTitle>
+        <Subtitle>
+          Comprehensive solution that combines Speaker Recognition, Auracast Detection, and Real-Time Monitoring
+          with military-grade accuracy and advanced transmitter identification capabilities.
+        </Subtitle>
+      </Header>
+      
+      <TabContainer>
+        <TabButtons>
+          <TabButton 
+            active={activeTab === 'monitoring'} 
+            onClick={() => setActiveTab('monitoring')}
+          >
+            <FaChartLine /> Real-Time Monitoring
+          </TabButton>
+          <TabButton 
+            active={activeTab === 'speakers'} 
+            onClick={() => setActiveTab('speakers')}
+          >
+            <FaUserTag /> Speaker Recognition
+          </TabButton>
+          <TabButton 
+            active={activeTab === 'transmitters'} 
+            onClick={() => setActiveTab('transmitters')}
+          >
+            <FaRadiation /> Auracast Transmitters
+          </TabButton>
+          <TabButton 
+            active={activeTab === 'analysis'} 
+            onClick={() => setActiveTab('analysis')}
+          >
+            <FaWaveSquare /> Signal Analysis
+          </TabButton>
+        </TabButtons>
+        
+        <TabContent>
+          {activeTab === 'monitoring' && (
+            <>
+              <ControlPanel>
+                <Card>
+                  <CardHeader>
+                    <CardIcon><FaChartLine /></CardIcon>
+                    <CardTitle>Monitoring Status</CardTitle>
+                  </CardHeader>
+                  
+                  <div style={{ marginBottom: '1rem' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
+                      <div>
+                        <StatusIndicator active={monitoringActive} />
+                        <span>Monitoring Status</span>
+                      </div>
+                      <StatusBadge active={monitoringActive}>
+                        {monitoringActive ? 'ACTIVE' : 'PAUSED'}
+                      </StatusBadge>
+                    </div>
+                    
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
+                      <div>
+                        <span>Active Transmitters</span>
+                      </div>
+                      <span style={{ fontWeight: '500' }}>
+                        {transmitters.filter(t => t.status === 'active').length}/{transmitters.length}
+                      </span>
+                    </div>
+                    
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <div>
+                        <span>Signal Quality</span>
+                      </div>
+                      <span style={{ fontWeight: '500', color: 'var(--primary-color)' }}>
+                        Good
+                      </span>
+                    </div>
+                  </div>
+                  
+                  <ButtonGroup>
+                    <Button onClick={toggleMonitoring}>
+                      {monitoringActive ? 'Pause Monitoring' : 'Start Monitoring'}
+                    </Button>
+                    <Button secondary>
+                      Export Data
+                    </Button>
+                  </ButtonGroup>
+                </Card>
+                
+                <Card>
+                  <CardHeader>
+                    <CardIcon><FaVolumeUp /></CardIcon>
+                    <CardTitle>Latest Alerts</CardTitle>
+                  </CardHeader>
+                  
+                  <div>
+                    {alerts.map((alert, index) => (
+                      <AlertBox 
+                        key={index} 
+                        warning={alert.type === 'warning'} 
+                        error={alert.type === 'error'}
+                      >
+                        <div>
+                          {alert.type === 'warning' ? (
+                            <FaSignal />
+                          ) : alert.type === 'error' ? (
+                            <FaRadiation />
+                          ) : (
+                            <FaVolumeUp />
+                          )}
+                        </div>
+                        <AlertText>{alert.message}</AlertText>
+                      </AlertBox>
+                    ))}
+                  </div>
+                  
+                  <Button secondary marginTop="0.5rem">
+                    View All Alerts
+                  </Button>
+                </Card>
+              </ControlPanel>
+              
+              <ChartContainer>
+                <ChartHeader>
+                  <ChartTitle>Signal Strength & Noise Levels (Last Hour)</ChartTitle>
+                </ChartHeader>
+                <div style={{ height: '300px' }}>
+                  <Line data={lineChartData} options={lineChartOptions} />
+                </div>
+              </ChartContainer>
+              
+              <GridContainer>
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Active Transmitters</CardTitle>
+                  </CardHeader>
+                  <TransmitterGrid>
+                    {transmitters.map(transmitter => (
+                      <TransmitterCard 
+                        key={transmitter.id}
+                        warning={transmitter.status === 'warning'}
+                        critical={transmitter.status === 'critical'}
+                      >
+                        <TransmitterName
+                          warning={transmitter.status === 'warning'}
+                          critical={transmitter.status === 'critical'}
+                        >
+                          <FaRadiation /> {transmitter.name}
+                        </TransmitterName>
+                        <AudioWaveformViz />
+                        <TransmitterDetails>
+                          <div>
+                            <span>Frequency:</span>
+                            <span>{transmitter.frequency}</span>
+                          </div>
+                          <div>
+                            <span>Signal:</span>
+                            <span>{Math.round(transmitter.signalStrength * 100)}%</span>
+                          </div>
+                          <div>
+                            <span>Status:</span>
+                            <span style={{ 
+                              color: transmitter.status === 'active' ? '#4CD964' 
+                                   : transmitter.status === 'warning' ? '#FFC107' 
+                                   : '#FF3B30'
+                            }}>
+                              {transmitter.status.toUpperCase()}
+                            </span>
+                          </div>
+                        </TransmitterDetails>
+                        <SignalStrengthBars strength={transmitter.signalStrength} />
+                      </TransmitterCard>
+                    ))}
+                  </TransmitterGrid>
+                </Card>
+                
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Detected Speakers</CardTitle>
+                  </CardHeader>
+                  
+                  <FormGroup>
+                    <Input 
+                      type="text" 
+                      placeholder="Search speakers..."
+                      value={speakerSearchTerm}
+                      onChange={(e) => setSpeakerSearchTerm(e.target.value)}
+                    />
+                  </FormGroup>
+                  
+                  {filteredSpeakers.slice(0, 4).map(speaker => (
+                    <SpeakerProfile 
+                      key={speaker.id}
+                      active={speaker.id === activeSpeaker}
+                      onClick={() => setActiveSpeaker(speaker.id)}
+                    >
+                      <SpeakerAvatar>
+                        {speaker.name.charAt(0)}
+                      </SpeakerAvatar>
+                      <SpeakerInfo>
+                        <SpeakerName>{speaker.name}</SpeakerName>
+                        <SpeakerDetails>
+                          Confidence: {Math.round(speaker.confidence * 100)}% • Last detected: {speaker.lastDetected}
+                        </SpeakerDetails>
+                      </SpeakerInfo>
+                    </SpeakerProfile>
+                  ))}
+                  
+                  <Button marginTop="1rem">
+                    Add New Speaker
+                  </Button>
+                </Card>
+              </GridContainer>
+            </>
+          )}
+          
+          {activeTab === 'speakers' && (
+            <>
+              <GridContainer>
+                <Card>
+                  <CardHeader>
+                    <CardIcon><FaUserTag /></CardIcon>
+                    <CardTitle>Speaker Profiles</CardTitle>
+                  </CardHeader>
+                  
+                  <FormGroup>
+                    <Input 
+                      type="text" 
+                      placeholder="Search speaker profiles..."
+                      value={speakerSearchTerm}
+                      onChange={(e) => setSpeakerSearchTerm(e.target.value)}
+                    />
+                  </FormGroup>
+                  
+                  {filteredSpeakers.map(speaker => (
+                    <SpeakerProfile 
+                      key={speaker.id}
+                      active={speaker.id === activeSpeaker}
+                      onClick={() => setActiveSpeaker(speaker.id)}
+                    >
+                      <SpeakerAvatar>
+                        {speaker.name.charAt(0)}
+                      </SpeakerAvatar>
+                      <SpeakerInfo>
+                        <SpeakerName>{speaker.name}</SpeakerName>
+                        <SpeakerDetails>
+                          Confidence: {Math.round(speaker.confidence * 100)}% • Audio samples: {speaker.audioSamples}
+                        </SpeakerDetails>
+                      </SpeakerInfo>
+                    </SpeakerProfile>
+                  ))}
+                  
+                  <ButtonGroup>
+                    <Button>
+                      Add New Profile
+                    </Button>
+                    <Button secondary>
+                      Import Profiles
+                    </Button>
+                  </ButtonGroup>
+                </Card>
+                
+                <Card>
+                  <CardHeader>
+                    <CardIcon><FaUserTag /></CardIcon>
+                    <CardTitle>Record New Speaker</CardTitle>
+                  </CardHeader>
+                  
+                  {isRecording ? (
+                    <>
+                      <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
+                        <div style={{ fontSize: '2.5rem', fontWeight: '600', color: 'var(--primary-color)' }}>
+                          {formatTime(recordingTime)}
+                        </div>
+                        <div style={{ color: 'var(--medium-text)' }}>Recording...</div>
+                      </div>
+                      
+                      <AudioWaveformViz samples={30} />
+                    </>
+                  ) : isProcessing ? (
+                    <ProgressContainer>
+                      <div style={{ marginBottom: '1rem', color: 'var(--light-text)' }}>
+                        Processing audio...
+                      </div>
+                      <ProgressBar>
+                        <ProgressFill progress={processingProgress} />
+                      </ProgressBar>
+                      <ProgressLabel>
+                        <span>{processingProgress}% Complete</span>
+                        <span>Please wait</span>
+                      </ProgressLabel>
+                    </ProgressContainer>
+                  ) : (
+                    <>
+                      <FormGroup>
+                        <Label>Speaker Name</Label>
+                        <Input type="text" placeholder="Enter speaker name" />
+                      </FormGroup>
+                      
+                      <FormGroup>
+                        <Label>Notes (Optional)</Label>
+                        <Input type="text" placeholder="Additional information" />
+                      </FormGroup>
+                      
+                      <FormGroup>
+                        <Label>Ambient Noise Level</Label>
+                        <Select>
+                          <option value="low">Low (Quiet Environment)</option>
+                          <option value="medium" selected>Medium (Normal Background)</option>
+                          <option value="high">High (Noisy Environment)</option>
+                        </Select>
+                      </FormGroup>
+                    </>
+                  )}
+                  
+                  <ButtonGroup>
+                    <Button onClick={toggleRecording}>
+                      {isRecording ? 'Stop Recording' : 'Start Recording'}
+                    </Button>
+                    <Button secondary disabled={isRecording || isProcessing}>
+                      Upload Audio File
+                    </Button>
+                  </ButtonGroup>
+                  
+                  {!isRecording && !isProcessing && (
+                    <div style={{ marginTop: '1rem' }}>
+                      <input
+                        type="file"
+                        id="file-upload"
+                        onChange={handleFileUpload}
+                        style={{ display: 'none' }}
+                        accept="audio/*"
+                      />
+                      <DropZone 
+                        onClick={() => document.getElementById('file-upload').click()}
+                      >
+                        <div style={{ marginBottom: '0.5rem', color: 'var(--primary-color)' }}>
+                          <FaFileAudio style={{ fontSize: '2rem' }} />
+                        </div>
+                        <div style={{ marginBottom: '0.5rem', fontWeight: '500' }}>
+                          Drag & drop audio file or click to browse
+                        </div>
+                        <div style={{ fontSize: '0.85rem', color: 'var(--medium-text)' }}>
+                          Supported formats: WAV, MP3, AIFF, FLAC (max 50MB)
+                        </div>
+                      </DropZone>
+                    </div>
+                  )}
+                </Card>
+              </GridContainer>
+              
+              <ChartContainer>
+                <ChartHeader>
+                  <ChartTitle>Speaker Recognition Confidence</ChartTitle>
+                </ChartHeader>
+                <div style={{ height: '300px' }}>
+                  <Bar 
+                    data={{
+                      labels: speakers.map(s => s.name),
+                      datasets: [{
+                        label: 'Recognition Confidence',
+                        data: speakers.map(s => s.confidence),
+                        backgroundColor: 'rgba(255, 59, 48, 0.7)',
+                        borderColor: 'rgba(255, 59, 48, 1)',
+                        borderWidth: 1
+                      }]
+                    }} 
+                    options={barChartOptions} 
+                  />
+                </div>
+              </ChartContainer>
+            </>
+          )}
+          
+          {activeTab === 'transmitters' && (
+            <>
+              <GridContainer>
+                <Card>
+                  <CardHeader>
+                    <CardIcon><FaRadiation /></CardIcon>
+                    <CardTitle>Auracast Transmitters</CardTitle>
+                  </CardHeader>
+                  
+                  <div style={{ marginBottom: '1.5rem' }}>
+                    {transmitters.map(transmitter => (
+                      <SpeakerProfile 
+                        key={transmitter.id}
+                        active={transmitter.id === activeTransmitter}
+                        onClick={() => setActiveTransmitter(transmitter.id)}
+                      >
+                        <SpeakerAvatar>
+                          <FaRadiation />
+                        </SpeakerAvatar>
+                        <SpeakerInfo>
+                          <SpeakerName>{transmitter.name}</SpeakerName>
+                          <SpeakerDetails>
+                            {transmitter.frequency} • Signal: {Math.round(transmitter.signalStrength * 100)}% • {transmitter.lastActive}
+                          </SpeakerDetails>
+                        </SpeakerInfo>
+                        <StatusIndicator 
+                          active={transmitter.status === 'active'} 
+                          warning={transmitter.status === 'warning'}
+                          error={transmitter.status === 'critical'}
+                        />
+                      </SpeakerProfile>
+                    ))}
+                  </div>
+                  
+                  <Button>
+                    Scan for New Transmitters
+                  </Button>
+                </Card>
+                
+                <Card>
+                  <CardHeader>
+                    <CardIcon><FaRadiation /></CardIcon>
+                    <CardTitle>Transmitter Details</CardTitle>
+                  </CardHeader>
+                  
+                  {activeTransmitter && (
+                    <>
+                      {transmitters.filter(t => t.id === activeTransmitter).map(transmitter => (
+                        <div key={transmitter.id}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
+                            <span style={{ fontWeight: '600', fontSize: '1.2rem' }}>{transmitter.name}</span>
+                            <StatusBadge 
+                              active={transmitter.status === 'active'} 
+                              warning={transmitter.status === 'warning'}
+                              error={transmitter.status === 'critical'}
+                            >
+                              {transmitter.status.toUpperCase()}
+                            </StatusBadge>
+                          </div>
+                          
+                          <AudioWaveformViz samples={30} />
+                          
+                          <div style={{ marginTop: '1.5rem' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
+                              <div>Frequency</div>
+                              <div style={{ fontWeight: '500' }}>{transmitter.frequency}</div>
+                            </div>
+                            
+                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
+                              <div>Signal Strength</div>
+                              <div style={{ fontWeight: '500' }}>{Math.round(transmitter.signalStrength * 100)}%</div>
+                            </div>
+                            
+                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
+                              <div>Battery Level</div>
+                              <div style={{ fontWeight: '500', color: parseInt(transmitter.batteryLevel) < 30 ? 'var(--primary-color)' : 'inherit' }}>
+                                {transmitter.batteryLevel}
+                              </div>
+                            </div>
+                            
+                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
+                              <div>Estimated Distance</div>
+                              <div style={{ fontWeight: '500' }}>{transmitter.distance}</div>
+                            </div>
+                            
+                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                              <div>Last Active</div>
+                              <div style={{ fontWeight: '500' }}>{transmitter.lastActive}</div>
+                            </div>
+                          </div>
+                          
+                          <SignalStrengthBars strength={transmitter.signalStrength} />
+                        </div>
+                      ))}
+                      
+                      <ButtonGroup>
+                        <Button>
+                          Connect
+                        </Button>
+                        <Button secondary>
+                          Remove
+                        </Button>
+                      </ButtonGroup>
+                    </>
+                  )}
+                </Card>
+              </GridContainer>
+              
+              <ChartContainer>
+                <ChartHeader>
+                  <ChartTitle>Transmitter Signal Strength Comparison</ChartTitle>
+                </ChartHeader>
+                <div style={{ height: '300px' }}>
+                  <Bar data={barChartData} options={barChartOptions} />
+                </div>
+              </ChartContainer>
+            </>
+          )}
+          
+          {activeTab === 'analysis' && (
+            <>
+              <ChartContainer>
+                <ChartHeader>
+                  <ChartTitle>Real-Time Signal Analysis</ChartTitle>
+                </ChartHeader>
+                <div style={{ height: '300px' }}>
+                  <Line data={lineChartData} options={lineChartOptions} />
+                </div>
+              </ChartContainer>
+              
+              <GridContainer>
+                <Card>
+                  <CardHeader>
+                    <CardIcon><FaWaveSquare /></CardIcon>
+                    <CardTitle>Advanced Spectrum Analysis</CardTitle>
+                  </CardHeader>
+                  
+                  <div style={{ padding: '1rem', background: 'rgba(10, 10, 15, 0.3)', borderRadius: '8px', marginBottom: '1rem' }}>
+                    <AudioWaveformViz samples={50} />
+                  </div>
+                  
+                  <FormGroup>
+                    <Label>Frequency Range</Label>
+                    <Select>
+                      <option value="all">All Frequencies</option>
+                      <option value="low" selected>Low Range (20Hz - 500Hz)</option>
+                      <option value="mid">Mid Range (500Hz - 2kHz)</option>
+                      <option value="high">High Range (2kHz - 20kHz)</option>
+                    </Select>
+                  </FormGroup>
+                  
+                  <FormGroup>
+                    <Label>Resolution</Label>
+                    <Select>
+                      <option value="low">Low (256 points)</option>
+                      <option value="medium" selected>Medium (512 points)</option>
+                      <option value="high">High (1024 points)</option>
+                      <option value="ultra">Ultra (2048 points)</option>
+                    </Select>
+                  </FormGroup>
+                  
+                  <Button>
+                    Run FFT Analysis
+                  </Button>
+                </Card>
+                
+                <Card>
+                  <CardHeader>
+                    <CardIcon><FaSignal /></CardIcon>
+                    <CardTitle>Signal Intelligence</CardTitle>
+                  </CardHeader>
+                  
+                  <div style={{ marginBottom: '1.5rem' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
+                      <div>Signal-to-Noise Ratio</div>
+                      <div style={{ fontWeight: '500' }}>24.7 dB</div>
+                    </div>
+                    
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
+                      <div>Dominant Frequency</div>
+                      <div style={{ fontWeight: '500' }}>433.92 MHz</div>
+                    </div>
+                    
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
+                      <div>Peak Amplitude</div>
+                      <div style={{ fontWeight: '500' }}>-12.3 dBFS</div>
+                    </div>
+                    
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
+                      <div>Active Channels</div>
+                      <div style={{ fontWeight: '500' }}>4</div>
+                    </div>
+                    
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <div>Interference Level</div>
+                      <div style={{ fontWeight: '500', color: 'var(--primary-color)' }}>Moderate</div>
+                    </div>
+                  </div>
+                  
+                  <AlertBox warning>
+                    <div>
+                      <FaSignal />
+                    </div>
+                    <AlertText>Potential interference detected on 868 MHz band</AlertText>
+                  </AlertBox>
+                  
+                  <ButtonGroup>
+                    <Button>
+                      Detailed Report
+                    </Button>
+                    <Button secondary>
+                      Export Data
+                    </Button>
+                  </ButtonGroup>
+                </Card>
+              </GridContainer>
+            </>
+          )}
+        </TabContent>
+      </TabContainer>
+    </Container>
+  );
+};
+
+export default MergedMonitoringSystem;

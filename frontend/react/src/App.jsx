@@ -14,6 +14,7 @@ import AuracastDetector from './pages/AuracastDetector';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
 import MergedAudioProcessor from './pages/MergedAudioProcessor';
+import MergedMonitoringSystem from './pages/MergedMonitoringSystem';
 import './styles/index.css';
 
 // Styled Components
@@ -266,9 +267,7 @@ const App = () => {
             
             <Nav>
               <NavLink to="/merged-audio-processor">All-in-One Processor</NavLink>
-              <NavLink to="/speaker-recognition">Speaker Recognition</NavLink>
-              <NavLink to="/auracast-detector">Auracast Detector</NavLink>
-              <NavLink to="/real-time-monitoring">Real-Time Monitoring</NavLink>
+              <NavLink to="/merged-monitoring-system">Monitoring System</NavLink>
               <NavLink to="/architecture">Architecture</NavLink>
             </Nav>
             
@@ -280,9 +279,7 @@ const App = () => {
           <MobileMenu $isOpen={isMobileMenuOpen}>
             <MobileNavLink to="/" onClick={closeMobileMenu}>Home</MobileNavLink>
             <MobileNavLink to="/merged-audio-processor" onClick={closeMobileMenu}>All-in-One Processor</MobileNavLink>
-            <MobileNavLink to="/speaker-recognition" onClick={closeMobileMenu}>Speaker Recognition</MobileNavLink>
-            <MobileNavLink to="/auracast-detector" onClick={closeMobileMenu}>Auracast Detector</MobileNavLink>
-            <MobileNavLink to="/real-time-monitoring" onClick={closeMobileMenu}>Real-Time Monitoring</MobileNavLink>
+            <MobileNavLink to="/merged-monitoring-system" onClick={closeMobileMenu}>Monitoring System</MobileNavLink>
             <MobileNavLink to="/architecture" onClick={closeMobileMenu}>Architecture</MobileNavLink>
           </MobileMenu>
         </Header>
@@ -299,6 +296,7 @@ const App = () => {
             <Route path="/speaker-recognition" element={<SpeakerRecognition />} />
             <Route path="/auracast-detector" element={<AuracastDetector />} />
             <Route path="/merged-audio-processor" element={<MergedAudioProcessor />} />
+            <Route path="/merged-monitoring-system" element={<MergedMonitoringSystem />} />
             <Route path="/architecture" element={
               <div className="architecture-container">
                 <React.Suspense fallback={<div>Loading architecture details...</div>}>
@@ -320,9 +318,7 @@ const App = () => {
             
             <FooterLinks>
               <Link to="/merged-audio-processor">All-in-One Processor</Link>
-              <Link to="/speaker-recognition">Speaker Recognition</Link>
-              <Link to="/auracast-detector">Auracast Detector</Link>
-              <Link to="/real-time-monitoring">Real-Time Monitoring</Link>
+              <Link to="/merged-monitoring-system">Monitoring System</Link>
               <Link to="/architecture">Architecture</Link>
               <Link to="/admin/login" style={{ opacity: 0.6 }}>Admin</Link>
             </FooterLinks>
