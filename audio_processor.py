@@ -167,6 +167,10 @@ class AudioProcessor:
         # Ensure voice_mask has at least one element to prevent division by zero
         if len(voice_mask) == 0:
             voice_mask = np.array([False])
+        
+        # Handle empty audio case
+        if len(audio) == 0:
+            return audio
             
         # Determine frame size based on voice mask length
         frame_size = max(1, len(audio) // len(voice_mask))
@@ -188,79 +192,104 @@ class AudioProcessor:
         # If no noise segments found, return original audio
         if not noise_segments:
             return audio
-            
-        # Calculate average noise spectrum
-        n_fft = min(2048, min(len(segment) for segment in noise_segments)) if noise_segments else 2048
-        n_fft = max(256, n_fft)  # Minimum size for FFT
-        # Make n_fft a power of 2 for efficiency
-        n_fft = 2 ** int(np.log2(n_fft))
         
-        noise_ffts = []
-        for segment in noise_segments:
-            if len(segment) >= n_fft:
-                # Zero-pad to n_fft if needed
-                segment = segment[:n_fft]
-                noise_fft = np.abs(np.fft.rfft(segment))
-                noise_ffts.append(noise_fft)
-        
-        if not noise_ffts:
+        # Ensure we have at least one noise segment with sufficient length
+        valid_segments = [seg for seg in noise_segments if len(seg) >= 256]
+        if not valid_segments:
             return audio
             
-        avg_noise_spectrum = np.mean(np.array(noise_ffts), axis=0)
-        
-        # Process the audio in overlapping frames
-        hop_length = n_fft // 4
-        enhanced_frames = []
-        
-        # Apply spectral subtraction
-        for i in range(0, len(audio) - n_fft, hop_length):
-            frame = audio[i:i+n_fft]
-            frame_fft = np.fft.rfft(frame)
-            frame_magnitude = np.abs(frame_fft)
-            frame_phase = np.angle(frame_fft)
+        # Calculate average noise spectrum with error handling
+        try:
+            # For very short segments, use a smaller FFT size
+            n_fft = min(2048, min(len(segment) for segment in valid_segments))
+            n_fft = max(256, n_fft)  # Minimum size for FFT
+            # Make n_fft a power of 2 for efficiency
+            n_fft = 2 ** int(np.log2(n_fft))
             
-            # Ensure proper shape alignment for subtraction
-            if len(frame_magnitude) != len(avg_noise_spectrum):
-                # Resize avg_noise_spectrum to match frame_magnitude
-                if len(frame_magnitude) > len(avg_noise_spectrum):
-                    # Pad with zeros
-                    avg_noise_spectrum_resized = np.pad(
-                        avg_noise_spectrum, 
-                        (0, len(frame_magnitude) - len(avg_noise_spectrum)),
-                        'constant'
-                    )
-                else:
-                    # Trim to match
-                    avg_noise_spectrum_resized = avg_noise_spectrum[:len(frame_magnitude)]
-            else:
-                avg_noise_spectrum_resized = avg_noise_spectrum
+            noise_ffts = []
+            for segment in valid_segments:
+                if len(segment) >= n_fft:
+                    # Zero-pad to n_fft if needed
+                    segment = segment[:n_fft]
+                    noise_fft = np.abs(np.fft.rfft(segment))
+                    noise_ffts.append(noise_fft)
+            
+            if not noise_ffts:
+                return audio
                 
-            # Subtract noise spectrum
-            cleaned_magnitude = frame_magnitude - noise_reduction * avg_noise_spectrum_resized
-            # Apply spectral floor
-            cleaned_magnitude = np.maximum(cleaned_magnitude, 0.01 * frame_magnitude)
+            avg_noise_spectrum = np.mean(np.array(noise_ffts), axis=0)
             
-            # Reconstruct signal
-            cleaned_fft = cleaned_magnitude * np.exp(1j * frame_phase)
-            cleaned_frame = np.fft.irfft(cleaned_fft)
+            # Process the audio in overlapping frames
+            hop_length = n_fft // 4
+            enhanced_frames = []
             
-            enhanced_frames.append(cleaned_frame[:hop_length])
-        
-        # Reconstruct the signal
-        enhanced_audio = np.zeros_like(audio)
-        for i, frame in enumerate(enhanced_frames):
-            pos = i * hop_length
-            if pos + len(frame) <= len(enhanced_audio):
-                # Ensure the frame length matches what we're adding to
-                frame_len = min(len(frame), hop_length)
-                enhanced_audio[pos:pos+frame_len] += frame[:frame_len]
-        
-        # Apply normalization
-        if np.max(np.abs(enhanced_audio)) > 0:
-            scale_factor = np.max(np.abs(audio)) / np.max(np.abs(enhanced_audio))
-            enhanced_audio = enhanced_audio * scale_factor
-        
-        return enhanced_audio
+            # Apply spectral subtraction with bounds checking
+            for i in range(0, max(0, len(audio) - n_fft), hop_length):
+                if i + n_fft > len(audio):
+                    break
+                    
+                frame = audio[i:i+n_fft]
+                frame_fft = np.fft.rfft(frame)
+                frame_magnitude = np.abs(frame_fft)
+                frame_phase = np.angle(frame_fft)
+                
+                # Ensure proper shape alignment for subtraction
+                if len(frame_magnitude) != len(avg_noise_spectrum):
+                    # Resize avg_noise_spectrum to match frame_magnitude
+                    if len(frame_magnitude) > len(avg_noise_spectrum):
+                        # Pad with zeros
+                        avg_noise_spectrum_resized = np.pad(
+                            avg_noise_spectrum, 
+                            (0, len(frame_magnitude) - len(avg_noise_spectrum)),
+                            'constant'
+                        )
+                    else:
+                        # Trim to match
+                        avg_noise_spectrum_resized = avg_noise_spectrum[:len(frame_magnitude)]
+                else:
+                    avg_noise_spectrum_resized = avg_noise_spectrum
+                    
+                # Subtract noise spectrum with safety factor
+                noise_factor = max(0.01, min(0.99, noise_reduction))  # Constrain between 0.01 and 0.99
+                cleaned_magnitude = frame_magnitude - noise_factor * avg_noise_spectrum_resized
+                # Apply spectral floor
+                cleaned_magnitude = np.maximum(cleaned_magnitude, 0.01 * frame_magnitude)
+                
+                # Reconstruct signal
+                cleaned_fft = cleaned_magnitude * np.exp(1j * frame_phase)
+                cleaned_frame = np.fft.irfft(cleaned_fft)
+                
+                # Ensure frame size is correct
+                if len(cleaned_frame) >= hop_length:
+                    enhanced_frames.append(cleaned_frame[:hop_length])
+            
+            # Only proceed if we have frames to reconstruct
+            if not enhanced_frames:
+                return audio
+                
+            # Reconstruct the signal with improved bounds checking
+            enhanced_audio = np.zeros_like(audio)
+            for i, frame in enumerate(enhanced_frames):
+                pos = i * hop_length
+                if pos + len(frame) <= len(enhanced_audio):
+                    # Ensure the frame length matches what we're adding to
+                    frame_len = min(len(frame), hop_length)
+                    if frame_len > 0:  # Additional check to avoid empty frames
+                        enhanced_audio[pos:pos+frame_len] += frame[:frame_len]
+            
+            # Apply normalization with robust handling
+            max_original = np.max(np.abs(audio))
+            max_enhanced = np.max(np.abs(enhanced_audio))
+            
+            if max_enhanced > 0 and max_original > 0:
+                scale_factor = max_original / max_enhanced
+                enhanced_audio = enhanced_audio * scale_factor
+            
+            return enhanced_audio
+            
+        except Exception as e:
+            print(f"Error in spectral subtraction: {e}")
+            return audio  # Return original audio on error
     
     def _apply_bandpass_filter(self, audio, sr=44100, low_freq=300, high_freq=3400):
         """
