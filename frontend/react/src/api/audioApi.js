@@ -138,7 +138,7 @@ export const audioApi = {
    */
   async transcribeAudio(params) {
     try {
-      const response = await fetch(`${API_BASE_URL}/transcribe`, {
+      const response = await fetch(`${API_BASE_URL}/transcription/transcribe/${params.session_id}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -153,6 +153,49 @@ export const audioApi = {
       return await response.json();
     } catch (error) {
       console.error('Transcription failed:', error);
+      throw error;
+    }
+  },
+  
+  /**
+   * Get transcription file URL
+   * @param {string} sessionId - The session ID
+   * @param {string} fileType - The file type (text, json, srt, enhanced_audio)
+   */
+  getTranscriptionFileUrl(sessionId, fileType) {
+    return `${API_BASE_URL}/transcription/file/${sessionId}/${fileType}`;
+  },
+  
+  /**
+   * Get enhanced audio with distant voices amplified
+   * @param {string} sessionId - The session ID
+   */
+  getEnhancedVoicesUrl(sessionId) {
+    return `${API_BASE_URL}/transcription/enhanced/${sessionId}`;
+  },
+  
+  /**
+   * Generate a summary of the transcribed content
+   * @param {string} sessionId - The session ID
+   * @param {Object} params - Summary parameters
+   */
+  async generateTranscriptionSummary(sessionId, params = {}) {
+    try {
+      const response = await fetch(`${API_BASE_URL}/transcription/summary/${sessionId}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(params),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Summary generation failed with status: ${response.status}`);
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Summary generation failed:', error);
       throw error;
     }
   },

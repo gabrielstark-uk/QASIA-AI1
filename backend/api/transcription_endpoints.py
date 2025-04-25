@@ -70,7 +70,7 @@ def transcribe_audio(session_id):
         # Transcription parameters
         sensitivity = float(data.get('sensitivity', 0.5))
         min_silence_len = int(data.get('min_silence_len', 500))
-        silence_thresh = float(data.get('silence_thresh', -40))
+        silence_thresh = int(data.get('silence_thresh', -40))  # Convert to int since transcribe_audio expects an int
         max_keywords = int(data.get('max_keywords', 5))
         
         # Load the audio file

@@ -29,6 +29,7 @@ from api.speaker_endpoints import speaker_bp
 from api.admin_endpoints import admin_bp, register_default_admin
 from api.environment_filter_endpoints import environment_filter_bp, create_default_environment_filters
 from api.comprehensive_endpoints import comprehensive_bp
+from api.transcription_endpoints import transcription_bp
 
 # Create the API folder if it doesn't exist
 import os
@@ -70,6 +71,9 @@ app.register_blueprint(environment_filter_bp, url_prefix='/api/environment-filte
 
 # Register the comprehensive analysis API blueprint
 app.register_blueprint(comprehensive_bp, url_prefix='/api/comprehensive')
+
+# Register the transcription API blueprint
+app.register_blueprint(transcription_bp, url_prefix='/api/transcription')
 
 # Register the real-time monitoring blueprint if available
 if real_time_bp_available:
