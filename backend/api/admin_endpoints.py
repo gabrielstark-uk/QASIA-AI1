@@ -49,26 +49,65 @@ def create_user(username, email, password_hash, first_name=None, last_name=None,
 def get_user_by_username(username):
     """Get user by username."""
     session = get_session()
-    user = session.query(User).filter(User.username == username).first()
-    result = user.to_dict() if user else None
-    session.close()
-    return result
+    try:
+        user = session.query(User).filter(User.username == username).first()
+        if not user:
+            logger.warning(f"User not found: {username}")
+            return None
+            
+        # Ensure password_hash is properly included
+        user_dict = user.to_dict()
+        if not user_dict.get('password_hash') and user.password_hash:
+            user_dict['password_hash'] = user.password_hash
+            
+        return user_dict
+    except Exception as e:
+        logger.error(f"Error getting user by username: {str(e)}")
+        return None
+    finally:
+        session.close()
 
 def get_user_by_email(email):
     """Get user by email."""
     session = get_session()
-    user = session.query(User).filter(User.email == email).first()
-    result = user.to_dict() if user else None
-    session.close()
-    return result
+    try:
+        user = session.query(User).filter(User.email == email).first()
+        if not user:
+            logger.warning(f"User with email not found: {email}")
+            return None
+            
+        # Ensure password_hash is properly included
+        user_dict = user.to_dict()
+        if not user_dict.get('password_hash') and user.password_hash:
+            user_dict['password_hash'] = user.password_hash
+            
+        return user_dict
+    except Exception as e:
+        logger.error(f"Error getting user by email: {str(e)}")
+        return None
+    finally:
+        session.close()
 
 def get_user_by_id(user_id):
     """Get user by ID."""
     session = get_session()
-    user = session.query(User).filter(User.id == user_id).first()
-    result = user.to_dict() if user else None
-    session.close()
-    return result
+    try:
+        user = session.query(User).filter(User.id == user_id).first()
+        if not user:
+            logger.warning(f"User with ID not found: {user_id}")
+            return None
+            
+        # Ensure password_hash is properly included
+        user_dict = user.to_dict()
+        if not user_dict.get('password_hash') and user.password_hash:
+            user_dict['password_hash'] = user.password_hash
+            
+        return user_dict
+    except Exception as e:
+        logger.error(f"Error getting user by ID: {str(e)}")
+        return None
+    finally:
+        session.close()
 
 def update_user_login(user_id):
     """Update user's last login time."""
@@ -91,10 +130,23 @@ def update_user_login(user_id):
 def get_all_users():
     """Get all users."""
     session = get_session()
-    users = session.query(User).all()
-    result = [user.to_dict() for user in users]
-    session.close()
-    return result
+    try:
+        users = session.query(User).all()
+        result = []
+        
+        for user in users:
+            user_dict = user.to_dict()
+            # Ensure password_hash is properly included
+            if not user_dict.get('password_hash') and user.password_hash:
+                user_dict['password_hash'] = user.password_hash
+            result.append(user_dict)
+            
+        return result
+    except Exception as e:
+        logger.error(f"Error getting all users: {str(e)}")
+        return []
+    finally:
+        session.close()
 
 def update_user(user_id, username=None, email=None, password_hash=None, 
                 first_name=None, last_name=None, is_admin=None, is_active=None):
@@ -214,11 +266,22 @@ def login():
             return jsonify({'error': 'Admin privileges required'}), 403
             
         # Verify password
-        password_bytes = password.encode('utf-8')
-        stored_hash = user['password_hash'].encode('utf-8')
-        
-        if not bcrypt.checkpw(password_bytes, stored_hash):
-            return jsonify({'error': 'Invalid password'}), 401
+        try:
+            password_bytes = password.encode('utf-8')
+            
+            # Check if there's a password_hash in the user record
+            if not user.get('password_hash'):
+                logger.error(f"No password_hash found for user: {username}")
+                return jsonify({'error': 'Invalid user data'}), 500
+                
+            stored_hash = user['password_hash'].encode('utf-8')
+            
+            if not bcrypt.checkpw(password_bytes, stored_hash):
+                return jsonify({'error': 'Invalid password'}), 401
+                
+        except Exception as hash_error:
+            logger.error(f"Password verification error: {str(hash_error)}")
+            return jsonify({'error': 'Authentication error'}), 500
             
         # Update last login time
         update_user_login(user['id'])

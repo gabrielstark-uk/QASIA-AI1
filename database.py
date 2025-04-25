@@ -259,6 +259,7 @@ class User(Base):
             "id": self.id,
             "username": self.username,
             "email": self.email,
+            "password_hash": self.password_hash,  # Include password_hash for internal functions
             "first_name": self.first_name,
             "last_name": self.last_name,
             "is_admin": self.is_admin,
