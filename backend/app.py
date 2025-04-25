@@ -593,13 +593,140 @@ def split_audio():
         
         elif split_method == 'ai_noise':
             # Use AI to separate noise components
-            noise_components = audio_splitter.ai_separate_noise_components(audio, sr)
+            sensitivity = data.get('sensitivity', 0.7)  # Add sensitivity parameter
+            num_components = min(max(2, data.get('num_components', 3)), 5)  # Limit between 2-5 components
+            
+            noise_components = audio_splitter.ai_separate_noise_components(audio, sr, 
+                                                                          num_components=num_components,
+                                                                          sensitivity=sensitivity)
             
             # Save components
             for comp_name, comp_audio in noise_components.items():
                 comp_path = os.path.join(split_dir, f"{comp_name}.wav")
                 sf.write(comp_path, comp_audio, sr)
                 components[comp_name] = comp_path
+                
+        elif split_method == 'harmonic_percussive':
+            # Harmonic-percussive source separation
+            margin = data.get('margin', 1.0)
+            power = data.get('power', 2.0)
+            
+            harmonic, percussive, _ = audio_splitter.harmonic_percussive_separation(audio, sr, 
+                                                                                   margin=margin,
+                                                                                   power=power)
+            
+            # Save components
+            harmonic_path = os.path.join(split_dir, "harmonic.wav")
+            percussive_path = os.path.join(split_dir, "percussive.wav")
+            
+            sf.write(harmonic_path, harmonic, sr)
+            sf.write(percussive_path, percussive, sr)
+            
+            components = {
+                "harmonic": harmonic_path,
+                "percussive": percussive_path
+            }
+            
+        elif split_method == 'beat_detection':
+            # Beat detection and beat-aligned segmentation
+            tempo_min = max(40, data.get('tempo_min', 60))
+            tempo_max = min(240, data.get('tempo_max', 180))
+            
+            beat_data = audio_splitter.detect_and_split_by_beats(audio, sr, 
+                                                               tempo_range=(tempo_min, tempo_max))
+            
+            # Save the first few beat segments as examples
+            max_segments = min(8, len(beat_data.get('segments', [])))
+            for i in range(max_segments):
+                segment = beat_data['segments'][i]
+                segment_path = os.path.join(split_dir, f"beat_{i+1}.wav")
+                sf.write(segment_path, segment['audio'], sr)
+                components[f"beat_{i+1}"] = segment_path
+            
+            # Add beat metadata
+            session['beat_data'] = {
+                'tempo': float(beat_data['tempo']),
+                'num_beats': len(beat_data['beat_times']),
+                'beat_times': [float(t) for t in beat_data['beat_times'][:20]]  # Limit to first 20 beats
+            }
+            
+        elif split_method == 'vocal_isolation':
+            # Vocal isolation
+            margin = data.get('margin', 3.0)
+            
+            vocals, accompaniment, _ = audio_splitter.isolate_vocals(audio, sr, margin=margin)
+            
+            # Save components
+            vocals_path = os.path.join(split_dir, "vocals.wav")
+            accompaniment_path = os.path.join(split_dir, "accompaniment.wav")
+            
+            sf.write(vocals_path, vocals, sr)
+            sf.write(accompaniment_path, accompaniment, sr)
+            
+            components = {
+                "vocals": vocals_path,
+                "accompaniment": accompaniment_path
+            }
+            
+        elif split_method == 'audio_events':
+            # Audio event detection
+            threshold = min(max(0.1, data.get('threshold', 0.5)), 0.9)
+            min_duration = min(max(0.05, data.get('min_duration', 0.1)), 0.5)
+            
+            events = audio_splitter.detect_audio_events(audio, sr, 
+                                                      threshold=threshold,
+                                                      min_duration=min_duration)
+            
+            # Save the events (limit to 10 for practical purposes)
+            max_events = min(10, len(events))
+            for i in range(max_events):
+                event = events[i]
+                if 'audio' in event and event['audio'] is not None:
+                    event_path = os.path.join(split_dir, f"event_{i+1}.wav")
+                    sf.write(event_path, event['audio'], sr)
+                    components[f"event_{i+1}"] = event_path
+            
+            # Add event metadata
+            session['audio_events'] = {
+                'total_events': len(events),
+                'saved_events': max_events,
+                'event_times': [{'start': float(e['start_time']), 'end': float(e['end_time']), 
+                                'energy': float(e['energy'])} for e in events[:max_events]]
+            }
+            
+        elif split_method == 'equalize':
+            # Apply frequency equalization
+            eq_bands = data.get('eq_bands', None)
+            
+            # Validate EQ bands
+            if eq_bands:
+                # Convert string keys to integers
+                validated_bands = {}
+                for freq_str, gain in eq_bands.items():
+                    try:
+                        freq = int(freq_str)
+                        # Limit gain to reasonable range (-15 to +15 dB)
+                        validated_bands[freq] = max(-15, min(15, float(gain)))
+                    except (ValueError, TypeError):
+                        pass
+                
+                eq_bands = validated_bands if validated_bands else None
+            
+            equalized_audio, _ = audio_splitter.apply_frequency_equalization(audio, sr, eq_bands=eq_bands)
+            
+            # Save equalized component
+            equalized_path = os.path.join(split_dir, "equalized.wav")
+            sf.write(equalized_path, equalized_audio, sr)
+            
+            components = {
+                "equalized": equalized_path
+            }
+            
+            # Add EQ metadata
+            if eq_bands:
+                session['eq_settings'] = {
+                    'bands': {str(freq): gain for freq, gain in eq_bands.items()}
+                }
                 
         elif split_method == 'silent_sections':
             # Get parameters
