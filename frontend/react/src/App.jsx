@@ -72,6 +72,23 @@ const LogoIcon = styled.div`
   color: white;
   font-size: 16px;
   box-shadow: 0 0 10px rgba(255, 0, 51, 0.7);
+  position: relative;
+  overflow: hidden;
+  
+  &:before {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    background: white;
+    border-radius: 4px;
+    transform: rotate(45deg) scale(0.8);
+  }
+  
+  svg {
+    position: relative;
+    z-index: 2;
+  }
 `;
 
 const Nav = styled.nav`
@@ -138,7 +155,7 @@ const MobileMenu = styled.div`
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 0, 51, 0.3);
   border-bottom: 1px solid rgba(255, 51, 102, 0.3);
   padding: 1rem;
-  display: ${props => props.isOpen ? 'flex' : 'none'};
+  display: ${props => props.$isOpen ? 'flex' : 'none'};
   flex-direction: column;
   gap: 1rem;
   z-index: 99;
@@ -241,13 +258,14 @@ const App = () => {
             <Logo to="/">
               <LogoIcon>
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 3v18m-9-9l18 0" />
+                  <path d="M14 4v10M8 9h12M6 20h12a2 2 0 0 0 0-4h-4a2 2 0 0 1 0-4h8" />
                 </svg>
               </LogoIcon>
-              Voice Enhancer Pro
+              Audify AI
             </Logo>
             
             <Nav>
+              <NavLink to="/merged-audio-processor">All-in-One Processor</NavLink>
               <NavLink to="/voice-enhancement">Voice Enhancement</NavLink>
               <NavLink to="/audio-splitter">Audio Splitter</NavLink>
               <NavLink to="/transcription">Transcription</NavLink>
@@ -264,8 +282,9 @@ const App = () => {
             </MobileMenuButton>
           </NavContainer>
           
-          <MobileMenu isOpen={isMobileMenuOpen}>
+          <MobileMenu $isOpen={isMobileMenuOpen}>
             <MobileNavLink to="/" onClick={closeMobileMenu}>Home</MobileNavLink>
+            <MobileNavLink to="/merged-audio-processor" onClick={closeMobileMenu}>All-in-One Processor</MobileNavLink>
             <MobileNavLink to="/voice-enhancement" onClick={closeMobileMenu}>Voice Enhancement</MobileNavLink>
             <MobileNavLink to="/audio-splitter" onClick={closeMobileMenu}>Audio Splitter</MobileNavLink>
             <MobileNavLink to="/transcription" onClick={closeMobileMenu}>Transcription</MobileNavLink>
@@ -289,6 +308,7 @@ const App = () => {
             <Route path="/real-time-monitoring" element={<RealTimeMonitoring />} />
             <Route path="/speaker-recognition" element={<SpeakerRecognition />} />
             <Route path="/auracast-detector" element={<AuracastDetector />} />
+            <Route path="/merged-audio-processor" element={<MergedAudioProcessor />} />
             <Route path="/architecture" element={
               <div className="architecture-container">
                 <React.Suspense fallback={<div>Loading architecture details...</div>}>
@@ -306,13 +326,13 @@ const App = () => {
         
         <Footer>
           <FooterContent>
-            <FooterLogo to="/">Voice Enhancer Pro</FooterLogo>
+            <FooterLogo to="/">Audify AI</FooterLogo>
             
             <FooterLinks>
+              <Link to="/merged-audio-processor">All-in-One Processor</Link>
               <Link to="/voice-enhancement">Voice Enhancement</Link>
               <Link to="/audio-splitter">Audio Splitter</Link>
               <Link to="/transcription">Transcription</Link>
-              <Link to="/ai-noise-separator">AI Noise Separator</Link>
               <Link to="/spatial-audio">Spatial Audio</Link>
               <Link to="/speaker-recognition">Speaker Recognition</Link>
               <Link to="/auracast-detector">Auracast Detector</Link>
@@ -321,7 +341,7 @@ const App = () => {
               <Link to="/admin/login" style={{ opacity: 0.6 }}>Admin</Link>
             </FooterLinks>
             
-            <Copyright>© {new Date().getFullYear()} Voice Enhancer Pro</Copyright>
+            <Copyright>© {new Date().getFullYear()} Audify AI</Copyright>
           </FooterContent>
         </Footer>
       </AppContainer>
