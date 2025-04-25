@@ -441,6 +441,7 @@ def get_system_stats():
         
         # Get database size 
         # This is PostgreSQL specific - adjust if using a different database
+        from sqlalchemy import text
         db_size_query = text("SELECT pg_database_size(current_database());")
         db_size_bytes = session.execute(db_size_query).scalar()
         db_size_mb = db_size_bytes / (1024 * 1024) if db_size_bytes else 0

@@ -12,8 +12,26 @@ logger = logging.getLogger(__name__)
 # Get database URL from environment
 DATABASE_URL = os.environ.get("DATABASE_URL")
 
-# Create SQLAlchemy engine
-engine = create_engine(DATABASE_URL)
+# Adjust connection parameters for PostgreSQL
+if DATABASE_URL and ('postgresql' in DATABASE_URL or 'postgres' in DATABASE_URL):
+    # Modify connection string to specify SSL mode if not already specified
+    if 'sslmode=' not in DATABASE_URL:
+        if '?' in DATABASE_URL:
+            DATABASE_URL += '&sslmode=require'
+        else:
+            DATABASE_URL += '?sslmode=require'
+    
+    # Create engine with connection pooling and ping interval
+    engine = create_engine(
+        DATABASE_URL, 
+        pool_size=5, 
+        max_overflow=10,
+        pool_recycle=3600,  # Recycle connections after an hour
+        pool_pre_ping=True  # Check connection validity before using
+    )
+else:
+    # Fallback for other database types
+    engine = create_engine(DATABASE_URL or 'sqlite:///audio_enhancer.db')
 
 # Create base class
 Base = declarative_base()
@@ -257,7 +275,22 @@ Session = sessionmaker(bind=engine)
 
 def get_session():
     """Return a database session."""
-    return Session()
+    session = None
+    try:
+        from sqlalchemy import text
+        session = Session()
+        # Test the connection with proper text construct
+        session.execute(text("SELECT 1"))
+        return session
+    except Exception as e:
+        logger.error(f"Error creating database session: {str(e)}")
+        # Try to recreate the session in case of connection issues
+        if session:
+            try:
+                session.close()
+            except:
+                pass
+        return Session()
 
 def save_audio_file(filename, file_format, duration=None, sample_rate=None):
     """Save audio file information to database."""
