@@ -28,6 +28,7 @@ from api.preset_endpoints import register_preset_endpoints
 from api.speaker_endpoints import speaker_bp
 from api.admin_endpoints import admin_bp, register_default_admin
 from api.environment_filter_endpoints import environment_filter_bp, create_default_environment_filters
+from api.comprehensive_endpoints import comprehensive_bp
 
 # Create the API folder if it doesn't exist
 import os
@@ -66,6 +67,9 @@ app.register_blueprint(admin_bp, url_prefix='/api/admin')
 
 # Register the environment filter API blueprint
 app.register_blueprint(environment_filter_bp, url_prefix='/api/environment-filters')
+
+# Register the comprehensive analysis API blueprint
+app.register_blueprint(comprehensive_bp, url_prefix='/api/comprehensive')
 
 # Register the real-time monitoring blueprint if available
 if real_time_bp_available:
@@ -1439,6 +1443,127 @@ def get_audio_files():
         })
     except Exception as e:
         logger.error(f"Database query error: {str(e)}")
+        return jsonify({"error": str(e)}), 500
+
+# Auracast Transmitter Detection API
+
+@app.route('/api/auracast/start', methods=['POST'])
+def start_auracast_detection():
+    """Start Auracast transmitter detection"""
+    try:
+        data = request.json or {}
+        detection_interval = float(data.get('detection_interval', 1.0))
+        
+        # Start detection
+        auracast_detector.start_detection(detection_interval=detection_interval)
+        
+        return jsonify({
+            "status": "started",
+            "message": "Auracast transmitter detection started"
+        })
+    
+    except Exception as e:
+        logger.error(f"Error starting Auracast detection: {str(e)}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/auracast/stop', methods=['POST'])
+def stop_auracast_detection():
+    """Stop Auracast transmitter detection"""
+    try:
+        auracast_detector.stop_detection()
+        
+        return jsonify({
+            "status": "stopped",
+            "message": "Auracast transmitter detection stopped"
+        })
+    
+    except Exception as e:
+        logger.error(f"Error stopping Auracast detection: {str(e)}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/auracast/transmitters', methods=['GET'])
+def get_auracast_transmitters():
+    """Get detected Auracast transmitters"""
+    try:
+        transmitters = auracast_detector.get_detected_transmitters()
+        
+        return jsonify({
+            "transmitters": transmitters
+        })
+    
+    except Exception as e:
+        logger.error(f"Error getting Auracast transmitters: {str(e)}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/auracast/stop-transmitter/<transmitter_id>', methods=['POST'])
+def stop_auracast_transmitter(transmitter_id):
+    """Stop an Auracast transmitter"""
+    try:
+        success = auracast_detector.stop_transmitter(transmitter_id)
+        
+        if success:
+            return jsonify({
+                "status": "stopped",
+                "message": f"Auracast transmitter {transmitter_id} stopped"
+            })
+        else:
+            return jsonify({
+                "status": "error",
+                "message": f"Failed to stop Auracast transmitter {transmitter_id}"
+            }), 400
+    
+    except Exception as e:
+        logger.error(f"Error stopping Auracast transmitter: {str(e)}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/auracast/simulate', methods=['POST'])
+def simulate_auracast_transmitter():
+    """Simulate an Auracast transmitter for testing"""
+    try:
+        data = request.json or {}
+        band_name = data.get('band_name')  # Optional
+        
+        transmitter = auracast_detector.simulate_transmitter(band_name=band_name)
+        
+        return jsonify({
+            "status": "simulated",
+            "transmitter": transmitter
+        })
+    
+    except Exception as e:
+        logger.error(f"Error simulating Auracast transmitter: {str(e)}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/auracast/detect-from-file/<session_id>', methods=['POST'])
+def detect_auracast_from_file(session_id):
+    """Detect Auracast transmitters from an uploaded audio file"""
+    if session_id not in sessions:
+        return jsonify({"error": "Session not found"}), 404
+    
+    try:
+        session = sessions[session_id]
+        converted_file = session["converted_file"]
+        
+        # Detect transmitters in the file
+        transmitters = auracast_detector.detect_from_file(converted_file)
+        
+        # Update session with detected transmitters
+        session["auracast_transmitters"] = transmitters
+        sessions[session_id] = session
+        
+        # Save sessions to disk
+        try:
+            with open(SESSIONS_FILE, 'wb') as f:
+                pickle.dump(sessions, f)
+        except Exception as e:
+            logger.error(f"Error saving sessions: {str(e)}")
+        
+        return jsonify({
+            "transmitters": transmitters
+        })
+    
+    except Exception as e:
+        logger.error(f"Error detecting Auracast from file: {str(e)}")
         return jsonify({"error": str(e)}), 500
 
 # Real-time monitoring blueprint should already be registered above if available

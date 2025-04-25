@@ -9,6 +9,8 @@ import AINoiseSeperator from './pages/AINoiseSeperator';
 import RealTimeMonitoring from './pages/RealTimeMonitoring';
 import SpatialAudio from './pages/SpatialAudio';
 import SpeakerRecognition from './pages/SpeakerRecognition';
+import ComprehensiveAnalysis from './pages/ComprehensiveAnalysis';
+import AuracastDetector from './pages/AuracastDetector';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
 import './styles/index.css';
@@ -251,6 +253,7 @@ const App = () => {
               <NavLink to="/ai-noise-separator">AI Noise Separator</NavLink>
               <NavLink to="/spatial-audio">Spatial Audio</NavLink>
               <NavLink to="/speaker-recognition">Speaker Recognition</NavLink>
+              <NavLink to="/auracast-detector">Auracast Detector</NavLink>
               <NavLink to="/real-time-monitoring">Real-Time Monitoring</NavLink>
             </Nav>
             
@@ -267,6 +270,7 @@ const App = () => {
             <MobileNavLink to="/ai-noise-separator" onClick={closeMobileMenu}>AI Noise Separator</MobileNavLink>
             <MobileNavLink to="/spatial-audio" onClick={closeMobileMenu}>Spatial Audio</MobileNavLink>
             <MobileNavLink to="/speaker-recognition" onClick={closeMobileMenu}>Speaker Recognition</MobileNavLink>
+            <MobileNavLink to="/auracast-detector" onClick={closeMobileMenu}>Auracast Detector</MobileNavLink>
             <MobileNavLink to="/real-time-monitoring" onClick={closeMobileMenu}>Real-Time Monitoring</MobileNavLink>
           </MobileMenu>
         </Header>
@@ -281,6 +285,7 @@ const App = () => {
             <Route path="/spatial-audio" element={<SpatialAudio />} />
             <Route path="/real-time-monitoring" element={<RealTimeMonitoring />} />
             <Route path="/speaker-recognition" element={<SpeakerRecognition />} />
+            <Route path="/comprehensive-analysis/:sessionId" element={<ComprehensiveAnalysis />} />
             
             {/* Admin Routes */}
             <Route path="/admin/login" element={<AdminLogin />} />

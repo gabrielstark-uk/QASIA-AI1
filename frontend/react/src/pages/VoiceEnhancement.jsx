@@ -641,6 +641,12 @@ const VoiceEnhancement = () => {
                 >
                   Identify Speakers
                 </Button>
+                <Button 
+                  onClick={() => navigate(`/comprehensive-analysis/${sessionId}`)}
+                  style={{ background: '#AF52DE', marginTop: '1rem' }}
+                >
+                  Advanced Analysis
+                </Button>
               </div>
             </Card>
           )}

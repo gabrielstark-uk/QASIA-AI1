@@ -296,6 +296,41 @@ export const audioApi = {
       console.error('Failed to get session info:', error);
       throw error;
     }
+  },
+  
+  /**
+   * Run comprehensive audio analysis
+   * @param {string} sessionId - The session ID
+   * @param {Object} params - Analysis parameters
+   */
+  async runComprehensiveAnalysis(sessionId, params) {
+    try {
+      const response = await fetch(`${API_BASE_URL}/comprehensive/analyze/${sessionId}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(params),
+      });
+      
+      if (!response.ok) {
+        throw new Error(`Comprehensive analysis failed with status: ${response.status}`);
+      }
+      
+      return await response.json();
+    } catch (error) {
+      console.error('Comprehensive analysis failed:', error);
+      throw error;
+    }
+  },
+  
+  /**
+   * Get analysis file URL
+   * @param {string} sessionId - The session ID
+   * @param {string} fileType - The file type (component name, "recombined", or "dolby_atmos")
+   */
+  getAnalysisFileUrl(sessionId, fileType) {
+    return `${API_BASE_URL}/comprehensive/file/${sessionId}/${fileType}`;
   }
 };
 
