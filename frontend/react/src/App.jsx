@@ -285,6 +285,7 @@ const App = () => {
             <Route path="/spatial-audio" element={<SpatialAudio />} />
             <Route path="/real-time-monitoring" element={<RealTimeMonitoring />} />
             <Route path="/speaker-recognition" element={<SpeakerRecognition />} />
+            <Route path="/auracast-detector" element={<AuracastDetector />} />
             <Route path="/comprehensive-analysis/:sessionId" element={<ComprehensiveAnalysis />} />
             
             {/* Admin Routes */}
@@ -304,6 +305,7 @@ const App = () => {
               <Link to="/ai-noise-separator">AI Noise Separator</Link>
               <Link to="/spatial-audio">Spatial Audio</Link>
               <Link to="/speaker-recognition">Speaker Recognition</Link>
+              <Link to="/auracast-detector">Auracast Detector</Link>
               <Link to="/real-time-monitoring">Real-Time Monitoring</Link>
               <Link to="/admin/login" style={{ opacity: 0.6 }}>Admin</Link>
             </FooterLinks>
