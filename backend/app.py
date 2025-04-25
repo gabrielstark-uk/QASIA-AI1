@@ -75,6 +75,9 @@ if real_time_bp_available:
 # Create default admin user if none exists
 register_default_admin()
 
+# Create default environment filters if they don't exist
+create_default_environment_filters()
+
 # Create temp directory for session files
 TEMP_DIR = os.path.join(tempfile.gettempdir(), 'voice_enhancer')
 os.makedirs(TEMP_DIR, exist_ok=True)
@@ -88,7 +91,25 @@ audio_transcriber = AudioTranscriber()
 spatial_processor = SpatialAudioProcessor()  # Initialize spatial audio processor
 
 # Session data storage
+# Using a more permanent solution with file-based sessions
+import pickle
+import os
+
+SESSIONS_FILE = os.path.join(os.path.dirname(__file__), 'sessions.pkl')
+
+# Load existing sessions if available
 sessions = {}
+try:
+    if os.path.exists(SESSIONS_FILE):
+        with open(SESSIONS_FILE, 'rb') as f:
+            sessions = pickle.load(f)
+        logger.info(f"Loaded {len(sessions)} sessions from disk")
+    else:
+        sessions = {}
+        logger.info("No saved sessions found, starting with empty sessions")
+except Exception as e:
+    logger.error(f"Error loading sessions: {str(e)}")
+    sessions = {}
 
 @app.route('/api/health', methods=['GET'])
 def health_check():
@@ -176,6 +197,14 @@ def upload_file():
         if file_id:
             sessions[session_id]["file_id"] = file_id
         
+        # Save sessions to disk
+        try:
+            with open(SESSIONS_FILE, 'wb') as f:
+                pickle.dump(sessions, f)
+            logger.info(f"Saved {len(sessions)} sessions to disk")
+        except Exception as e:
+            logger.error(f"Error saving sessions: {str(e)}")
+        
         logger.info(f"File uploaded and converted: {original_filename}, Session ID: {session_id}")
         
         return jsonify({
@@ -213,6 +242,9 @@ def enhance_audio():
     """Enhance audio with voice detection and processing"""
     data = request.json
     session_id = data.get('session_id')
+    
+    logger.info(f"Enhance request for session: {session_id}")
+    logger.info(f"Available sessions: {list(sessions.keys())}")
     
     if session_id not in sessions:
         return jsonify({"error": "Session not found"}), 404
@@ -298,6 +330,14 @@ def enhance_audio():
             # Save voice segments if any were found
             if voice_segments:
                 save_voice_segments(file_id, voice_segments)
+        
+        # Save sessions to disk
+        try:
+            with open(SESSIONS_FILE, 'wb') as f:
+                pickle.dump(sessions, f)
+            logger.info(f"Saved {len(sessions)} sessions to disk after enhancement")
+        except Exception as e:
+            logger.error(f"Error saving sessions after enhancement: {str(e)}")
         
         return jsonify({
             "session_id": session_id,
@@ -463,6 +503,14 @@ def split_audio():
         
         sessions[session_id]["split_components"][split_method] = components
         
+        # Save sessions to disk
+        try:
+            with open(SESSIONS_FILE, 'wb') as f:
+                pickle.dump(sessions, f)
+            logger.info(f"Saved {len(sessions)} sessions to disk after split")
+        except Exception as e:
+            logger.error(f"Error saving sessions after split: {str(e)}")
+        
         return jsonify({
             "session_id": session_id,
             "method": split_method,
@@ -527,6 +575,14 @@ def transcribe_audio():
         
         # Save transcript to session data
         sessions[session_id]["transcript"] = transcript
+        
+        # Save sessions to disk
+        try:
+            with open(SESSIONS_FILE, 'wb') as f:
+                pickle.dump(sessions, f)
+            logger.info(f"Saved {len(sessions)} sessions to disk after transcription")
+        except Exception as e:
+            logger.error(f"Error saving sessions after transcription: {str(e)}")
         
         # Format transcript for response
         formatted_transcript = []
@@ -600,6 +656,14 @@ def separate_noise():
         
         # Update session data
         sessions[session_id]["noise_components"] = component_paths
+        
+        # Save sessions to disk
+        try:
+            with open(SESSIONS_FILE, 'wb') as f:
+                pickle.dump(sessions, f)
+            logger.info(f"Saved {len(sessions)} sessions to disk after noise separation")
+        except Exception as e:
+            logger.error(f"Error saving sessions after noise separation: {str(e)}")
         
         return jsonify({
             "session_id": session_id,
