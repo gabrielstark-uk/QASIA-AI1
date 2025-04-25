@@ -288,6 +288,13 @@ const App = () => {
             <Route path="/real-time-monitoring" element={<RealTimeMonitoring />} />
             <Route path="/speaker-recognition" element={<SpeakerRecognition />} />
             <Route path="/auracast-detector" element={<AuracastDetector />} />
+            <Route path="/architecture" element={
+              <div className="architecture-container">
+                <React.Suspense fallback={<div>Loading architecture details...</div>}>
+                  {React.createElement(React.lazy(() => import('./pages/ArchitecturePage')))}
+                </React.Suspense>
+              </div>
+            } />
             <Route path="/comprehensive-analysis/:sessionId" element={<ComprehensiveAnalysis />} />
             
             {/* Admin Routes */}
@@ -309,6 +316,7 @@ const App = () => {
               <Link to="/speaker-recognition">Speaker Recognition</Link>
               <Link to="/auracast-detector">Auracast Detector</Link>
               <Link to="/real-time-monitoring">Real-Time Monitoring</Link>
+              <Link to="/architecture">Architecture</Link>
               <Link to="/admin/login" style={{ opacity: 0.6 }}>Admin</Link>
             </FooterLinks>
             
