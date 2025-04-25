@@ -707,11 +707,11 @@ def save_environment_filter(name, environment_type, eq_settings, description=Non
         session.add(env_filter)
         session.commit()
         filter_id = env_filter.id
-        print(f"Successfully saved environment filter '{name}' to database with ID: {filter_id}")
+        logger.info(f"Successfully saved environment filter '{name}' to database with ID: {filter_id}")
         return filter_id
     except Exception as e:
         session.rollback()
-        print(f"Error saving environment filter: {str(e)}")
+        logger.error(f"Error saving environment filter: {str(e)}")
         raise
     finally:
         session.close()
@@ -769,10 +769,11 @@ def update_environment_filter(filter_id, name=None, environment_type=None, eq_se
             env_filter.user_id = user_id
         
         session.commit()
+        logger.info(f"Successfully updated environment filter ID: {filter_id}")
         return True
     except Exception as e:
         session.rollback()
-        print(f"Error updating environment filter: {str(e)}")
+        logger.error(f"Error updating environment filter: {str(e)}")
         return False
     finally:
         session.close()
@@ -790,13 +791,16 @@ def delete_environment_filter(filter_id):
     try:
         env_filter = session.query(EnvironmentFilter).filter(EnvironmentFilter.id == filter_id).first()
         if env_filter:
+            filter_name = env_filter.name
+            filter_type = env_filter.environment_type
             session.delete(env_filter)
             session.commit()
+            logger.info(f"Successfully deleted environment filter '{filter_name}' (type: {filter_type}, ID: {filter_id})")
             return True
         return False
     except Exception as e:
         session.rollback()
-        print(f"Error deleting environment filter: {str(e)}")
+        logger.error(f"Error deleting environment filter: {str(e)}")
         return False
     finally:
         session.close()
@@ -901,6 +905,7 @@ def save_speaker_segment(file_id, start_time, end_time, speaker_id=None, segment
         session.add(segment)
         session.commit()
         segment_id = segment.id
+        logger.info(f"Successfully saved speaker segment ID: {segment_id} for file ID: {file_id} (Speaker ID: {speaker_id if speaker_id else 'Unknown'})")
         return segment_id
     except Exception as e:
         session.rollback()
@@ -986,11 +991,11 @@ def save_preset(name, preset_type, settings, description=None, is_default=False,
         session.add(preset)
         session.commit()
         preset_id = preset.id
-        print(f"Successfully saved preset '{name}' to database with ID: {preset_id}")
+        logger.info(f"Successfully saved preset '{name}' to database with ID: {preset_id}")
         return preset_id
     except Exception as e:
         session.rollback()
-        print(f"Error saving preset: {str(e)}")
+        logger.error(f"Error saving preset: {str(e)}")
         raise
     finally:
         session.close()
@@ -1037,10 +1042,11 @@ def update_preset(preset_id, name=None, description=None, settings=None, is_defa
             preset.is_default = is_default
         
         session.commit()
+        logger.info(f"Successfully updated preset ID: {preset_id}")
         return True
     except Exception as e:
         session.rollback()
-        print(f"Error updating preset: {str(e)}")
+        logger.error(f"Error updating preset: {str(e)}")
         return False
     finally:
         session.close()
@@ -1058,13 +1064,16 @@ def delete_preset(preset_id):
     try:
         preset = session.query(Preset).filter(Preset.id == preset_id).first()
         if preset:
+            preset_name = preset.name
+            preset_type = preset.preset_type
             session.delete(preset)
             session.commit()
+            logger.info(f"Successfully deleted preset '{preset_name}' (type: {preset_type}, ID: {preset_id})")
             return True
         return False
     except Exception as e:
         session.rollback()
-        print(f"Error deleting preset: {str(e)}")
+        logger.error(f"Error deleting preset: {str(e)}")
         return False
     finally:
         session.close()

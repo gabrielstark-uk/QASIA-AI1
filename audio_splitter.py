@@ -571,3 +571,609 @@ class AudioSplitter:
             segment['file_path'] = file_path
             
         return file_paths
+        
+    def harmonic_percussive_separation(self, audio, sample_rate, margin=1.0, power=2.0):
+        """
+        Split audio into harmonic and percussive components using advanced HPSS algorithm.
+        
+        Args:
+            audio: Audio signal
+            sample_rate: Sample rate of the audio
+            margin: Margin between harmonic and percussive components (larger = more separation)
+            power: Weighting parameter for mask creation
+            
+        Returns:
+            tuple: (harmonic_audio, percussive_audio, sample_rate)
+        """
+        try:
+            # Ensure audio is mono
+            if len(audio.shape) > 1:
+                audio = np.mean(audio, axis=1)
+                
+            # Convert to float32
+            audio = audio.astype(np.float32)
+            
+            # Apply HPSS separation
+            harmonic, percussive = librosa.effects.hpss(
+                audio, 
+                kernel_size=31,  # Larger kernel size for better separation
+                margin=margin,
+                power=power
+            )
+            
+            logger.info(f"Performed harmonic-percussive separation with margin={margin}, power={power}")
+            
+            return harmonic, percussive, sample_rate
+            
+        except Exception as e:
+            logger.error(f"Error in harmonic-percussive separation: {str(e)}")
+            # Return the original audio as both components if separation fails
+            return audio, audio, sample_rate
+            
+    def detect_and_split_by_beats(self, audio, sample_rate, tempo_range=(60, 180)):
+        """
+        Detect beats in audio and split into beat-aligned segments.
+        
+        Args:
+            audio: Audio signal
+            sample_rate: Sample rate of the audio
+            tempo_range: Range of tempos to consider (min, max) in BPM
+            
+        Returns:
+            dict: Dictionary containing beats information and segments
+        """
+        try:
+            # Ensure audio is mono
+            if len(audio.shape) > 1:
+                audio = np.mean(audio, axis=1)
+                
+            # Convert to float32
+            audio = audio.astype(np.float32)
+            
+            # Get tempo and beat frames
+            tempo, beat_frames = librosa.beat.beat_track(
+                y=audio,
+                sr=sample_rate,
+                trim=False,
+                start_bpm=np.mean(tempo_range),
+                tightness=100,  # Higher values enforce a more constant tempo
+                tempo_min=tempo_range[0],
+                tempo_max=tempo_range[1]
+            )
+            
+            # Convert frames to time (seconds)
+            beat_times = librosa.frames_to_time(beat_frames, sr=sample_rate)
+            
+            # Create beat-aligned segments
+            segments = []
+            for i in range(len(beat_times) - 1):
+                start_time = beat_times[i]
+                end_time = beat_times[i+1]
+                
+                start_sample = int(start_time * sample_rate)
+                end_sample = int(end_time * sample_rate)
+                
+                if start_sample < end_sample and end_sample <= len(audio):
+                    segment_audio = audio[start_sample:end_sample]
+                    
+                    segments.append({
+                        "start_time": start_time,
+                        "end_time": end_time,
+                        "start_sample": start_sample,
+                        "end_sample": end_sample,
+                        "audio": segment_audio,
+                        "beat_index": i
+                    })
+            
+            # Return beat information and segments
+            result = {
+                "tempo": tempo,
+                "beat_times": beat_times,
+                "beat_frames": beat_frames,
+                "segments": segments
+            }
+            
+            logger.info(f"Detected {len(beat_times)} beats at tempo {tempo:.1f} BPM")
+            
+            return result
+            
+        except Exception as e:
+            logger.error(f"Error in beat detection and segmentation: {str(e)}")
+            return {"tempo": 0, "beat_times": [], "beat_frames": [], "segments": []}
+            
+    def isolate_vocals(self, audio, sample_rate, margin=3.0):
+        """
+        Isolate vocals from a full mix using advanced spectral filtering techniques.
+        This method combines median filtering with HPSS separation for professional-grade
+        vocal isolation without requiring deep learning models.
+        
+        Args:
+            audio: Audio signal
+            sample_rate: Sample rate of the audio
+            margin: Separation margin (higher values isolate vocals more aggressively)
+            
+        Returns:
+            tuple: (vocals, accompaniment, sample_rate)
+        """
+        try:
+            # Ensure audio is mono
+            if len(audio.shape) > 1:
+                audio = np.mean(audio, axis=1)
+                
+            # Step 1: STFT
+            n_fft = 2048
+            hop_length = 512
+            
+            # Calculate STFT
+            stft = librosa.stft(audio, n_fft=n_fft, hop_length=hop_length)
+            
+            # Step 2: Get magnitudes and phases
+            magnitudes = np.abs(stft)
+            phases = np.angle(stft)
+            
+            # Step 3: Harmonic-percussive source separation with higher margin for vocals
+            harmonic_mask, percussive_mask = librosa.decompose.hpss_median(
+                magnitudes,
+                kernel_size=(31, 31),
+                margin=margin
+            )
+            
+            # Step 4: Apply median filtering to get vocals and accompaniment masks
+            # Vocals typically occupy the harmonic space but are more isolated
+            vocal_mask = harmonic_mask.copy()
+            
+            # Further process the vocal mask to better isolate vocals
+            # (Vocal harmonics typically have a distinct pattern)
+            for i in range(vocal_mask.shape[1]):
+                vocal_mask[:, i] = np.minimum(
+                    vocal_mask[:, i],
+                    librosa.util.normalize(signal.medfilt(vocal_mask[:, i], 5))
+                )
+            
+            # Apply additional frequency weighting (vocals typically in 200-8000 Hz range)
+            freq_bins = librosa.fft_frequencies(sr=sample_rate, n_fft=n_fft)
+            freq_mask = np.ones_like(freq_bins)
+            
+            # Attenuate very low and very high frequencies outside vocal range
+            freq_mask[freq_bins < 100] = 0.1  # Reduce frequencies below 100 Hz
+            freq_mask[freq_bins > 8000] = 0.1  # Reduce frequencies above 8000 Hz
+            
+            # Apply frequency mask to vocal mask
+            vocal_mask = vocal_mask * freq_mask[:, np.newaxis]
+            
+            # Step 5: Create accompaniment mask (everything that's not vocal)
+            accompaniment_mask = np.ones_like(vocal_mask) - vocal_mask
+            
+            # Step 6: Apply masks to original STFT
+            vocal_stft = stft * vocal_mask
+            accompaniment_stft = stft * accompaniment_mask
+            
+            # Step 7: Inverse STFT to get time-domain signals
+            vocals = librosa.istft(vocal_stft, hop_length=hop_length, length=len(audio))
+            accompaniment = librosa.istft(accompaniment_stft, hop_length=hop_length, length=len(audio))
+            
+            # Normalize outputs
+            vocals = librosa.util.normalize(vocals)
+            accompaniment = librosa.util.normalize(accompaniment)
+            
+            logger.info(f"Isolated vocals using spectral filtering with margin={margin}")
+            
+            return vocals, accompaniment, sample_rate
+            
+        except Exception as e:
+            logger.error(f"Error in vocal isolation: {str(e)}")
+            # Return original audio as fallback
+            return audio, np.zeros_like(audio), sample_rate
+            
+    def detect_audio_events(self, audio, sample_rate, threshold=0.5, min_duration=0.1):
+        """
+        Detect significant audio events using onset detection and energy analysis.
+        This algorithm identifies sonic events in the audio like drum hits, note onsets,
+        and other transients.
+        
+        Args:
+            audio: Audio signal
+            sample_rate: Sample rate of the audio
+            threshold: Detection threshold (0.0-1.0)
+            min_duration: Minimum event duration in seconds
+            
+        Returns:
+            list: List of detected events with start and end times
+        """
+        try:
+            # Ensure audio is mono
+            if len(audio.shape) > 1:
+                audio = np.mean(audio, axis=1)
+                
+            # Convert to float32
+            audio = audio.astype(np.float32)
+            
+            # Step 1: Extract onset strength (energy flux)
+            onset_env = librosa.onset.onset_strength(
+                y=audio, 
+                sr=sample_rate,
+                hop_length=512,
+                max_size=5  # Larger window for better detection
+            )
+            
+            # Step 2: Normalize onset envelope
+            onset_env = librosa.util.normalize(onset_env)
+            
+            # Step 3: Apply threshold to find peaks
+            peaks = onset_env > threshold
+            
+            # Step 4: Convert peak frames to times
+            frames = np.where(peaks)[0]
+            times = librosa.frames_to_time(frames, sr=sample_rate, hop_length=512)
+            
+            # Step 5: Group nearby peaks into events
+            events = []
+            
+            if len(times) > 0:
+                # Start with the first peak
+                event_start = times[0]
+                last_time = times[0]
+                
+                for i in range(1, len(times)):
+                    current_time = times[i]
+                    
+                    # If current peak is close to the last peak, extend the event
+                    if current_time - last_time < min_duration:
+                        last_time = current_time
+                    else:
+                        # End of event, add it to the list
+                        event_end = last_time + min_duration  # Add a small tail
+                        
+                        # Only add if event is long enough
+                        if event_end - event_start >= min_duration:
+                            # Get samples for this event
+                            start_sample = int(event_start * sample_rate)
+                            end_sample = min(int(event_end * sample_rate), len(audio))
+                            
+                            event_audio = None
+                            if start_sample < end_sample:
+                                event_audio = audio[start_sample:end_sample]
+                            
+                            # Calculate event energy
+                            event_energy = np.mean(onset_env[
+                                librosa.time_to_frames(event_start, sr=sample_rate, hop_length=512):
+                                librosa.time_to_frames(event_end, sr=sample_rate, hop_length=512)+1
+                            ])
+                            
+                            events.append({
+                                "start_time": event_start,
+                                "end_time": event_end,
+                                "start_sample": start_sample,
+                                "end_sample": end_sample,
+                                "audio": event_audio,
+                                "energy": event_energy
+                            })
+                        
+                        # Start a new event
+                        event_start = current_time
+                        last_time = current_time
+                
+                # Add the final event
+                event_end = last_time + min_duration
+                if event_end - event_start >= min_duration:
+                    start_sample = int(event_start * sample_rate)
+                    end_sample = min(int(event_end * sample_rate), len(audio))
+                    
+                    event_audio = None
+                    if start_sample < end_sample:
+                        event_audio = audio[start_sample:end_sample]
+                    
+                    # Calculate event energy
+                    event_energy = np.mean(onset_env[
+                        librosa.time_to_frames(event_start, sr=sample_rate, hop_length=512):
+                        librosa.time_to_frames(event_end, sr=sample_rate, hop_length=512)+1
+                    ])
+                    
+                    events.append({
+                        "start_time": event_start,
+                        "end_time": event_end,
+                        "start_sample": start_sample,
+                        "end_sample": end_sample,
+                        "audio": event_audio,
+                        "energy": event_energy
+                    })
+            
+            logger.info(f"Detected {len(events)} audio events with threshold={threshold}")
+            
+            return events
+            
+        except Exception as e:
+            logger.error(f"Error in audio event detection: {str(e)}")
+            return []
+            
+    def classify_audio_segments(self, segments, sample_rate, feature_types=None):
+        """
+        Classify audio segments based on their spectral characteristics.
+        This is a rule-based audio classifier that can identify common audio types
+        like speech, music, noise, silence, etc.
+        
+        Args:
+            segments: List of audio segments with 'audio' key
+            sample_rate: Sample rate of the audio
+            feature_types: List of feature types to extract (default: all features)
+            
+        Returns:
+            list: List of segments with added classification information
+        """
+        try:
+            if feature_types is None:
+                feature_types = ['spectral', 'rhythmic', 'tonal']
+                
+            # Define classification rules and thresholds
+            classification_rules = {
+                'speech': {
+                    'formant_energy': 0.6,  # High energy in formant regions (300-3000 Hz)
+                    'spectral_flatness': 0.3,  # Low flatness (more tonal than noise)
+                    'rhythm_strength': 0.3,  # Moderate rhythm strength
+                    'pitch_strength': 0.7,  # Strong pitch presence
+                },
+                'music': {
+                    'harmonic_ratio': 0.6,  # High harmonic content
+                    'rhythm_strength': 0.6,  # Strong rhythm
+                    'spectral_bandwidth': 0.7,  # Wide spectral distribution
+                    'pitch_strength': 0.6,  # Strong pitch
+                },
+                'ambient_noise': {
+                    'spectral_flatness': 0.7,  # High flatness (noise-like)
+                    'spectral_centroid': 0.3,  # Low spectral centroid (dull sound)
+                    'spectral_contrast': 0.3,  # Low spectral contrast
+                },
+                'percussion': {
+                    'attack_strength': 0.7,  # Strong attacks
+                    'spectral_flatness': 0.5,  # Moderate flatness
+                    'rhythm_strength': 0.7,  # Strong rhythm
+                    'spectral_flux': 0.7,  # High spectral flux
+                },
+                'silence': {
+                    'energy': 0.1,  # Very low energy
+                }
+            }
+            
+            classified_segments = []
+            
+            for segment in segments:
+                if 'audio' not in segment or segment['audio'] is None:
+                    # Skip segments without audio
+                    classified_segments.append(segment)
+                    continue
+                    
+                audio = segment['audio']
+                
+                # Skip very short segments
+                if len(audio) < 512:
+                    segment['classification'] = {'type': 'unclassified', 'confidence': 0.0}
+                    classified_segments.append(segment)
+                    continue
+                
+                # Extract features
+                features = {}
+                
+                # Basic energy feature
+                features['energy'] = np.mean(audio**2)
+                
+                if 'spectral' in feature_types:
+                    # Spectral features
+                    spectrogram = np.abs(librosa.stft(audio, n_fft=1024, hop_length=512))
+                    
+                    # Spectral flatness (noise vs. tonal)
+                    spec_flatness = np.mean(librosa.feature.spectral_flatness(S=spectrogram))
+                    features['spectral_flatness'] = spec_flatness
+                    
+                    # Spectral centroid
+                    spec_centroid = np.mean(librosa.feature.spectral_centroid(S=spectrogram, sr=sample_rate))
+                    # Normalize centroid
+                    features['spectral_centroid'] = spec_centroid / (sample_rate/2)
+                    
+                    # Spectral contrast
+                    contrast = np.mean(librosa.feature.spectral_contrast(S=spectrogram, sr=sample_rate))
+                    features['spectral_contrast'] = np.abs(contrast) / 50  # Normalize
+                    
+                    # Spectral bandwidth
+                    bandwidth = np.mean(librosa.feature.spectral_bandwidth(S=spectrogram, sr=sample_rate))
+                    features['spectral_bandwidth'] = bandwidth / (sample_rate/4)  # Normalize
+                    
+                    # Spectral flux
+                    diff = np.diff(spectrogram, axis=1)
+                    features['spectral_flux'] = np.mean(np.abs(diff))
+                    
+                    # Formant energy (speech indicator)
+                    freq_bins = librosa.fft_frequencies(sr=sample_rate, n_fft=1024)
+                    formant_mask = (freq_bins >= 300) & (freq_bins <= 3000)
+                    formant_energy = np.mean(spectrogram[formant_mask, :])
+                    full_energy = np.mean(spectrogram)
+                    features['formant_energy'] = formant_energy / full_energy if full_energy > 0 else 0
+                
+                if 'rhythmic' in feature_types:
+                    # Rhythm features
+                    onset_env = librosa.onset.onset_strength(y=audio, sr=sample_rate)
+                    features['rhythm_strength'] = np.mean(onset_env) / np.std(onset_env) if np.std(onset_env) > 0 else 0
+                    
+                    # Attack strength
+                    features['attack_strength'] = np.max(onset_env) / np.mean(onset_env) if np.mean(onset_env) > 0 else 0
+                
+                if 'tonal' in feature_types:
+                    # Tonal features
+                    pitches, magnitudes = librosa.piptrack(y=audio, sr=sample_rate)
+                    features['pitch_strength'] = np.mean(magnitudes) / np.max(magnitudes) if np.max(magnitudes) > 0 else 0
+                    
+                    # Harmonic ratio
+                    harmonic = librosa.effects.harmonic(audio)
+                    h_energy = np.sum(harmonic**2)
+                    total_energy = np.sum(audio**2)
+                    features['harmonic_ratio'] = h_energy / total_energy if total_energy > 0 else 0
+                
+                # Normalize all features to 0-1 range
+                for key in features:
+                    if np.isnan(features[key]):
+                        features[key] = 0.0
+                    features[key] = max(0, min(1, features[key]))
+                
+                # Classify segment based on features
+                classifications = {}
+                for class_name, criteria in classification_rules.items():
+                    match_score = 0
+                    total_criteria = 0
+                    
+                    for criterion, threshold in criteria.items():
+                        if criterion in features:
+                            total_criteria += 1
+                            if features[criterion] >= threshold:
+                                match_score += 1
+                    
+                    if total_criteria > 0:
+                        classifications[class_name] = match_score / total_criteria
+                
+                # Find best classification
+                best_class = 'unclassified'
+                best_confidence = 0.0
+                
+                for class_name, confidence in classifications.items():
+                    if confidence > best_confidence:
+                        best_class = class_name
+                        best_confidence = confidence
+                
+                # Add classifications to segment
+                segment['classification'] = {
+                    'type': best_class,
+                    'confidence': best_confidence,
+                    'all_scores': classifications,
+                    'features': features
+                }
+                
+                classified_segments.append(segment)
+            
+            logger.info(f"Classified {len(classified_segments)} audio segments")
+            
+            return classified_segments
+            
+        except Exception as e:
+            logger.error(f"Error in audio segment classification: {str(e)}")
+            # Return original segments without classification
+            return segments
+            
+    def apply_frequency_equalization(self, audio, sample_rate, eq_bands=None):
+        """
+        Apply multi-band frequency equalization to enhance or attenuate specific frequency ranges.
+        This is similar to a professional audio mixing board EQ section with adjustable bands.
+        
+        Args:
+            audio: Audio signal
+            sample_rate: Sample rate of the audio
+            eq_bands: Dictionary of frequency bands and gain values (dB)
+                      e.g., {100: -3, 500: 2, 1000: 1, 5000: -2}
+                      
+        Returns:
+            tuple: (equalized_audio, sample_rate)
+        """
+        try:
+            # Ensure audio is mono
+            if len(audio.shape) > 1:
+                audio = np.mean(audio, axis=1)
+                
+            # Convert to float32
+            audio = audio.astype(np.float32)
+            
+            # Create default EQ bands if none provided
+            if eq_bands is None:
+                eq_bands = {
+                    60: 0,    # Sub bass
+                    120: 0,   # Bass
+                    250: 0,   # Low-mids
+                    500: 0,   # Mids
+                    1000: 0,  # High-mids
+                    2000: 0,  # Upper-mids
+                    4000: 0,  # Presence
+                    8000: 0,  # Brilliance
+                    16000: 0  # Air
+                }
+            
+            # Convert to STFT domain
+            n_fft = 2048
+            hop_length = 512
+            
+            # Compute STFT
+            stft = librosa.stft(audio, n_fft=n_fft, hop_length=hop_length)
+            
+            # Get magnitude and phase
+            magnitude = np.abs(stft)
+            phase = np.angle(stft)
+            
+            # Get frequency bins
+            freq_bins = librosa.fft_frequencies(sr=sample_rate, n_fft=n_fft)
+            
+            # Apply EQ to each band
+            eq_gains = np.ones_like(freq_bins)
+            
+            # Sort frequencies for proper band processing
+            sorted_freqs = sorted(eq_bands.keys())
+            
+            # For each frequency band
+            for i, center_freq in enumerate(sorted_freqs):
+                # Get gain in linear scale (convert from dB)
+                gain_db = eq_bands[center_freq]
+                gain_linear = 10 ** (gain_db / 20.0)
+                
+                if i == 0:
+                    # First band is a low shelf (affects all frequencies below)
+                    mask = freq_bins <= center_freq
+                    eq_gains[mask] = gain_linear
+                elif i == len(sorted_freqs) - 1:
+                    # Last band is a high shelf (affects all frequencies above)
+                    mask = freq_bins >= center_freq
+                    eq_gains[mask] = gain_linear
+                else:
+                    # Middle bands are bell curves with smooth transitions
+                    # Calculate the bandwidth (Q factor)
+                    prev_freq = sorted_freqs[i-1]
+                    next_freq = sorted_freqs[i+1] if i < len(sorted_freqs) - 1 else sample_rate/2
+                    
+                    # Lower and upper bounds of the band
+                    lower_bound = center_freq - (center_freq - prev_freq) / 2
+                    upper_bound = center_freq + (next_freq - center_freq) / 2
+                    
+                    # Create a bell curve for this band
+                    for j, freq in enumerate(freq_bins):
+                        if freq > lower_bound and freq < upper_bound:
+                            # Calculate distance from center frequency (normalized)
+                            distance = abs(freq - center_freq) / (upper_bound - lower_bound) * 2
+                            
+                            # Apply a smooth bell curve (cosine-based)
+                            if distance < 1.0:
+                                bell_factor = 0.5 * (1 + np.cos(distance * np.pi))
+                                
+                                # Apply gain based on bell curve (1.0 at center, tapering to 0 at edges)
+                                # Convert from gain_linear=1 (0dB) to the target gain
+                                eq_gains[j] *= 1.0 + (gain_linear - 1.0) * bell_factor
+            
+            # Apply EQ gains to magnitude
+            eq_magnitude = magnitude * eq_gains[:, np.newaxis]
+            
+            # Reconstruct the STFT with the modified magnitude and original phase
+            eq_stft = eq_magnitude * np.exp(1j * phase)
+            
+            # Inverse STFT
+            equalized_audio = librosa.istft(eq_stft, hop_length=hop_length, length=len(audio))
+            
+            # Normalize to prevent clipping
+            max_amplitude = np.max(np.abs(equalized_audio))
+            if max_amplitude > 1.0:
+                equalized_audio = equalized_audio / max_amplitude
+            
+            # Log the bands that were adjusted
+            adjusted_bands = {freq: gain for freq, gain in eq_bands.items() if gain != 0}
+            if adjusted_bands:
+                logger.info(f"Applied EQ with adjustments to bands (Hz:dB): {adjusted_bands}")
+            else:
+                logger.info("Applied flat EQ (no adjustments)")
+            
+            return equalized_audio, sample_rate
+            
+        except Exception as e:
+            logger.error(f"Error in frequency equalization: {str(e)}")
+            # Return original audio as fallback
+            return audio, sample_rate
