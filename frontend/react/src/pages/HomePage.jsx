@@ -8,12 +8,16 @@ import { FaMicrophone, FaRandom, FaFileAudio, FaVolumeUp, FaCube, FaUserTag } fr
 const Container = styled.div`
   max-width: 1200px;
   margin: 0 auto;
-  padding: 2rem;
+  padding: 1.5rem;
+  
+  @media (max-width: 768px) {
+    padding: 1rem;
+  }
 `;
 
 const Hero = styled.div`
   text-align: center;
-  padding: 3rem 0;
+  padding: 2.5rem 0;
   background: linear-gradient(135deg, rgba(15, 15, 25, 0.8) 0%, rgba(40, 40, 50, 0.8) 100%);
   border-radius: 16px;
   margin-bottom: 2rem;
@@ -23,12 +27,16 @@ const Hero = styled.div`
 `;
 
 const Title = styled.h1`
-  font-size: 3rem;
+  font-size: 2.8rem;
   margin-bottom: 1rem;
   background: linear-gradient(90deg, #FF3B30 0%, #FF2D55 50%, #FF9500 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
+  
+  @media (max-width: 768px) {
+    font-size: 2.4rem;
+  }
 `;
 
 const Subtitle = styled.h2`
@@ -62,8 +70,8 @@ const AboutCard = styled.div`
 
 const FeatureGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.25rem;
   margin-top: 2rem;
 `;
 
@@ -154,11 +162,11 @@ const HomePage = () => {
         </ul>
       </AboutCard>
 
-      <h2 style={{ textAlign: 'center', margin: '2rem 0 1.5rem', color: 'var(--primary-color)' }}>Advanced Features</h2>
+      <h2 style={{ textAlign: 'center', margin: '1.75rem 0 1.25rem', color: 'var(--primary-color)' }}>Advanced Features</h2>
       
       <FeatureGrid>
         <FeatureCard as={Link} to="/voice-enhancement" style={{ textDecoration: 'none' }}>
-          <div style={{ fontSize: '2.5rem', color: 'var(--primary-color)', marginBottom: '1rem' }}>
+          <div style={{ fontSize: '2.2rem', color: 'var(--primary-color)', marginBottom: '1rem' }}>
             <FaMicrophone />
           </div>
           <h3>Voice Enhancement</h3>
@@ -169,7 +177,7 @@ const HomePage = () => {
         </FeatureCard>
         
         <FeatureCard as={Link} to="/audio-splitter" style={{ textDecoration: 'none' }}>
-          <div style={{ fontSize: '2.5rem', color: 'var(--primary-color)', marginBottom: '1rem' }}>
+          <div style={{ fontSize: '2.2rem', color: 'var(--primary-color)', marginBottom: '1rem' }}>
             <FaRandom />
           </div>
           <h3>Audio Splitter</h3>
@@ -180,7 +188,7 @@ const HomePage = () => {
         </FeatureCard>
         
         <FeatureCard as={Link} to="/transcription" style={{ textDecoration: 'none' }}>
-          <div style={{ fontSize: '2.5rem', color: 'var(--primary-color)', marginBottom: '1rem' }}>
+          <div style={{ fontSize: '2.2rem', color: 'var(--primary-color)', marginBottom: '1rem' }}>
             <FaFileAudio />
           </div>
           <h3>AI Transcription</h3>
@@ -191,7 +199,7 @@ const HomePage = () => {
         </FeatureCard>
         
         <FeatureCard as={Link} to="/ai-noise-separator" style={{ textDecoration: 'none' }}>
-          <div style={{ fontSize: '2.5rem', color: 'var(--primary-color)', marginBottom: '1rem' }}>
+          <div style={{ fontSize: '2.2rem', color: 'var(--primary-color)', marginBottom: '1rem' }}>
             <FaVolumeUp />
           </div>
           <h3>AI Noise Separator</h3>
@@ -202,7 +210,7 @@ const HomePage = () => {
         </FeatureCard>
         
         <FeatureCard as={Link} to="/spatial-audio" style={{ textDecoration: 'none' }}>
-          <div style={{ fontSize: '2.5rem', color: 'var(--primary-color)', marginBottom: '1rem' }}>
+          <div style={{ fontSize: '2.2rem', color: 'var(--primary-color)', marginBottom: '1rem' }}>
             <FaCube />
           </div>
           <h3>Dolby Atmos Encoder</h3>
@@ -213,7 +221,7 @@ const HomePage = () => {
         </FeatureCard>
         
         <FeatureCard as={Link} to="/speaker-recognition" style={{ textDecoration: 'none' }}>
-          <div style={{ fontSize: '2.5rem', color: 'var(--primary-color)', marginBottom: '1rem' }}>
+          <div style={{ fontSize: '2.2rem', color: 'var(--primary-color)', marginBottom: '1rem' }}>
             <FaUserTag />
           </div>
           <h3>Speaker Recognition</h3>
