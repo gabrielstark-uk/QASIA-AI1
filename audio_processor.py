@@ -1,5 +1,15 @@
 import numpy as np
 from scipy import signal
+import logging
+
+# Configure logger for audio processor
+logger = logging.getLogger('audio_processor')
+if not logger.handlers:
+    logger.setLevel(logging.INFO)
+    handler = logging.StreamHandler()
+    formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+    handler.setFormatter(formatter)
+    logger.addHandler(handler)
 
 class AudioProcessor:
     def __init__(self):
@@ -24,74 +34,110 @@ class AudioProcessor:
         Returns:
             Enhanced audio signal with professional studio quality
         """
-        # Make a copy of the audio to avoid modifying the original
-        enhanced_audio = audio.copy()
-        
-        # Ensure voice_mask length matches audio length
-        # This handles tensor size mismatch issues
-        audio_length = len(enhanced_audio) if len(enhanced_audio.shape) == 1 else enhanced_audio.shape[0]
-        
-        # Check if voice_mask has any elements
-        if len(voice_mask) == 0:
-            # If no voice mask provided, create a default one that treats all audio as voice
-            voice_mask = np.ones(audio_length, dtype=bool)
-        elif len(voice_mask) != audio_length:
-            # Resize voice mask to match audio length using interpolation
-            try:
-                import numpy as np
-                from scipy import interpolate
+        try:
+            # Validate input parameters and apply safety limits
+            amplification_factor = max(1.0, min(5.0, amplification_factor))  # Limit to reasonable range
+            noise_reduction = max(0.01, min(0.99, noise_reduction))  # Limit to valid range
+            
+            # Handle empty audio case
+            if audio is None or len(audio) == 0:
+                print("Warning: Empty audio array received for processing")
+                return audio
                 
-                # Create a function to interpolate the mask
-                x_original = np.linspace(0, 1, len(voice_mask))
-                x_new = np.linspace(0, 1, audio_length)
-                
-                # Convert boolean mask to int for interpolation
-                mask_int = voice_mask.astype(int)
-                
-                # Use linear interpolation to resize the mask
-                f = interpolate.interp1d(x_original, mask_int, kind='nearest')
-                new_mask_int = f(x_new)
-                
-                # Convert back to boolean
-                voice_mask = new_mask_int > 0.5
-                
-            except Exception as e:
-                # Fallback: If interpolation fails, create a simpler mask
-                print(f"Interpolation failed: {e}, using fallback method")
-                new_mask = np.zeros(audio_length, dtype=bool)
-                mask_indices = np.where(voice_mask)[0]
-                
-                if len(mask_indices) > 0:  # Only if we have some voice segments
-                    # Scale the indices to the new length
-                    scale_factor = audio_length / len(voice_mask)
-                    new_indices = (mask_indices * scale_factor).astype(int)
+            # Make a copy of the audio to avoid modifying the original
+            enhanced_audio = audio.copy()
+            
+            # Ensure voice_mask length matches audio length
+            # This handles tensor size mismatch issues
+            audio_length = len(enhanced_audio) if len(enhanced_audio.shape) == 1 else enhanced_audio.shape[0]
+            
+            # Check if voice_mask has any elements
+            if voice_mask is None or len(voice_mask) == 0:
+                # If no voice mask provided, create a default one that treats all audio as voice
+                logger.info("Creating default voice mask (all frames marked as voice)")
+                voice_mask = np.ones(audio_length, dtype=bool)
+            elif len(voice_mask) != audio_length:
+                logger.info(f"Resizing voice mask from {len(voice_mask)} to {audio_length} frames")
+                # Resize voice mask to match audio length using interpolation
+                try:
+                    import numpy as np
+                    from scipy import interpolate
                     
-                    # Ensure indices are within bounds
-                    new_indices = np.clip(new_indices, 0, audio_length - 1)
+                    # Create a function to interpolate the mask
+                    x_original = np.linspace(0, 1, len(voice_mask))
+                    x_new = np.linspace(0, 1, audio_length)
                     
-                    # Mark segments as voice with a small window around each point
-                    window_size = int(scale_factor * 2)  # Adjust window size based on scaling
-                    for idx in new_indices:
-                        start = max(0, idx - window_size)
-                        end = min(audio_length, idx + window_size)
-                        new_mask[start:end] = True
-                
-                voice_mask = new_mask
-        
-        # Process mono or stereo audio
-        if len(enhanced_audio.shape) == 1:
-            # Mono audio
-            enhanced_audio = self._process_single_channel(
-                enhanced_audio, voice_mask, amplification_factor, noise_reduction
-            )
-        else:
-            # Stereo audio - process each channel separately
-            for channel in range(enhanced_audio.shape[1]):
-                enhanced_audio[:, channel] = self._process_single_channel(
-                    enhanced_audio[:, channel], voice_mask, amplification_factor, noise_reduction
+                    # Convert boolean mask to int for interpolation
+                    mask_int = voice_mask.astype(int)
+                    
+                    # Use linear interpolation to resize the mask
+                    f = interpolate.interp1d(x_original, mask_int, kind='nearest')
+                    new_mask_int = f(x_new)
+                    
+                    # Convert back to boolean
+                    voice_mask = new_mask_int > 0.5
+                    
+                except Exception as e:
+                    # Fallback: If interpolation fails, create a simpler mask
+                    logger.warning(f"Interpolation failed: {e}, using fallback method")
+                    new_mask = np.zeros(audio_length, dtype=bool)
+                    mask_indices = np.where(voice_mask)[0]
+                    
+                    if len(mask_indices) > 0:  # Only if we have some voice segments
+                        # Scale the indices to the new length
+                        scale_factor = audio_length / len(voice_mask)
+                        new_indices = (mask_indices * scale_factor).astype(int)
+                        
+                        # Ensure indices are within bounds
+                        new_indices = np.clip(new_indices, 0, audio_length - 1)
+                        
+                        # Mark segments as voice with a small window around each point
+                        window_size = int(scale_factor * 2)  # Adjust window size based on scaling
+                        for idx in new_indices:
+                            start = max(0, idx - window_size)
+                            end = min(audio_length, idx + window_size)
+                            new_mask[start:end] = True
+                    
+                    voice_mask = new_mask
+            
+            # Check for NaN or infinite values in audio
+            if np.isnan(audio).any() or np.isinf(audio).any():
+                logger.warning("Audio contains NaN or infinite values. Fixing...")
+                audio = np.nan_to_num(audio)
+            
+            # Process mono or stereo audio with error handling
+            if len(enhanced_audio.shape) == 1:
+                # Mono audio
+                enhanced_audio = self._process_single_channel(
+                    enhanced_audio, voice_mask, amplification_factor, noise_reduction
                 )
+            else:
+                # Stereo audio - process each channel separately
+                for channel in range(enhanced_audio.shape[1]):
+                    try:
+                        enhanced_audio[:, channel] = self._process_single_channel(
+                            enhanced_audio[:, channel], voice_mask, amplification_factor, noise_reduction
+                        )
+                    except Exception as channel_error:
+                        logger.error(f"Error processing channel {channel}: {channel_error}")
+                        # Keep original channel if processing fails
+            
+            # Final safety check for NaN or infinite values
+            if np.isnan(enhanced_audio).any() or np.isinf(enhanced_audio).any():
+                logger.warning("Enhanced audio contains NaN or infinite values. Fixing...")
+                enhanced_audio = np.nan_to_num(enhanced_audio)
                 
-        return enhanced_audio
+            # Ensure output is within valid amplitude range (-1 to 1)
+            max_abs = np.max(np.abs(enhanced_audio))
+            if max_abs > 1.0:
+                enhanced_audio = enhanced_audio / max_abs * 0.99
+                
+            return enhanced_audio
+            
+        except Exception as e:
+            logger.error(f"Error in audio processing: {e}")
+            # Return original audio if enhancement fails
+            return audio
     
     def _process_single_channel(self, audio, voice_mask, amplification_factor, noise_reduction):
         """
@@ -288,7 +334,7 @@ class AudioProcessor:
             return enhanced_audio
             
         except Exception as e:
-            print(f"Error in spectral subtraction: {e}")
+            logger.error(f"Error in spectral subtraction: {e}")
             return audio  # Return original audio on error
     
     def _apply_bandpass_filter(self, audio, sr=44100, low_freq=300, high_freq=3400):

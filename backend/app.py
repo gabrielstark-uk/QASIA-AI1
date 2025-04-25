@@ -265,17 +265,23 @@ def enhance_audio():
         
         # Process audio in smaller chunks if it's a large file
         # Determine chunk size based on file duration
-        max_chunk_duration = 30  # seconds
-        
+        max_chunk_duration = 20  # seconds - reduced to improve memory usage
+            
         # Get file info
         file_info = sf.info(converted_file)
         total_duration = file_info.duration
         total_frames = file_info.frames
+        channels = file_info.channels
+        
+        logger.info(f"File info: {total_duration:.2f} seconds, {total_frames} frames, {channels} channels")
         
         enhanced_path = os.path.join(TEMP_DIR, session_id, "enhanced.wav")
         
+        # Create directory if it doesn't exist
+        os.makedirs(os.path.dirname(enhanced_path), exist_ok=True)
+        
         if total_duration > max_chunk_duration:
-            # Process in chunks
+            # Process in chunks for larger files
             logger.info(f"Processing large file ({total_duration:.2f} seconds) in chunks of {max_chunk_duration} seconds")
             
             chunk_frames = int(max_chunk_duration * sr)
@@ -284,26 +290,34 @@ def enhance_audio():
             # Initialize voice mask array
             voice_mask_full = []
             
+            # Track successful chunks for adaptive error handling
+            successful_chunks = 0
+            
             # Open writer for enhanced file
-            with sf.SoundFile(enhanced_path, 'w', samplerate=sr, channels=file_info.channels) as enhanced_file:
+            with sf.SoundFile(enhanced_path, 'w', samplerate=sr, channels=channels) as enhanced_file:
                 
                 for chunk_idx in range(num_chunks):
                     start_frame = chunk_idx * chunk_frames
                     end_frame = min((chunk_idx + 1) * chunk_frames, total_frames)
                     
-                    # Read chunk
-                    chunk_audio, chunk_sr = sf.read(converted_file, start=start_frame, stop=end_frame)
-                    
-                    # Detect voice in chunk
-                    logger.info(f"Processing chunk {chunk_idx+1}/{num_chunks} (frames {start_frame}-{end_frame})")
-                    
                     try:
+                        # Read chunk
+                        chunk_audio, chunk_sr = sf.read(converted_file, start=start_frame, stop=end_frame)
+                        
+                        # Detect voice in chunk
+                        logger.info(f"Processing chunk {chunk_idx+1}/{num_chunks} (frames {start_frame}-{end_frame})")
+                        
                         # Detect voice segments with military-grade precision
                         chunk_voice_mask = voice_detector.detect_voice(
                             chunk_audio, chunk_sr, 
                             threshold=voice_threshold, 
                             model_type=model_type
                         )
+                        
+                        # Check for NaN values in audio
+                        if np.isnan(chunk_audio).any() or np.isinf(chunk_audio).any():
+                            logger.warning(f"Found NaN/Inf values in chunk {chunk_idx+1}. Fixing...")
+                            chunk_audio = np.nan_to_num(chunk_audio)
                         
                         # Enhance audio chunk
                         enhanced_chunk = audio_processor.process_audio(
@@ -319,13 +333,39 @@ def enhance_audio():
                         # Add to full voice mask
                         voice_mask_full.extend(chunk_voice_mask.tolist())
                         
+                        # Increment successful chunk counter
+                        successful_chunks += 1
+                        
                     except Exception as chunk_error:
                         logger.error(f"Error processing chunk {chunk_idx+1}: {str(chunk_error)}")
-                        # Continue with next chunk if one fails
+                        
+                        # If error involves memory, reduce chunk size for next iterations
+                        if "memory" in str(chunk_error).lower():
+                            logger.warning("Memory issue detected, reducing chunk size for remaining chunks")
+                            chunk_frames = int(chunk_frames * 0.7)  # Reduce by 30%
+                        
+                        # Fall back to directly copying the original chunk if enhancement fails
+                        try:
+                            logger.info(f"Copying original audio for chunk {chunk_idx+1} as fallback")
+                            orig_chunk, _ = sf.read(converted_file, start=start_frame, stop=end_frame)
+                            enhanced_file.write(orig_chunk)
+                            
+                            # Add placeholder mask values (assuming no voice detected)
+                            placeholder_mask = np.zeros(len(orig_chunk) // 512 + 1, dtype=bool)
+                            voice_mask_full.extend(placeholder_mask.tolist())
+                        except Exception as fallback_error:
+                            logger.error(f"Error in fallback for chunk {chunk_idx+1}: {str(fallback_error)}")
             
-            # Convert voice mask to numpy array
-            voice_mask = np.array(voice_mask_full)
-            
+            # Check if any chunks were processed successfully
+            if successful_chunks == 0:
+                logger.error("No chunks were successfully processed. Using basic processing on entire file.")
+                # Fall back to basic processing of entire file with lower quality
+                audio, sr = sf.read(converted_file)
+                sf.write(enhanced_path, audio, sr)  # Just save original
+                voice_mask = np.zeros(len(audio) // 512 + 1, dtype=bool)  # Create empty mask
+            else:
+                # Convert voice mask to numpy array
+                voice_mask = np.array(voice_mask_full)
         else:
             # Process the entire file at once for smaller files
             # Load audio
