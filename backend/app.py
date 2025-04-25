@@ -22,6 +22,7 @@ from spatial_audio import SpatialAudioProcessor
 
 # Import API modules
 from api.preset_endpoints import register_preset_endpoints
+from api.speaker_endpoints import speaker_api
 
 # Create the API folder if it doesn't exist
 import os
@@ -40,6 +41,9 @@ CORS(app, resources={r"/*": {"origins": "*", "supports_credentials": True, "meth
 
 # Register the preset endpoints
 register_preset_endpoints(app)
+
+# Register the speaker API blueprint
+app.register_blueprint(speaker_api)
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, 

@@ -169,6 +169,58 @@ class Preset(Base):
             "updated_at": self.updated_at.isoformat() if self.updated_at else None
         }
 
+class Speaker(Base):
+    """Model for storing speaker profiles for voice recognition."""
+    __tablename__ = "speakers"
+    
+    id = Column(Integer, primary_key=True)
+    name = Column(String(100), nullable=False)
+    description = Column(Text)
+    profile_data = Column(Text, nullable=False)  # JSON string of voice profile features
+    reference_file_id = Column(Integer)  # Reference to original audio file used for profile
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "name": self.name,
+            "description": self.description,
+            "profile_data": json.loads(self.profile_data) if isinstance(self.profile_data, str) else self.profile_data,
+            "reference_file_id": self.reference_file_id,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+            "updated_at": self.updated_at.isoformat() if self.updated_at else None
+        }
+
+class SpeakerSegment(Base):
+    """Model for storing speaker segments in audio files."""
+    __tablename__ = "speaker_segments"
+    
+    id = Column(Integer, primary_key=True)
+    file_id = Column(Integer, nullable=False)
+    speaker_id = Column(Integer)  # Can be null if speaker is unknown
+    segment_number = Column(Integer, nullable=False)
+    start_time = Column(Float, nullable=False)
+    end_time = Column(Float, nullable=False)
+    confidence = Column(Float, default=0.0)
+    emotion = Column(String(50))  # Emotion detected in this segment
+    emotion_confidence = Column(Float, default=0.0)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "file_id": self.file_id,
+            "speaker_id": self.speaker_id,
+            "segment_number": self.segment_number,
+            "start_time": self.start_time,
+            "end_time": self.end_time,
+            "confidence": self.confidence,
+            "emotion": self.emotion,
+            "emotion_confidence": self.emotion_confidence,
+            "created_at": self.created_at.isoformat() if self.created_at else None
+        }
+
 # Create all tables
 Base.metadata.create_all(engine)
 
@@ -369,6 +421,222 @@ def get_noise_components_by_file_id(file_id):
     session = get_session()
     components = session.query(NoiseComponent).filter(NoiseComponent.file_id == file_id).all()
     result = [component.to_dict() for component in components]
+    session.close()
+    return result
+
+# Speaker Recognition Functions
+def save_speaker(name, profile_data, description=None, reference_file_id=None):
+    """Save a new speaker profile to the database.
+    
+    Args:
+        name: Name of the speaker
+        profile_data: Dictionary of voice profile features
+        description: Optional description
+        reference_file_id: ID of the original audio file used for profile
+        
+    Returns:
+        ID of the created speaker profile
+    """
+    session = get_session()
+    try:
+        # Convert profile data dict to JSON string
+        if isinstance(profile_data, dict):
+            profile_data_json = json.dumps(profile_data)
+        else:
+            profile_data_json = profile_data
+            
+        speaker = Speaker(
+            name=name,
+            description=description,
+            profile_data=profile_data_json,
+            reference_file_id=reference_file_id
+        )
+        session.add(speaker)
+        session.commit()
+        speaker_id = speaker.id
+        print(f"Successfully saved speaker profile '{name}' to database with ID: {speaker_id}")
+        return speaker_id
+    except Exception as e:
+        session.rollback()
+        print(f"Error saving speaker profile: {str(e)}")
+        raise
+    finally:
+        session.close()
+
+def update_speaker(speaker_id, name=None, profile_data=None, description=None, reference_file_id=None):
+    """Update an existing speaker profile.
+    
+    Args:
+        speaker_id: ID of the speaker profile to update
+        name: New name (optional)
+        profile_data: New profile data dictionary (optional)
+        description: New description (optional)
+        reference_file_id: New reference file ID (optional)
+        
+    Returns:
+        Boolean indicating success
+    """
+    session = get_session()
+    try:
+        speaker = session.query(Speaker).filter(Speaker.id == speaker_id).first()
+        if not speaker:
+            return False
+            
+        # Update fields if provided
+        if name is not None:
+            speaker.name = name
+        if description is not None:
+            speaker.description = description
+        if profile_data is not None:
+            if isinstance(profile_data, dict):
+                speaker.profile_data = json.dumps(profile_data)
+            else:
+                speaker.profile_data = profile_data
+        if reference_file_id is not None:
+            speaker.reference_file_id = reference_file_id
+        
+        session.commit()
+        return True
+    except Exception as e:
+        session.rollback()
+        print(f"Error updating speaker profile: {str(e)}")
+        return False
+    finally:
+        session.close()
+
+def delete_speaker(speaker_id):
+    """Delete a speaker profile from the database.
+    
+    Args:
+        speaker_id: ID of the speaker profile to delete
+        
+    Returns:
+        Boolean indicating success
+    """
+    session = get_session()
+    try:
+        speaker = session.query(Speaker).filter(Speaker.id == speaker_id).first()
+        if speaker:
+            session.delete(speaker)
+            session.commit()
+            return True
+        return False
+    except Exception as e:
+        session.rollback()
+        print(f"Error deleting speaker profile: {str(e)}")
+        return False
+    finally:
+        session.close()
+
+def get_speaker_by_id(speaker_id):
+    """Get a speaker profile by its ID.
+    
+    Args:
+        speaker_id: ID of the speaker profile to retrieve
+        
+    Returns:
+        Speaker profile dictionary or None if not found
+    """
+    session = get_session()
+    try:
+        speaker = session.query(Speaker).filter(Speaker.id == speaker_id).first()
+        if speaker:
+            return speaker.to_dict()
+        return None
+    finally:
+        session.close()
+
+def get_all_speakers():
+    """Get all speaker profiles.
+    
+    Returns:
+        List of speaker profile dictionaries
+    """
+    session = get_session()
+    speakers = session.query(Speaker).order_by(Speaker.name).all()
+    result = [speaker.to_dict() for speaker in speakers]
+    session.close()
+    return result
+
+def save_speaker_segment(file_id, start_time, end_time, speaker_id=None, segment_number=None, 
+                     confidence=0.0, emotion=None, emotion_confidence=0.0):
+    """Save a speaker segment to the database.
+    
+    Args:
+        file_id: ID of the audio file
+        start_time: Start time of the segment in seconds
+        end_time: End time of the segment in seconds
+        speaker_id: ID of the speaker (optional)
+        segment_number: Segment number (optional)
+        confidence: Confidence score of speaker recognition
+        emotion: Detected emotion in the segment (optional)
+        emotion_confidence: Confidence score of emotion detection
+        
+    Returns:
+        ID of the created speaker segment
+    """
+    session = get_session()
+    try:
+        # If segment_number is not provided, find the max segment number and increment
+        if segment_number is None:
+            max_segment = session.query(SpeakerSegment).filter(
+                SpeakerSegment.file_id == file_id
+            ).order_by(SpeakerSegment.segment_number.desc()).first()
+            
+            segment_number = 1 if max_segment is None else max_segment.segment_number + 1
+            
+        segment = SpeakerSegment(
+            file_id=file_id,
+            speaker_id=speaker_id,
+            segment_number=segment_number,
+            start_time=start_time,
+            end_time=end_time,
+            confidence=confidence,
+            emotion=emotion,
+            emotion_confidence=emotion_confidence
+        )
+        session.add(segment)
+        session.commit()
+        segment_id = segment.id
+        return segment_id
+    except Exception as e:
+        session.rollback()
+        print(f"Error saving speaker segment: {str(e)}")
+        raise
+    finally:
+        session.close()
+
+def get_speaker_segments_by_file_id(file_id):
+    """Get all speaker segments for a file from database.
+    
+    Args:
+        file_id: ID of the audio file
+        
+    Returns:
+        List of speaker segment dictionaries
+    """
+    session = get_session()
+    segments = session.query(SpeakerSegment).filter(
+        SpeakerSegment.file_id == file_id
+    ).order_by(SpeakerSegment.segment_number).all()
+    result = [segment.to_dict() for segment in segments]
+    session.close()
+    return result
+
+def get_speaker_segments_by_speaker_id(speaker_id):
+    """Get all segments for a specific speaker from database.
+    
+    Args:
+        speaker_id: ID of the speaker
+        
+    Returns:
+        List of speaker segment dictionaries
+    """
+    session = get_session()
+    segments = session.query(SpeakerSegment).filter(
+        SpeakerSegment.speaker_id == speaker_id
+    ).order_by(SpeakerSegment.file_id, SpeakerSegment.segment_number).all()
+    result = [segment.to_dict() for segment in segments]
     session.close()
     return result
 
