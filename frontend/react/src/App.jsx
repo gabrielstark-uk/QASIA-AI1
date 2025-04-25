@@ -266,11 +266,6 @@ const App = () => {
             
             <Nav>
               <NavLink to="/merged-audio-processor">All-in-One Processor</NavLink>
-              <NavLink to="/voice-enhancement">Voice Enhancement</NavLink>
-              <NavLink to="/audio-splitter">Audio Splitter</NavLink>
-              <NavLink to="/transcription">Transcription</NavLink>
-              <NavLink to="/ai-noise-separator">AI Noise Separator</NavLink>
-              <NavLink to="/spatial-audio">Spatial Audio</NavLink>
               <NavLink to="/speaker-recognition">Speaker Recognition</NavLink>
               <NavLink to="/auracast-detector">Auracast Detector</NavLink>
               <NavLink to="/real-time-monitoring">Real-Time Monitoring</NavLink>
@@ -285,11 +280,6 @@ const App = () => {
           <MobileMenu $isOpen={isMobileMenuOpen}>
             <MobileNavLink to="/" onClick={closeMobileMenu}>Home</MobileNavLink>
             <MobileNavLink to="/merged-audio-processor" onClick={closeMobileMenu}>All-in-One Processor</MobileNavLink>
-            <MobileNavLink to="/voice-enhancement" onClick={closeMobileMenu}>Voice Enhancement</MobileNavLink>
-            <MobileNavLink to="/audio-splitter" onClick={closeMobileMenu}>Audio Splitter</MobileNavLink>
-            <MobileNavLink to="/transcription" onClick={closeMobileMenu}>Transcription</MobileNavLink>
-            <MobileNavLink to="/ai-noise-separator" onClick={closeMobileMenu}>AI Noise Separator</MobileNavLink>
-            <MobileNavLink to="/spatial-audio" onClick={closeMobileMenu}>Spatial Audio</MobileNavLink>
             <MobileNavLink to="/speaker-recognition" onClick={closeMobileMenu}>Speaker Recognition</MobileNavLink>
             <MobileNavLink to="/auracast-detector" onClick={closeMobileMenu}>Auracast Detector</MobileNavLink>
             <MobileNavLink to="/real-time-monitoring" onClick={closeMobileMenu}>Real-Time Monitoring</MobileNavLink>
@@ -330,10 +320,6 @@ const App = () => {
             
             <FooterLinks>
               <Link to="/merged-audio-processor">All-in-One Processor</Link>
-              <Link to="/voice-enhancement">Voice Enhancement</Link>
-              <Link to="/audio-splitter">Audio Splitter</Link>
-              <Link to="/transcription">Transcription</Link>
-              <Link to="/spatial-audio">Spatial Audio</Link>
               <Link to="/speaker-recognition">Speaker Recognition</Link>
               <Link to="/auracast-detector">Auracast Detector</Link>
               <Link to="/real-time-monitoring">Real-Time Monitoring</Link>

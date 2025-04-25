@@ -129,7 +129,7 @@ const HomePage = () => {
   return (
     <Container>
       <Hero>
-        <Title>AI Voice Enhancer Pro</Title>
+        <Title>Audify AI</Title>
         <Subtitle>Military-Grade Voice Detection & Enhancement</Subtitle>
         <Badge>Professional Audio Processing</Badge>
       </Hero>
@@ -165,7 +165,7 @@ const HomePage = () => {
       <h2 style={{ textAlign: 'center', margin: '1.75rem 0 1.25rem', color: 'var(--primary-color)' }}>Advanced Features</h2>
       
       <FeatureGrid>
-        <FeatureCard as={Link} to="/voice-enhancement" style={{ textDecoration: 'none' }}>
+        <FeatureCard onClick={() => window.location.href = '/voice-enhancement'} style={{ textDecoration: 'none' }}>
           <div style={{ fontSize: '2.2rem', color: 'var(--primary-color)', marginBottom: '1rem' }}>
             <FaMicrophone />
           </div>
@@ -173,10 +173,12 @@ const HomePage = () => {
           <p>
             Detect and amplify distant voices with military-grade precision, using C++ optimized DSP algorithms
           </p>
-          <FeatureButton to="/voice-enhancement">Enhance Voices</FeatureButton>
+          <div className="button-wrapper">
+            <FeatureButton to="/voice-enhancement">Enhance Voices</FeatureButton>
+          </div>
         </FeatureCard>
         
-        <FeatureCard as={Link} to="/audio-splitter" style={{ textDecoration: 'none' }}>
+        <FeatureCard onClick={() => window.location.href = '/audio-splitter'} style={{ textDecoration: 'none' }}>
           <div style={{ fontSize: '2.2rem', color: 'var(--primary-color)', marginBottom: '1rem' }}>
             <FaRandom />
           </div>
@@ -184,10 +186,12 @@ const HomePage = () => {
           <p>
             Split audio into components: voice, background, harmonics, and individual stems with professional tools
           </p>
-          <FeatureButton to="/audio-splitter">Split Audio</FeatureButton>
+          <div className="button-wrapper">
+            <FeatureButton to="/audio-splitter">Split Audio</FeatureButton>
+          </div>
         </FeatureCard>
         
-        <FeatureCard as={Link} to="/transcription" style={{ textDecoration: 'none' }}>
+        <FeatureCard onClick={() => window.location.href = '/transcription'} style={{ textDecoration: 'none' }}>
           <div style={{ fontSize: '2.2rem', color: 'var(--primary-color)', marginBottom: '1rem' }}>
             <FaFileAudio />
           </div>
@@ -195,10 +199,12 @@ const HomePage = () => {
           <p>
             Transcribe distant voices with high accuracy using advanced acoustic modeling and speaker identification
           </p>
-          <FeatureButton to="/transcription">Transcribe Audio</FeatureButton>
+          <div className="button-wrapper">
+            <FeatureButton to="/transcription">Transcribe Audio</FeatureButton>
+          </div>
         </FeatureCard>
         
-        <FeatureCard as={Link} to="/ai-noise-separator" style={{ textDecoration: 'none' }}>
+        <FeatureCard onClick={() => window.location.href = '/ai-noise-separator'} style={{ textDecoration: 'none' }}>
           <div style={{ fontSize: '2.2rem', color: 'var(--primary-color)', marginBottom: '1rem' }}>
             <FaVolumeUp />
           </div>
@@ -206,10 +212,12 @@ const HomePage = () => {
           <p>
             Advanced noise component isolation with individual controls for each detected sound source in the audio
           </p>
-          <FeatureButton to="/ai-noise-separator">Separate Noise</FeatureButton>
+          <div className="button-wrapper">
+            <FeatureButton to="/ai-noise-separator">Separate Noise</FeatureButton>
+          </div>
         </FeatureCard>
         
-        <FeatureCard as={Link} to="/spatial-audio" style={{ textDecoration: 'none' }}>
+        <FeatureCard onClick={() => window.location.href = '/spatial-audio'} style={{ textDecoration: 'none' }}>
           <div style={{ fontSize: '2.2rem', color: 'var(--primary-color)', marginBottom: '1rem' }}>
             <FaCube />
           </div>
@@ -217,10 +225,12 @@ const HomePage = () => {
           <p>
             Create immersive spatial audio with Dolby Atmos encoding for enhanced 3D sound representation
           </p>
-          <FeatureButton to="/spatial-audio">Create Spatial Audio</FeatureButton>
+          <div className="button-wrapper">
+            <FeatureButton to="/spatial-audio">Create Spatial Audio</FeatureButton>
+          </div>
         </FeatureCard>
         
-        <FeatureCard as={Link} to="/speaker-recognition" style={{ textDecoration: 'none' }}>
+        <FeatureCard onClick={() => window.location.href = '/speaker-recognition'} style={{ textDecoration: 'none' }}>
           <div style={{ fontSize: '2.2rem', color: 'var(--primary-color)', marginBottom: '1rem' }}>
             <FaUserTag />
           </div>
@@ -228,7 +238,9 @@ const HomePage = () => {
           <p>
             Identify and tag different speakers in recordings with AI-powered voice profile recognition
           </p>
-          <FeatureButton to="/speaker-recognition">Identify Speakers</FeatureButton>
+          <div className="button-wrapper">
+            <FeatureButton to="/speaker-recognition">Identify Speakers</FeatureButton>
+          </div>
         </FeatureCard>
       </FeatureGrid>
     </Container>
