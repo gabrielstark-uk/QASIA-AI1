@@ -255,6 +255,7 @@ const App = () => {
               <NavLink to="/speaker-recognition">Speaker Recognition</NavLink>
               <NavLink to="/auracast-detector">Auracast Detector</NavLink>
               <NavLink to="/real-time-monitoring">Real-Time Monitoring</NavLink>
+              <NavLink to="/architecture">Architecture</NavLink>
             </Nav>
             
             <MobileMenuButton onClick={toggleMobileMenu}>
@@ -272,6 +273,7 @@ const App = () => {
             <MobileNavLink to="/speaker-recognition" onClick={closeMobileMenu}>Speaker Recognition</MobileNavLink>
             <MobileNavLink to="/auracast-detector" onClick={closeMobileMenu}>Auracast Detector</MobileNavLink>
             <MobileNavLink to="/real-time-monitoring" onClick={closeMobileMenu}>Real-Time Monitoring</MobileNavLink>
+            <MobileNavLink to="/architecture" onClick={closeMobileMenu}>Architecture</MobileNavLink>
           </MobileMenu>
         </Header>
         
