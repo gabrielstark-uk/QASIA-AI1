@@ -6,6 +6,7 @@ requires-python = ">=3.11"
 dependencies = [
     "anthropic>=0.50.0",
     "audiomentations>=0.7.0",
+    "audioread>=3.0.1",
     "bcrypt>=4.3.0",
     "django>=5.2",
     "django-cors-headers>=4.7.0",

@@ -1653,6 +1653,7 @@ source = { virtual = "." }
 dependencies = [
     { name = "anthropic" },
     { name = "audiomentations" },
+    { name = "audioread" },
     { name = "bcrypt" },
     { name = "django" },
     { name = "django-cors-headers" },
@@ -1687,6 +1688,7 @@ dependencies = [
 requires-dist = [
     { name = "anthropic", specifier = ">=0.50.0" },
     { name = "audiomentations", specifier = ">=0.7.0" },
+    { name = "audioread", specifier = ">=3.0.1" },
     { name = "bcrypt", specifier = ">=4.3.0" },
     { name = "django", specifier = ">=5.2" },
     { name = "django-cors-headers", specifier = ">=4.7.0" },
