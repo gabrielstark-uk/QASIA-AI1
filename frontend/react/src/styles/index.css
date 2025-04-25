@@ -113,7 +113,7 @@ button, input, select, textarea {
   background: rgba(255, 0, 51, 0.5);
 }
 
-/* Forms styling - Apple style */
+/* Forms styling - AuraCast style */
 input[type="text"],
 input[type="number"],
 input[type="email"],
@@ -123,12 +123,12 @@ select {
   width: 100%;
   padding: 0.8rem;
   margin-bottom: 1rem;
-  border: 1px solid rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--border-color);
   border-radius: var(--border-radius);
-  background-color: #FFFFFF;
+  background-color: rgba(15, 15, 25, 0.5);
   color: var(--dark-text);
   transition: var(--transition);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 input[type="text"]:focus,
@@ -138,77 +138,83 @@ input[type="password"]:focus,
 textarea:focus,
 select:focus {
   outline: none;
-  border-color: var(--accent-color);
-  box-shadow: 0 0 0 3px rgba(255, 59, 48, 0.15);
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(255, 0, 51, 0.25);
 }
 
-/* Apple-style buttons */
+/* AuraCast-style buttons */
 button {
   cursor: pointer;
   border: none;
-  background: var(--primary-color);
+  background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
   color: white;
   padding: 0.7rem 1.5rem;
   border-radius: 8px;
-  font-weight: 500;
+  font-weight: 600;
   transition: var(--transition);
-  box-shadow: none;
-  letter-spacing: 0.2px;
+  box-shadow: 0 4px 10px rgba(255, 0, 51, 0.3);
+  letter-spacing: 0.5px;
   font-size: 0.95rem;
+  text-transform: uppercase;
 }
 
 button:hover {
-  opacity: 0.9;
-  transform: scale(0.98);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(255, 0, 51, 0.4);
 }
 
 button:active {
-  transform: scale(0.96);
-  opacity: 0.85;
+  transform: translateY(0);
+  box-shadow: 0 2px 5px rgba(255, 0, 51, 0.3);
 }
 
 button:disabled {
-  background: #AEAEB2;
-  opacity: 0.7;
+  background: #3a3a3a;
+  opacity: 0.5;
   cursor: not-allowed;
   transform: none;
+  box-shadow: none;
 }
 
 /* Secondary button */
 button.secondary {
-  background-color: transparent;
+  background: transparent;
   border: 1px solid var(--primary-color);
   color: var(--primary-color);
+  box-shadow: 0 2px 6px rgba(255, 0, 51, 0.15);
 }
 
-/* Table styles - Apple inspired */
+/* Table styles - AuraCast inspired */
 table {
   width: 100%;
   border-collapse: collapse;
   margin: 1rem 0;
-  background-color: #FFFFFF;
+  background: var(--card-bg);
+  backdrop-filter: var(--blur-backdrop);
   border-radius: var(--border-radius);
   overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-  border: 1px solid rgba(0, 0, 0, 0.05);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border-color);
 }
 
 th, td {
   padding: 0.8rem;
   text-align: left;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   color: var(--dark-text);
 }
 
 th {
-  background-color: rgba(255, 59, 48, 0.05);
+  background-color: rgba(255, 0, 51, 0.2);
   font-weight: 600;
   color: var(--dark-text);
-  letter-spacing: 0.3px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  font-size: 0.9rem;
 }
 
 tr:hover {
-  background-color: rgba(255, 59, 48, 0.03);
+  background-color: rgba(255, 0, 51, 0.1);
 }
 
 /* Card styles - AuraCast inspired */
@@ -230,31 +236,32 @@ tr:hover {
   border-color: var(--primary-color);
 }
 
-/* Alerts and notifications - Apple style */
+/* Alerts and notifications - AuraCast style */
 .alert {
   padding: 0.8rem 1rem;
   border-radius: var(--border-radius);
   margin-bottom: 1rem;
   font-weight: 400;
-  background-color: #FFFFFF;
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  background: var(--card-bg);
+  backdrop-filter: var(--blur-backdrop);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow);
   color: var(--dark-text);
 }
 
 .alert-success {
-  border-left: 4px solid #34C759; /* Apple iOS green */
-  color: var(--dark-text);
+  border-left: 4px solid #34C759; /* Green */
+  background: rgba(52, 199, 89, 0.1);
 }
 
 .alert-error {
   border-left: 4px solid var(--primary-color);
-  color: var(--dark-text);
+  background: rgba(255, 0, 51, 0.1);
 }
 
 .alert-warning {
-  border-left: 4px solid #FF9500; /* Apple iOS orange */
-  color: var(--dark-text);
+  border-left: 4px solid #FF9500; /* Orange */
+  background: rgba(255, 149, 0, 0.1);
 }
 
 /* Apple RED Accent Elements */
@@ -275,12 +282,14 @@ tr:hover {
 }
 
 .professional-container {
-  background: #FFFFFF;
+  background: var(--card-bg);
+  backdrop-filter: var(--blur-backdrop);
   border-radius: var(--border-radius);
-  border: 1px solid rgba(0, 0, 0, 0.05);
+  border: 1px solid var(--border-color);
   padding: 1.5rem;
   margin: 1.5rem 0;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow);
+  color: var(--dark-text);
 }
 
 .highlight-text {
@@ -288,15 +297,16 @@ tr:hover {
   font-weight: 500;
 }
 
-/* Audio controller styling - Apple style */
+/* Audio controller styling - AuraCast style */
 .audio-control {
   position: relative;
-  height: 5px;
-  background: rgba(0, 0, 0, 0.1);
-  border-radius: 2.5px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
   overflow: hidden;
   margin: 1rem 0;
   cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2) inset;
 }
 
 .audio-progress {
@@ -304,43 +314,45 @@ tr:hover {
   top: 0;
   left: 0;
   height: 100%;
-  background: var(--primary-color);
+  background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
   transition: width 0.1s ease;
+  box-shadow: 0 0 8px var(--primary-color);
 }
 
 .audio-control:hover .audio-progress {
-  background: var(--secondary-color);
+  background: linear-gradient(90deg, var(--accent-color), var(--primary-color));
 }
 
 .volume-slider {
   -webkit-appearance: none;
   width: 100%;
   height: 4px;
-  background: rgba(0, 0, 0, 0.1);
+  background: rgba(255, 255, 255, 0.1);
   border-radius: 2px;
   outline: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2) inset;
 }
 
 .volume-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  background: #FFFFFF;
-  border: 1px solid rgba(0, 0, 0, 0.1);
+  background: var(--primary-color);
+  border: 2px solid rgba(255, 255, 255, 0.8);
   cursor: pointer;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
 }
 
 .volume-slider::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  background: #FFFFFF;
-  border: 1px solid rgba(0, 0, 0, 0.1);
+  background: var(--primary-color);
+  border: 2px solid rgba(255, 255, 255, 0.8);
   cursor: pointer;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
 }
 
 /* Responsive design */
