@@ -337,11 +337,11 @@ def save_audio_file(filename, file_format, duration=None, sample_rate=None):
         session.add(audio_file)
         session.commit()
         file_id = audio_file.id
-        print(f"Successfully saved audio file to database with ID: {file_id}")
+        logger.info(f"Successfully saved audio file to database with ID: {file_id}")
         return file_id
     except Exception as e:
         session.rollback()
-        print(f"Error saving audio file: {str(e)}")
+        logger.error(f"Error saving audio file: {str(e)}")
         raise
     finally:
         session.close()
@@ -361,10 +361,11 @@ def save_processed_audio(original_file_id, amplification_factor, noise_reduction
         session.add(processed_audio)
         session.commit()
         processed_id = processed_audio.id
+        logger.info(f"Successfully saved processed audio with ID: {processed_id}")
         return processed_id
     except Exception as e:
         session.rollback()
-        print(f"Error saving processed audio: {str(e)}")
+        logger.error(f"Error saving processed audio: {str(e)}")
         raise
     finally:
         session.close()
@@ -403,14 +404,15 @@ def save_voice_segments(file_id, segments):
                 session.flush()
                 segment_ids.append(voice_segment.id)
             except Exception as segment_error:
-                print(f"Error processing segment {i}: {str(segment_error)}")
+                logger.error(f"Error processing segment {i}: {str(segment_error)}")
                 continue
         
         session.commit()
+        logger.info(f"Successfully saved {len(segment_ids)} voice segments")
         return segment_ids
     except Exception as e:
         session.rollback()
-        print(f"Error saving voice segments: {str(e)}")
+        logger.error(f"Error saving voice segments: {str(e)}")
         raise
     finally:
         session.close()
@@ -448,11 +450,11 @@ def save_spatial_audio(file_id, format, elevation=0.0, azimuth=0.0, distance=1.0
         session.add(spatial_audio)
         session.commit()
         spatial_id = spatial_audio.id
-        print(f"Successfully saved spatial audio to database with ID: {spatial_id}")
+        logger.info(f"Successfully saved spatial audio to database with ID: {spatial_id}")
         return spatial_id
     except Exception as e:
         session.rollback()
-        print(f"Error saving spatial audio: {str(e)}")
+        logger.error(f"Error saving spatial audio: {str(e)}")
         raise
     finally:
         session.close()
@@ -479,11 +481,11 @@ def save_noise_component(file_id, component_name, volume=1.0, is_active=True, fi
         session.add(noise_component)
         session.commit()
         component_id = noise_component.id
-        print(f"Successfully saved noise component '{component_name}' to database with ID: {component_id}")
+        logger.info(f"Successfully saved noise component '{component_name}' to database with ID: {component_id}")
         return component_id
     except Exception as e:
         session.rollback()
-        print(f"Error saving noise component: {str(e)}")
+        logger.error(f"Error saving noise component: {str(e)}")
         raise
     finally:
         session.close()
@@ -501,10 +503,12 @@ def update_noise_component_volume(component_id, volume, is_active=True):
         else:
             result = False
             
+        if result:
+            logger.info(f"Successfully updated noise component ID: {component_id}")
         return result
     except Exception as e:
         session.rollback()
-        print(f"Failed to update noise component: {str(e)}")
+        logger.error(f"Failed to update noise component: {str(e)}")
         return False
     finally:
         session.close()
@@ -547,11 +551,11 @@ def save_speaker(name, profile_data, description=None, reference_file_id=None):
         session.add(speaker)
         session.commit()
         speaker_id = speaker.id
-        print(f"Successfully saved speaker profile '{name}' to database with ID: {speaker_id}")
+        logger.info(f"Successfully saved speaker profile '{name}' to database with ID: {speaker_id}")
         return speaker_id
     except Exception as e:
         session.rollback()
-        print(f"Error saving speaker profile: {str(e)}")
+        logger.error(f"Error saving speaker profile: {str(e)}")
         raise
     finally:
         session.close()
@@ -589,10 +593,11 @@ def update_speaker(speaker_id, name=None, profile_data=None, description=None, r
             speaker.reference_file_id = reference_file_id
         
         session.commit()
+        logger.info(f"Successfully updated speaker profile ID: {speaker_id}")
         return True
     except Exception as e:
         session.rollback()
-        print(f"Error updating speaker profile: {str(e)}")
+        logger.error(f"Error updating speaker profile: {str(e)}")
         return False
     finally:
         session.close()
@@ -610,13 +615,15 @@ def delete_speaker(speaker_id):
     try:
         speaker = session.query(Speaker).filter(Speaker.id == speaker_id).first()
         if speaker:
+            speaker_name = speaker.name
             session.delete(speaker)
             session.commit()
+            logger.info(f"Successfully deleted speaker profile '{speaker_name}' (ID: {speaker_id})")
             return True
         return False
     except Exception as e:
         session.rollback()
-        print(f"Error deleting speaker profile: {str(e)}")
+        logger.error(f"Error deleting speaker profile: {str(e)}")
         return False
     finally:
         session.close()
