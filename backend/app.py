@@ -1537,6 +1537,62 @@ def simulate_auracast_transmitter():
     except Exception as e:
         logger.error(f"Error simulating Auracast transmitter: {str(e)}")
         return jsonify({"error": str(e)}), 500
+        
+@app.route('/api/auracast/simulate-sound-cannon', methods=['POST'])
+def simulate_sound_cannon():
+    """Simulate a sound cannon for testing"""
+    try:
+        # Create a simulated sound cannon
+        import time
+        import numpy as np
+        import random
+        
+        # Generate random ID and frequency
+        cannon_id = f"sound_cannon_sim_{int(time.time() % 10000):04d}"
+        
+        # Choose a sound cannon type
+        cannon_types = ["lrad_1", "sonic_cannon_1", "ultrasonic"]
+        cannon_type = random.choice(cannon_types)
+        
+        # Generate a realistic frequency
+        if cannon_type == "lrad_1":
+            freq = 2000 + np.random.rand() * 3000
+        elif cannon_type == "sonic_cannon_1":
+            freq = 1000 + np.random.rand() * 2000
+        else:  # ultrasonic
+            freq = 18000 + np.random.rand() * 2000
+            
+        # Create cannon object
+        cannon = {
+            "id": cannon_id,
+            "name": f"Sound Cannon ({cannon_type} Simulated)",
+            "type": "sound_cannon",
+            "frequency": float(freq),
+            "signal_strength": float(0.8 + np.random.rand() * 0.2),  # 0.8-1.0
+            "confidence": float(0.9 + np.random.rand() * 0.1),  # 0.9-1.0
+            "directionality": float(0.7 + np.random.rand() * 0.3),  # 0.7-1.0
+            "detected_at": time.time(),
+            "auto_disable": False,  # Don't auto-disable for testing
+            "simulated": True,
+            "details": {
+                "classification": cannon_type,
+                "primary_frequency": float(freq)
+            }
+        }
+        
+        # Add to detector's list
+        auracast_detector.detected_transmitters.append(cannon)
+        
+        logger.info(f"Simulated sound cannon created: {cannon['name']} (ID: {cannon_id})")
+        
+        return jsonify({
+            "status": "simulated",
+            "sound_cannon": cannon
+        })
+        
+    except Exception as e:
+        logger.error(f"Error simulating sound cannon: {str(e)}")
+        return jsonify({"error": str(e)}), 500
 
 @app.route('/api/auracast/detect-from-file/<session_id>', methods=['POST'])
 def detect_auracast_from_file(session_id):
