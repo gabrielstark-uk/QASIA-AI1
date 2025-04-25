@@ -1570,6 +1570,65 @@ def detect_auracast_from_file(session_id):
         logger.error(f"Error detecting Auracast from file: {str(e)}")
         return jsonify({"error": str(e)}), 500
 
+@app.route('/api/auracast/disable-sound-cannon/<cannon_id>', methods=['POST'])
+def disable_sound_cannon(cannon_id):
+    """Disable a detected sound cannon"""
+    try:
+        success = auracast_detector.disable_sound_cannon(cannon_id)
+        
+        if success:
+            return jsonify({
+                "status": "disabled",
+                "message": f"Sound cannon {cannon_id} disabled successfully"
+            })
+        else:
+            return jsonify({
+                "status": "error",
+                "message": f"Failed to disable sound cannon {cannon_id}"
+            }), 400
+    
+    except Exception as e:
+        logger.error(f"Error disabling sound cannon: {str(e)}")
+        return jsonify({
+            "status": "error",
+            "message": f"Server error: {str(e)}"
+        }), 500
+
+@app.route('/api/auracast/active-jammers', methods=['GET'])
+def get_active_jammers():
+    """Get list of currently active jammers against sound cannons"""
+    try:
+        import time  # Import time module
+        jammers = auracast_detector.get_active_jammers()
+        
+        # Convert to list for JSON response
+        jammer_list = []
+        for jammer_id, jammer_info in jammers.items():
+            # Create a clean copy without complex objects
+            jammer_data = {
+                "id": jammer_id,
+                "target_type": jammer_info["target"]["type"],
+                "target_name": jammer_info["target"]["name"],
+                "target_frequency": jammer_info["target"].get("frequency", 0),
+                "started_at": jammer_info["started_at"],
+                "status": jammer_info["status"],
+                "effectiveness": jammer_info["effectiveness"],
+                "duration": time.time() - jammer_info["started_at"]
+            }
+            jammer_list.append(jammer_data)
+            
+        return jsonify({
+            "status": "success",
+            "jammers": jammer_list
+        })
+    
+    except Exception as e:
+        logger.error(f"Error getting active jammers: {str(e)}")
+        return jsonify({
+            "status": "error",
+            "message": f"Server error: {str(e)}"
+        }), 500
+
 # Real-time monitoring blueprint should already be registered above if available
 
 if __name__ == '__main__':
