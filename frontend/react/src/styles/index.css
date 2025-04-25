@@ -31,6 +31,11 @@
   --border-light: rgba(255, 255, 255, 0.1); /* Very subtle white border */
 }
 
+/* Apply theme globally to HTML element for consistent sizing */
+html {
+  font-size: 95%; /* Reduced base font size for better scaling */
+}
+
 * {
   box-sizing: border-box;
   margin: 0;

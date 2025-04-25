@@ -13,6 +13,7 @@ import ComprehensiveAnalysis from './pages/ComprehensiveAnalysis';
 import AuracastDetector from './pages/AuracastDetector';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
+import MergedAudioProcessor from './pages/MergedAudioProcessor';
 import './styles/index.css';
 
 // Styled Components
