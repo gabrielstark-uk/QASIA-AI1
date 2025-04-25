@@ -263,27 +263,91 @@ def enhance_audio():
         sr = session["sample_rate"]
         file_id = session.get("file_id")
         
-        # Load audio
-        audio, sr = sf.read(converted_file)
+        # Process audio in smaller chunks if it's a large file
+        # Determine chunk size based on file duration
+        max_chunk_duration = 30  # seconds
         
-        # Detect voice segments with military-grade precision
-        logger.info(f"Detecting voice with threshold: {voice_threshold}, model: {model_type}")
-        voice_mask = voice_detector.detect_voice(audio, sr, threshold=voice_threshold, model_type=model_type)
+        # Get file info
+        file_info = sf.info(converted_file)
+        total_duration = file_info.duration
+        total_frames = file_info.frames
         
-        # Enhance audio with professional-grade processing
-        logger.info(f"Processing audio with amp factor: {amplification_factor}, noise reduction: {noise_reduction}")
-        enhanced_audio = audio_processor.process_audio(audio, voice_mask, 
-                                                     amplification_factor=amplification_factor,
-                                                     noise_reduction=noise_reduction)
-        
-        # Save enhanced audio
         enhanced_path = os.path.join(TEMP_DIR, session_id, "enhanced.wav")
-        sf.write(enhanced_path, enhanced_audio, sr)
+        
+        if total_duration > max_chunk_duration:
+            # Process in chunks
+            logger.info(f"Processing large file ({total_duration:.2f} seconds) in chunks of {max_chunk_duration} seconds")
+            
+            chunk_frames = int(max_chunk_duration * sr)
+            num_chunks = int(np.ceil(total_frames / chunk_frames))
+            
+            # Initialize voice mask array
+            voice_mask_full = []
+            
+            # Open writer for enhanced file
+            with sf.SoundFile(enhanced_path, 'w', samplerate=sr, channels=file_info.channels) as enhanced_file:
+                
+                for chunk_idx in range(num_chunks):
+                    start_frame = chunk_idx * chunk_frames
+                    end_frame = min((chunk_idx + 1) * chunk_frames, total_frames)
+                    
+                    # Read chunk
+                    chunk_audio, chunk_sr = sf.read(converted_file, start=start_frame, stop=end_frame)
+                    
+                    # Detect voice in chunk
+                    logger.info(f"Processing chunk {chunk_idx+1}/{num_chunks} (frames {start_frame}-{end_frame})")
+                    
+                    try:
+                        # Detect voice segments with military-grade precision
+                        chunk_voice_mask = voice_detector.detect_voice(
+                            chunk_audio, chunk_sr, 
+                            threshold=voice_threshold, 
+                            model_type=model_type
+                        )
+                        
+                        # Enhance audio chunk
+                        enhanced_chunk = audio_processor.process_audio(
+                            chunk_audio, 
+                            chunk_voice_mask,
+                            amplification_factor=amplification_factor,
+                            noise_reduction=noise_reduction
+                        )
+                        
+                        # Write enhanced chunk
+                        enhanced_file.write(enhanced_chunk)
+                        
+                        # Add to full voice mask
+                        voice_mask_full.extend(chunk_voice_mask.tolist())
+                        
+                    except Exception as chunk_error:
+                        logger.error(f"Error processing chunk {chunk_idx+1}: {str(chunk_error)}")
+                        # Continue with next chunk if one fails
+            
+            # Convert voice mask to numpy array
+            voice_mask = np.array(voice_mask_full)
+            
+        else:
+            # Process the entire file at once for smaller files
+            # Load audio
+            audio, sr = sf.read(converted_file)
+            
+            # Detect voice segments with military-grade precision
+            logger.info(f"Detecting voice with threshold: {voice_threshold}, model: {model_type}")
+            voice_mask = voice_detector.detect_voice(audio, sr, threshold=voice_threshold, model_type=model_type)
+            
+            # Enhance audio with professional-grade processing
+            logger.info(f"Processing audio with amp factor: {amplification_factor}, noise reduction: {noise_reduction}")
+            enhanced_audio = audio_processor.process_audio(audio, voice_mask, 
+                                                         amplification_factor=amplification_factor,
+                                                         noise_reduction=noise_reduction)
+            
+            # Save enhanced audio
+            sf.write(enhanced_path, enhanced_audio, sr)
         
         # Update session data
         sessions[session_id]["enhanced_file"] = enhanced_path
         sessions[session_id]["processed"] = True
-        sessions[session_id]["voice_mask"] = voice_mask.tolist()
+        sessions[session_id]["voice_mask"] = voice_mask.tolist() if isinstance(voice_mask, np.ndarray) else voice_mask
         
         # Save to database if file_id is available
         if file_id:
