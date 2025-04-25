@@ -24,6 +24,7 @@ from spatial_audio import SpatialAudioProcessor
 from api.preset_endpoints import register_preset_endpoints
 from api.speaker_endpoints import speaker_api
 from api.admin_endpoints import admin_bp, register_default_admin
+from api.environment_filter_endpoints import environment_filter_bp, create_default_environment_filters
 
 # Create the API folder if it doesn't exist
 import os
@@ -59,6 +60,9 @@ app.register_blueprint(speaker_api)
 
 # Register the admin API blueprint
 app.register_blueprint(admin_bp, url_prefix='/api/admin')
+
+# Register the environment filter API blueprint
+app.register_blueprint(environment_filter_bp, url_prefix='/api/environment-filters')
 
 # Register the real-time monitoring blueprint if available
 if real_time_bp_available:

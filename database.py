@@ -160,6 +160,37 @@ class NoiseComponent(Base):
             "created_at": self.created_at.isoformat() if self.created_at else None
         }
 
+class EnvironmentFilter(Base):
+    """Model for storing customizable environmental filters."""
+    __tablename__ = "environment_filters"
+    
+    id = Column(Integer, primary_key=True)
+    name = Column(String(100), nullable=False)
+    description = Column(Text)
+    environment_type = Column(String(50), nullable=False)  # e.g., 'conference_room', 'outdoors', 'stadium'
+    eq_settings = Column(Text, nullable=False)  # JSON string of EQ band settings
+    noise_profile = Column(Text)  # Optional JSON string of noise profile characteristics
+    reverb_settings = Column(Text)  # Optional JSON string of reverb parameters
+    is_default = Column(Boolean, default=False)
+    user_id = Column(Integer)  # For user-created filters, NULL for system defaults
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "name": self.name,
+            "description": self.description,
+            "environment_type": self.environment_type,
+            "eq_settings": json.loads(self.eq_settings) if isinstance(self.eq_settings, str) else self.eq_settings,
+            "noise_profile": json.loads(self.noise_profile) if isinstance(self.noise_profile, str) and self.noise_profile else None,
+            "reverb_settings": json.loads(self.reverb_settings) if isinstance(self.reverb_settings, str) and self.reverb_settings else None,
+            "is_default": self.is_default,
+            "user_id": self.user_id,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+            "updated_at": self.updated_at.isoformat() if self.updated_at else None
+        }
+
 class Preset(Base):
     """Model for storing user-created processing presets."""
     __tablename__ = "presets"
@@ -619,6 +650,209 @@ def get_all_speakers():
     result = [speaker.to_dict() for speaker in speakers]
     session.close()
     return result
+    
+# Environment Filter Functions
+def save_environment_filter(name, environment_type, eq_settings, description=None, 
+                          noise_profile=None, reverb_settings=None, is_default=False, user_id=None):
+    """Save a new environment filter to the database.
+    
+    Args:
+        name: Name of the filter
+        environment_type: Type of environment (e.g., 'conference_room', 'outdoors')
+        eq_settings: Dictionary of EQ band settings
+        description: Optional description
+        noise_profile: Optional dictionary of noise profile characteristics
+        reverb_settings: Optional dictionary of reverb parameters
+        is_default: Whether this is a default filter
+        user_id: ID of the user who created the filter (optional)
+        
+    Returns:
+        ID of the created filter
+    """
+    session = get_session()
+    try:
+        # Convert dictionaries to JSON strings
+        if isinstance(eq_settings, dict):
+            eq_settings_json = json.dumps(eq_settings)
+        else:
+            eq_settings_json = eq_settings
+            
+        if isinstance(noise_profile, dict):
+            noise_profile_json = json.dumps(noise_profile)
+        else:
+            noise_profile_json = noise_profile
+            
+        if isinstance(reverb_settings, dict):
+            reverb_settings_json = json.dumps(reverb_settings)
+        else:
+            reverb_settings_json = reverb_settings
+            
+        env_filter = EnvironmentFilter(
+            name=name,
+            description=description,
+            environment_type=environment_type,
+            eq_settings=eq_settings_json,
+            noise_profile=noise_profile_json,
+            reverb_settings=reverb_settings_json,
+            is_default=is_default,
+            user_id=user_id
+        )
+        session.add(env_filter)
+        session.commit()
+        filter_id = env_filter.id
+        print(f"Successfully saved environment filter '{name}' to database with ID: {filter_id}")
+        return filter_id
+    except Exception as e:
+        session.rollback()
+        print(f"Error saving environment filter: {str(e)}")
+        raise
+    finally:
+        session.close()
+
+def update_environment_filter(filter_id, name=None, environment_type=None, eq_settings=None,
+                            description=None, noise_profile=None, reverb_settings=None, 
+                            is_default=None, user_id=None):
+    """Update an existing environment filter.
+    
+    Args:
+        filter_id: ID of the filter to update
+        name: New name (optional)
+        environment_type: New environment type (optional)
+        eq_settings: New EQ settings dictionary (optional)
+        description: New description (optional)
+        noise_profile: New noise profile dictionary (optional)
+        reverb_settings: New reverb settings dictionary (optional)
+        is_default: New default status (optional)
+        user_id: New user ID (optional)
+        
+    Returns:
+        Boolean indicating success
+    """
+    session = get_session()
+    try:
+        env_filter = session.query(EnvironmentFilter).filter(EnvironmentFilter.id == filter_id).first()
+        if not env_filter:
+            return False
+            
+        # Update fields if provided
+        if name is not None:
+            env_filter.name = name
+        if description is not None:
+            env_filter.description = description
+        if environment_type is not None:
+            env_filter.environment_type = environment_type
+        if eq_settings is not None:
+            if isinstance(eq_settings, dict):
+                env_filter.eq_settings = json.dumps(eq_settings)
+            else:
+                env_filter.eq_settings = eq_settings
+        if noise_profile is not None:
+            if isinstance(noise_profile, dict):
+                env_filter.noise_profile = json.dumps(noise_profile)
+            else:
+                env_filter.noise_profile = noise_profile
+        if reverb_settings is not None:
+            if isinstance(reverb_settings, dict):
+                env_filter.reverb_settings = json.dumps(reverb_settings)
+            else:
+                env_filter.reverb_settings = reverb_settings
+        if is_default is not None:
+            env_filter.is_default = is_default
+        if user_id is not None:
+            env_filter.user_id = user_id
+        
+        session.commit()
+        return True
+    except Exception as e:
+        session.rollback()
+        print(f"Error updating environment filter: {str(e)}")
+        return False
+    finally:
+        session.close()
+
+def delete_environment_filter(filter_id):
+    """Delete an environment filter from the database.
+    
+    Args:
+        filter_id: ID of the filter to delete
+        
+    Returns:
+        Boolean indicating success
+    """
+    session = get_session()
+    try:
+        env_filter = session.query(EnvironmentFilter).filter(EnvironmentFilter.id == filter_id).first()
+        if env_filter:
+            session.delete(env_filter)
+            session.commit()
+            return True
+        return False
+    except Exception as e:
+        session.rollback()
+        print(f"Error deleting environment filter: {str(e)}")
+        return False
+    finally:
+        session.close()
+
+def get_environment_filter_by_id(filter_id):
+    """Get an environment filter by its ID.
+    
+    Args:
+        filter_id: ID of the filter to retrieve
+        
+    Returns:
+        Environment filter dictionary or None if not found
+    """
+    session = get_session()
+    try:
+        env_filter = session.query(EnvironmentFilter).filter(EnvironmentFilter.id == filter_id).first()
+        if env_filter:
+            return env_filter.to_dict()
+        return None
+    finally:
+        session.close()
+
+def get_all_environment_filters(user_id=None, environment_type=None):
+    """Get all environment filters.
+    
+    Args:
+        user_id: Optional user ID to filter by user-created filters
+        environment_type: Optional environment type to filter by
+        
+    Returns:
+        List of environment filter dictionaries
+    """
+    session = get_session()
+    try:
+        query = session.query(EnvironmentFilter)
+        
+        # Apply filters if provided
+        if user_id is not None:
+            query = query.filter(
+                (EnvironmentFilter.user_id == user_id) | 
+                (EnvironmentFilter.user_id == None)  # Include system defaults
+            )
+        if environment_type is not None:
+            query = query.filter(EnvironmentFilter.environment_type == environment_type)
+            
+        # Order by default status (default first), then by name
+        env_filters = query.order_by(EnvironmentFilter.is_default.desc(), EnvironmentFilter.name).all()
+        return [env_filter.to_dict() for env_filter in env_filters]
+    finally:
+        session.close()
+
+def get_default_environment_filters():
+    """Get all default environment filters.
+    
+    Returns:
+        List of environment filter dictionaries
+    """
+    session = get_session()
+    try:
+        env_filters = session.query(EnvironmentFilter).filter(EnvironmentFilter.is_default == True).all()
+        return [env_filter.to_dict() for env_filter in env_filters]
+    finally:
+        session.close()
 
 def save_speaker_segment(file_id, start_time, end_time, speaker_id=None, segment_number=None, 
                      confidence=0.0, emotion=None, emotion_confidence=0.0):
