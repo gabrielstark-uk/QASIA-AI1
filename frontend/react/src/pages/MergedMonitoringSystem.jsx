@@ -1,6 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styled from 'styled-components';
-import { FaUserTag, FaSignal, FaChartLine, FaRadiation, FaWaveSquare, FaVolumeUp } from 'react-icons/fa';
+import { 
+  FaUserTag, 
+  FaSignal, 
+  FaChartLine, 
+  FaRadiation, 
+  FaWaveSquare, 
+  FaVolumeUp,
+  FaFileAudio
+} from 'react-icons/fa';
 import axios from 'axios';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, BarElement } from 'chart.js';
 import { Line, Bar } from 'react-chartjs-2';

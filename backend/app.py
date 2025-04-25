@@ -1691,8 +1691,11 @@ def get_active_jammers():
 @app.route('/api/speakers', methods=['GET'])
 def get_speakers():
     """Get all speaker profiles"""
+    from speaker_recognizer import SpeakerRecognizer
+    
     try:
         # Get speaker profiles from the speaker recognizer
+        speaker_recognizer = SpeakerRecognizer()
         speaker_profiles = []
         if hasattr(speaker_recognizer, 'speaker_profiles'):
             for id, profile in speaker_recognizer.speaker_profiles.items():
@@ -1725,25 +1728,31 @@ def get_speakers():
 @app.route('/api/transmitters', methods=['GET'])
 def get_transmitters():
     """Get all detected transmitters"""
+    from auracast_detector import AuracastDetector
+    
     try:
         # Get transmitters from the auracast detector
+        auracast_detector = AuracastDetector()
         transmitters = []
+        
         if hasattr(auracast_detector, 'detected_transmitters'):
-            for id, transmitter in auracast_detector.detected_transmitters.items():
-                transmitters.append({
-                    'id': id,
-                    'name': transmitter.get('name', f'Transmitter {id}'),
-                    'frequency': transmitter.get('frequency', '433.92 MHz'),
-                    'signalStrength': transmitter.get('signal_strength', 0.8),
-                    'status': transmitter.get('status', 'active'),
-                    'lastActive': transmitter.get('last_active', 'Active now'),
-                    'batteryLevel': transmitter.get('battery_level', '78%'),
-                    'distance': transmitter.get('distance', '~120m')
-                })
+            transmitter_dict = auracast_detector.detected_transmitters
+            if isinstance(transmitter_dict, dict):
+                for id, transmitter in transmitter_dict.items():
+                    transmitters.append({
+                        'id': id,
+                        'name': transmitter.get('name', f'Transmitter {id}'),
+                        'frequency': transmitter.get('frequency', '433.92 MHz'),
+                        'signalStrength': transmitter.get('signal_strength', 0.8),
+                        'status': transmitter.get('status', 'active'),
+                        'lastActive': transmitter.get('last_active', 'Active now'),
+                        'batteryLevel': transmitter.get('battery_level', '78%'),
+                        'distance': transmitter.get('distance', '~120m')
+                    })
         
         # If no transmitters are found, return a minimal set for UI testing
         if not transmitters:
-            # Return just 2 transmitters for testing UI
+            # Return just one transmitter for testing UI
             transmitters = [
                 {
                     'id': 1,
@@ -1765,6 +1774,8 @@ def get_transmitters():
 @app.route('/api/monitoring/signal-data', methods=['GET'])
 def get_signal_data():
     """Get signal data for charting"""
+    from datetime import datetime
+    
     try:
         # Generate time labels for the last hour (11 points at 5-minute intervals)
         labels = []
@@ -1807,16 +1818,22 @@ def get_signal_data():
 @app.route('/api/monitoring/transmitter-strength', methods=['GET'])
 def get_transmitter_strength():
     """Get transmitter strength data for charting"""
+    from auracast_detector import AuracastDetector
+    
     try:
         # Get transmitters from the auracast detector
+        auracast_detector = AuracastDetector()
         transmitters = []
+        
         if hasattr(auracast_detector, 'detected_transmitters'):
-            for id, transmitter in auracast_detector.detected_transmitters.items():
-                transmitters.append({
-                    'id': id,
-                    'name': transmitter.get('name', f'Transmitter {id}'),
-                    'strength': transmitter.get('signal_strength', 0.8)
-                })
+            transmitter_dict = auracast_detector.detected_transmitters
+            if isinstance(transmitter_dict, dict):
+                for id, transmitter in transmitter_dict.items():
+                    transmitters.append({
+                        'id': id,
+                        'name': transmitter.get('name', f'Transmitter {id}'),
+                        'strength': transmitter.get('signal_strength', 0.8)
+                    })
         
         # If no transmitters are found, return a minimal set for UI testing
         if not transmitters:
