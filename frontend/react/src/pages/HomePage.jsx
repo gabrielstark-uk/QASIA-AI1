@@ -11,11 +11,12 @@ const Container = styled.div`
 const Hero = styled.div`
   text-align: center;
   padding: 3rem 0;
-  background: linear-gradient(135deg, rgba(255,255,255,0.8) 0%, rgba(245,245,247,0.8) 100%);
+  background: linear-gradient(135deg, rgba(15, 15, 25, 0.8) 0%, rgba(40, 40, 50, 0.8) 100%);
   border-radius: 16px;
   margin-bottom: 2rem;
   backdrop-filter: blur(10px);
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 0, 51, 0.2);
+  border: 1px solid var(--border-color);
 `;
 
 const Title = styled.h1`
@@ -28,10 +29,11 @@ const Title = styled.h1`
 `;
 
 const Subtitle = styled.h2`
-  font-weight: 400;
-  color: #86868b;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
   margin-bottom: 1.5rem;
   font-size: 1.5rem;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 `;
 
 const Badge = styled.div`
@@ -45,12 +47,14 @@ const Badge = styled.div`
 `;
 
 const AboutCard = styled.div`
-  background: rgba(255,255,255,0.8);
+  background: var(--card-bg);
+  backdrop-filter: var(--blur-backdrop);
   border-radius: 12px;
   padding: 1.5rem;
-  border-left: 4px solid #FF3B30;
+  border-left: 4px solid var(--primary-color);
   margin-bottom: 2rem;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  box-shadow: var(--shadow);
+  color: var(--dark-text);
 `;
 
 const FeatureGrid = styled.div`
@@ -61,41 +65,52 @@ const FeatureGrid = styled.div`
 `;
 
 const FeatureCard = styled.div`
-  background: linear-gradient(135deg, rgba(255,59,48,0.1) 0%, rgba(255,149,0,0.1) 100%);
+  background: var(--card-bg);
+  backdrop-filter: var(--blur-backdrop);
   border-radius: 12px;
   padding: 1.5rem;
   text-align: center;
-  transition: transform 0.3s ease;
+  transition: all 0.3s ease;
   cursor: pointer;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow);
   
   &:hover {
     transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 0, 51, 0.3);
+    border-color: var(--primary-color);
   }
 
   h3 {
-    color: #FF3B30;
+    color: var(--primary-color);
     margin-bottom: 1rem;
+    font-size: 1.4rem;
   }
 
   p {
-    color: #494949;
+    color: var(--medium-text);
     margin-bottom: 1rem;
+    font-size: 0.95rem;
   }
 `;
 
 const FeatureButton = styled(Link)`
   display: inline-block;
-  padding: 0.4rem 1rem;
-  background: linear-gradient(90deg, #FF3B30, #FF9500);
+  padding: 0.5rem 1.2rem;
+  background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
   color: white;
   border-radius: 20px;
-  font-size: 0.8rem;
-  font-weight: 500;
+  font-size: 0.85rem;
+  font-weight: 600;
   text-decoration: none;
-  transition: opacity 0.3s ease;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 10px rgba(255, 0, 51, 0.3);
   
   &:hover {
-    opacity: 0.9;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(255, 0, 51, 0.4);
   }
 `;
 
@@ -109,63 +124,82 @@ const HomePage = () => {
       </Hero>
 
       <AboutCard>
-        <h2 style={{ marginBottom: '1rem' }}>About Voice Enhancer Pro</h2>
+        <h2 style={{ marginBottom: '1rem', color: 'var(--primary-color)' }}>Multi-Language Architecture for Cross-Platform Audio Excellence</h2>
         <p style={{ marginBottom: '1rem', lineHeight: '1.6' }}>
-          This professional-grade audio tool combines advanced audio processing technology
-          with military-grade AI algorithms to:
+          This professional-grade audio tool harnesses a comprehensive multi-language architecture 
+          with C++ DSP algorithms and proprietary audio processing techniques:
         </p>
-        <ul style={{ marginLeft: '1.5rem' }}>
-          <li style={{ marginBottom: '0.5rem' }}>
-            Detect and isolate human voices even from significant distances
+        <ul style={{ marginLeft: '1.5rem', color: 'var(--dark-text)' }}>
+          <li style={{ marginBottom: '0.7rem' }}>
+            <span style={{ color: 'var(--primary-color)', fontWeight: '500' }}>Military-Grade Voice Detection</span>: Identify human voices at extreme distances with exceptional accuracy
           </li>
-          <li style={{ marginBottom: '0.5rem' }}>
-            Precisely enhance and amplify voice frequencies while preserving natural tone
+          <li style={{ marginBottom: '0.7rem' }}>
+            <span style={{ color: 'var(--primary-color)', fontWeight: '500' }}>Advanced AI Noise Separation</span>: Isolate and individually control every sound component
           </li>
-          <li style={{ marginBottom: '0.5rem' }}>
-            Dramatically reduce background noise to near-zero levels
+          <li style={{ marginBottom: '0.7rem' }}>
+            <span style={{ color: 'var(--primary-color)', fontWeight: '500' }}>Dolby Atmos Spatial Audio</span>: Enhanced spatial representation with industry-leading encoding
           </li>
-          <li style={{ marginBottom: '0.5rem' }}>
-            Process and transcribe distant voice segments with high accuracy
+          <li style={{ marginBottom: '0.7rem' }}>
+            <span style={{ color: 'var(--primary-color)', fontWeight: '500' }}>Speaker Recognition & Identification</span>: Tag and identify different speakers with AI
+          </li>
+          <li style={{ marginBottom: '0.7rem' }}>
+            <span style={{ color: 'var(--primary-color)', fontWeight: '500' }}>Multi-Platform Compatibility</span>: Seamless operation across macOS, Windows, iOS, Android and Web
           </li>
           <li>
-            Separate different sounds using AI for individual control
+            <span style={{ color: 'var(--primary-color)', fontWeight: '500' }}>AuraCast Technology</span>: Proprietary algorithms for detecting and analyzing audio transmitters
           </li>
         </ul>
       </AboutCard>
 
-      <h2 style={{ textAlign: 'center', marginBottom: '1.5rem' }}>Select a Feature</h2>
+      <h2 style={{ textAlign: 'center', margin: '2rem 0 1.5rem', color: 'var(--primary-color)' }}>Advanced Features</h2>
       
       <FeatureGrid>
         <FeatureCard as={Link} to="/voice-enhancement" style={{ textDecoration: 'none' }}>
           <h3>Voice Enhancement</h3>
           <p>
-            Detect and amplify distant voices with military-grade precision
+            Detect and amplify distant voices with military-grade precision, using C++ optimized DSP algorithms
           </p>
-          <FeatureButton to="/voice-enhancement">Open Feature</FeatureButton>
+          <FeatureButton to="/voice-enhancement">Enhance Voices</FeatureButton>
         </FeatureCard>
         
         <FeatureCard as={Link} to="/audio-splitter" style={{ textDecoration: 'none' }}>
           <h3>Audio Splitter</h3>
           <p>
-            Professional-grade audio splitting with multiple methods
+            Split audio into components: voice, background, harmonics, and individual stems with professional tools
           </p>
-          <FeatureButton to="/audio-splitter">Open Feature</FeatureButton>
+          <FeatureButton to="/audio-splitter">Split Audio</FeatureButton>
         </FeatureCard>
         
         <FeatureCard as={Link} to="/transcription" style={{ textDecoration: 'none' }}>
-          <h3>Transcription</h3>
+          <h3>AI Transcription</h3>
           <p>
-            Transcribe audio with high accuracy, even for distant voices
+            Transcribe distant voices with high accuracy using advanced acoustic modeling and speaker identification
           </p>
-          <FeatureButton to="/transcription">Open Feature</FeatureButton>
+          <FeatureButton to="/transcription">Transcribe Audio</FeatureButton>
         </FeatureCard>
         
         <FeatureCard as={Link} to="/ai-noise-separator" style={{ textDecoration: 'none' }}>
           <h3>AI Noise Separator</h3>
           <p>
-            Separate and control individual sound components with AI
+            Advanced noise component isolation with individual controls for each detected sound source in the audio
           </p>
-          <FeatureButton to="/ai-noise-separator">Open Feature</FeatureButton>
+          <FeatureButton to="/ai-noise-separator">Separate Noise</FeatureButton>
+        </FeatureCard>
+        
+        <FeatureCard as={Link} to="/spatial-audio" style={{ textDecoration: 'none' }}>
+          <h3>Dolby Atmos Encoder</h3>
+          <p>
+            Create immersive spatial audio with Dolby Atmos encoding for enhanced 3D sound representation
+          </p>
+          <FeatureButton to="/spatial-audio">Create Spatial Audio</FeatureButton>
+        </FeatureCard>
+        
+        <FeatureCard as={Link} to="/speaker-recognition" style={{ textDecoration: 'none' }}>
+          <h3>Speaker Recognition</h3>
+          <p>
+            Identify and tag different speakers in recordings with AI-powered voice profile recognition
+          </p>
+          <FeatureButton to="/speaker-recognition">Identify Speakers</FeatureButton>
         </FeatureCard>
       </FeatureGrid>
     </Container>
