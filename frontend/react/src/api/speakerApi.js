@@ -11,7 +11,7 @@ export const speakerApi = {
    */
   getSpeakers: async () => {
     try {
-      const response = await axios.get(`${API_BASE_URL}/api/speakers`);
+      const response = await axios.get(`${API_BASE_URL}/speakers`);
       return response.data.speakers;
     } catch (error) {
       console.error('Error fetching speakers:', error);
@@ -26,7 +26,7 @@ export const speakerApi = {
    */
   getSpeaker: async (speakerId) => {
     try {
-      const response = await axios.get(`${API_BASE_URL}/api/speakers/${speakerId}`);
+      const response = await axios.get(`${API_BASE_URL}/speakers/${speakerId}`);
       return response.data.speaker;
     } catch (error) {
       console.error(`Error fetching speaker ${speakerId}:`, error);
@@ -41,7 +41,7 @@ export const speakerApi = {
    */
   createSpeaker: async (formData) => {
     try {
-      const response = await axios.post(`${API_BASE_URL}/api/speakers`, formData, {
+      const response = await axios.post(`${API_BASE_URL}/speakers`, formData, {
         headers: {
           'Content-Type': 'multipart/form-data'
         }
@@ -61,7 +61,7 @@ export const speakerApi = {
    */
   updateSpeaker: async (speakerId, data) => {
     try {
-      const response = await axios.put(`${API_BASE_URL}/api/speakers/${speakerId}`, data);
+      const response = await axios.put(`${API_BASE_URL}/speakers/${speakerId}`, data);
       return response.data;
     } catch (error) {
       console.error(`Error updating speaker ${speakerId}:`, error);
@@ -76,7 +76,7 @@ export const speakerApi = {
    */
   deleteSpeaker: async (speakerId) => {
     try {
-      const response = await axios.delete(`${API_BASE_URL}/api/speakers/${speakerId}`);
+      const response = await axios.delete(`${API_BASE_URL}/speakers/${speakerId}`);
       return response.data;
     } catch (error) {
       console.error(`Error deleting speaker ${speakerId}:`, error);
@@ -92,7 +92,7 @@ export const speakerApi = {
    */
   identifySpeakers: async (fileId, params) => {
     try {
-      const response = await axios.post(`${API_BASE_URL}/api/audio/${fileId}/identify-speakers`, params);
+      const response = await axios.post(`${API_BASE_URL}/audio/${fileId}/identify-speakers`, params);
       return response.data;
     } catch (error) {
       console.error(`Error identifying speakers in file ${fileId}:`, error);
@@ -107,7 +107,7 @@ export const speakerApi = {
    */
   getSpeakerSegments: async (fileId) => {
     try {
-      const response = await axios.get(`${API_BASE_URL}/api/audio/${fileId}/speaker-segments`);
+      const response = await axios.get(`${API_BASE_URL}/audio/${fileId}/speaker-segments`);
       return response.data.segments;
     } catch (error) {
       console.error(`Error fetching speaker segments for file ${fileId}:`, error);
