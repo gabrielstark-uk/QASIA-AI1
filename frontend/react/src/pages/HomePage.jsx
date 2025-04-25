@@ -2,6 +2,9 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import styled from 'styled-components';
 
+// Import Icons
+import { FaMicrophone, FaRandom, FaFileAudio, FaVolumeUp, FaCube, FaUserTag } from 'react-icons/fa';
+
 const Container = styled.div`
   max-width: 1200px;
   margin: 0 auto;
@@ -155,6 +158,9 @@ const HomePage = () => {
       
       <FeatureGrid>
         <FeatureCard as={Link} to="/voice-enhancement" style={{ textDecoration: 'none' }}>
+          <div style={{ fontSize: '2.5rem', color: 'var(--primary-color)', marginBottom: '1rem' }}>
+            <FaMicrophone />
+          </div>
           <h3>Voice Enhancement</h3>
           <p>
             Detect and amplify distant voices with military-grade precision, using C++ optimized DSP algorithms
@@ -163,6 +169,9 @@ const HomePage = () => {
         </FeatureCard>
         
         <FeatureCard as={Link} to="/audio-splitter" style={{ textDecoration: 'none' }}>
+          <div style={{ fontSize: '2.5rem', color: 'var(--primary-color)', marginBottom: '1rem' }}>
+            <FaRandom />
+          </div>
           <h3>Audio Splitter</h3>
           <p>
             Split audio into components: voice, background, harmonics, and individual stems with professional tools
@@ -171,6 +180,9 @@ const HomePage = () => {
         </FeatureCard>
         
         <FeatureCard as={Link} to="/transcription" style={{ textDecoration: 'none' }}>
+          <div style={{ fontSize: '2.5rem', color: 'var(--primary-color)', marginBottom: '1rem' }}>
+            <FaFileAudio />
+          </div>
           <h3>AI Transcription</h3>
           <p>
             Transcribe distant voices with high accuracy using advanced acoustic modeling and speaker identification
@@ -179,6 +191,9 @@ const HomePage = () => {
         </FeatureCard>
         
         <FeatureCard as={Link} to="/ai-noise-separator" style={{ textDecoration: 'none' }}>
+          <div style={{ fontSize: '2.5rem', color: 'var(--primary-color)', marginBottom: '1rem' }}>
+            <FaVolumeUp />
+          </div>
           <h3>AI Noise Separator</h3>
           <p>
             Advanced noise component isolation with individual controls for each detected sound source in the audio
@@ -187,6 +202,9 @@ const HomePage = () => {
         </FeatureCard>
         
         <FeatureCard as={Link} to="/spatial-audio" style={{ textDecoration: 'none' }}>
+          <div style={{ fontSize: '2.5rem', color: 'var(--primary-color)', marginBottom: '1rem' }}>
+            <FaCube />
+          </div>
           <h3>Dolby Atmos Encoder</h3>
           <p>
             Create immersive spatial audio with Dolby Atmos encoding for enhanced 3D sound representation
@@ -195,6 +213,9 @@ const HomePage = () => {
         </FeatureCard>
         
         <FeatureCard as={Link} to="/speaker-recognition" style={{ textDecoration: 'none' }}>
+          <div style={{ fontSize: '2.5rem', color: 'var(--primary-color)', marginBottom: '1rem' }}>
+            <FaUserTag />
+          </div>
           <h3>Speaker Recognition</h3>
           <p>
             Identify and tag different speakers in recordings with AI-powered voice profile recognition

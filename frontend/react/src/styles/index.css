@@ -10,24 +10,24 @@
   
   /* Background Colors */
   --bg-color: #121212; /* Dark background */
-  --card-bg: rgba(25, 25, 35, 0.7); /* Semi-transparent card background */
+  --card-bg: rgba(25, 25, 35, 0.85); /* Semi-transparent card background, increased opacity */
   --dark-text: #FFFFFF; /* Light text on dark background */
-  --medium-text: rgba(255, 255, 255, 0.8); /* Semi-transparent white */
-  --light-text: rgba(255, 255, 255, 0.6); /* More transparent white */
+  --medium-text: rgba(255, 255, 255, 0.9); /* Semi-transparent white, increased opacity */
+  --light-text: rgba(255, 255, 255, 0.75); /* More transparent white, increased opacity */
   
   /* Gradients */
-  --gradient-main: linear-gradient(135deg, #000000, #2c2c2c); /* Dark gradient background */
-  --gradient-accent: linear-gradient(90deg, #FF0033, #FF3366); /* Red gradient */
-  --gradient-btn: linear-gradient(45deg, #FF0033, #FF3366); /* Button gradient */
+  --gradient-main: linear-gradient(135deg, #1a1a1a, #2c2c2c); /* Dark gradient background, lightened */
+  --gradient-accent: linear-gradient(90deg, var(--primary-color), var(--accent-color)); /* Red gradient */
+  --gradient-btn: linear-gradient(45deg, var(--primary-color), var(--accent-color)); /* Button gradient */
   
   /* Effects */
-  --shadow: 0 4px 15px rgba(0, 0, 0, 0.2), 0 0 10px rgba(255, 0, 51, 0.2); /* Red glow shadow */
+  --shadow: 0 4px 15px rgba(0, 0, 0, 0.3), 0 0 12px rgba(255, 0, 51, 0.25); /* Enhanced red glow shadow */
   --border-radius: 8px;
   --transition: all 0.3s ease;
-  --blur-backdrop: blur(15px); /* Glass effect */
+  --blur-backdrop: blur(10px); /* Glass effect, reduced blur */
   
   /* Borders */
-  --border-color: rgba(255, 51, 102, 0.3); /* Semi-transparent red border */
+  --border-color: rgba(255, 51, 102, 0.4); /* Semi-transparent red border, increased opacity */
   --border-light: rgba(255, 255, 255, 0.1); /* Very subtle white border */
 }
 
