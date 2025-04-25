@@ -3,10 +3,13 @@ import librosa
 import soundfile as sf
 import tempfile
 import os
+import logging
 from scipy import signal
-
 import torch
 from scipy import signal, linalg
+
+# Configure logging
+logger = logging.getLogger(__name__)
 
 class AudioSplitter:
     """
@@ -17,7 +20,8 @@ class AudioSplitter:
     
     def __init__(self):
         """Initialize the audio splitter with default parameters."""
-        pass
+        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        logger.info(f"AudioSplitter initialized using device: {self.device}")
     
     def split_stereo_to_mono(self, audio, sample_rate):
         """
@@ -286,3 +290,284 @@ class AudioSplitter:
             components[component_name] = component_audio
         
         return components
+        
+    def split_by_silent_sections(self, audio, sample_rate, min_silence_len=1000, silence_thresh=-40, keep_silence=500):
+        """
+        Split audio based on silent sections.
+        
+        Args:
+            audio: Audio signal
+            sample_rate: Sample rate of the audio
+            min_silence_len: Minimum silence length in ms
+            silence_thresh: Silence threshold in dB
+            keep_silence: Amount of silence to keep at the beginning and end of each segment (ms)
+            
+        Returns:
+            list: List of audio segments with start and end times
+        """
+        # Ensure audio is mono
+        if len(audio.shape) > 1:
+            audio = np.mean(audio, axis=1)
+            
+        # Convert to dB
+        def to_db(arr):
+            return 20 * np.log10(np.maximum(np.abs(arr), 1e-10))
+            
+        # Calculate window size and hop length for processing
+        window_size = int(sample_rate * 0.05)  # 50ms window
+        hop_length = int(window_size / 2)  # 50% overlap
+        
+        # Calculate energy in dB for each window
+        energy_db = []
+        for i in range(0, len(audio) - window_size, hop_length):
+            window = audio[i:i+window_size]
+            energy_db.append(to_db(np.mean(window**2)))
+            
+        # Find silent regions
+        is_silent = np.array(energy_db) < silence_thresh
+        
+        # Convert to sample positions
+        silent_positions = []
+        in_silence = False
+        silence_start = 0
+        
+        for i, silent in enumerate(is_silent):
+            pos = i * hop_length
+            
+            if silent and not in_silence:
+                in_silence = True
+                silence_start = pos
+            elif not silent and in_silence:
+                in_silence = False
+                silence_end = pos
+                
+                # Only keep if long enough
+                if (silence_end - silence_start) >= (min_silence_len * sample_rate / 1000):
+                    silent_positions.append((silence_start, silence_end))
+                    
+        # Handle case where audio ends with silence
+        if in_silence:
+            silence_end = len(audio)
+            if (silence_end - silence_start) >= (min_silence_len * sample_rate / 1000):
+                silent_positions.append((silence_start, silence_end))
+                
+        # Create segments between silent regions
+        segments = []
+        keep_silence_samples = int(keep_silence * sample_rate / 1000)
+        
+        if not silent_positions:
+            # No silent regions found - return the whole audio
+            segments.append({
+                "start_time": 0,
+                "end_time": len(audio) / sample_rate,
+                "start_sample": 0,
+                "end_sample": len(audio),
+                "audio": audio
+            })
+        else:
+            # Add segment before first silence if needed
+            if silent_positions[0][0] > 0:
+                start_sample = 0
+                end_sample = min(silent_positions[0][0] + keep_silence_samples, len(audio))
+                segments.append({
+                    "start_time": start_sample / sample_rate,
+                    "end_time": end_sample / sample_rate,
+                    "start_sample": start_sample,
+                    "end_sample": end_sample,
+                    "audio": audio[start_sample:end_sample]
+                })
+                
+            # Add segments between silences
+            for i in range(len(silent_positions) - 1):
+                start_sample = max(0, silent_positions[i][1] - keep_silence_samples)
+                end_sample = min(silent_positions[i+1][0] + keep_silence_samples, len(audio))
+                
+                # Skip if too short
+                if end_sample - start_sample < (100 * sample_rate / 1000):  # Skip if less than 100ms
+                    continue
+                    
+                segments.append({
+                    "start_time": start_sample / sample_rate,
+                    "end_time": end_sample / sample_rate,
+                    "start_sample": start_sample,
+                    "end_sample": end_sample,
+                    "audio": audio[start_sample:end_sample]
+                })
+                
+            # Add segment after last silence if needed
+            if silent_positions[-1][1] < len(audio):
+                start_sample = max(0, silent_positions[-1][1] - keep_silence_samples)
+                end_sample = len(audio)
+                segments.append({
+                    "start_time": start_sample / sample_rate,
+                    "end_time": end_sample / sample_rate,
+                    "start_sample": start_sample,
+                    "end_sample": end_sample,
+                    "audio": audio[start_sample:end_sample]
+                })
+                
+        return segments
+        
+    def split_by_speaker_turn(self, audio, sample_rate, voice_detector, speaker_recognizer, min_segment_duration=1.0, threshold=0.7):
+        """
+        Split audio by speaker turns, detecting when speakers change.
+        
+        Args:
+            audio: Audio signal
+            sample_rate: Sample rate of the audio
+            voice_detector: Instance of VoiceDetector to detect voice segments
+            speaker_recognizer: Instance of SpeakerRecognizer to identify speakers
+            min_segment_duration: Minimum duration of segments to analyze (seconds)
+            threshold: Similarity threshold for speaker identification
+            
+        Returns:
+            list: List of audio segments with speaker information
+        """
+        try:
+            # Ensure audio is mono
+            if len(audio.shape) > 1:
+                audio = np.mean(audio, axis=1)
+                
+            # Detect voice segments
+            voice_mask = voice_detector.detect_voice(audio, sample_rate)
+            
+            # Group voice mask into continuous segments
+            voice_segments = []
+            in_segment = False
+            segment_start = 0
+            frame_time = 512 / sample_rate  # Time per frame
+            
+            for i, is_voice in enumerate(voice_mask):
+                if is_voice and not in_segment:
+                    # Start of new segment
+                    in_segment = True
+                    segment_start = i * frame_time
+                elif not is_voice and in_segment:
+                    # End of segment
+                    in_segment = False
+                    segment_end = i * frame_time
+                    
+                    # Only process segments above minimum duration
+                    if segment_end - segment_start >= min_segment_duration:
+                        voice_segments.append({
+                            'start_time': segment_start,
+                            'end_time': segment_end
+                        })
+            
+            # If still in segment at end of file
+            if in_segment:
+                segment_end = len(voice_mask) * frame_time
+                if segment_end - segment_start >= min_segment_duration:
+                    voice_segments.append({
+                        'start_time': segment_start,
+                        'end_time': segment_end
+                    })
+            
+            # If no voice segments, return empty list
+            if not voice_segments:
+                return []
+                
+            # Extract audio for each segment
+            for segment in voice_segments:
+                start_sample = int(segment['start_time'] * sample_rate)
+                end_sample = min(int(segment['end_time'] * sample_rate), len(audio))
+                segment['audio'] = audio[start_sample:end_sample]
+                segment['start_sample'] = start_sample
+                segment['end_sample'] = end_sample
+            
+            # Identify speakers in each segment
+            for segment in voice_segments:
+                speaker_info = speaker_recognizer.identify_speaker(segment['audio'], sample_rate, threshold)
+                if speaker_info:
+                    segment['speaker'] = speaker_info
+                else:
+                    segment['speaker'] = {'id': None, 'name': 'Unknown', 'confidence': 0.0}
+            
+            # Group consecutive segments by the same speaker
+            speaker_turns = []
+            current_speaker = None
+            current_segment = None
+            
+            for segment in voice_segments:
+                speaker_id = segment['speaker'].get('id')
+                
+                if current_speaker is None:
+                    # First segment
+                    current_speaker = speaker_id
+                    current_segment = segment.copy()
+                elif speaker_id == current_speaker:
+                    # Same speaker, extend current segment
+                    current_segment['end_time'] = segment['end_time']
+                    current_segment['end_sample'] = segment['end_sample']
+                    
+                    # Combine audio if available
+                    if 'audio' in current_segment and 'audio' in segment:
+                        current_segment['audio'] = np.concatenate([current_segment['audio'], segment['audio']])
+                else:
+                    # New speaker, add current segment to turns and start a new one
+                    speaker_turns.append(current_segment)
+                    current_speaker = speaker_id
+                    current_segment = segment.copy()
+            
+            # Add the last segment
+            if current_segment:
+                speaker_turns.append(current_segment)
+            
+            # Clean up merged segments
+            for segment in speaker_turns:
+                # Calculate duration
+                segment['duration'] = segment['end_time'] - segment['start_time']
+                
+                # Format times for display
+                segment['start_time_str'] = f"{segment['start_time']:.2f}s"
+                segment['end_time_str'] = f"{segment['end_time']:.2f}s"
+                segment['duration_str'] = f"{segment['duration']:.2f}s"
+            
+            return speaker_turns
+            
+        except Exception as e:
+            logger.error(f"Error splitting by speaker turn: {str(e)}")
+            return []
+    
+    def extract_segments_to_files(self, segments, sample_rate, output_dir=None):
+        """
+        Extract audio segments to separate files.
+        
+        Args:
+            segments: List of audio segments, each containing 'audio' key
+            sample_rate: Sample rate of the audio
+            output_dir: Directory to save the files (if None, uses temp directory)
+            
+        Returns:
+            list: List of file paths
+        """
+        # Create temp directory if output_dir is None
+        if output_dir is None:
+            output_dir = tempfile.mkdtemp()
+        else:
+            os.makedirs(output_dir, exist_ok=True)
+            
+        file_paths = []
+        
+        for i, segment in enumerate(segments):
+            if 'audio' not in segment:
+                continue
+                
+            # Generate filename
+            if 'speaker' in segment and segment['speaker'].get('name'):
+                filename = f"segment_{i+1:03d}_{segment['speaker']['name']}.wav"
+            else:
+                filename = f"segment_{i+1:03d}.wav"
+                
+            # Clean filename
+            filename = "".join(c for c in filename if c.isalnum() or c in "._- ")
+            
+            # Save audio to file
+            file_path = os.path.join(output_dir, filename)
+            sf.write(file_path, segment['audio'], sample_rate)
+            file_paths.append(file_path)
+            
+            # Add file path to segment
+            segment['file_path'] = file_path
+            
+        return file_paths

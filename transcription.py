@@ -4,11 +4,27 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from scipy import signal
+import os
+import json
+import logging
+import tempfile
+from pathlib import Path
+
+# Configure logging
+logger = logging.getLogger(__name__)
 
 class AudioTranscriber:
     def __init__(self):
         """Initialize the audio transcriber."""
-        pass
+        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        logger.info(f"AudioTranscriber initialized using device: {self.device}")
+        
+        # Load word embeddings for transcript analysis (simulated)
+        self.word_embeddings = {}
+        
+        # Initialize models directory
+        self.models_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models")
+        os.makedirs(self.models_dir, exist_ok=True)
     
     def transcribe_audio(self, audio, sr, sensitivity=0.5, min_silence_len=500, silence_thresh=-40):
         """
