@@ -278,7 +278,7 @@ const StatusIndicator = styled.div`
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: ${props => props.active ? '#4CD964' : props.warning ? '#FFC107' : props.error ? '#FF3B30' : '#CCC'};
+  background: ${props => props.$active ? '#4CD964' : props.$warning ? '#FFC107' : props.$error ? '#FF3B30' : '#CCC'};
   margin-right: 0.5rem;
 `;
 
@@ -288,8 +288,8 @@ const StatusBadge = styled.span`
   border-radius: 50px;
   font-size: 0.75rem;
   font-weight: 600;
-  background: ${props => props.active ? 'rgba(76, 217, 100, 0.2)' : props.warning ? 'rgba(255, 193, 7, 0.2)' : props.error ? 'rgba(255, 59, 48, 0.2)' : 'rgba(153, 153, 153, 0.2)'};
-  color: ${props => props.active ? '#4CD964' : props.warning ? '#FFC107' : props.error ? '#FF3B30' : '#999'};
+  background: ${props => props.$active ? 'rgba(76, 217, 100, 0.2)' : props.$warning ? 'rgba(255, 193, 7, 0.2)' : props.$error ? 'rgba(255, 59, 48, 0.2)' : 'rgba(153, 153, 153, 0.2)'};
+  color: ${props => props.$active ? '#4CD964' : props.$warning ? '#FFC107' : props.$error ? '#FF3B30' : '#999'};
   margin-left: auto;
 `;
 
@@ -322,8 +322,8 @@ const TabButton = styled.button`
   padding: 0.75rem 1.25rem;
   background: none;
   border: none;
-  color: ${props => props.active ? 'var(--primary-color)' : 'var(--medium-text)'};
-  font-weight: ${props => props.active ? '600' : '400'};
+  color: ${props => props.$active ? 'var(--primary-color)' : 'var(--medium-text)'};
+  font-weight: ${props => props.$active ? '600' : '400'};
   cursor: pointer;
   position: relative;
   white-space: nowrap;
@@ -335,11 +335,11 @@ const TabButton = styled.button`
     left: 0;
     right: 0;
     height: 2px;
-    background: ${props => props.active ? 'var(--primary-color)' : 'transparent'};
+    background: ${props => props.$active ? 'var(--primary-color)' : 'transparent'};
   }
   
   &:hover {
-    color: ${props => props.active ? 'var(--primary-color)' : 'var(--light-text)'};
+    color: ${props => props.$active ? 'var(--primary-color)' : 'var(--light-text)'};
   }
   
   svg {
@@ -434,8 +434,8 @@ const ProgressLabel = styled.div`
 `;
 
 const AlertBox = styled.div`
-  background: ${props => props.warning ? 'rgba(255, 193, 7, 0.1)' : props.error ? 'rgba(255, 59, 48, 0.1)' : 'rgba(76, 217, 100, 0.1)'};
-  border-left: 3px solid ${props => props.warning ? '#FFC107' : props.error ? '#FF3B30' : '#4CD964'};
+  background: ${props => props.$warning ? 'rgba(255, 193, 7, 0.1)' : props.$error ? 'rgba(255, 59, 48, 0.1)' : 'rgba(76, 217, 100, 0.1)'};
+  border-left: 3px solid ${props => props.$warning ? '#FFC107' : props.$error ? '#FF3B30' : '#4CD964'};
   padding: 1rem;
   border-radius: 4px;
   margin-bottom: 1.5rem;
@@ -445,7 +445,7 @@ const AlertBox = styled.div`
   svg {
     margin-right: 0.75rem;
     font-size: 1.25rem;
-    color: ${props => props.warning ? '#FFC107' : props.error ? '#FF3B30' : '#4CD964'};
+    color: ${props => props.$warning ? '#FFC107' : props.$error ? '#FF3B30' : '#4CD964'};
   }
 `;
 
@@ -944,25 +944,25 @@ const MergedMonitoringSystem = () => {
       <TabContainer>
         <TabButtons>
           <TabButton 
-            active={activeTab === 'monitoring'} 
+            $active={activeTab === 'monitoring'} 
             onClick={() => setActiveTab('monitoring')}
           >
             <FaChartLine /> Real-Time Monitoring
           </TabButton>
           <TabButton 
-            active={activeTab === 'speakers'} 
+            $active={activeTab === 'speakers'} 
             onClick={() => setActiveTab('speakers')}
           >
             <FaUserTag /> Speaker Recognition
           </TabButton>
           <TabButton 
-            active={activeTab === 'transmitters'} 
+            $active={activeTab === 'transmitters'} 
             onClick={() => setActiveTab('transmitters')}
           >
             <FaRadiation /> Auracast Transmitters
           </TabButton>
           <TabButton 
-            active={activeTab === 'analysis'} 
+            $active={activeTab === 'analysis'} 
             onClick={() => setActiveTab('analysis')}
           >
             <FaWaveSquare /> Signal Analysis
@@ -1029,8 +1029,8 @@ const MergedMonitoringSystem = () => {
                     {alerts.map((alert, index) => (
                       <AlertBox 
                         key={index} 
-                        warning={alert.type === 'warning'} 
-                        error={alert.type === 'error'}
+                        $warning={alert.type === 'warning'} 
+                        $error={alert.type === 'error'}
                       >
                         <div>
                           {alert.type === 'warning' ? (
@@ -1070,12 +1070,12 @@ const MergedMonitoringSystem = () => {
                     {transmitters.map(transmitter => (
                       <TransmitterCard 
                         key={transmitter.id}
-                        warning={transmitter.status === 'warning'}
-                        critical={transmitter.status === 'critical'}
+                        $warning={transmitter.status === 'warning'}
+                        $critical={transmitter.status === 'critical'}
                       >
                         <TransmitterName
-                          warning={transmitter.status === 'warning'}
-                          critical={transmitter.status === 'critical'}
+                          $warning={transmitter.status === 'warning'}
+                          $critical={transmitter.status === 'critical'}
                         >
                           <FaRadiation /> {transmitter.name}
                         </TransmitterName>
