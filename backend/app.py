@@ -22,7 +22,7 @@ from spatial_audio import SpatialAudioProcessor
 
 # Import API modules
 from api.preset_endpoints import register_preset_endpoints
-from api.speaker_endpoints import speaker_api
+from api.speaker_endpoints import speaker_bp
 from api.admin_endpoints import admin_bp, register_default_admin
 from api.environment_filter_endpoints import environment_filter_bp, create_default_environment_filters
 
@@ -56,7 +56,7 @@ CORS(app, resources={r"/*": {"origins": "*", "supports_credentials": True, "meth
 register_preset_endpoints(app)
 
 # Register the speaker API blueprint
-app.register_blueprint(speaker_api)
+app.register_blueprint(speaker_bp, url_prefix='/api/speakers')
 
 # Register the admin API blueprint
 app.register_blueprint(admin_bp, url_prefix='/api/admin')

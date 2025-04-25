@@ -2,12 +2,20 @@ from flask import request, jsonify, Blueprint
 import os
 from werkzeug.utils import secure_filename
 import json
+import logging
 import database
-import voice_recognition
+from voice_recognition import VoiceRecognition
 
-speaker_api = Blueprint('speaker_api', __name__)
+# Initialize logger
+logger = logging.getLogger(__name__)
 
-@speaker_api.route('/api/speakers', methods=['GET'])
+# Initialize the voice recognition system
+voice_recognition = VoiceRecognition()
+
+# Create the blueprint
+speaker_bp = Blueprint('speaker_bp', __name__)
+
+@speaker_bp.route('/speakers', methods=['GET'])
 def get_speakers():
     """Get all speaker profiles."""
     try:
@@ -16,7 +24,7 @@ def get_speakers():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
-@speaker_api.route('/api/speakers/<int:speaker_id>', methods=['GET'])
+@speaker_bp.route('/speakers/<int:speaker_id>', methods=['GET'])
 def get_speaker(speaker_id):
     """Get a specific speaker profile by ID."""
     try:
@@ -27,7 +35,7 @@ def get_speaker(speaker_id):
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
-@speaker_api.route('/api/speakers', methods=['POST'])
+@speaker_bp.route('/speakers', methods=['POST'])
 def create_speaker():
     """Create a new speaker profile from an audio file."""
     try:
@@ -63,7 +71,7 @@ def create_speaker():
         file.save(file_path)
         
         # Create speaker profile
-        speaker_id = voice_recognition.voice_recognition.create_speaker_profile(
+        speaker_id = voice_recognition.create_speaker_profile(
             name=name,
             audio_path=file_path,
             description=description,
@@ -88,7 +96,7 @@ def create_speaker():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
-@speaker_api.route('/api/speakers/<int:speaker_id>', methods=['PUT'])
+@speaker_bp.route('/speakers/<int:speaker_id>', methods=['PUT'])
 def update_speaker(speaker_id):
     """Update an existing speaker profile."""
     try:
@@ -120,7 +128,7 @@ def update_speaker(speaker_id):
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
-@speaker_api.route('/api/speakers/<int:speaker_id>', methods=['DELETE'])
+@speaker_bp.route('/speakers/<int:speaker_id>', methods=['DELETE'])
 def delete_speaker(speaker_id):
     """Delete a speaker profile."""
     try:
@@ -136,7 +144,7 @@ def delete_speaker(speaker_id):
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
-@speaker_api.route('/api/audio/<int:file_id>/identify-speakers', methods=['POST'])
+@speaker_bp.route('/audio/<int:file_id>/identify-speakers', methods=['POST'])
 def identify_speakers(file_id):
     """Identify speakers in an audio file."""
     try:
@@ -154,7 +162,7 @@ def identify_speakers(file_id):
         threshold = float(request.json.get('threshold', 0.7))
         
         # Segment audio by speakers
-        speaker_segments = voice_recognition.voice_recognition.segment_audio_by_speakers(
+        speaker_segments = voice_recognition.segment_audio_by_speakers(
             audio_path=audio_path,
             voice_segments=voice_segments,
             threshold=threshold
@@ -162,7 +170,7 @@ def identify_speakers(file_id):
         
         # Save speaker segments
         analyze_emotion = request.json.get('analyze_emotion', True)
-        segment_ids = voice_recognition.voice_recognition.save_speaker_segments(
+        segment_ids = voice_recognition.save_speaker_segments(
             file_id=file_id,
             segments=speaker_segments,
             analyze_emotion=analyze_emotion,
@@ -180,7 +188,7 @@ def identify_speakers(file_id):
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
-@speaker_api.route('/api/audio/<int:file_id>/speaker-segments', methods=['GET'])
+@speaker_bp.route('/audio/<int:file_id>/speaker-segments', methods=['GET'])
 def get_speaker_segments(file_id):
     """Get all speaker segments for an audio file."""
     try:

@@ -2,11 +2,15 @@ import numpy as np
 import librosa
 import json
 import os
+import logging
 from scipy.spatial.distance import cosine
 from pydub import AudioSegment
 import database
-import json
 from pathlib import Path
+from speaker_recognizer import SpeakerRecognizer
+
+# Configure logging
+logger = logging.getLogger(__name__)
 
 class VoiceRecognition:
     def __init__(self):
@@ -14,6 +18,9 @@ class VoiceRecognition:
         # Directory to store temporary files
         self.temp_dir = Path("temp")
         os.makedirs(self.temp_dir, exist_ok=True)
+        
+        # Initialize the speaker recognizer
+        self.speaker_recognizer = SpeakerRecognizer()
         
         # Load existing speaker profiles
         self.speakers = {}
@@ -24,9 +31,9 @@ class VoiceRecognition:
         try:
             all_speakers = database.get_all_speakers()
             self.speakers = {speaker['id']: speaker for speaker in all_speakers}
-            print(f"Loaded {len(self.speakers)} speaker profiles")
+            logger.info(f"Loaded {len(self.speakers)} speaker profiles")
         except Exception as e:
-            print(f"Error loading speaker profiles: {str(e)}")
+            logger.error(f"Error loading speaker profiles: {str(e)}")
             self.speakers = {}
     
     def extract_voice_features(self, audio_path, start_time=None, end_time=None):
@@ -110,16 +117,11 @@ class VoiceRecognition:
             ID of the created speaker profile
         """
         try:
-            # Extract voice features
-            features = self.extract_voice_features(audio_path)
-            
-            if features is None:
-                raise ValueError("Failed to extract voice features")
-            
-            # Save speaker profile to database
-            speaker_id = database.save_speaker(
+            # Use the SpeakerRecognizer to create a profile
+            speaker_id = self.speaker_recognizer.create_speaker_profile(
+                audio=audio_path,  # We pass the path - SpeakerRecognizer will load it
+                sr=None,           # Not needed when passing a path
                 name=name,
-                profile_data=features,
                 description=description,
                 reference_file_id=reference_file_id
             )
@@ -132,7 +134,7 @@ class VoiceRecognition:
             return speaker_id
             
         except Exception as e:
-            print(f"Error creating speaker profile: {str(e)}")
+            logger.error(f"Error creating speaker profile: {str(e)}")
             return None
     
     def identify_speaker(self, audio_path, start_time=None, end_time=None, threshold=0.7):
@@ -149,66 +151,56 @@ class VoiceRecognition:
             Dictionary with speaker ID, name, and confidence score
         """
         try:
-            # Extract voice features from the segment
-            features = self.extract_voice_features(audio_path, start_time, end_time)
+            # If segment times are provided, extract that segment
+            if start_time is not None and end_time is not None:
+                # Load the full audio file
+                audio = AudioSegment.from_file(audio_path)
+                
+                # Convert start and end times from seconds to milliseconds
+                start_ms = int(start_time * 1000)
+                end_ms = int(end_time * 1000)
+                
+                # Extract the segment
+                segment = audio[start_ms:end_ms]
+                
+                # Save segment to a temporary file
+                temp_path = self.temp_dir / f"temp_identification_{start_time}_{end_time}.wav"
+                segment.export(temp_path, format="wav")
+                
+                # Use the SpeakerRecognizer to identify the speaker
+                speaker_info = self.speaker_recognizer.identify_speaker(
+                    audio=str(temp_path),
+                    sr=None,
+                    threshold=threshold
+                )
+                
+                # Clean up
+                if os.path.exists(temp_path):
+                    os.remove(temp_path)
+            else:
+                # Use the full audio file
+                speaker_info = self.speaker_recognizer.identify_speaker(
+                    audio=audio_path,
+                    sr=None,
+                    threshold=threshold
+                )
             
-            if features is None or not self.speakers:
-                return None
-            
-            # Compare with known speakers
-            best_match = None
-            highest_similarity = 0
-            
-            for speaker_id, speaker in self.speakers.items():
-                profile_data = speaker['profile_data']
-                
-                # Calculate similarity score (1 - cosine distance)
-                mfcc_similarity = 1 - cosine(features['mfcc'], profile_data['mfcc'])
-                
-                # Calculate other feature similarities
-                spectral_centroid_diff = abs(features['spectral_centroid'] - profile_data['spectral_centroid'])
-                spectral_bandwidth_diff = abs(features['spectral_bandwidth'] - profile_data['spectral_bandwidth'])
-                spectral_rolloff_diff = abs(features['spectral_rolloff'] - profile_data['spectral_rolloff'])
-                pitch_diff = abs(features['pitch_mean'] - profile_data['pitch_mean'])
-                
-                # Normalize differences
-                max_spectral = max(features['spectral_centroid'], profile_data['spectral_centroid']) * 2
-                spectral_centroid_sim = 1 - (spectral_centroid_diff / max_spectral if max_spectral > 0 else 0)
-                
-                max_bandwidth = max(features['spectral_bandwidth'], profile_data['spectral_bandwidth']) * 2
-                spectral_bandwidth_sim = 1 - (spectral_bandwidth_diff / max_bandwidth if max_bandwidth > 0 else 0)
-                
-                max_rolloff = max(features['spectral_rolloff'], profile_data['spectral_rolloff']) * 2
-                spectral_rolloff_sim = 1 - (spectral_rolloff_diff / max_rolloff if max_rolloff > 0 else 0)
-                
-                max_pitch = max(features['pitch_mean'], profile_data['pitch_mean']) * 2
-                pitch_sim = 1 - (pitch_diff / max_pitch if max_pitch > 0 else 0)
-                
-                # Weighted average of all similarities (MFCC features are most important)
-                similarity = 0.6 * mfcc_similarity + 0.1 * spectral_centroid_sim + \
-                             0.1 * spectral_bandwidth_sim + 0.1 * spectral_rolloff_sim + \
-                             0.1 * pitch_sim
-                
-                if similarity > highest_similarity:
-                    highest_similarity = similarity
-                    best_match = speaker_id
-            
-            # Return best match if above threshold
-            if highest_similarity >= threshold:
+            # Map to the expected return format
+            if speaker_info:
                 return {
-                    "speaker_id": best_match,
-                    "speaker_name": self.speakers[best_match]['name'],
-                    "confidence": highest_similarity
+                    "speaker_id": speaker_info["id"],
+                    "speaker_name": speaker_info["name"],
+                    "confidence": speaker_info["confidence"]
                 }
             else:
                 return {
                     "speaker_id": None,
                     "speaker_name": "Unknown",
-                    "confidence": highest_similarity
+                    "confidence": 0.0
                 }
                 
         except Exception as e:
-            print(f"Error identifying speaker: {str(e)}")
+            logger.error(f"Error identifying speaker: {str(e)}")
             return None
     
     def segment_audio_by_speakers(self, audio_path, voice_segments, threshold=0.7):
@@ -224,34 +216,25 @@ class VoiceRecognition:
             List of segments with speaker information
         """
         try:
-            result_segments = []
+            # Use the SpeakerRecognizer to segment the audio
+            result_segments = self.speaker_recognizer.segment_audio_by_speakers(
+                audio_path=audio_path,
+                voice_segments=voice_segments,
+                threshold=threshold
+            )
             
-            for i, segment in enumerate(voice_segments):
-                start_time = segment.get('start_time', 0)
-                end_time = segment.get('end_time', 0)
-                
-                # Skip invalid segments
-                if end_time <= start_time:
-                    continue
-                
-                # Identify speaker
-                speaker_info = self.identify_speaker(audio_path, start_time, end_time, threshold)
-                
-                if speaker_info:
-                    # Add speaker information to segment
-                    segment_with_speaker = {
-                        **segment,
-                        "speaker_id": speaker_info["speaker_id"],
-                        "speaker_name": speaker_info["speaker_name"],
-                        "confidence": speaker_info["confidence"]
-                    }
-                    
-                    result_segments.append(segment_with_speaker)
+            # Transform the results to maintain backward compatibility
+            for segment in result_segments:
+                # Convert speaker_id to backward compatible format
+                if "speaker_id" not in segment and "speaker" in segment:
+                    segment["speaker_id"] = segment["speaker"].get("id")
+                    segment["speaker_name"] = segment["speaker"].get("name")
+                    segment["confidence"] = segment["speaker"].get("confidence", 0.0)
             
             return result_segments
             
         except Exception as e:
-            print(f"Error segmenting audio by speakers: {str(e)}")
+            logger.error(f"Error segmenting audio by speakers: {str(e)}")
             return []
     
     def detect_emotion(self, audio_path, start_time=None, end_time=None):
@@ -380,48 +363,13 @@ class VoiceRecognition:
         Returns:
             List of saved segment IDs
         """
-        segment_ids = []
-        
-        for segment in segments:
-            start_time = segment.get('start_time', 0)
-            end_time = segment.get('end_time', 0)
-            speaker_id = segment.get('speaker_id')
-            confidence = segment.get('confidence', 0.0)
-            segment_number = segment.get('segment_number', segment.get('segment', None))
-            
-            # Skip invalid segments
-            if end_time <= start_time:
-                continue
-            
-            # Analyze emotion if requested
-            emotion = None
-            emotion_confidence = 0.0
-            
-            if analyze_emotion and audio_path:
-                emotion_data = self.detect_emotion(audio_path, start_time, end_time)
-                emotion = emotion_data.get('emotion')
-                emotion_confidence = emotion_data.get('confidence', 0.0)
-            
-            # Save segment to database
-            try:
-                segment_id = database.save_speaker_segment(
-                    file_id=file_id,
-                    start_time=start_time,
-                    end_time=end_time,
-                    speaker_id=speaker_id,
-                    segment_number=segment_number,
-                    confidence=confidence,
-                    emotion=emotion,
-                    emotion_confidence=emotion_confidence
-                )
-                
-                segment_ids.append(segment_id)
-                
-            except Exception as e:
-                print(f"Error saving speaker segment: {str(e)}")
-                continue
-        
-        return segment_ids
+        # Use the SpeakerRecognizer to save the segments
+        return self.speaker_recognizer.save_speaker_segments(
+            file_id=file_id,
+            segments=segments,
+            analyze_emotion=analyze_emotion,
+            audio_path=audio_path
+        )
 
 # Singleton instance
 voice_recognition = VoiceRecognition()
