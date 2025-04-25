@@ -36,7 +36,10 @@ from backend.api.real_time_endpoints import real_time_bp
 
 app = Flask(__name__)
 # Configure CORS to allow requests from any origin
-CORS(app, resources={r"/*": {"origins": "*", "supports_credentials": True, "methods": ["GET", "POST", "OPTIONS"]}})
+CORS(app, resources={r"/*": {"origins": "*", "supports_credentials": True, "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"]}})
+
+# Register the preset endpoints
+register_preset_endpoints(app)
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, 

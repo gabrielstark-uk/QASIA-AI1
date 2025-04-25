@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import { useNavigate } from 'react-router-dom';
 import { audioApi } from '../api/audioApi';
 import AudioWaveform from '../components/AudioWaveform';
+import PresetManager from '../components/PresetManager';
 
 const Container = styled.div`
   max-width: 1200px;
@@ -372,12 +373,44 @@ const VoiceEnhancement = () => {
     }
   };
   
+  // Current settings object for preset handling
+  const getCurrentSettings = () => {
+    return {
+      voice_threshold: voiceThreshold,
+      amplification_factor: amplificationFactor,
+      noise_reduction: noiseReduction,
+      distant_focus: distantFocus,
+      model_type: modelType
+    };
+  };
+  
+  // Handle loading a preset
+  const handlePresetLoad = (settings) => {
+    if (!settings) return;
+    
+    // Apply settings from the preset
+    if (settings.voice_threshold !== undefined) setVoiceThreshold(settings.voice_threshold);
+    if (settings.amplification_factor !== undefined) setAmplificationFactor(settings.amplification_factor);
+    if (settings.noise_reduction !== undefined) setNoiseReduction(settings.noise_reduction);
+    if (settings.distant_focus !== undefined) setDistantFocus(settings.distant_focus);
+    if (settings.model_type !== undefined) setModelType(settings.model_type);
+  };
+  
   return (
     <Container>
       <PageHeader>
         <Title>Voice Enhancement</Title>
         <Subtitle>Military-Grade Distant Voice Detection & Amplification</Subtitle>
       </PageHeader>
+      
+      {/* Preset Manager */}
+      {sessionId && (
+        <PresetManager 
+          presetType="voice_enhancement" 
+          currentSettings={getCurrentSettings()}
+          onPresetLoad={handlePresetLoad}
+        />
+      )}
       
       <ContentGrid>
         <div>
