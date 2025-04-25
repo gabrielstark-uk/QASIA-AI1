@@ -630,6 +630,17 @@ const VoiceEnhancement = () => {
                 >
                   Apply Dolby Atmos Spatial Audio
                 </Button>
+                <Button 
+                  onClick={() => navigate('/speaker-recognition', { 
+                    state: { 
+                      sessionId: sessionId,
+                      fileId: fileId 
+                    } 
+                  })}
+                  style={{ background: '#FF9500', marginTop: '1rem' }}
+                >
+                  Identify Speakers
+                </Button>
               </div>
             </Card>
           )}

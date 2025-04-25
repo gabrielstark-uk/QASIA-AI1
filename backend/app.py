@@ -304,6 +304,32 @@ def get_enhanced(session_id):
         logger.error(f"Get enhanced error: {str(e)}")
         return jsonify({"error": str(e)}), 500
 
+@app.route('/api/session/<session_id>', methods=['GET'])
+def get_session_info(session_id):
+    """Get session information"""
+    if session_id not in sessions:
+        return jsonify({"error": "Session not found"}), 404
+    
+    try:
+        # Return session data without any sensitive information
+        session = sessions[session_id].copy()
+        
+        # Only return necessary paths and information
+        safe_session = {
+            "session_id": session_id,
+            "converted_file": session.get("converted_file"),
+            "duration": session.get("duration"),
+            "sample_rate": session.get("sample_rate"),
+            "processed": session.get("processed", False),
+            "file_id": session.get("file_id")
+        }
+        
+        return jsonify(safe_session)
+    
+    except Exception as e:
+        logger.error(f"Get session error: {str(e)}")
+        return jsonify({"error": str(e)}), 500
+
 @app.route('/api/split', methods=['POST'])
 def split_audio():
     """Split audio using different methods"""

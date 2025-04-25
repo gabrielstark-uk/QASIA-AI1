@@ -277,6 +277,25 @@ export const audioApi = {
       console.error('Failed to get audio files from database:', error);
       throw error;
     }
+  },
+  
+  /**
+   * Get session information
+   * @param {string} sessionId - The session ID
+   */
+  async getSessionInfo(sessionId) {
+    try {
+      const response = await fetch(`${API_BASE_URL}/session/${sessionId}`);
+      
+      if (!response.ok) {
+        throw new Error(`Failed to get session info with status: ${response.status}`);
+      }
+      
+      return await response.json();
+    } catch (error) {
+      console.error('Failed to get session info:', error);
+      throw error;
+    }
   }
 };
 

@@ -8,6 +8,7 @@ import Transcription from './pages/Transcription';
 import AINoiseSeperator from './pages/AINoiseSeperator';
 import RealTimeMonitoring from './pages/RealTimeMonitoring';
 import SpatialAudio from './pages/SpatialAudio';
+import SpeakerRecognition from './pages/SpeakerRecognition';
 import './styles/index.css';
 
 // Styled Components
@@ -247,6 +248,7 @@ const App = () => {
               <NavLink to="/transcription">Transcription</NavLink>
               <NavLink to="/ai-noise-separator">AI Noise Separator</NavLink>
               <NavLink to="/spatial-audio">Spatial Audio</NavLink>
+              <NavLink to="/speaker-recognition">Speaker Recognition</NavLink>
               <NavLink to="/real-time-monitoring">Real-Time Monitoring</NavLink>
             </Nav>
             
@@ -275,6 +277,7 @@ const App = () => {
             <Route path="/ai-noise-separator" element={<AINoiseSeperator />} />
             <Route path="/spatial-audio" element={<SpatialAudio />} />
             <Route path="/real-time-monitoring" element={<RealTimeMonitoring />} />
+            <Route path="/speaker-recognition" element={<SpeakerRecognition />} />
           </Routes>
         </main>
         
