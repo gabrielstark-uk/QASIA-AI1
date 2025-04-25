@@ -1046,7 +1046,7 @@ const MergedMonitoringSystem = () => {
                     ))}
                   </div>
                   
-                  <Button secondary marginTop="0.5rem">
+                  <Button $secondary $marginTop="0.5rem">
                     View All Alerts
                   </Button>
                 </Card>
@@ -1123,7 +1123,7 @@ const MergedMonitoringSystem = () => {
                   {filteredSpeakers.slice(0, 4).map(speaker => (
                     <SpeakerProfile 
                       key={speaker.id}
-                      active={speaker.id === activeSpeaker}
+                      $active={speaker.id === activeSpeaker}
                       onClick={() => setActiveSpeaker(speaker.id)}
                     >
                       <SpeakerAvatar>
@@ -1138,7 +1138,7 @@ const MergedMonitoringSystem = () => {
                     </SpeakerProfile>
                   ))}
                   
-                  <Button marginTop="1rem">
+                  <Button $marginTop="1rem">
                     Add New Speaker
                   </Button>
                 </Card>
@@ -1167,7 +1167,7 @@ const MergedMonitoringSystem = () => {
                   {filteredSpeakers.map(speaker => (
                     <SpeakerProfile 
                       key={speaker.id}
-                      active={speaker.id === activeSpeaker}
+                      $active={speaker.id === activeSpeaker}
                       onClick={() => setActiveSpeaker(speaker.id)}
                     >
                       <SpeakerAvatar>
@@ -1186,7 +1186,7 @@ const MergedMonitoringSystem = () => {
                     <Button>
                       Add New Profile
                     </Button>
-                    <Button secondary>
+                    <Button $secondary>
                       Import Profiles
                     </Button>
                   </ButtonGroup>
@@ -1249,7 +1249,7 @@ const MergedMonitoringSystem = () => {
                     <Button onClick={toggleRecording}>
                       {isRecording ? 'Stop Recording' : 'Start Recording'}
                     </Button>
-                    <Button secondary disabled={isRecording || isProcessing}>
+                    <Button $secondary disabled={isRecording || isProcessing}>
                       Upload Audio File
                     </Button>
                   </ButtonGroup>
@@ -1403,7 +1403,7 @@ const MergedMonitoringSystem = () => {
                         <Button>
                           Connect
                         </Button>
-                        <Button secondary>
+                        <Button $secondary>
                           Remove
                         </Button>
                       </ButtonGroup>
@@ -1514,7 +1514,7 @@ const MergedMonitoringSystem = () => {
                     <Button>
                       Detailed Report
                     </Button>
-                    <Button secondary>
+                    <Button $secondary>
                       Export Data
                     </Button>
                   </ButtonGroup>
