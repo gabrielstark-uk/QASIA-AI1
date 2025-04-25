@@ -343,7 +343,7 @@ class VoiceRecognition:
             }
             
         except Exception as e:
-            print(f"Error detecting emotion: {str(e)}")
+            logger.error(f"Error detecting emotion: {str(e)}")
             return {
                 "emotion": "unknown",
                 "confidence": 0.0,

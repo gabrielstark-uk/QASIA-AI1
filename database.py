@@ -897,7 +897,7 @@ def save_speaker_segment(file_id, start_time, end_time, speaker_id=None, segment
         return segment_id
     except Exception as e:
         session.rollback()
-        print(f"Error saving speaker segment: {str(e)}")
+        logger.error(f"Error saving speaker segment: {str(e)}")
         raise
     finally:
         session.close()
