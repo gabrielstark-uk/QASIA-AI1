@@ -469,117 +469,87 @@ const ChartTitle = styled.h3`
   color: var(--light-text);
 `;
 
-// Mock data generators
-const generateSpeakers = () => {
-  return [
-    { id: 1, name: 'John Smith', confidence: 0.92, audioSamples: 3, lastDetected: '2 hours ago' },
-    { id: 2, name: 'Alice Johnson', confidence: 0.88, audioSamples: 5, lastDetected: '1 day ago' },
-    { id: 3, name: 'Robert Chen', confidence: 0.79, audioSamples: 2, lastDetected: '3 days ago' },
-    { id: 4, name: 'Unknown 1', confidence: 0.64, audioSamples: 1, lastDetected: '30 minutes ago' },
-  ];
-};
-
-const generateTransmitters = () => {
-  return [
-    {
-      id: 1,
-      name: 'Transmitter Alpha',
-      frequency: '433.92 MHz',
-      signalStrength: 0.85,
-      status: 'active',
-      lastActive: 'Active now',
-      batteryLevel: '78%',
-      distance: '~120m'
-    },
-    {
-      id: 2,
-      name: 'Transmitter Beta',
-      frequency: '868.3 MHz',
-      signalStrength: 0.65,
-      status: 'warning',
-      lastActive: '5 min ago',
-      batteryLevel: '32%',
-      distance: '~350m'
-    },
-    {
-      id: 3,
-      name: 'Transmitter Gamma',
-      frequency: '2.4 GHz',
-      signalStrength: 0.92,
-      status: 'active',
-      lastActive: 'Active now',
-      batteryLevel: '91%',
-      distance: '~45m'
-    },
-    {
-      id: 4,
-      name: 'Transmitter Delta',
-      frequency: '315 MHz',
-      signalStrength: 0.22,
-      status: 'critical',
-      lastActive: '2 hours ago',
-      batteryLevel: '12%',
-      distance: '~820m'
-    }
-  ];
-};
-
-const generateLineChartData = () => {
-  const labels = [];
-  const now = new Date();
-  
-  for (let i = 10; i >= 0; i--) {
-    const time = new Date(now);
-    time.setMinutes(now.getMinutes() - i * 5);
-    labels.push(time.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}));
+// API data fetching functions
+const fetchSpeakers = async () => {
+  try {
+    const response = await axios.get('/api/speakers');
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching speakers:', error);
+    return [];
   }
-  
-  return {
-    labels,
-    datasets: [
-      {
-        label: 'Signal Strength',
-        data: Array.from({length: 11}, () => Math.random() * 0.6 + 0.3),
-        borderColor: 'rgba(255, 59, 48, 1)',
-        backgroundColor: 'rgba(255, 59, 48, 0.2)',
-        tension: 0.4,
-        fill: true
-      },
-      {
-        label: 'Background Noise',
-        data: Array.from({length: 11}, () => Math.random() * 0.3 + 0.1),
-        borderColor: 'rgba(0, 122, 255, 1)',
-        backgroundColor: 'rgba(0, 122, 255, 0.2)',
-        tension: 0.4,
-        fill: true
-      }
-    ]
-  };
 };
 
-const generateBarChartData = () => {
-  return {
-    labels: ['Alpha', 'Beta', 'Gamma', 'Delta'],
-    datasets: [
-      {
-        label: 'Signal Strength',
-        data: [0.85, 0.65, 0.92, 0.22],
-        backgroundColor: [
-          'rgba(255, 59, 48, 0.8)',
-          'rgba(255, 149, 0, 0.8)',
-          'rgba(255, 59, 48, 0.8)',
-          'rgba(255, 45, 85, 0.8)'
-        ],
-        borderColor: [
-          'rgba(255, 59, 48, 1)',
-          'rgba(255, 149, 0, 1)',
-          'rgba(255, 59, 48, 1)',
-          'rgba(255, 45, 85, 1)'
-        ],
-        borderWidth: 1
-      }
-    ]
-  };
+const fetchTransmitters = async () => {
+  try {
+    const response = await axios.get('/api/transmitters');
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching transmitters:', error);
+    return [];
+  }
+};
+
+const fetchSignalData = async () => {
+  try {
+    const response = await axios.get('/api/monitoring/signal-data');
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching signal data:', error);
+    // Return empty chart data structure
+    const labels = [];
+    const now = new Date();
+    
+    for (let i = 10; i >= 0; i--) {
+      const time = new Date(now);
+      time.setMinutes(now.getMinutes() - i * 5);
+      labels.push(time.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}));
+    }
+    
+    return {
+      labels,
+      datasets: [
+        {
+          label: 'Signal Strength',
+          data: Array(11).fill(0),
+          borderColor: 'rgba(255, 59, 48, 1)',
+          backgroundColor: 'rgba(255, 59, 48, 0.2)',
+          tension: 0.4,
+          fill: true
+        },
+        {
+          label: 'Background Noise',
+          data: Array(11).fill(0),
+          borderColor: 'rgba(0, 122, 255, 1)',
+          backgroundColor: 'rgba(0, 122, 255, 0.2)',
+          tension: 0.4,
+          fill: true
+        }
+      ]
+    };
+  }
+};
+
+const fetchTransmitterStrengthData = async () => {
+  try {
+    const response = await axios.get('/api/monitoring/transmitter-strength');
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching transmitter strength data:', error);
+    // Return empty chart data structure
+    return {
+      labels: [],
+      datasets: [
+        {
+          label: 'Signal Strength',
+          data: [],
+          backgroundColor: [],
+          borderColor: [],
+          borderWidth: 1
+        }
+      ]
+    };
+  }
 };
 
 // Component for signal strength bars
@@ -618,8 +588,39 @@ const MergedMonitoringSystem = () => {
   const [monitoringActive, setMonitoringActive] = useState(true);
   const [speakers, setSpeakers] = useState([]);
   const [transmitters, setTransmitters] = useState([]);
-  const [lineChartData, setLineChartData] = useState(generateLineChartData());
-  const [barChartData, setBarChartData] = useState(generateBarChartData());
+  const [lineChartData, setLineChartData] = useState({
+    labels: [],
+    datasets: [
+      {
+        label: 'Signal Strength',
+        data: [],
+        borderColor: 'rgba(255, 59, 48, 1)',
+        backgroundColor: 'rgba(255, 59, 48, 0.2)',
+        tension: 0.4,
+        fill: true
+      },
+      {
+        label: 'Background Noise',
+        data: [],
+        borderColor: 'rgba(0, 122, 255, 1)',
+        backgroundColor: 'rgba(0, 122, 255, 0.2)',
+        tension: 0.4,
+        fill: true
+      }
+    ]
+  });
+  const [barChartData, setBarChartData] = useState({
+    labels: [],
+    datasets: [
+      {
+        label: 'Signal Strength',
+        data: [],
+        backgroundColor: [],
+        borderColor: [],
+        borderWidth: 1
+      }
+    ]
+  });
   const [alerts, setAlerts] = useState([]);
   const chartRef = useRef(null);
   const audioContextRef = useRef(null);
@@ -634,51 +635,74 @@ const MergedMonitoringSystem = () => {
   
   // Load initial data
   useEffect(() => {
-    // Fetch speakers from API (using mock data for now)
+    // Fetch speakers from API
     const loadSpeakers = async () => {
       try {
-        // For simplicity, using mock data here. In a real app, you'd fetch from API:
-        // const response = await axios.get('/api/speakers');
-        // setSpeakers(response.data);
-        setSpeakers(generateSpeakers());
+        const data = await fetchSpeakers();
+        setSpeakers(data);
+        
+        // Set default active speaker after data is loaded
+        if (data.length > 0) {
+          setActiveSpeaker(data[0].id);
+        }
       } catch (error) {
         console.error('Failed to load speakers:', error);
+        // Show error alert
+        setAlerts(prev => [
+          { type: 'error', message: 'Failed to load speaker data' },
+          ...prev
+        ]);
       }
     };
     
-    // Fetch transmitters from API (using mock data for now)
+    // Fetch transmitters from API
     const loadTransmitters = async () => {
       try {
-        // For simplicity, using mock data here. In a real app, you'd fetch from API:
-        // const response = await axios.get('/api/transmitters');
-        // setTransmitters(response.data);
-        setTransmitters(generateTransmitters());
+        const data = await fetchTransmitters();
+        setTransmitters(data);
+        
+        // Set default active transmitter after data is loaded
+        if (data.length > 0) {
+          setActiveTransmitter(data[0].id);
+        }
       } catch (error) {
         console.error('Failed to load transmitters:', error);
+        // Show error alert
+        setAlerts(prev => [
+          { type: 'error', message: 'Failed to load transmitter data' },
+          ...prev
+        ]);
       }
     };
     
+    // Load chart data
+    const loadChartData = async () => {
+      try {
+        const signalData = await fetchSignalData();
+        setLineChartData(signalData);
+        
+        const transmitterStrength = await fetchTransmitterStrengthData();
+        setBarChartData(transmitterStrength);
+      } catch (error) {
+        console.error('Failed to load chart data:', error);
+      }
+    };
+    
+    // Initial data loads
     loadSpeakers();
     loadTransmitters();
+    loadChartData();
     
-    // Initialize default active items
-    setTimeout(() => {
-      setActiveTransmitter(1);
-      setActiveSpeaker(1);
-    }, 500);
-    
-    // Simulate receiving alerts
-    const alertTypes = [
-      { type: 'info', message: 'New transmitter detected in range' },
-      { type: 'warning', message: 'Transmitter Beta battery level low' },
-      { type: 'error', message: 'Lost connection with Transmitter Delta' }
-    ];
-    
-    setAlerts(alertTypes);
+    // Initialize default alerts if none received from the API
+    if (alerts.length === 0) {
+      setAlerts([
+        { type: 'info', message: 'Monitoring system initialized' }
+      ]);
+    }
     
     // Update chart data periodically
     const chartUpdateInterval = setInterval(() => {
-      setLineChartData(generateLineChartData());
+      loadChartData();
     }, 5000);
     
     return () => {
