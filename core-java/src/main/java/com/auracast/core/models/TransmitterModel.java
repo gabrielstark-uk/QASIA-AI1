@@ -1,95 +1,133 @@
 package com.auracast.core.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
 /**
- * Model representing an Auracast transmitter or sound cannon
- * This class is shared between all platforms (Java, Python, C#)
+ * Model representing an Auracast transmitter
+ * This model is shared across all languages and platforms
  */
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class TransmitterModel {
+    
+    @JsonProperty("id")
     private String id;
+    
+    @JsonProperty("name")
     private String name;
+    
+    @JsonProperty("type")
     private String type;
+    
+    @JsonProperty("band")
+    private String band;
+    
+    @JsonProperty("frequency")
     private double frequency;
+    
+    @JsonProperty("signal_strength")
     private double signalStrength;
-    private double directionality;
-    private double confidence;
-    private boolean autoDisable;
-    private long detectedAt;
-    private boolean simulated;
-    private Map<String, Object> details;
+    
+    @JsonProperty("is_sound_cannon")
+    private boolean isSoundCannon;
+    
+    @JsonProperty("sound_cannon_probability")
+    private double soundCannonProbability;
+    
+    @JsonProperty("disabled")
+    private boolean disabled;
+    
+    @JsonProperty("first_detected")
+    private long firstDetected;
+    
+    @JsonProperty("last_detected")
+    private long lastDetected;
+    
+    @JsonProperty("metadata")
+    private Map<String, Object> metadata;
     
     /**
      * Default constructor
      */
     public TransmitterModel() {
         this.id = UUID.randomUUID().toString();
-        this.detectedAt = System.currentTimeMillis() / 1000;
-        this.simulated = false;
-        this.details = new HashMap<>();
+        this.firstDetected = Instant.now().getEpochSecond();
+        this.lastDetected = this.firstDetected;
+        this.metadata = new HashMap<>();
     }
     
     /**
-     * Constructor with type, name, and frequency
+     * Create a transmitter model with specific parameters
+     * 
+     * @param name Transmitter name
+     * @param type Transmitter type
+     * @param band Frequency band
+     * @param frequency Center frequency in Hz
+     * @param signalStrength Signal strength (0.0-1.0)
+     * @param isSoundCannon Whether this is a sound cannon
      */
-    public TransmitterModel(String type, String name, double frequency) {
+    public TransmitterModel(String name, String type, String band, double frequency, 
+                           double signalStrength, boolean isSoundCannon) {
         this();
-        this.type = type;
         this.name = name;
+        this.type = type;
+        this.band = band;
         this.frequency = frequency;
+        this.signalStrength = signalStrength;
+        this.isSoundCannon = isSoundCannon;
+        
+        if (isSoundCannon) {
+            this.id = "sound_cannon_" + ((int) frequency) + (int) (Instant.now().getEpochSecond() % 10000);
+        } else {
+            this.id = band + "_" + ((int) (Math.random() * 10000) + 20000);
+        }
     }
     
     /**
-     * Factory method to create a standard Auracast transmitter
+     * Create a sound cannon transmitter
+     * 
+     * @param type Sound cannon type
+     * @param frequency Center frequency in Hz
+     * @param probability Detection probability
+     * @return TransmitterModel representing a sound cannon
      */
-    public static TransmitterModel createStandardAuracast(double frequency) {
-        TransmitterModel transmitter = new TransmitterModel(
-            "auracast_standard",
-            "Auracast Transmitter (standard)",
-            frequency
-        );
-        
-        transmitter.autoDisable = false;
-        transmitter.confidence = 0.92;
-        transmitter.signalStrength = 0.78;
-        transmitter.directionality = 0.65;
-        
-        transmitter.details.put("classification", "standard");
-        transmitter.details.put("primaryFrequency", frequency);
-        transmitter.details.put("modulationType", "LC3");
-        transmitter.details.put("bandwidth", 1000.0);
-        
-        return transmitter;
-    }
-    
-    /**
-     * Factory method to create a sound cannon
-     */
-    public static TransmitterModel createSoundCannon(String name, double frequency, double confidence) {
-        TransmitterModel soundCannon = new TransmitterModel(
+    public static TransmitterModel createSoundCannon(String type, double frequency, double probability) {
+        TransmitterModel model = new TransmitterModel(
+            "Sound Cannon (" + type + ")",
             "sound_cannon",
-            name,
-            frequency
+            "ultrasonic",
+            frequency,
+            0.9,
+            true
         );
-        
-        soundCannon.autoDisable = true;
-        soundCannon.confidence = confidence;
-        soundCannon.signalStrength = 0.85;
-        soundCannon.directionality = 0.75;
-        
-        soundCannon.details.put("classification", "ultrasonic");
-        soundCannon.details.put("primaryFrequency", frequency);
-        soundCannon.details.put("modulationType", "amplitude");
-        soundCannon.details.put("bandwidth", 2000.0);
-        
-        return soundCannon;
+        model.setSoundCannonProbability(probability);
+        return model;
     }
     
     /**
-     * Getters and setters
+     * Create an Auracast transmitter
+     * 
+     * @param band Frequency band
+     * @return TransmitterModel representing an Auracast transmitter
      */
+    public static TransmitterModel createAuracastTransmitter(String band) {
+        return new TransmitterModel(
+            "Auracast Transmitter (" + band + ")",
+            "auracast",
+            band,
+            18000 + (Math.random() * 4000),
+            0.7 + (Math.random() * 0.3),
+            false
+        );
+    }
+    
+    // Getters and setters
+    
     public String getId() {
         return id;
     }
@@ -114,6 +152,14 @@ public class TransmitterModel {
         this.type = type;
     }
     
+    public String getBand() {
+        return band;
+    }
+    
+    public void setBand(String band) {
+        this.band = band;
+    }
+    
     public double getFrequency() {
         return frequency;
     }
@@ -130,59 +176,76 @@ public class TransmitterModel {
         this.signalStrength = signalStrength;
     }
     
-    public double getDirectionality() {
-        return directionality;
+    public boolean isSoundCannon() {
+        return isSoundCannon;
     }
     
-    public void setDirectionality(double directionality) {
-        this.directionality = directionality;
+    public void setSoundCannon(boolean soundCannon) {
+        isSoundCannon = soundCannon;
     }
     
-    public double getConfidence() {
-        return confidence;
+    public double getSoundCannonProbability() {
+        return soundCannonProbability;
     }
     
-    public void setConfidence(double confidence) {
-        this.confidence = confidence;
+    public void setSoundCannonProbability(double soundCannonProbability) {
+        this.soundCannonProbability = soundCannonProbability;
     }
     
-    public boolean isAutoDisable() {
-        return autoDisable;
+    public boolean isDisabled() {
+        return disabled;
     }
     
-    public void setAutoDisable(boolean autoDisable) {
-        this.autoDisable = autoDisable;
+    public void setDisabled(boolean disabled) {
+        this.disabled = disabled;
     }
     
-    public long getDetectedAt() {
-        return detectedAt;
+    public long getFirstDetected() {
+        return firstDetected;
     }
     
-    public void setDetectedAt(long detectedAt) {
-        this.detectedAt = detectedAt;
+    public void setFirstDetected(long firstDetected) {
+        this.firstDetected = firstDetected;
     }
     
-    public boolean isSimulated() {
-        return simulated;
+    public long getLastDetected() {
+        return lastDetected;
     }
     
-    public void setSimulated(boolean simulated) {
-        this.simulated = simulated;
+    public void setLastDetected(long lastDetected) {
+        this.lastDetected = lastDetected;
     }
     
-    public Map<String, Object> getDetails() {
-        return details;
+    public void updateLastDetected() {
+        this.lastDetected = Instant.now().getEpochSecond();
     }
     
-    public void setDetails(Map<String, Object> details) {
-        this.details = details;
+    public Map<String, Object> getMetadata() {
+        return metadata;
+    }
+    
+    public void setMetadata(Map<String, Object> metadata) {
+        this.metadata = metadata;
+    }
+    
+    public void addMetadata(String key, Object value) {
+        if (this.metadata == null) {
+            this.metadata = new HashMap<>();
+        }
+        this.metadata.put(key, value);
     }
     
     @Override
     public String toString() {
-        return String.format(
-            "TransmitterModel{id='%s', name='%s', type='%s', frequency=%.2f}",
-            id, name, type, frequency
-        );
+        return "TransmitterModel{" +
+                "id='" + id + '\'' +
+                ", name='" + name + '\'' +
+                ", type='" + type + '\'' +
+                ", band='" + band + '\'' +
+                ", frequency=" + frequency +
+                ", signalStrength=" + signalStrength +
+                ", isSoundCannon=" + isSoundCannon +
+                ", disabled=" + disabled +
+                '}';
     }
 }

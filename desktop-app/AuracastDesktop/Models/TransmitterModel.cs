@@ -2,288 +2,310 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using Newtonsoft.Json;
+using System.Text.Json.Serialization;
 
 namespace AuracastDesktop.Models
 {
     /// <summary>
-    /// Represents an Auracast transmitter detected in the environment
+    /// Model representing an Auracast transmitter
+    /// This is the C# version of the shared model across platforms
+    /// Implements INotifyPropertyChanged for WPF data binding
     /// </summary>
     public class TransmitterModel : INotifyPropertyChanged
     {
         private string _id;
         private string _name;
         private string _type;
+        private string _band;
         private double _frequency;
         private double _signalStrength;
-        private double _directionality;
-        private double _confidence;
-        private bool _autoDisable;
-        private long _detectedAt;
-        private bool _simulated;
-        private TransmitterDetails _details;
-        private bool _isSelected;
+        private bool _isSoundCannon;
+        private double _soundCannonProbability;
+        private bool _disabled;
+        private long _firstDetected;
+        private long _lastDetected;
+        private Dictionary<string, object> _metadata;
 
         /// <summary>
-        /// Unique identifier for this transmitter
+        /// Event raised when a property changes
         /// </summary>
-        public string Id 
-        { 
-            get => _id; 
-            set { _id = value; OnPropertyChanged(); }
-        }
+        public event PropertyChangedEventHandler PropertyChanged;
 
         /// <summary>
-        /// Name of the transmitter
-        /// </summary>
-        public string Name 
-        { 
-            get => _name; 
-            set { _name = value; OnPropertyChanged(); } 
-        }
-
-        /// <summary>
-        /// Type of transmitter (e.g., auracast_standard, proprietary_band1, sound_cannon)
-        /// </summary>
-        public string Type 
-        { 
-            get => _type; 
-            set { _type = value; OnPropertyChanged(); } 
-        }
-
-        /// <summary>
-        /// Operating frequency in Hz
-        /// </summary>
-        public double Frequency 
-        { 
-            get => _frequency; 
-            set { _frequency = value; OnPropertyChanged(); } 
-        }
-
-        /// <summary>
-        /// Signal strength (0.0 to 1.0)
-        /// </summary>
-        public double SignalStrength 
-        { 
-            get => _signalStrength; 
-            set { _signalStrength = value; OnPropertyChanged(); } 
-        }
-
-        /// <summary>
-        /// Signal directionality (0.0 to 1.0)
-        /// </summary>
-        public double Directionality 
-        { 
-            get => _directionality; 
-            set { _directionality = value; OnPropertyChanged(); } 
-        }
-
-        /// <summary>
-        /// Detection confidence (0.0 to 1.0)
-        /// </summary>
-        public double Confidence 
-        { 
-            get => _confidence; 
-            set { _confidence = value; OnPropertyChanged(); } 
-        }
-
-        /// <summary>
-        /// Whether to automatically disable this transmitter
-        /// </summary>
-        public bool AutoDisable 
-        { 
-            get => _autoDisable; 
-            set { _autoDisable = value; OnPropertyChanged(); } 
-        }
-
-        /// <summary>
-        /// Unix timestamp when the transmitter was detected
-        /// </summary>
-        public long DetectedAt 
-        { 
-            get => _detectedAt; 
-            set { _detectedAt = value; OnPropertyChanged(); } 
-        }
-
-        /// <summary>
-        /// Whether this is a simulated transmitter
-        /// </summary>
-        public bool Simulated 
-        { 
-            get => _simulated; 
-            set { _simulated = value; OnPropertyChanged(); } 
-        }
-
-        /// <summary>
-        /// Additional details about the transmitter
-        /// </summary>
-        public TransmitterDetails Details 
-        { 
-            get => _details; 
-            set { _details = value; OnPropertyChanged(); } 
-        }
-
-        /// <summary>
-        /// Whether this transmitter is selected in the UI
-        /// </summary>
-        [JsonIgnore]
-        public bool IsSelected 
-        { 
-            get => _isSelected; 
-            set { _isSelected = value; OnPropertyChanged(); } 
-        }
-
-        /// <summary>
-        /// Human-readable detected time
-        /// </summary>
-        [JsonIgnore]
-        public string DetectedTime => 
-            DateTimeOffset.FromUnixTimeSeconds(DetectedAt).ToLocalTime().ToString("HH:mm:ss");
-
-        /// <summary>
-        /// Signal strength as a percentage
-        /// </summary>
-        [JsonIgnore]
-        public int SignalStrengthPercent => (int)(SignalStrength * 100);
-
-        /// <summary>
-        /// Confidence as a percentage
-        /// </summary>
-        [JsonIgnore]
-        public int ConfidencePercent => (int)(Confidence * 100);
-
-        /// <summary>
-        /// Constructor
+        /// Default constructor
         /// </summary>
         public TransmitterModel()
         {
             Id = Guid.NewGuid().ToString();
-            DetectedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            Simulated = false;
-            Details = new TransmitterDetails();
+            FirstDetected = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            LastDetected = FirstDetected;
+            Metadata = new Dictionary<string, object>();
         }
 
         /// <summary>
-        /// Constructor with basic properties
+        /// Create a transmitter model with specific parameters
         /// </summary>
-        public TransmitterModel(string type, string name, double frequency) : this()
+        /// <param name="name">Transmitter name</param>
+        /// <param name="type">Transmitter type</param>
+        /// <param name="band">Frequency band</param>
+        /// <param name="frequency">Center frequency in Hz</param>
+        /// <param name="signalStrength">Signal strength (0.0-1.0)</param>
+        /// <param name="isSoundCannon">Whether this is a sound cannon</param>
+        public TransmitterModel(string name, string type, string band, double frequency,
+                               double signalStrength, bool isSoundCannon)
         {
-            Type = type;
+            FirstDetected = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            LastDetected = FirstDetected;
+            Metadata = new Dictionary<string, object>();
+            
             Name = name;
+            Type = type;
+            Band = band;
             Frequency = frequency;
-        }
-
-        /// <summary>
-        /// Factory method to create a standard Auracast transmitter
-        /// </summary>
-        public static TransmitterModel CreateStandardAuracast(double frequency)
-        {
-            TransmitterModel transmitter = new TransmitterModel(
-                "auracast_standard",
-                "Auracast Transmitter (standard)",
-                frequency);
+            SignalStrength = signalStrength;
+            IsSoundCannon = isSoundCannon;
             
-            transmitter.AutoDisable = false;
-            transmitter.Confidence = 0.92;
-            transmitter.SignalStrength = 0.78;
-            transmitter.Directionality = 0.65;
-            
-            transmitter.Details = new TransmitterDetails
+            if (isSoundCannon)
             {
-                Classification = "standard",
-                PrimaryFrequency = frequency,
-                ModulationType = "LC3",
-                Bandwidth = 1000.0
-            };
-            
-            return transmitter;
+                Id = $"sound_cannon_{(int)frequency}{(int)(DateTimeOffset.UtcNow.ToUnixTimeSeconds() % 10000)}";
+            }
+            else
+            {
+                Id = $"{band}_{(int)(new Random().NextDouble() * 10000) + 20000}";
+            }
         }
 
         /// <summary>
-        /// Factory method to create a sound cannon transmitter
+        /// Create a sound cannon transmitter
         /// </summary>
-        public static TransmitterModel CreateSoundCannon(string name, double frequency, double confidence)
+        /// <param name="type">Sound cannon type</param>
+        /// <param name="frequency">Center frequency in Hz</param>
+        /// <param name="probability">Detection probability</param>
+        /// <returns>TransmitterModel representing a sound cannon</returns>
+        public static TransmitterModel CreateSoundCannon(string type, double frequency, double probability)
         {
-            TransmitterModel transmitter = new TransmitterModel(
+            var model = new TransmitterModel(
+                $"Sound Cannon ({type})",
                 "sound_cannon",
-                name,
-                frequency);
-            
-            transmitter.AutoDisable = true;
-            transmitter.Confidence = confidence;
-            transmitter.SignalStrength = 0.85;
-            transmitter.Directionality = 0.75;
-            
-            transmitter.Details = new TransmitterDetails
+                "ultrasonic",
+                frequency,
+                0.9,
+                true
+            );
+            model.SoundCannonProbability = probability;
+            return model;
+        }
+
+        /// <summary>
+        /// Create an Auracast transmitter
+        /// </summary>
+        /// <param name="band">Frequency band</param>
+        /// <returns>TransmitterModel representing an Auracast transmitter</returns>
+        public static TransmitterModel CreateAuracastTransmitter(string band)
+        {
+            var random = new Random();
+            return new TransmitterModel(
+                $"Auracast Transmitter ({band})",
+                "auracast",
+                band,
+                18000 + (random.NextDouble() * 4000),
+                0.7 + (random.NextDouble() * 0.3),
+                false
+            );
+        }
+
+        #region Properties
+
+        /// <summary>
+        /// Unique identifier
+        /// </summary>
+        [JsonPropertyName("id")]
+        public string Id
+        {
+            get => _id;
+            set => SetProperty(ref _id, value);
+        }
+
+        /// <summary>
+        /// Display name
+        /// </summary>
+        [JsonPropertyName("name")]
+        public string Name
+        {
+            get => _name;
+            set => SetProperty(ref _name, value);
+        }
+
+        /// <summary>
+        /// Transmitter type
+        /// </summary>
+        [JsonPropertyName("type")]
+        public string Type
+        {
+            get => _type;
+            set => SetProperty(ref _type, value);
+        }
+
+        /// <summary>
+        /// Frequency band
+        /// </summary>
+        [JsonPropertyName("band")]
+        public string Band
+        {
+            get => _band;
+            set => SetProperty(ref _band, value);
+        }
+
+        /// <summary>
+        /// Center frequency in Hz
+        /// </summary>
+        [JsonPropertyName("frequency")]
+        public double Frequency
+        {
+            get => _frequency;
+            set => SetProperty(ref _frequency, value);
+        }
+
+        /// <summary>
+        /// Signal strength (0.0-1.0)
+        /// </summary>
+        [JsonPropertyName("signal_strength")]
+        public double SignalStrength
+        {
+            get => _signalStrength;
+            set => SetProperty(ref _signalStrength, value);
+        }
+
+        /// <summary>
+        /// Whether this is a sound cannon
+        /// </summary>
+        [JsonPropertyName("is_sound_cannon")]
+        public bool IsSoundCannon
+        {
+            get => _isSoundCannon;
+            set => SetProperty(ref _isSoundCannon, value);
+        }
+
+        /// <summary>
+        /// Sound cannon detection probability
+        /// </summary>
+        [JsonPropertyName("sound_cannon_probability")]
+        public double SoundCannonProbability
+        {
+            get => _soundCannonProbability;
+            set => SetProperty(ref _soundCannonProbability, value);
+        }
+
+        /// <summary>
+        /// Whether this transmitter is disabled
+        /// </summary>
+        [JsonPropertyName("disabled")]
+        public bool Disabled
+        {
+            get => _disabled;
+            set => SetProperty(ref _disabled, value);
+        }
+
+        /// <summary>
+        /// Unix timestamp of first detection
+        /// </summary>
+        [JsonPropertyName("first_detected")]
+        public long FirstDetected
+        {
+            get => _firstDetected;
+            set => SetProperty(ref _firstDetected, value);
+        }
+
+        /// <summary>
+        /// Unix timestamp of last detection
+        /// </summary>
+        [JsonPropertyName("last_detected")]
+        public long LastDetected
+        {
+            get => _lastDetected;
+            set => SetProperty(ref _lastDetected, value);
+        }
+
+        /// <summary>
+        /// Additional metadata
+        /// </summary>
+        [JsonPropertyName("metadata")]
+        public Dictionary<string, object> Metadata
+        {
+            get => _metadata;
+            set => SetProperty(ref _metadata, value);
+        }
+
+        #endregion
+
+        /// <summary>
+        /// Update the last detected timestamp to now
+        /// </summary>
+        public void UpdateLastDetected()
+        {
+            LastDetected = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        }
+
+        /// <summary>
+        /// Add metadata key-value pair
+        /// </summary>
+        /// <param name="key">Key</param>
+        /// <param name="value">Value</param>
+        public void AddMetadata(string key, object value)
+        {
+            if (Metadata == null)
             {
-                Classification = "ultrasonic",
-                PrimaryFrequency = frequency,
-                ModulationType = "amplitude",
-                Bandwidth = 2000.0
-            };
+                Metadata = new Dictionary<string, object>();
+            }
+            Metadata[key] = value;
+            OnPropertyChanged(nameof(Metadata));
+        }
+
+        /// <summary>
+        /// Set property value and raise PropertyChanged event
+        /// </summary>
+        /// <typeparam name="T">Property type</typeparam>
+        /// <param name="field">Field reference</param>
+        /// <param name="value">New value</param>
+        /// <param name="propertyName">Property name (auto-detected)</param>
+        /// <returns>Whether the property changed</returns>
+        protected bool SetProperty<T>(ref T field, T value, [CallerMemberName] string propertyName = null)
+        {
+            if (EqualityComparer<T>.Default.Equals(field, value))
+            {
+                return false;
+            }
             
-            return transmitter;
+            field = value;
+            OnPropertyChanged(propertyName);
+            return true;
         }
 
-        public event PropertyChangedEventHandler PropertyChanged;
-
-        protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
+        /// <summary>
+        /// Raise the PropertyChanged event
+        /// </summary>
+        /// <param name="propertyName">Property name</param>
+        protected void OnPropertyChanged([CallerMemberName] string propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
-    }
-
-    /// <summary>
-    /// Additional details about a transmitter
-    /// </summary>
-    public class TransmitterDetails : INotifyPropertyChanged
-    {
-        private string _classification;
-        private double _primaryFrequency;
-        private string _modulationType;
-        private double _bandwidth;
 
         /// <summary>
-        /// Classification of the transmitter (e.g., standard, ultrasonic)
+        /// String representation
         /// </summary>
-        public string Classification 
-        { 
-            get => _classification; 
-            set { _classification = value; OnPropertyChanged(); } 
-        }
-
-        /// <summary>
-        /// Primary frequency in Hz
-        /// </summary>
-        public double PrimaryFrequency 
-        { 
-            get => _primaryFrequency; 
-            set { _primaryFrequency = value; OnPropertyChanged(); } 
-        }
-
-        /// <summary>
-        /// Modulation type (e.g., LC3, amplitude)
-        /// </summary>
-        public string ModulationType 
-        { 
-            get => _modulationType; 
-            set { _modulationType = value; OnPropertyChanged(); } 
-        }
-
-        /// <summary>
-        /// Bandwidth in Hz
-        /// </summary>
-        public double Bandwidth 
-        { 
-            get => _bandwidth; 
-            set { _bandwidth = value; OnPropertyChanged(); } 
-        }
-
-        public event PropertyChangedEventHandler PropertyChanged;
-
-        protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
+        /// <returns>String representation</returns>
+        public override string ToString()
         {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            return $"TransmitterModel{{" +
+                   $"id='{Id}', " +
+                   $"name='{Name}', " +
+                   $"type='{Type}', " +
+                   $"band='{Band}', " +
+                   $"frequency={Frequency}, " +
+                   $"signalStrength={SignalStrength}, " +
+                   $"isSoundCannon={IsSoundCannon}, " +
+                   $"disabled={Disabled}" +
+                   $"}}";
         }
     }
 }
