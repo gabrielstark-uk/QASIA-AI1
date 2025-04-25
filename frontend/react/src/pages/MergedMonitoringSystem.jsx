@@ -95,17 +95,17 @@ const CardTitle = styled.h2`
 `;
 
 const Button = styled.button`
-  background: ${props => props.secondary ? 'transparent' : 'linear-gradient(90deg, var(--primary-color), var(--accent-color))'};
-  color: ${props => props.secondary ? 'var(--primary-color)' : 'white'};
-  border: ${props => props.secondary ? '1px solid var(--primary-color)' : 'none'};
+  background: ${props => props.$secondary ? 'transparent' : 'linear-gradient(90deg, var(--primary-color), var(--accent-color))'};
+  color: ${props => props.$secondary ? 'var(--primary-color)' : 'white'};
+  border: ${props => props.$secondary ? '1px solid var(--primary-color)' : 'none'};
   padding: 0.6rem 1.25rem;
   border-radius: 50px;
   cursor: pointer;
   font-weight: 600;
   font-size: 0.9rem;
   transition: all 0.3s ease;
-  margin-top: ${props => props.marginTop ? props.marginTop : '0'};
-  margin-right: ${props => props.marginRight ? props.marginRight : '0'};
+  margin-top: ${props => props.$marginTop ? props.$marginTop : '0'};
+  margin-right: ${props => props.$marginRight ? props.$marginRight : '0'};
   display: flex;
   align-items: center;
   justify-content: center;
@@ -150,10 +150,10 @@ const SpeakerProfile = styled.div`
   align-items: center;
   padding: 0.75rem;
   margin-bottom: 0.75rem;
-  background: ${props => props.active ? 'rgba(255, 59, 48, 0.1)' : 'transparent'};
+  background: ${props => props.$active ? 'rgba(255, 59, 48, 0.1)' : 'transparent'};
   border-radius: 8px;
   cursor: pointer;
-  border: 1px solid ${props => props.active ? 'var(--primary-color)' : 'transparent'};
+  border: 1px solid ${props => props.$active ? 'var(--primary-color)' : 'transparent'};
   
   &:hover {
     background: rgba(255, 59, 48, 0.05);
@@ -210,7 +210,7 @@ const TransmitterCard = styled.div`
     left: 0;
     right: 0;
     height: 3px;
-    background: ${props => props.warning ? 'orange' : props.critical ? 'red' : 'var(--primary-color)'};
+    background: ${props => props.$warning ? 'orange' : props.$critical ? 'red' : 'var(--primary-color)'};
   }
 `;
 
@@ -222,7 +222,7 @@ const TransmitterName = styled.div`
   
   svg {
     margin-right: 0.5rem;
-    color: ${props => props.warning ? 'orange' : props.critical ? 'red' : 'var(--primary-color)'};
+    color: ${props => props.$warning ? 'orange' : props.$critical ? 'red' : 'var(--primary-color)'};
   }
 `;
 
@@ -253,8 +253,8 @@ const TransmitterSignal = styled.div`
 
 const SignalBar = styled.div`
   width: 4px;
-  height: ${props => props.height}%;
-  background: ${props => props.active ? 'var(--primary-color)' : 'rgba(255, 255, 255, 0.2)'};
+  height: ${props => props.$height}%;
+  background: ${props => props.$active ? 'var(--primary-color)' : 'rgba(255, 255, 255, 0.2)'};
   border-radius: 1px;
 `;
 
@@ -268,8 +268,8 @@ const AudioWaveform = styled.div`
 
 const AudioBar = styled.div`
   flex: 1;
-  height: ${props => props.height}px;
-  background: ${props => props.color || 'var(--primary-color)'};
+  height: ${props => props.$height}px;
+  background: ${props => props.$color || 'var(--primary-color)'};
   border-radius: 1px;
 `;
 
@@ -568,7 +568,7 @@ const SignalStrengthBars = ({ strength }) => {
   return (
     <TransmitterSignal>
       {[...Array(numBars)].map((_, i) => (
-        <SignalBar key={i} height={(i + 1) * (100 / numBars)} active={i < activeBars} />
+        <SignalBar key={i} $height={(i + 1) * (100 / numBars)} $active={i < activeBars} />
       ))}
     </TransmitterSignal>
   );
@@ -582,7 +582,7 @@ const AudioWaveformViz = ({ samples = 20 }) => {
   return (
     <AudioWaveform>
       {heights.map((height, i) => (
-        <AudioBar key={i} height={height} color={`rgba(255, ${Math.floor(Math.random() * 50) + 30}, ${Math.floor(Math.random() * 70) + 30}, 0.8)`} />
+        <AudioBar key={i} $height={height} $color={`rgba(255, ${Math.floor(Math.random() * 50) + 30}, ${Math.floor(Math.random() * 70) + 30}, 0.8)`} />
       ))}
     </AudioWaveform>
   );
