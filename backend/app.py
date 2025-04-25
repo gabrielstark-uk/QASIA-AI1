@@ -23,6 +23,7 @@ from spatial_audio import SpatialAudioProcessor
 # Import API modules
 from api.preset_endpoints import register_preset_endpoints
 from api.speaker_endpoints import speaker_api
+from api.admin_endpoints import admin_bp, register_default_admin
 
 # Create the API folder if it doesn't exist
 import os
@@ -32,8 +33,19 @@ if not os.path.exists(os.path.join(os.path.dirname(__file__), 'api')):
     with open(os.path.join(os.path.dirname(__file__), 'api', '__init__.py'), 'w') as f:
         f.write('# API package\n')
 
-# Import the real-time monitoring blueprint
-from backend.api.real_time_endpoints import real_time_bp
+# Configure logging first
+logging.basicConfig(level=logging.INFO, 
+                   format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+logger = logging.getLogger(__name__)
+
+# Import the real-time monitoring blueprint (will register it later if needed)
+# We'll check if the module exists first to avoid import errors
+try:
+    from backend.api.real_time_endpoints import real_time_bp as rt_bp
+    real_time_bp_available = True
+except ImportError:
+    real_time_bp_available = False
+    logger.warning("Could not import real-time monitoring blueprint")
 
 app = Flask(__name__)
 # Configure CORS to allow requests from any origin
@@ -45,10 +57,19 @@ register_preset_endpoints(app)
 # Register the speaker API blueprint
 app.register_blueprint(speaker_api)
 
-# Configure logging
-logging.basicConfig(level=logging.INFO, 
-                   format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
-logger = logging.getLogger(__name__)
+# Register the admin API blueprint
+app.register_blueprint(admin_bp, url_prefix='/api/admin')
+
+# Register the real-time monitoring blueprint if available
+if real_time_bp_available:
+    try:
+        app.register_blueprint(rt_bp, url_prefix='/api/real-time')
+        logger.info("Registered real-time monitoring blueprint")
+    except ValueError as e:
+        logger.warning(f"Could not register real-time blueprint: {str(e)}")
+
+# Create default admin user if none exists
+register_default_admin()
 
 # Create temp directory for session files
 TEMP_DIR = os.path.join(tempfile.gettempdir(), 'voice_enhancer')
@@ -945,8 +966,7 @@ def get_audio_files():
         logger.error(f"Database query error: {str(e)}")
         return jsonify({"error": str(e)}), 500
 
-# Register the real-time monitoring blueprint
-app.register_blueprint(real_time_bp, url_prefix='/api/real-time')
+# Real-time monitoring blueprint should already be registered above if available
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5001, debug=True)
