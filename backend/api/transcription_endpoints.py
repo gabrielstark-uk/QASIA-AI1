@@ -333,13 +333,13 @@ def generate_summary(session_id):
             summary += ". Main topics include: "
             summary += ", ".join(kw["word"] for kw in keywords[:3])
         
+        # Initialize sentiment counters
+        pos_count = 0
+        neutral_count = 0
+        neg_count = 0
+        
         # Add sentiment overview - safe handling of possible numpy types
         if transcript_with_sentiment:
-            # Count different sentiment categories with safe conversion
-            pos_count = 0
-            neutral_count = 0
-            neg_count = 0
-            
             for seg in transcript_with_sentiment:
                 sentiment = seg.get("sentiment", {})
                 category = sentiment.get("category", "")

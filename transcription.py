@@ -383,16 +383,34 @@ class AudioTranscriber:
                 start_time = segment.get("start_time", "")
                 end_time = segment.get("end_time", "")
                 text = segment.get("segment", "")
-                is_distant = " (distant)" if segment.get("is_distant", False) else ""
+                # Convert numpy bool to Python bool if needed
+                is_distant_val = segment.get("is_distant", False)
+                if isinstance(is_distant_val, np.bool_):
+                    is_distant_val = bool(is_distant_val)
+                is_distant = " (distant)" if is_distant_val else ""
                 f.write(f"[{start_time} - {end_time}]{is_distant} {text}\n")
         
         # JSON format
         json_path = f"{base_output_path}.json"
         with open(json_path, 'w') as f:
-            # Create a clean version without large data fields
+            # Create a clean version without large data fields and numpy types
             clean_transcript = []
             for segment in transcript:
-                clean_segment = {k: v for k, v in segment.items() if k != "audio_chunk"}
+                clean_segment = {}
+                for k, v in segment.items():
+                    if k == "audio_chunk":
+                        continue
+                    # Convert numpy bool to Python bool
+                    elif isinstance(v, np.bool_):
+                        clean_segment[k] = bool(v)
+                    # Convert numpy integers to Python int
+                    elif isinstance(v, np.integer):
+                        clean_segment[k] = int(v)
+                    # Convert numpy floats to Python float
+                    elif isinstance(v, np.floating):
+                        clean_segment[k] = float(v)
+                    else:
+                        clean_segment[k] = v
                 clean_transcript.append(clean_segment)
             json.dump(clean_transcript, f, indent=2)
         
@@ -421,7 +439,11 @@ class AudioTranscriber:
                 f.write(f"{i+1}\n")
                 f.write(f"{start_time_srt} --> {end_time_srt}\n")
                 text = segment.get("segment", "")
-                if segment.get("is_distant", False):
+                # Convert numpy bool to Python bool if needed
+                is_distant_val = segment.get("is_distant", False)
+                if isinstance(is_distant_val, np.bool_):
+                    is_distant_val = bool(is_distant_val)
+                if is_distant_val:
                     text = f"[Distant] {text}"
                 f.write(f"{text}\n\n")
         
@@ -460,7 +482,12 @@ class AudioTranscriber:
         
         # Set higher gain for distant voice segments
         for segment in transcript:
-            if segment.get("is_distant", False):
+            # Convert numpy bool to Python bool if needed
+            is_distant_val = segment.get("is_distant", False)
+            if isinstance(is_distant_val, np.bool_):
+                is_distant_val = bool(is_distant_val)
+                
+            if is_distant_val:
                 # Extract start and end times
                 start_time = float(segment["start_time"].replace("s", ""))
                 end_time = float(segment["end_time"].replace("s", ""))
