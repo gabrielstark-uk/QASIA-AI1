@@ -3,10 +3,10 @@ import os
 import logging
 import numpy as np
 import soundfile as sf
-from datetime import datetime
+import json
 import pickle
 import sys
-import json
+from datetime import datetime
 
 # Add the root directory to the path so we can import our modules
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
@@ -116,11 +116,39 @@ def transcribe_audio(session_id):
         enhanced_path = os.path.join(transcription_dir, "enhanced_voices.wav")
         sf.write(enhanced_path, enhanced_audio, sr)
         
+        # Prepare transcript data for storage (convert numpy bool to Python bool)
+        clean_storage_transcript = []
+        for segment in transcript:
+            clean_segment = {}
+            for key, value in segment.items():
+                # Skip audio_chunk path to reduce storage size
+                if key == 'audio_chunk':
+                    continue
+                # Convert numpy bool to Python bool if needed
+                elif isinstance(value, np.bool_):
+                    clean_segment[key] = bool(value)
+                else:
+                    clean_segment[key] = value
+            clean_storage_transcript.append(clean_segment)
+            
+        # Similarly for transcript with sentiment
+        clean_transcript_with_sentiment = []
+        for segment in transcript_with_sentiment:
+            clean_segment = {}
+            for key, value in segment.items():
+                if key == 'audio_chunk':
+                    continue
+                elif isinstance(value, np.bool_):
+                    clean_segment[key] = bool(value)
+                else:
+                    clean_segment[key] = value
+            clean_transcript_with_sentiment.append(clean_segment)
+            
         # Save results to session
         session["transcription_results"] = {
             "timestamp": datetime.now().isoformat(),
-            "transcript": transcript,
-            "transcript_with_sentiment": transcript_with_sentiment,
+            "transcript": clean_storage_transcript,
+            "transcript_with_sentiment": clean_transcript_with_sentiment,
             "keywords": keywords,
             "transcript_files": transcript_files,
             "enhanced_audio_path": enhanced_path,
@@ -134,11 +162,40 @@ def transcribe_audio(session_id):
         # Save sessions to disk
         save_sessions(sessions)
         
+        # Prepare data for JSON serialization
+        # Need to convert any non-serializable types like boolean numpy arrays
+        clean_transcript = []
+        for segment in transcript:
+            clean_segment = {}
+            for key, value in segment.items():
+                # Skip audio_chunk path to reduce response size
+                if key == 'audio_chunk':
+                    continue
+                # Convert numpy bool to Python bool if needed
+                elif isinstance(value, np.bool_):
+                    clean_segment[key] = bool(value)
+                else:
+                    clean_segment[key] = value
+            clean_transcript.append(clean_segment)
+        
+        # Create clean sentiment analysis dictionary
+        sentiment_analysis = {}
+        for seg in transcript_with_sentiment:
+            if "sentiment" in seg:
+                # First convert any numpy booleans in the sentiment dictionary
+                clean_sentiment = {}
+                for k, v in seg["sentiment"].items():
+                    if isinstance(v, np.bool_):
+                        clean_sentiment[k] = bool(v)
+                    else:
+                        clean_sentiment[k] = v
+                sentiment_analysis[seg["segment"]] = clean_sentiment
+        
         # Return the transcription results
         return jsonify({
             "session_id": session_id,
-            "segments": transcript,
-            "sentiment_analysis": {seg["segment"]: seg["sentiment"] for seg in transcript_with_sentiment if "sentiment" in seg},
+            "segments": clean_transcript,
+            "sentiment_analysis": sentiment_analysis,
             "keywords": keywords,
             "transcript_files": {os.path.basename(file_path): file_path for file_path in transcript_files.values()},
             "full_text": audio_transcriber.get_transcript_text(transcript),
@@ -255,7 +312,8 @@ def generate_summary(session_id):
         
         # Count segments and distant voice segments
         total_segments = len(transcript)
-        distant_segments = sum(1 for seg in transcript if seg.get("is_distant", False))
+        # Convert numpy bool_ to Python bool if needed
+        distant_segments = sum(1 for seg in transcript if bool(seg.get("is_distant", False)))
         
         summary += f"{total_segments} voice segments"
         if distant_segments > 0:
@@ -275,12 +333,27 @@ def generate_summary(session_id):
             summary += ". Main topics include: "
             summary += ", ".join(kw["word"] for kw in keywords[:3])
         
-        # Add sentiment overview
+        # Add sentiment overview - safe handling of possible numpy types
         if transcript_with_sentiment:
+            # Count different sentiment categories with safe conversion
+            pos_count = 0
+            neutral_count = 0
+            neg_count = 0
+            
+            for seg in transcript_with_sentiment:
+                sentiment = seg.get("sentiment", {})
+                category = sentiment.get("category", "")
+                if category == "positive":
+                    pos_count += 1
+                elif category == "neutral":
+                    neutral_count += 1
+                elif category == "negative":
+                    neg_count += 1
+            
             sentiment_counts = {
-                "positive": sum(1 for seg in transcript_with_sentiment if seg.get("sentiment", {}).get("category") == "positive"),
-                "neutral": sum(1 for seg in transcript_with_sentiment if seg.get("sentiment", {}).get("category") == "neutral"),
-                "negative": sum(1 for seg in transcript_with_sentiment if seg.get("sentiment", {}).get("category") == "negative")
+                "positive": pos_count,
+                "neutral": neutral_count,
+                "negative": neg_count
             }
             
             # Determine overall sentiment
@@ -291,15 +364,30 @@ def generate_summary(session_id):
         # Ensure the summary doesn't exceed max_length
         if len(summary) > max_length:
             summary = summary[:max_length-3] + "..."
+
+        # Prepare a clean keywords list without numpy types
+        clean_keywords = []
+        for kw in keywords:
+            clean_kw = {}
+            for k, v in kw.items():
+                if isinstance(v, np.bool_):
+                    clean_kw[k] = bool(v)
+                elif isinstance(v, np.integer):
+                    clean_kw[k] = int(v)
+                elif isinstance(v, np.floating):
+                    clean_kw[k] = float(v)
+                else:
+                    clean_kw[k] = v
+            clean_keywords.append(clean_kw)
             
         return jsonify({
             "session_id": session_id,
             "summary": summary,
-            "keywords": keywords,
+            "keywords": clean_keywords,
             "sentiment_overview": {
-                "positive": sum(1 for seg in transcript_with_sentiment if seg.get("sentiment", {}).get("category") == "positive"),
-                "neutral": sum(1 for seg in transcript_with_sentiment if seg.get("sentiment", {}).get("category") == "neutral"),
-                "negative": sum(1 for seg in transcript_with_sentiment if seg.get("sentiment", {}).get("category") == "negative")
+                "positive": pos_count,
+                "neutral": neutral_count,
+                "negative": neg_count
             }
         })
         

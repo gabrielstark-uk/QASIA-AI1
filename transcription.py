@@ -1,490 +1,520 @@
-import numpy as np
-import librosa
-import torch
-import torch.nn as nn
-import torch.nn.functional as F
-from scipy import signal
+"""
+Audio Transcription Module
+
+This module provides functionality for transcribing audio files, detecting and enhancing distant voices,
+and analyzing audio content.
+"""
+
 import os
 import json
 import logging
+import numpy as np
+import soundfile as sf
+from datetime import datetime
+import torch
+import librosa
+from pydub import AudioSegment
+from pydub.silence import split_on_silence
 import tempfile
-from pathlib import Path
+import re
 
 # Configure logging
+logging.basicConfig(level=logging.INFO, 
+                   format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
 class AudioTranscriber:
-    def __init__(self):
+    """Class for transcribing audio files and enhancing distant voices."""
+    
+    def __init__(self, device=None):
         """Initialize the audio transcriber."""
-        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        self.device = device or ('cuda' if torch.cuda.is_available() else 'cpu')
         logger.info(f"AudioTranscriber initialized using device: {self.device}")
         
-        # Load word embeddings for transcript analysis (simulated)
-        self.word_embeddings = {}
+        # Load models here if needed
+        # self.model = self._load_model()
         
-        # Initialize models directory
-        self.models_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models")
-        os.makedirs(self.models_dir, exist_ok=True)
-    
     def transcribe_audio(self, audio, sr, sensitivity=0.5, min_silence_len=500, silence_thresh=-40):
         """
-        Transcribe audio by detecting and processing voice segments.
+        Transcribe audio by detecting voice segments and generating transcript.
         
         Args:
             audio: Audio signal
             sr: Sample rate
-            sensitivity: Detection sensitivity for voice segments
+            sensitivity: Voice detection sensitivity (0.0-1.0)
             min_silence_len: Minimum silence length in ms
             silence_thresh: Silence threshold in dB
             
         Returns:
-            Transcript segments with timing information
+            List of transcript segments with timing information
         """
-        # Ensure audio is mono for processing
+        logger.info(f"Transcribing audio with sensitivity={sensitivity}, min_silence_len={min_silence_len}, silence_thresh={silence_thresh}")
+        
+        # Convert audio to mono if stereo
         if len(audio.shape) > 1 and audio.shape[1] > 1:
             audio = np.mean(audio, axis=1)
         
-        # Calculate frame-wise energy
-        frame_length = 1024
-        hop_length = 512
+        # Create temporary path for pydub processing
+        temp_path = os.path.join(tempfile.gettempdir(), 'temp_transcribe.wav')
+        sf.write(temp_path, audio, sr)
         
-        # Calculate energy in frames
-        energy = np.array([
-            np.sum(audio[i:i+frame_length]**2) 
-            for i in range(0, len(audio)-frame_length, hop_length)
-        ])
+        # Load audio with pydub for silence detection
+        audio_segment = AudioSegment.from_file(temp_path, format="wav")
         
-        # Normalize energy
-        if np.max(energy) > 0:
-            energy_norm = energy / np.max(energy)
-        else:
-            energy_norm = energy
+        # Adjust silence threshold based on sensitivity
+        adjusted_silence_thresh = silence_thresh - int(sensitivity * 20)  # Scale sensitivity to thresh
         
-        # Detect voice frames based on energy threshold
-        voice_threshold = 0.05 + sensitivity * 0.3  # Scale sensitivity
-        voice_mask = energy_norm > voice_threshold
+        # Split on silence to get voice chunks
+        chunks = split_on_silence(
+            audio_segment,
+            min_silence_len=min_silence_len,
+            silence_thresh=adjusted_silence_thresh,
+            keep_silence=200  # Keep 200ms of silence at the beginning and end of each chunk
+        )
         
-        # Apply median filter to remove isolated detections
-        voice_mask = signal.medfilt(voice_mask.astype(int), 5).astype(bool)
+        # Process chunks to create transcript
+        transcript = []
+        current_time = 0
         
-        # Find contiguous segments
-        segments = []
-        in_segment = False
-        start_idx = 0
-        
-        for i, is_voice in enumerate(voice_mask):
-            if is_voice and not in_segment:
-                # Start of new segment
-                in_segment = True
-                start_idx = i
-            elif not is_voice and in_segment:
-                # End of segment
-                in_segment = False
-                end_idx = i
-                
-                # Only keep segments longer than min_silence_len
-                min_frames = min_silence_len * sr / (hop_length * 1000)
-                if (end_idx - start_idx) >= min_frames:
-                    # Convert frame indices to time
-                    start_time = start_idx * hop_length / sr
-                    end_time = end_idx * hop_length / sr
-                    duration = end_time - start_time
-                    
-                    # Determine if this is a distant voice based on energy level
-                    segment_energy = np.mean(energy_norm[start_idx:end_idx])
-                    # Distant voices typically have lower energy
-                    is_distant = (segment_energy > 0.05) and (segment_energy < 0.3)
-                    
-                    # Calculate confidence based on energy
-                    confidence = min(100, segment_energy * 100 + 20)
-                    
-                    # In a real system, we would use an actual speech recognition model here
-                    # For this demo, we'll use a placeholder content
-                    if is_distant:
-                        content = f"Detected distant voice ({segment_energy:.2f} energy)"
-                    else:
-                        content = f"Detected voice ({segment_energy:.2f} energy)"
-                    
-                    segments.append({
-                        "segment": len(segments) + 1,
-                        "start_time": f"{start_time:.2f}s",
-                        "end_time": f"{end_time:.2f}s",
-                        "duration": f"{duration:.2f}s",
-                        "is_distant": is_distant,
-                        "confidence": f"{confidence:.1f}%",
-                        "content": content
-                    })
-        
-        # Handle case where audio ends with voice
-        if in_segment:
-            end_idx = len(voice_mask)
-            start_time = start_idx * hop_length / sr
-            end_time = end_idx * hop_length / sr
-            duration = end_time - start_time
+        for i, chunk in enumerate(chunks):
+            # Save chunk to temporary file
+            chunk_path = os.path.join(tempfile.gettempdir(), f'chunk_{i}.wav')
+            chunk.export(chunk_path, format="wav")
             
-            # Determine if this is a distant voice
-            segment_energy = np.mean(energy_norm[start_idx:])
-            is_distant = (segment_energy > 0.05) and (segment_energy < 0.3)
+            # Calculate chunk duration in seconds
+            chunk_duration = len(chunk) / 1000.0
             
-            # Calculate confidence
-            confidence = min(100, segment_energy * 100 + 20)
+            # Determine if this is a distant voice (would use more sophisticated detection in real system)
+            # This is a simplified approach for demonstration
+            is_distant = self._is_distant_voice(chunk_path, sr)
             
-            # Content placeholder
+            # Generate segment text (would use actual speech recognition in a real system)
+            # This is a placeholder for demonstration
+            segment_text = f"Voice segment {i+1}"
             if is_distant:
-                content = f"Detected distant voice ({segment_energy:.2f} energy)"
-            else:
-                content = f"Detected voice ({segment_energy:.2f} energy)"
+                segment_text += " (distant voice detected)"
             
-            segments.append({
-                "segment": len(segments) + 1,
+            # Add to transcript
+            start_time = current_time
+            end_time = current_time + chunk_duration
+            
+            transcript.append({
+                "segment": segment_text,
                 "start_time": f"{start_time:.2f}s",
                 "end_time": f"{end_time:.2f}s",
-                "duration": f"{duration:.2f}s",
                 "is_distant": is_distant,
-                "confidence": f"{confidence:.1f}%",
-                "content": content
+                "audio_chunk": chunk_path
             })
+            
+            # Update current time
+            current_time = end_time
+            
+            # Clean up temporary chunk file
+            if os.path.exists(chunk_path):
+                os.remove(chunk_path)
         
-        return segments
+        # Clean up temporary file
+        if os.path.exists(temp_path):
+            os.remove(temp_path)
+        
+        logger.info(f"Transcription completed with {len(transcript)} segments")
+        return transcript
     
-    def enhance_distant_voices(self, audio, sr, transcript_segments):
+    def _is_distant_voice(self, audio_path, sr):
         """
-        Specifically enhance the segments identified as distant human voices.
+        Determine if a voice segment represents a distant voice.
         
         Args:
+            audio_path: Path to audio chunk
+            sr: Sample rate
+            
+        Returns:
+            Boolean indicating if this is likely a distant voice
+        """
+        # Load chunk
+        chunk_audio, _ = librosa.load(audio_path, sr=sr)
+        
+        # Calculate energy/amplitude
+        energy = np.mean(librosa.feature.rms(y=chunk_audio))
+        
+        # Calculate high-frequency content (distant voices typically have less high-frequency energy)
+        spectral_centroid = np.mean(librosa.feature.spectral_centroid(y=chunk_audio, sr=sr))
+        
+        # Determine if distant based on combined features
+        # Lower energy and lower spectral centroid suggest distant voice
+        energy_threshold = 0.05  # Threshold for low energy
+        centroid_threshold = 1500  # Threshold for spectral centroid
+        
+        is_distant = (energy < energy_threshold and spectral_centroid < centroid_threshold)
+        
+        return is_distant
+    
+    def align_transcript_with_audio(self, transcript, audio, sr):
+        """
+        Align transcript segments more precisely with audio waveform.
+        
+        Args:
+            transcript: List of transcript segments
             audio: Audio signal
             sr: Sample rate
-            transcript_segments: Transcript with segment information
             
         Returns:
-            Enhanced audio focusing on distant voices
+            Updated transcript with refined timing
         """
-        # Make a copy of the audio to avoid modifying the original
-        enhanced_audio = audio.copy()
+        logger.info("Aligning transcript with audio waveform")
         
-        # Process mono or stereo audio
-        if len(enhanced_audio.shape) == 1:
-            # Mono audio - process directly
-            enhanced_audio = self._enhance_distant_segments(enhanced_audio, sr, transcript_segments)
-        else:
-            # Stereo audio - process each channel
-            for channel in range(enhanced_audio.shape[1]):
-                enhanced_audio[:, channel] = self._enhance_distant_segments(
-                    enhanced_audio[:, channel], sr, transcript_segments
-                )
-                
-        return enhanced_audio
-    
-    def _enhance_distant_segments(self, audio, sr, transcript_segments):
-        """Helper method to enhance distant voice segments."""
-        # Create an amplification mask
-        amp_mask = np.ones_like(audio)
+        if not transcript:
+            return transcript
         
-        # Process each segment
-        for segment in transcript_segments:
-            if segment.get("is_distant", False):
-                # Convert time to samples
-                start_time = float(segment["start_time"].replace('s', ''))
-                end_time = float(segment["end_time"].replace('s', ''))
-                
-                start_sample = int(start_time * sr)
-                end_sample = min(int(end_time * sr), len(audio))
-                
-                # Apply higher amplification to distant segments
-                amp_factor = 3.0  # Higher amplification for distant voices
-                amp_mask[start_sample:end_sample] = amp_factor
+        # Convert audio to mono if stereo
+        if len(audio.shape) > 1 and audio.shape[1] > 1:
+            audio = np.mean(audio, axis=1)
         
-        # Smooth the amplification mask
-        amp_mask = signal.medfilt(amp_mask, 1001)
+        # Calculate energy profile
+        frame_length = int(sr * 0.02)  # 20ms frames
+        hop_length = int(sr * 0.01)    # 10ms hop
+        energy = librosa.feature.rms(y=audio, frame_length=frame_length, hop_length=hop_length)[0]
         
-        # Apply the amplification mask
-        enhanced_audio = audio * amp_mask
+        # Scale energy to 0-1
+        if np.max(energy) > 0:
+            energy = energy / np.max(energy)
         
-        # Apply bandpass filter to focus on voice frequencies
-        b, a = signal.butter(4, [300/sr*2, 3400/sr*2], btype='band')
-        enhanced_audio = signal.filtfilt(b, a, enhanced_audio)
+        # Frames to time conversion function
+        def frames_to_time(frames, hop_length=hop_length, sr=sr):
+            return librosa.frames_to_time(frames, sr=sr, hop_length=hop_length)
         
-        # Normalize to avoid clipping
-        if np.max(np.abs(enhanced_audio)) > 0.99:
-            enhanced_audio = enhanced_audio / np.max(np.abs(enhanced_audio)) * 0.99
+        # Time to frames conversion function
+        def time_to_frames(time, hop_length=hop_length, sr=sr):
+            return librosa.time_to_frames(time, sr=sr, hop_length=hop_length)
+        
+        # Refine boundaries for each segment
+        aligned_transcript = []
+        
+        for segment in transcript:
+            # Extract start and end times
+            start_time = float(segment["start_time"].replace("s", ""))
+            end_time = float(segment["end_time"].replace("s", ""))
             
-        return enhanced_audio
+            # Convert to frame indices
+            start_frame = time_to_frames(start_time)
+            end_frame = time_to_frames(end_time)
+            
+            # Ensure valid frame indices
+            if start_frame < 0:
+                start_frame = 0
+            if end_frame >= len(energy):
+                end_frame = len(energy) - 1
+            
+            # Skip if invalid range
+            if start_frame >= end_frame or start_frame >= len(energy):
+                aligned_transcript.append(segment)
+                continue
+            
+            # Refine start boundary - look for energy rise
+            for i in range(start_frame, end_frame):
+                if energy[i] > 0.1:  # Energy threshold
+                    start_frame = i
+                    break
+            
+            # Refine end boundary - look for energy fall
+            for i in range(end_frame, start_frame, -1):
+                if i < len(energy) and energy[i] > 0.1:  # Energy threshold
+                    end_frame = i
+                    break
+            
+            # Convert back to times
+            refined_start = frames_to_time(start_frame)
+            refined_end = frames_to_time(end_frame)
+            
+            # Create aligned segment
+            aligned_segment = segment.copy()
+            aligned_segment["start_time"] = f"{refined_start:.2f}s"
+            aligned_segment["end_time"] = f"{refined_end:.2f}s"
+            aligned_transcript.append(aligned_segment)
+        
+        logger.info("Transcript alignment completed")
+        return aligned_transcript
     
-    def get_transcript_text(self, transcript_segments):
+    def analyze_transcript_sentiment(self, transcript):
         """
-        Get a formatted text version of the transcript.
+        Analyze sentiment of transcript segments.
         
         Args:
-            transcript_segments: Transcript with segment information
+            transcript: List of transcript segments
             
         Returns:
-            Formatted transcript text
+            Transcript with added sentiment analysis
         """
-        transcript_text = "TRANSCRIPT:\n\n"
+        logger.info("Analyzing transcript sentiment")
         
-        for segment in transcript_segments:
-            segment_text = f"[{segment['start_time']} - {segment['end_time']}] "
-            if segment.get('is_distant', False):
-                segment_text += "[DISTANT] "
-            segment_text += f"{segment['content']}\n"
-            transcript_text += segment_text
-            
-        return transcript_text
+        transcript_with_sentiment = []
         
-    def analyze_transcript_sentiment(self, transcript_segments):
-        """
-        Analyze the sentiment of transcript segments.
+        # Simple word lists for basic sentiment analysis
+        positive_words = ['good', 'great', 'excellent', 'happy', 'amazing', 'wonderful', 'best', 'nice', 'positive', 'love']
+        negative_words = ['bad', 'terrible', 'worst', 'sad', 'awful', 'horrible', 'wrong', 'negative', 'hate', 'poor']
         
-        Args:
-            transcript_segments: List of transcript segments
-            
-        Returns:
-            List of transcript segments with sentiment information
-        """
-        # Make a copy of segments to avoid modifying original
-        segments_with_sentiment = []
-        
-        for segment in transcript_segments:
-            # Create a copy of the segment
+        for segment in transcript:
             segment_copy = segment.copy()
+            text = segment.get("segment", "").lower()
             
-            # Get the content/text of the segment
-            text = segment_copy.get('content', '')
-            
-            # Simple rule-based sentiment analysis (this would be replaced with a proper model)
-            positive_words = ['good', 'great', 'excellent', 'happy', 'pleased', 'joy', 'love', 'positive']
-            negative_words = ['bad', 'awful', 'terrible', 'sad', 'unhappy', 'anger', 'hate', 'negative']
-            
-            # Count positive and negative words
-            pos_count = sum(1 for word in positive_words if word in text.lower())
-            neg_count = sum(1 for word in negative_words if word in text.lower())
+            # Count sentiment words
+            pos_count = sum(1 for word in positive_words if word in text)
+            neg_count = sum(1 for word in negative_words if word in text)
             
             # Calculate sentiment score (-1 to 1)
-            if pos_count == 0 and neg_count == 0:
-                sentiment_score = 0.0  # Neutral
+            total_counts = pos_count + neg_count
+            if total_counts > 0:
+                sentiment_score = (pos_count - neg_count) / total_counts
             else:
-                sentiment_score = (pos_count - neg_count) / (pos_count + neg_count)
-                
+                sentiment_score = 0
+            
             # Determine sentiment category
-            if sentiment_score > 0.3:
-                sentiment = 'positive'
-            elif sentiment_score < -0.3:
-                sentiment = 'negative'
+            if sentiment_score > 0.2:
+                category = "positive"
+            elif sentiment_score < -0.2:
+                category = "negative"
             else:
-                sentiment = 'neutral'
-                
-            # Add sentiment information to segment
-            segment_copy['sentiment'] = {
-                'score': sentiment_score,
-                'category': sentiment
+                category = "neutral"
+            
+            # Add sentiment information
+            segment_copy["sentiment"] = {
+                "score": sentiment_score,
+                "category": category,
+                "positive_count": pos_count,
+                "negative_count": neg_count
             }
             
-            segments_with_sentiment.append(segment_copy)
-            
-        return segments_with_sentiment
+            transcript_with_sentiment.append(segment_copy)
         
-    def extract_keywords(self, transcript_segments, max_keywords=5):
+        logger.info("Sentiment analysis completed")
+        return transcript_with_sentiment
+    
+    def extract_keywords(self, transcript, max_keywords=5):
         """
-        Extract key phrases and topics from transcript segments.
+        Extract important keywords from transcript.
         
         Args:
-            transcript_segments: List of transcript segments
+            transcript: List of transcript segments
             max_keywords: Maximum number of keywords to extract
             
         Returns:
-            List of keywords and their importance scores
+            List of keywords with importance scores
         """
-        # Combine all segment text
-        all_text = ' '.join([segment.get('content', '') for segment in transcript_segments])
+        logger.info(f"Extracting up to {max_keywords} keywords from transcript")
         
-        # Convert to lowercase and split into words
-        words = all_text.lower().split()
+        # Combine all text
+        full_text = self.get_transcript_text(transcript)
         
-        # Remove common stop words (would use a proper NLP library)
-        stop_words = ['i', 'me', 'my', 'myself', 'we', 'our', 'ours', 'ourselves', 
-                      'you', 'your', 'yours', 'yourself', 'he', 'him', 'his', 'she', 
-                      'her', 'hers', 'it', 'its', 'they', 'them', 'their', 'what', 
-                      'which', 'who', 'whom', 'this', 'that', 'these', 'those', 'am', 
-                      'is', 'are', 'was', 'were', 'be', 'been', 'being', 'have', 'has', 
-                      'had', 'having', 'do', 'does', 'did', 'doing', 'a', 'an', 'the', 
-                      'and', 'but', 'if', 'or', 'because', 'as', 'until', 'while', 'of', 
-                      'at', 'by', 'for', 'with', 'about', 'against', 'between', 'into', 
-                      'through', 'during', 'before', 'after', 'above', 'below', 'to', 
-                      'from', 'up', 'down', 'in', 'out', 'on', 'off', 'over', 'under', 
-                      'again', 'further', 'then', 'once', 'here', 'there', 'when', 'where', 
-                      'why', 'how', 'all', 'any', 'both', 'each', 'few', 'more', 'most', 
-                      'other', 'some', 'such', 'no', 'nor', 'not', 'only', 'own', 'same', 
-                      'so', 'than', 'too', 'very', 's', 't', 'can', 'will', 'just', 'don', 
-                      'should', 'now', 'voice', 'energy', 'detected']
-                      
-        # Filter out stop words and non-alphabetic words
-        filtered_words = [word for word in words if word not in stop_words and word.isalpha()]
+        # List of common stop words to ignore
+        stop_words = ['i', 'me', 'my', 'myself', 'we', 'our', 'ours', 'ourselves', 'you', "you're", 
+                     "you've", "you'll", "you'd", 'your', 'yours', 'yourself', 'yourselves', 
+                     'he', 'him', 'his', 'himself', 'she', "she's", 'her', 'hers', 'herself', 
+                     'it', "it's", 'its', 'itself', 'they', 'them', 'their', 'theirs', 
+                     'themselves', 'what', 'which', 'who', 'whom', 'this', 'that', "that'll", 
+                     'these', 'those', 'am', 'is', 'are', 'was', 'were', 'be', 'been', 'being', 
+                     'have', 'has', 'had', 'having', 'do', 'does', 'did', 'doing', 'a', 'an', 
+                     'the', 'and', 'but', 'if', 'or', 'because', 'as', 'until', 'while', 'of', 
+                     'at', 'by', 'for', 'with', 'about', 'against', 'between', 'into', 'through', 
+                     'during', 'before', 'after', 'above', 'below', 'to', 'from', 'up', 'down', 
+                     'in', 'out', 'on', 'off', 'over', 'under', 'again', 'further', 'then', 
+                     'once', 'here', 'there', 'when', 'where', 'why', 'how', 'all', 'any', 
+                     'both', 'each', 'few', 'more', 'most', 'other', 'some', 'such', 'no', 
+                     'nor', 'not', 'only', 'own', 'same', 'so', 'than', 'too', 'very', 
+                     's', 't', 'can', 'will', 'just', 'don', "don't", 'should', "should've", 
+                     'now', 'd', 'll', 'm', 'o', 're', 've', 'y', 'ain', 'aren', "aren't", 
+                     'couldn', "couldn't", 'didn', "didn't", 'doesn', "doesn't", 'hadn', 
+                     "hadn't", 'hasn', "hasn't", 'haven', "haven't", 'isn', "isn't", 'ma', 
+                     'mightn', "mightn't", 'mustn', "mustn't", 'needn', "needn't", 'shan', 
+                     "shan't", 'shouldn', "shouldn't", 'wasn', "wasn't", 'weren', "weren't", 
+                     'won', "won't", 'wouldn', "wouldn't"]
         
-        # Count word frequency
-        word_count = {}
+        # Clean text and split into words
+        clean_text = re.sub(r'[^\w\s]', '', full_text.lower())
+        words = clean_text.split()
+        
+        # Remove stop words
+        filtered_words = [word for word in words if word not in stop_words and len(word) > 2]
+        
+        # Count word frequencies
+        word_counts = {}
         for word in filtered_words:
-            if word in word_count:
-                word_count[word] += 1
+            if word in word_counts:
+                word_counts[word] += 1
             else:
-                word_count[word] = 1
-                
-        # Sort by frequency
-        sorted_words = sorted(word_count.items(), key=lambda x: x[1], reverse=True)
+                word_counts[word] = 1
         
-        # Return top keywords with scores
+        # Sort by frequency
+        sorted_words = sorted(word_counts.items(), key=lambda x: x[1], reverse=True)
+        
+        # Create keyword list with scores
         keywords = []
         for word, count in sorted_words[:max_keywords]:
-            # Calculate importance score (0-1 range)
-            score = min(1.0, count / max(len(filtered_words) * 0.1, 1))
+            # Calculate a score (0-1) based on frequency
+            score = min(count / 10, 1.0)  # Cap at 1.0
             keywords.append({
-                'word': word,
-                'score': score,
-                'count': count
+                "word": word,
+                "score": score,
+                "count": count
             })
-            
-        return keywords
         
-    def save_transcript_to_file(self, transcript_segments, file_path=None):
+        logger.info(f"Extracted {len(keywords)} keywords")
+        return keywords
+    
+    def save_transcript_to_file(self, transcript, base_output_path):
         """
-        Save transcript to a file in multiple formats.
+        Save transcript to various file formats.
         
         Args:
-            transcript_segments: List of transcript segments
-            file_path: Path to save the transcript (without extension)
+            transcript: List of transcript segments
+            base_output_path: Base path for output files (without extension)
             
         Returns:
-            Dictionary with paths to saved files
+            Dictionary of file paths for different formats
         """
-        # If no file path provided, create a temporary one
-        if file_path is None:
-            temp_dir = tempfile.mkdtemp()
-            file_path = os.path.join(temp_dir, "transcript")
+        logger.info(f"Saving transcript to files with base path: {base_output_path}")
         
-        # Ensure the directory exists
-        os.makedirs(os.path.dirname(os.path.abspath(file_path)), exist_ok=True)
+        # Create output directory if it doesn't exist
+        os.makedirs(os.path.dirname(base_output_path), exist_ok=True)
         
-        # Save as plain text
-        text_path = f"{file_path}.txt"
-        with open(text_path, "w") as f:
-            f.write(self.get_transcript_text(transcript_segments))
-            
-        # Save as JSON
-        json_path = f"{file_path}.json"
-        with open(json_path, "w") as f:
-            json.dump(transcript_segments, f, indent=2)
-            
-        # Save as SRT (subtitle format)
-        srt_path = f"{file_path}.srt"
-        with open(srt_path, "w") as f:
-            for i, segment in enumerate(transcript_segments):
-                # Extract times
-                start_time = float(segment["start_time"].replace("s", ""))
-                end_time = float(segment["end_time"].replace("s", ""))
+        # Plain text format
+        text_path = f"{base_output_path}.txt"
+        with open(text_path, 'w') as f:
+            for segment in transcript:
+                start_time = segment.get("start_time", "")
+                end_time = segment.get("end_time", "")
+                text = segment.get("segment", "")
+                is_distant = " (distant)" if segment.get("is_distant", False) else ""
+                f.write(f"[{start_time} - {end_time}]{is_distant} {text}\n")
+        
+        # JSON format
+        json_path = f"{base_output_path}.json"
+        with open(json_path, 'w') as f:
+            # Create a clean version without large data fields
+            clean_transcript = []
+            for segment in transcript:
+                clean_segment = {k: v for k, v in segment.items() if k != "audio_chunk"}
+                clean_transcript.append(clean_segment)
+            json.dump(clean_transcript, f, indent=2)
+        
+        # SRT format (for subtitles)
+        srt_path = f"{base_output_path}.srt"
+        with open(srt_path, 'w') as f:
+            for i, segment in enumerate(transcript):
+                start_time_str = segment.get("start_time", "0s").replace("s", "")
+                end_time_str = segment.get("end_time", "0s").replace("s", "")
                 
-                # Convert to SRT format (HH:MM:SS,mmm)
-                start_srt = self._format_srt_time(start_time)
-                end_srt = self._format_srt_time(end_time)
+                # Convert to SRT time format (HH:MM:SS,mmm)
+                start_secs = float(start_time_str)
+                end_secs = float(end_time_str)
+                
+                start_hrs = int(start_secs // 3600)
+                start_mins = int((start_secs % 3600) // 60)
+                start_secs = start_secs % 60
+                start_time_srt = f"{start_hrs:02d}:{start_mins:02d}:{start_secs:06.3f}".replace(".", ",")
+                
+                end_hrs = int(end_secs // 3600)
+                end_mins = int((end_secs % 3600) // 60)
+                end_secs = end_secs % 60
+                end_time_srt = f"{end_hrs:02d}:{end_mins:02d}:{end_secs:06.3f}".replace(".", ",")
                 
                 # Write SRT entry
                 f.write(f"{i+1}\n")
-                f.write(f"{start_srt} --> {end_srt}\n")
-                f.write(f"{segment['content']}\n\n")
-                
-        return {
+                f.write(f"{start_time_srt} --> {end_time_srt}\n")
+                text = segment.get("segment", "")
+                if segment.get("is_distant", False):
+                    text = f"[Distant] {text}"
+                f.write(f"{text}\n\n")
+        
+        # Return paths
+        paths = {
             "text": text_path,
             "json": json_path,
             "srt": srt_path
         }
         
-    def _format_srt_time(self, seconds):
-        """Format time in seconds to SRT time format (HH:MM:SS,mmm)"""
-        hours = int(seconds / 3600)
-        minutes = int((seconds % 3600) / 60)
-        seconds = seconds % 60
-        milliseconds = int((seconds - int(seconds)) * 1000)
-        
-        return f"{hours:02d}:{minutes:02d}:{int(seconds):02d},{milliseconds:03d}"
-        
-    def align_transcript_with_audio(self, transcript_segments, audio, sr):
+        logger.info(f"Transcript saved in formats: {', '.join(paths.keys())}")
+        return paths
+    
+    def enhance_distant_voices(self, audio, sr, transcript):
         """
-        Improve time alignment of transcript segments with audio.
+        Enhance audio with special focus on distant voices.
         
         Args:
-            transcript_segments: List of transcript segments
             audio: Audio signal
             sr: Sample rate
+            transcript: List of transcript segments with distant voice flags
             
         Returns:
-            List of transcript segments with improved time alignment
+            Enhanced audio with distant voices amplified
         """
-        # Make a copy of segments to avoid modifying original
-        aligned_segments = []
+        logger.info("Enhancing distant voices in audio")
         
-        # Ensure audio is mono
-        if len(audio.shape) > 1:
-            audio = np.mean(audio, axis=1)
-            
-        # Calculate energy envelope of the audio
-        frame_length = 1024
-        hop_length = 512
-        n_frames = 1 + (len(audio) - frame_length) // hop_length
+        # Convert audio to mono if stereo
+        if len(audio.shape) > 1 and audio.shape[1] > 1:
+            mono_audio = np.mean(audio, axis=1)
+        else:
+            mono_audio = audio.copy()
         
-        # Compute RMS energy for each frame
-        energy = np.zeros(n_frames)
-        for i in range(n_frames):
-            start = i * hop_length
-            end = start + frame_length
-            frame = audio[start:end]
-            energy[i] = np.sqrt(np.mean(frame**2))
+        # Create a gain profile for the entire audio (all 1.0 initially)
+        gain_profile = np.ones(len(mono_audio))
         
-        # Normalize energy
-        if np.max(energy) > 0:
-            energy = energy / np.max(energy)
-            
-        # For each segment, refine boundaries based on energy
-        for segment in transcript_segments:
-            # Create a copy of the segment
-            segment_copy = segment.copy()
-            
-            # Get start and end times
-            start_time = float(segment["start_time"].replace("s", ""))
-            end_time = float(segment["end_time"].replace("s", ""))
-            
-            # Convert to frame indices
-            start_frame = int(start_time * sr / hop_length)
-            end_frame = int(end_time * sr / hop_length)
-            
-            # Ensure indices are within range
-            start_frame = max(0, min(start_frame, len(energy) - 1))
-            end_frame = max(0, min(end_frame, len(energy) - 1))
-            
-            # Look for more precise start (first significant energy rise)
-            energy_thresh = 0.1
-            for i in range(start_frame, min(start_frame + 50, end_frame)):
-                if energy[i] > energy_thresh:
-                    start_frame = i
-                    break
+        # Set higher gain for distant voice segments
+        for segment in transcript:
+            if segment.get("is_distant", False):
+                # Extract start and end times
+                start_time = float(segment["start_time"].replace("s", ""))
+                end_time = float(segment["end_time"].replace("s", ""))
+                
+                # Convert to sample indices
+                start_idx = int(start_time * sr)
+                end_idx = int(end_time * sr)
+                
+                # Ensure valid indices
+                if start_idx < 0:
+                    start_idx = 0
+                if end_idx >= len(mono_audio):
+                    end_idx = len(mono_audio) - 1
+                
+                # Apply gain to distant voice segment (2.5x amplification)
+                if start_idx < end_idx:
+                    # Create a smooth ramp at boundaries to avoid clicks
+                    ramp_len = min(int(0.05 * sr), (end_idx - start_idx) // 4)  # 50ms or 1/4 of segment
                     
-            # Look for more precise end (last significant energy)
-            for i in range(end_frame, max(start_frame, end_frame - 50), -1):
-                if energy[i] > energy_thresh:
-                    end_frame = i
-                    break
+                    # Rising edge
+                    for i in range(ramp_len):
+                        gain_profile[start_idx + i] = 1.0 + (2.5 - 1.0) * (i / ramp_len)
                     
-            # Update segment times
-            segment_copy["original_start_time"] = segment["start_time"]
-            segment_copy["original_end_time"] = segment["end_time"]
-            segment_copy["start_time"] = f"{start_frame * hop_length / sr:.2f}s"
-            segment_copy["end_time"] = f"{end_frame * hop_length / sr:.2f}s"
+                    # Middle section
+                    gain_profile[start_idx + ramp_len:end_idx - ramp_len] = 2.5
+                    
+                    # Falling edge
+                    for i in range(ramp_len):
+                        gain_profile[end_idx - ramp_len + i] = 2.5 - (2.5 - 1.0) * (i / ramp_len)
+        
+        # Apply gain profile
+        enhanced_audio = mono_audio * gain_profile
+        
+        # Normalize to prevent clipping
+        if np.max(np.abs(enhanced_audio)) > 0:
+            enhanced_audio = enhanced_audio / np.max(np.abs(enhanced_audio)) * 0.95
+        
+        # Return stereo if input was stereo
+        if len(audio.shape) > 1 and audio.shape[1] > 1:
+            enhanced_stereo = np.zeros((len(enhanced_audio), 2))
+            enhanced_stereo[:, 0] = enhanced_audio
+            enhanced_stereo[:, 1] = enhanced_audio
+            return enhanced_stereo
+        else:
+            return enhanced_audio
+    
+    def get_transcript_text(self, transcript):
+        """
+        Get the full text from a transcript.
+        
+        Args:
+            transcript: List of transcript segments
             
-            # Calculate refined duration
-            refined_start = start_frame * hop_length / sr
-            refined_end = end_frame * hop_length / sr
-            segment_copy["duration"] = f"{refined_end - refined_start:.2f}s"
-            
-            # Add confidence in alignment
-            segment_copy["alignment_confidence"] = f"{min(100, sum(energy[start_frame:end_frame+1]) / (end_frame - start_frame + 1) * 100):.1f}%"
-            
-            aligned_segments.append(segment_copy)
-            
-        return aligned_segments
+        Returns:
+            Combined text from all segments
+        """
+        return " ".join(segment.get("segment", "") for segment in transcript)
