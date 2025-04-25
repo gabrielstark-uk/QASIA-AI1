@@ -264,6 +264,7 @@ const App = () => {
             <MobileNavLink to="/transcription" onClick={closeMobileMenu}>Transcription</MobileNavLink>
             <MobileNavLink to="/ai-noise-separator" onClick={closeMobileMenu}>AI Noise Separator</MobileNavLink>
             <MobileNavLink to="/spatial-audio" onClick={closeMobileMenu}>Spatial Audio</MobileNavLink>
+            <MobileNavLink to="/speaker-recognition" onClick={closeMobileMenu}>Speaker Recognition</MobileNavLink>
             <MobileNavLink to="/real-time-monitoring" onClick={closeMobileMenu}>Real-Time Monitoring</MobileNavLink>
           </MobileMenu>
         </Header>
@@ -291,6 +292,7 @@ const App = () => {
               <Link to="/transcription">Transcription</Link>
               <Link to="/ai-noise-separator">AI Noise Separator</Link>
               <Link to="/spatial-audio">Spatial Audio</Link>
+              <Link to="/speaker-recognition">Speaker Recognition</Link>
               <Link to="/real-time-monitoring">Real-Time Monitoring</Link>
             </FooterLinks>
             
