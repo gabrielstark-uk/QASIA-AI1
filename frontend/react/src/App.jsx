@@ -9,6 +9,8 @@ import AINoiseSeperator from './pages/AINoiseSeperator';
 import RealTimeMonitoring from './pages/RealTimeMonitoring';
 import SpatialAudio from './pages/SpatialAudio';
 import SpeakerRecognition from './pages/SpeakerRecognition';
+import AdminLogin from './pages/AdminLogin';
+import AdminDashboard from './pages/AdminDashboard';
 import './styles/index.css';
 
 // Styled Components
@@ -279,6 +281,10 @@ const App = () => {
             <Route path="/spatial-audio" element={<SpatialAudio />} />
             <Route path="/real-time-monitoring" element={<RealTimeMonitoring />} />
             <Route path="/speaker-recognition" element={<SpeakerRecognition />} />
+            
+            {/* Admin Routes */}
+            <Route path="/admin/login" element={<AdminLogin />} />
+            <Route path="/admin/dashboard" element={<AdminDashboard />} />
           </Routes>
         </main>
         
@@ -294,6 +300,7 @@ const App = () => {
               <Link to="/spatial-audio">Spatial Audio</Link>
               <Link to="/speaker-recognition">Speaker Recognition</Link>
               <Link to="/real-time-monitoring">Real-Time Monitoring</Link>
+              <Link to="/admin/login" style={{ opacity: 0.6 }}>Admin</Link>
             </FooterLinks>
             
             <Copyright>© {new Date().getFullYear()} Voice Enhancer Pro</Copyright>
