@@ -1879,4 +1879,13 @@ def get_transmitter_strength():
         logger.error(f"Error getting transmitter strength data: {str(e)}")
         return jsonify({"error": str(e)}), 500
 
-app.run(host='0.0.0.0', port=5001, debug=True)
+# Production configuration
+if __name__ == '__main__':
+    # For development
+    app.run(host='0.0.0.0', port=5001, debug=True)
+else:
+    # For production using WSGI server (gunicorn)
+    # Debug mode disabled
+    app.config['DEBUG'] = False
+    # Enable stricter CORS in production
+    app.config['CORS_ORIGINS'] = ['https://audify-ai.com', 'https://www.audify-ai.com']

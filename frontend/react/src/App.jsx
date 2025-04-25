@@ -15,6 +15,7 @@ import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
 import MergedAudioProcessor from './pages/MergedAudioProcessor';
 import MergedMonitoringSystem from './pages/MergedMonitoringSystem';
+import ErrorBoundary from './components/ErrorBoundary';
 import './styles/index.css';
 
 // Styled Components
@@ -285,31 +286,45 @@ const App = () => {
         </Header>
         
         <main>
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/voice-enhancement" element={<VoiceEnhancement />} />
-            <Route path="/audio-splitter" element={<AudioSplitter />} />
-            <Route path="/transcription" element={<Transcription />} />
-            <Route path="/ai-noise-separator" element={<AINoiseSeperator />} />
-            <Route path="/spatial-audio" element={<SpatialAudio />} />
-            <Route path="/real-time-monitoring" element={<RealTimeMonitoring />} />
-            <Route path="/speaker-recognition" element={<SpeakerRecognition />} />
-            <Route path="/auracast-detector" element={<AuracastDetector />} />
-            <Route path="/merged-audio-processor" element={<MergedAudioProcessor />} />
-            <Route path="/merged-monitoring-system" element={<MergedMonitoringSystem />} />
-            <Route path="/architecture" element={
-              <div className="architecture-container">
-                <React.Suspense fallback={<div>Loading architecture details...</div>}>
-                  {React.createElement(React.lazy(() => import('./pages/ArchitecturePage')))}
-                </React.Suspense>
-              </div>
-            } />
-            <Route path="/comprehensive-analysis/:sessionId" element={<ComprehensiveAnalysis />} />
-            
-            {/* Admin Routes */}
-            <Route path="/admin/login" element={<AdminLogin />} />
-            <Route path="/admin/dashboard" element={<AdminDashboard />} />
-          </Routes>
+          <ErrorBoundary>
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/voice-enhancement" element={<VoiceEnhancement />} />
+              <Route path="/audio-splitter" element={<AudioSplitter />} />
+              <Route path="/transcription" element={<Transcription />} />
+              <Route path="/ai-noise-separator" element={<AINoiseSeperator />} />
+              <Route path="/spatial-audio" element={<SpatialAudio />} />
+              <Route path="/real-time-monitoring" element={<RealTimeMonitoring />} />
+              <Route path="/speaker-recognition" element={<SpeakerRecognition />} />
+              <Route path="/auracast-detector" element={<AuracastDetector />} />
+              <Route path="/merged-audio-processor" element={
+                <ErrorBoundary>
+                  <MergedAudioProcessor />
+                </ErrorBoundary>
+              } />
+              <Route path="/merged-monitoring-system" element={
+                <ErrorBoundary>
+                  <MergedMonitoringSystem />
+                </ErrorBoundary>
+              } />
+              <Route path="/architecture" element={
+                <div className="architecture-container">
+                  <React.Suspense fallback={<div>Loading architecture details...</div>}>
+                    {React.createElement(React.lazy(() => import('./pages/ArchitecturePage')))}
+                  </React.Suspense>
+                </div>
+              } />
+              <Route path="/comprehensive-analysis/:sessionId" element={
+                <ErrorBoundary>
+                  <ComprehensiveAnalysis />
+                </ErrorBoundary>
+              } />
+              
+              {/* Admin Routes */}
+              <Route path="/admin/login" element={<AdminLogin />} />
+              <Route path="/admin/dashboard" element={<AdminDashboard />} />
+            </Routes>
+          </ErrorBoundary>
         </main>
         
         <Footer>
