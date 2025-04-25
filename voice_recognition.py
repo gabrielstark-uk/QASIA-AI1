@@ -100,7 +100,7 @@ class VoiceRecognition:
             return features
             
         except Exception as e:
-            print(f"Error extracting voice features: {str(e)}")
+            logger.error(f"Error extracting voice features: {str(e)}")
             return None
     
     def create_speaker_profile(self, name, audio_path, description=None, reference_file_id=None):
