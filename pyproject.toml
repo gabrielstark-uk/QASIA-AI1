@@ -24,6 +24,7 @@ dependencies = [
     "resampy>=0.4.3",
     "scipy>=1.15.2",
     "simpleaudio>=1.0.4",
+    "sounddevice>=0.5.1",
     "soundfile>=0.13.1",
     "sqlalchemy>=2.0.40",
     "streamlit>=1.44.1",

@@ -18,7 +18,10 @@ from audio_processor import AudioProcessor
 from voice_detector import VoiceDetector
 from audio_splitter import AudioSplitter
 from transcription import AudioTranscriber
+from auracast_detector import AuracastDetector
 from spatial_audio import SpatialAudioProcessor
+from sound_analysis import SoundAnalyzer
+from dolby_atmos_encoder import DolbyAtmosEncoder
 
 # Import API modules
 from api.preset_endpoints import register_preset_endpoints
@@ -89,6 +92,9 @@ voice_detector = VoiceDetector(model_type='advanced')  # Initialize with advance
 audio_splitter = AudioSplitter()
 audio_transcriber = AudioTranscriber()
 spatial_processor = SpatialAudioProcessor()  # Initialize spatial audio processor
+sound_analyzer = SoundAnalyzer()  # Initialize sound analyzer for transmission detection
+atmos_encoder = DolbyAtmosEncoder()  # Initialize Dolby Atmos encoder
+auracast_detector = AuracastDetector()  # Initialize Auracast transmitter detector
 
 # Session data storage
 # Using a more permanent solution with file-based sessions
