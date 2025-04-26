@@ -982,10 +982,10 @@ const MergedMonitoringSystem = () => {
                   <div style={{ marginBottom: '1rem' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
                       <div>
-                        <StatusIndicator active={monitoringActive} />
+                        <StatusIndicator $active={monitoringActive} />
                         <span>Monitoring Status</span>
                       </div>
-                      <StatusBadge active={monitoringActive}>
+                      <StatusBadge $active={monitoringActive}>
                         {monitoringActive ? 'ACTIVE' : 'PAUSED'}
                       </StatusBadge>
                     </div>
@@ -1013,7 +1013,7 @@ const MergedMonitoringSystem = () => {
                     <Button onClick={toggleMonitoring}>
                       {monitoringActive ? 'Pause Monitoring' : 'Start Monitoring'}
                     </Button>
-                    <Button secondary>
+                    <Button $secondary>
                       Export Data
                     </Button>
                   </ButtonGroup>
@@ -1215,7 +1215,7 @@ const MergedMonitoringSystem = () => {
                         Processing audio...
                       </div>
                       <ProgressBar>
-                        <ProgressFill progress={processingProgress} />
+                        <ProgressFill $progress={processingProgress} />
                       </ProgressBar>
                       <ProgressLabel>
                         <span>{processingProgress}% Complete</span>
