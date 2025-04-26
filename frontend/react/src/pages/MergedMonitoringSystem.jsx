@@ -7,7 +7,13 @@ import {
   FaRadiation, 
   FaWaveSquare, 
   FaVolumeUp,
-  FaFileAudio
+  FaFileAudio,
+  FaHeadset,
+  FaBroadcastTower,
+  FaLock,
+  FaUnlock,
+  FaMicrophone,
+  FaMicrophoneSlash
 } from 'react-icons/fa';
 import axios from 'axios';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, BarElement } from 'chart.js';
@@ -454,6 +460,150 @@ const AlertText = styled.div`
   color: var(--light-text);
 `;
 
+const IntercomControlContainer = styled.div`
+  margin-top: 1rem;
+  background: rgba(20, 20, 30, 0.6);
+  border-radius: 10px;
+  padding: 1.5rem;
+  border: 1px solid var(--border-color);
+`;
+
+const IntercomChannelList = styled.div`
+  margin-top: 1rem;
+  max-height: 300px;
+  overflow-y: auto;
+`;
+
+const IntercomChannel = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem;
+  margin-bottom: 0.5rem;
+  background: ${props => props.$active ? 'rgba(255, 59, 48, 0.1)' : 'rgba(20, 20, 35, 0.5)'};
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid ${props => props.$active ? 'var(--primary-color)' : 'transparent'};
+  
+  &:hover {
+    background: rgba(255, 59, 48, 0.05);
+  }
+`;
+
+const IntercomControlButton = styled.button`
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: ${props => props.$active ? 'var(--primary-color)' : 'rgba(30, 30, 45, 0.8)'};
+  color: ${props => props.$active ? 'white' : 'var(--medium-text)'};
+  border: 1px solid ${props => props.$active ? 'var(--primary-color)' : 'var(--border-color)'};
+  font-size: 1.25rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  
+  &:hover {
+    transform: scale(1.05);
+    background: ${props => props.$active ? 'var(--primary-color)' : 'rgba(255, 59, 48, 0.15)'};
+  }
+  
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+`;
+
+const IntercomControls = styled.div`
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+`;
+
+const VolumeSlider = styled.input.attrs({ type: 'range' })`
+  width: 100%;
+  margin-top: 0.5rem;
+  -webkit-appearance: none;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+  
+  &::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--primary-color);
+    cursor: pointer;
+  }
+`;
+
+const VolumeControl = styled.div`
+  margin-top: 1rem;
+`;
+
+const OverrideSwitch = styled.div`
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+`;
+
+const OverrideSwitchTrack = styled.div`
+  width: 40px;
+  height: 20px;
+  background: ${props => props.$active ? 'var(--primary-color)' : 'rgba(255, 255, 255, 0.2)'};
+  border-radius: 20px;
+  position: relative;
+  transition: all 0.2s ease;
+`;
+
+const OverrideSwitchThumb = styled.div`
+  width: 16px;
+  height: 16px;
+  background: white;
+  border-radius: 50%;
+  position: absolute;
+  top: 2px;
+  left: ${props => props.$active ? '22px' : '2px'};
+  transition: all 0.2s ease;
+`;
+
+const TransmitterActionBar = styled.div`
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+`;
+
+const TransmitterActionButton = styled.button`
+  background: ${props => props.$active ? 'var(--primary-color)' : 'rgba(30, 30, 45, 0.8)'};
+  color: ${props => props.$active ? 'white' : 'var(--medium-text)'};
+  border: 1px solid ${props => props.$active ? 'var(--primary-color)' : 'var(--border-color)'};
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 0.875rem;
+  
+  &:hover {
+    background: ${props => props.$active ? 'var(--primary-color)' : 'rgba(255, 59, 48, 0.15)'};
+  }
+  
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+`;
+
 const ChartContainer = styled.div`
   background: var(--card-bg);
   border-radius: 12px;
@@ -640,6 +790,22 @@ const MergedMonitoringSystem = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [processingProgress, setProcessingProgress] = useState(0);
   const [speakerSearchTerm, setSpeakerSearchTerm] = useState('');
+  
+  // AuraCast override functionality
+  const [overrideEnabled, setOverrideEnabled] = useState(false);
+  const [overrideTransmitters, setOverrideTransmitters] = useState({});
+  
+  // Intercom functionality
+  const [intercomActive, setIntercomActive] = useState(false);
+  const [intercomMuted, setIntercomMuted] = useState(false);
+  const [intercomVolume, setIntercomVolume] = useState(80);
+  const [activeIntercomChannel, setActiveIntercomChannel] = useState(null);
+  const [intercomChannels, setIntercomChannels] = useState([
+    { id: 'main', name: 'Main Channel', participants: 3, active: true },
+    { id: 'secure-1', name: 'Secure Channel Alpha', participants: 2, active: true },
+    { id: 'field-ops', name: 'Field Operations', participants: 5, active: true },
+    { id: 'emergency', name: 'Emergency Broadcast', participants: 0, active: false }
+  ]);
   
   // Load initial data
   useEffect(() => {
@@ -960,6 +1126,12 @@ const MergedMonitoringSystem = () => {
             onClick={() => setActiveTab('transmitters')}
           >
             <FaRadiation /> Auracast Transmitters
+          </TabButton>
+          <TabButton 
+            $active={activeTab === 'intercom'} 
+            onClick={() => setActiveTab('intercom')}
+          >
+            <FaHeadset /> Intercom
           </TabButton>
           <TabButton 
             $active={activeTab === 'analysis'} 
