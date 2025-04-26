@@ -799,7 +799,7 @@ const MergedMonitoringSystem = () => {
   const [intercomActive, setIntercomActive] = useState(false);
   const [intercomMuted, setIntercomMuted] = useState(false);
   const [intercomVolume, setIntercomVolume] = useState(80);
-  const [activeIntercomChannel, setActiveIntercomChannel] = useState(null);
+  const [activeIntercomChannel, setActiveIntercomChannel] = useState('main');
   const [intercomChannels, setIntercomChannels] = useState([
     { id: 'main', name: 'Main Channel', participants: 3, active: true },
     { id: 'secure-1', name: 'Secure Channel Alpha', participants: 2, active: true },
@@ -1408,9 +1408,9 @@ const MergedMonitoringSystem = () => {
                       
                       <FormGroup>
                         <Label>Ambient Noise Level</Label>
-                        <Select>
+                        <Select defaultValue="medium">
                           <option value="low">Low (Quiet Environment)</option>
-                          <option value="medium" selected>Medium (Normal Background)</option>
+                          <option value="medium">Medium (Normal Background)</option>
                           <option value="high">High (Noisy Environment)</option>
                         </Select>
                       </FormGroup>
@@ -1568,6 +1568,75 @@ const MergedMonitoringSystem = () => {
                           </div>
                           
                           <SignalStrengthBars strength={transmitter.signalStrength} />
+                          
+                          <div style={{ marginTop: '1.5rem', borderTop: '1px solid var(--border-color)', paddingTop: '1rem' }}>
+                            <OverrideSwitch onClick={() => {
+                              setOverrideEnabled(prev => {
+                                const newState = !prev;
+                                if (newState) {
+                                  // When enabling override, add this to the alert log
+                                  setAlerts(prev => [
+                                    { type: 'warning', message: `AuraCast override enabled for ${transmitter.name}` },
+                                    ...prev
+                                  ]);
+                                }
+                                return newState;
+                              });
+                              
+                              setOverrideTransmitters(prev => ({
+                                ...prev,
+                                [transmitter.id]: !prev[transmitter.id]
+                              }));
+                            }}>
+                              <div>
+                                <div style={{ fontWeight: '500', marginBottom: '0.25rem' }}>
+                                  AuraCast Override
+                                </div>
+                                <div style={{ fontSize: '0.8rem', color: 'var(--medium-text)' }}>
+                                  {overrideEnabled || overrideTransmitters[transmitter.id] ? 
+                                    'Override active - security protocols bypassed' : 
+                                    'Normal operation mode'}
+                                </div>
+                              </div>
+                              <OverrideSwitchTrack $active={overrideEnabled || overrideTransmitters[transmitter.id]}>
+                                <OverrideSwitchThumb $active={overrideEnabled || overrideTransmitters[transmitter.id]} />
+                              </OverrideSwitchTrack>
+                            </OverrideSwitch>
+                          </div>
+                          
+                          <TransmitterActionBar>
+                            <TransmitterActionButton 
+                              title="Lock/Unlock Transmitter"
+                              $active={overrideTransmitters[transmitter.id]}
+                              onClick={() => {
+                                setOverrideTransmitters(prev => ({
+                                  ...prev,
+                                  [transmitter.id]: !prev[transmitter.id]
+                                }));
+                                setAlerts(prev => [
+                                  { 
+                                    type: overrideTransmitters[transmitter.id] ? 'info' : 'warning', 
+                                    message: `${transmitter.name} ${overrideTransmitters[transmitter.id] ? 'locked' : 'unlocked'}`
+                                  },
+                                  ...prev
+                                ]);
+                              }}
+                            >
+                              {overrideTransmitters[transmitter.id] ? <FaLock /> : <FaUnlock />}
+                            </TransmitterActionButton>
+                            
+                            <TransmitterActionButton 
+                              title="Force Reconnect"
+                              onClick={() => {
+                                setAlerts(prev => [
+                                  { type: 'info', message: `Forcing reconnection to ${transmitter.name}` },
+                                  ...prev
+                                ]);
+                              }}
+                            >
+                              <FaBroadcastTower />
+                            </TransmitterActionButton>
+                          </TransmitterActionBar>
                         </div>
                       ))}
                       
@@ -1595,6 +1664,147 @@ const MergedMonitoringSystem = () => {
             </>
           )}
           
+          {activeTab === 'intercom' && (
+            <>
+              <GridContainer>
+                <Card>
+                  <CardHeader>
+                    <CardIcon><FaHeadset /></CardIcon>
+                    <CardTitle>Intercom Channels</CardTitle>
+                  </CardHeader>
+                  
+                  <IntercomChannelList>
+                    {intercomChannels.map(channel => (
+                      <IntercomChannel 
+                        key={channel.id}
+                        $active={channel.id === activeIntercomChannel}
+                        onClick={() => setActiveIntercomChannel(channel.id)}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center' }}>
+                          <StatusIndicator $active={channel.active} />
+                          <div>
+                            <div style={{ fontWeight: '500', marginBottom: '0.25rem' }}>{channel.name}</div>
+                            <div style={{ fontSize: '0.8rem', color: 'var(--medium-text)' }}>
+                              {channel.participants} participants
+                            </div>
+                          </div>
+                        </div>
+                        <AudioWaveformViz samples={10} />
+                      </IntercomChannel>
+                    ))}
+                  </IntercomChannelList>
+                  
+                  <Button $marginTop="1rem">
+                    Create New Channel
+                  </Button>
+                </Card>
+                
+                <Card>
+                  <CardHeader>
+                    <CardIcon><FaHeadset /></CardIcon>
+                    <CardTitle>Intercom Control</CardTitle>
+                  </CardHeader>
+                  
+                  {activeIntercomChannel ? (
+                    <>
+                      <div style={{ textAlign: 'center', marginBottom: '1rem' }}>
+                        <div style={{ fontWeight: '600', fontSize: '1.25rem', marginBottom: '0.5rem' }}>
+                          {intercomChannels.find(c => c.id === activeIntercomChannel)?.name || 'Channel'}
+                        </div>
+                        <StatusBadge $active={intercomActive}>
+                          {intercomActive ? 'CONNECTED' : 'DISCONNECTED'}
+                        </StatusBadge>
+                      </div>
+                      
+                      <IntercomControlContainer>
+                        <AudioWaveformViz samples={40} />
+                        
+                        <VolumeControl>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.25rem' }}>
+                            <div>Volume</div>
+                            <div>{intercomVolume}%</div>
+                          </div>
+                          <VolumeSlider 
+                            min="0" 
+                            max="100" 
+                            value={intercomVolume}
+                            onChange={(e) => setIntercomVolume(e.target.value)}
+                          />
+                        </VolumeControl>
+                        
+                        <IntercomControls>
+                          <IntercomControlButton
+                            title="Connect/Disconnect"
+                            $active={intercomActive}
+                            onClick={() => {
+                              setIntercomActive(prev => !prev);
+                              // Add alert
+                              setAlerts(prev => [
+                                { 
+                                  type: intercomActive ? 'warning' : 'info', 
+                                  message: `Intercom ${intercomActive ? 'disconnected from' : 'connected to'} ${intercomChannels.find(c => c.id === activeIntercomChannel)?.name}` 
+                                },
+                                ...prev
+                              ]);
+                            }}
+                          >
+                            <FaHeadset />
+                          </IntercomControlButton>
+                          
+                          <IntercomControlButton
+                            title="Mute/Unmute Microphone"
+                            $active={!intercomMuted}
+                            disabled={!intercomActive}
+                            onClick={() => {
+                              setIntercomMuted(prev => !prev);
+                              // Add alert
+                              setAlerts(prev => [
+                                { 
+                                  type: 'info', 
+                                  message: `Microphone ${intercomMuted ? 'unmuted' : 'muted'}` 
+                                },
+                                ...prev
+                              ]);
+                            }}
+                          >
+                            {intercomMuted ? <FaMicrophoneSlash /> : <FaMicrophone />}
+                          </IntercomControlButton>
+                        </IntercomControls>
+                      </IntercomControlContainer>
+                      
+                      <div style={{ marginTop: '1.5rem' }}>
+                        <div style={{ marginBottom: '0.75rem', fontWeight: '500' }}>Active Participants</div>
+                        <div>
+                          {Array.from({ length: intercomChannels.find(c => c.id === activeIntercomChannel)?.participants || 0 }).map((_, i) => (
+                            <SpeakerProfile key={i}>
+                              <SpeakerAvatar>
+                                {String.fromCharCode(65 + i)}
+                              </SpeakerAvatar>
+                              <SpeakerInfo>
+                                <SpeakerName>Participant {i + 1}</SpeakerName>
+                                <SpeakerDetails>
+                                  {i === 0 ? 'Speaking now' : 'Listening'}
+                                </SpeakerDetails>
+                              </SpeakerInfo>
+                              {i === 0 && <StatusIndicator $active />}
+                            </SpeakerProfile>
+                          ))}
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <div style={{ textAlign: 'center', padding: '2rem' }}>
+                      <div style={{ color: 'var(--medium-text)', marginBottom: '1rem' }}>
+                        Select a channel to start using the intercom
+                      </div>
+                      <FaHeadset style={{ fontSize: '3rem', color: 'var(--primary-color)', opacity: 0.5 }} />
+                    </div>
+                  )}
+                </Card>
+              </GridContainer>
+            </>
+          )}
+          
           {activeTab === 'analysis' && (
             <>
               <ChartContainer>
@@ -1619,9 +1829,9 @@ const MergedMonitoringSystem = () => {
                   
                   <FormGroup>
                     <Label>Frequency Range</Label>
-                    <Select>
+                    <Select defaultValue="low">
                       <option value="all">All Frequencies</option>
-                      <option value="low" selected>Low Range (20Hz - 500Hz)</option>
+                      <option value="low">Low Range (20Hz - 500Hz)</option>
                       <option value="mid">Mid Range (500Hz - 2kHz)</option>
                       <option value="high">High Range (2kHz - 20kHz)</option>
                     </Select>
@@ -1629,9 +1839,9 @@ const MergedMonitoringSystem = () => {
                   
                   <FormGroup>
                     <Label>Resolution</Label>
-                    <Select>
+                    <Select defaultValue="medium">
                       <option value="low">Low (256 points)</option>
-                      <option value="medium" selected>Medium (512 points)</option>
+                      <option value="medium">Medium (512 points)</option>
                       <option value="high">High (1024 points)</option>
                       <option value="ultra">Ultra (2048 points)</option>
                     </Select>
