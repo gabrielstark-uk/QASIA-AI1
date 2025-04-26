@@ -734,11 +734,57 @@ const SignalStrengthBars = ({ strength }) => {
   );
 };
 
-// Component for audio waveform visualization
-const AudioWaveformViz = ({ samples = 20 }) => {
-  // Generate random heights for the audio bars
+// Import audio effects components
+import { AnimatedAudioVisualizer, useAudio } from '../components/AudioEffects';
+
+// Component for audio waveform visualization - static version for backward compatibility
+const AudioWaveformViz = ({ samples = 20, animated = false, intensity = 0.5 }) => {
+  const { play, stop, isPlaying } = useAudio();
+  const [localPlaying, setLocalPlaying] = useState(false);
+  
+  // Generate random heights for the audio bars - used for static version
   const heights = Array.from({ length: samples }, () => Math.random() * 40 + 5);
   
+  useEffect(() => {
+    // Start audio feedback when animated is true
+    if (animated && localPlaying) {
+      const stopAudio = play('ambient', { volume: 0.2, loop: true });
+      
+      return () => {
+        if (stopAudio) stopAudio();
+      };
+    }
+  }, [animated, localPlaying, play]);
+  
+  // Handle toggle play for animated version
+  const handleTogglePlay = (playing) => {
+    setLocalPlaying(playing);
+    
+    if (playing) {
+      // Play notification sound when starting
+      play('notification', { volume: 0.3 });
+    } else {
+      // Stop ambient sound when stopping
+      stop('ambient');
+    }
+  };
+  
+  // Use enhanced animated visualizer if animated flag is true
+  if (animated) {
+    return (
+      <AnimatedAudioVisualizer 
+        playing={localPlaying}
+        intensity={intensity}
+        bars={samples}
+        activeColor="#FF3B30"
+        inactiveColor="rgba(255, 59, 48, 0.3)"
+        showControls={true}
+        onTogglePlay={handleTogglePlay}
+      />
+    );
+  }
+  
+  // Use standard static visualization otherwise
   return (
     <AudioWaveform>
       {heights.map((height, i) => (
