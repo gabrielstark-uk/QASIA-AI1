@@ -1503,7 +1503,7 @@ const MergedMonitoringSystem = () => {
                     </div>
                   </div>
                   
-                  <AlertBox warning>
+                  <AlertBox $warning>
                     <div>
                       <FaSignal />
                     </div>

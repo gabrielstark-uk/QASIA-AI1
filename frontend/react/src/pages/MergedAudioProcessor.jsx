@@ -67,13 +67,13 @@ const Card = styled.div`
 `;
 
 const UploadZone = styled.div`
-  border: 2px dashed ${props => props.isDragActive ? 'var(--primary-color)' : 'var(--border-color)'};
+  border: 2px dashed ${props => props.$isDragActive ? 'var(--primary-color)' : 'var(--border-color)'};
   border-radius: var(--border-radius);
   padding: 2rem;
   text-align: center;
   cursor: pointer;
   transition: all 0.3s ease;
-  background: ${props => props.isDragActive ? 'rgba(255, 0, 51, 0.1)' : 'transparent'};
+  background: ${props => props.$isDragActive ? 'rgba(255, 0, 51, 0.1)' : 'transparent'};
   
   &:hover {
     border-color: var(--primary-color);
@@ -200,7 +200,7 @@ const ProgressBar = styled.div`
 const ProgressFill = styled.div`
   height: 100%;
   background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
-  width: ${props => props.progress}%;
+  width: ${props => props.$progress}%;
   transition: width 0.3s ease;
 `;
 
@@ -243,14 +243,14 @@ const TabsContainer = styled.div`
 `;
 
 const Tab = styled.button`
-  background: ${props => props.active ? 'var(--card-bg)' : 'transparent'};
-  color: ${props => props.active ? 'var(--primary-color)' : 'var(--light-text)'};
+  background: ${props => props.$active ? 'var(--card-bg)' : 'transparent'};
+  color: ${props => props.$active ? 'var(--primary-color)' : 'var(--light-text)'};
   border: none;
   padding: 0.8rem 1.2rem;
   cursor: pointer;
   transition: all 0.3s ease;
-  font-weight: ${props => props.active ? '600' : '400'};
-  border-bottom: 2px solid ${props => props.active ? 'var(--primary-color)' : 'transparent'};
+  font-weight: ${props => props.$active ? '600' : '400'};
+  border-bottom: 2px solid ${props => props.$active ? 'var(--primary-color)' : 'transparent'};
   box-shadow: none;
   display: flex;
   align-items: center;
@@ -258,14 +258,14 @@ const Tab = styled.button`
   font-size: 0.9rem;
   
   &:hover {
-    background: ${props => !props.active && 'rgba(255, 0, 51, 0.1)'};
+    background: ${props => !props.$active && 'rgba(255, 0, 51, 0.1)'};
     transform: none;
     box-shadow: none;
   }
 `;
 
 const TabContent = styled.div`
-  display: ${props => props.active ? 'block' : 'none'};
+  display: ${props => props.$active ? 'block' : 'none'};
 `;
 
 const SpeakerProfile = styled.div`
