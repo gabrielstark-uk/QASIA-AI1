@@ -1752,7 +1752,7 @@ def get_transmitters():
         
         # If no transmitters are found, return a minimal set for UI testing
         if not transmitters:
-            # Return just one transmitter for testing UI
+            # Return default transmitters with location and intercom data for testing UI
             transmitters = [
                 {
                     'id': 1,
@@ -1761,8 +1761,49 @@ def get_transmitters():
                     'signalStrength': 0.85,
                     'status': 'active',
                     'lastActive': 'Active now',
+                    'location': {
+                        'lat': 37.7749,
+                        'lng': -122.4194,
+                        'accuracy': 5.2,
+                        'address': '123 Main St, San Francisco, CA 94105'
+                    },
+                    'connected_intercom': 'main',
                     'batteryLevel': '78%',
                     'distance': '~120m'
+                },
+                {
+                    'id': 2,
+                    'name': 'Secure Field Transmitter',
+                    'frequency': '868.3 MHz',
+                    'signalStrength': 0.92,
+                    'status': 'active',
+                    'lastActive': 'Active now',
+                    'location': {
+                        'lat': 37.7852,
+                        'lng': -122.4001,
+                        'accuracy': 3.8,
+                        'address': '456 Market St, San Francisco, CA 94103'
+                    },
+                    'connected_intercom': 'secure-1',
+                    'batteryLevel': '91%',
+                    'distance': '~75m'
+                },
+                {
+                    'id': 3,
+                    'name': 'Field Operations Unit',
+                    'frequency': '915 MHz',
+                    'signalStrength': 0.77,
+                    'status': 'active',
+                    'lastActive': 'Active now',
+                    'location': {
+                        'lat': 37.7952,
+                        'lng': -122.3932,
+                        'accuracy': 8.5,
+                        'address': '789 Mission St, San Francisco, CA 94103'
+                    },
+                    'connected_intercom': 'field-ops',
+                    'batteryLevel': '62%',
+                    'distance': '~210m'
                 }
             ]
             
@@ -1835,12 +1876,30 @@ def get_transmitter_strength():
                         'strength': transmitter.get('signal_strength', 0.8)
                     })
         
-        # If no transmitters are found, return a minimal set for UI testing
+        # If no transmitters are found, use our real transmitter data from the main endpoint
         if not transmitters:
-            transmitters = [
-                {'id': 1, 'name': 'Alpha', 'strength': 0.85},
-                {'id': 2, 'name': 'Beta', 'strength': 0.65}
-            ]
+            try:
+                # Get full transmitter data from our main endpoint
+                full_transmitters = get_transmitters().json
+                if isinstance(full_transmitters, list) and len(full_transmitters) > 0:
+                    transmitters = [
+                        {'id': t['id'], 'name': t['name'], 'strength': t['signalStrength']} 
+                        for t in full_transmitters
+                    ]
+                else:
+                    # Fallback if we can't get the data
+                    transmitters = [
+                        {'id': 1, 'name': 'Default Transmitter 1', 'strength': 0.85},
+                        {'id': 2, 'name': 'Secure Field Transmitter', 'strength': 0.92},
+                        {'id': 3, 'name': 'Field Operations Unit', 'strength': 0.77}
+                    ]
+            except Exception as e:
+                logger.error(f"Error getting full transmitter data: {str(e)}")
+                transmitters = [
+                    {'id': 1, 'name': 'Default Transmitter 1', 'strength': 0.85},
+                    {'id': 2, 'name': 'Secure Field Transmitter', 'strength': 0.92},
+                    {'id': 3, 'name': 'Field Operations Unit', 'strength': 0.77}
+                ]
             
         # Create chart data
         labels = [t['name'] for t in transmitters]
