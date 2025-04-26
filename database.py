@@ -218,6 +218,68 @@ class Preset(Base):
             "updated_at": self.updated_at.isoformat() if self.updated_at else None
         }
 
+class Transmitter(Base):
+    """Model for storing AuraCast transmitter data."""
+    __tablename__ = "transmitters"
+    
+    id = Column(Integer, primary_key=True)
+    name = Column(String(100), nullable=False)
+    frequency = Column(String(50), nullable=False)
+    signal_strength = Column(Float, default=0.8)
+    status = Column(String(20), default='active')
+    last_active = Column(String(50), default='Active now')
+    battery_level = Column(String(10), default='80%')
+    distance = Column(String(20), default='~100m')
+    lat = Column(Float)
+    lng = Column(Float)
+    accuracy = Column(Float)
+    address = Column(String(255))
+    connected_intercom = Column(String(50))
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "name": self.name,
+            "frequency": self.frequency,
+            "signalStrength": self.signal_strength,
+            "status": self.status,
+            "lastActive": self.last_active,
+            "batteryLevel": self.battery_level,
+            "distance": self.distance,
+            "location": {
+                "lat": self.lat,
+                "lng": self.lng,
+                "accuracy": self.accuracy,
+                "address": self.address
+            } if self.lat and self.lng else None,
+            "connected_intercom": self.connected_intercom,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+            "updated_at": self.updated_at.isoformat() if self.updated_at else None
+        }
+
+class IntercomChannel(Base):
+    """Model for storing intercom channel data."""
+    __tablename__ = "intercom_channels"
+    
+    id = Column(String(50), primary_key=True)
+    name = Column(String(100), nullable=False)
+    participants = Column(Integer, default=0)
+    active = Column(Boolean, default=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "name": self.name,
+            "participants": self.participants,
+            "active": self.active,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+            "updated_at": self.updated_at.isoformat() if self.updated_at else None
+        }
+
 class Speaker(Base):
     """Model for storing speaker profiles for voice recognition."""
     __tablename__ = "speakers"
@@ -656,6 +718,256 @@ def get_all_speakers():
     speakers = session.query(Speaker).order_by(Speaker.name).all()
     result = [speaker.to_dict() for speaker in speakers]
     session.close()
+    return result
+
+def get_all_transmitters():
+    """Get all transmitters from database.
+    
+    Returns:
+        List of transmitter dictionaries
+    """
+    session = get_session()
+    transmitters = session.query(Transmitter).order_by(Transmitter.name).all()
+    result = [transmitter.to_dict() for transmitter in transmitters]
+    session.close()
+    return result
+
+def get_transmitter_by_id(transmitter_id):
+    """Get a transmitter by ID.
+    
+    Args:
+        transmitter_id: ID of the transmitter
+        
+    Returns:
+        Transmitter dictionary or None if not found
+    """
+    session = get_session()
+    transmitter = session.query(Transmitter).filter(Transmitter.id == transmitter_id).first()
+    result = transmitter.to_dict() if transmitter else None
+    session.close()
+    return result
+
+def create_transmitter(name, frequency, signal_strength=0.8, status='active', last_active='Active now', 
+                       battery_level='80%', distance='~100m', lat=None, lng=None, accuracy=None, 
+                       address=None, connected_intercom=None):
+    """Create a new transmitter in the database.
+    
+    Args:
+        name: Name of the transmitter
+        frequency: Frequency of the transmitter
+        signal_strength: Signal strength (0.0-1.0)
+        status: Status of the transmitter ('active', 'inactive', etc.)
+        last_active: Last active time as string
+        battery_level: Battery level as string
+        distance: Distance as string
+        lat: Latitude coordinate
+        lng: Longitude coordinate
+        accuracy: Accuracy of location in meters
+        address: Address string
+        connected_intercom: ID of connected intercom channel
+        
+    Returns:
+        ID of the created transmitter
+    """
+    session = get_session()
+    try:
+        transmitter = Transmitter(
+            name=name,
+            frequency=frequency,
+            signal_strength=signal_strength,
+            status=status,
+            last_active=last_active,
+            battery_level=battery_level,
+            distance=distance,
+            lat=lat,
+            lng=lng,
+            accuracy=accuracy,
+            address=address,
+            connected_intercom=connected_intercom
+        )
+        session.add(transmitter)
+        session.commit()
+        transmitter_id = transmitter.id
+        logger.info(f"Successfully created transmitter with ID: {transmitter_id}")
+        return transmitter_id
+    except Exception as e:
+        session.rollback()
+        logger.error(f"Error creating transmitter: {str(e)}")
+        raise
+    finally:
+        session.close()
+
+def update_transmitter(transmitter_id, **kwargs):
+    """Update a transmitter in the database.
+    
+    Args:
+        transmitter_id: ID of the transmitter to update
+        **kwargs: Key-value pairs of attributes to update
+        
+    Returns:
+        ID of the updated transmitter
+    """
+    session = get_session()
+    try:
+        transmitter = session.query(Transmitter).filter(Transmitter.id == transmitter_id).first()
+        if not transmitter:
+            raise ValueError(f"Transmitter with ID {transmitter_id} not found")
+        
+        # Update attributes
+        for key, value in kwargs.items():
+            if hasattr(transmitter, key) and key != 'id':
+                setattr(transmitter, key, value)
+        
+        session.commit()
+        logger.info(f"Successfully updated transmitter with ID: {transmitter_id}")
+        return transmitter_id
+    except Exception as e:
+        session.rollback()
+        logger.error(f"Error updating transmitter: {str(e)}")
+        raise
+    finally:
+        session.close()
+
+def delete_transmitter(transmitter_id):
+    """Delete a transmitter from the database.
+    
+    Args:
+        transmitter_id: ID of the transmitter to delete
+        
+    Returns:
+        True if successful
+    """
+    session = get_session()
+    try:
+        transmitter = session.query(Transmitter).filter(Transmitter.id == transmitter_id).first()
+        if not transmitter:
+            raise ValueError(f"Transmitter with ID {transmitter_id} not found")
+        
+        session.delete(transmitter)
+        session.commit()
+        logger.info(f"Successfully deleted transmitter with ID: {transmitter_id}")
+        return True
+    except Exception as e:
+        session.rollback()
+        logger.error(f"Error deleting transmitter: {str(e)}")
+        raise
+    finally:
+        session.close()
+
+def get_all_intercom_channels():
+    """Get all intercom channels from database.
+    
+    Returns:
+        List of intercom channel dictionaries
+    """
+    session = get_session()
+    channels = session.query(IntercomChannel).all()
+    result = [channel.to_dict() for channel in channels]
+    session.close()
+    return result
+
+def get_intercom_channel_by_id(channel_id):
+    """Get an intercom channel by ID.
+    
+    Args:
+        channel_id: ID of the intercom channel
+        
+    Returns:
+        Intercom channel dictionary or None if not found
+    """
+    session = get_session()
+    channel = session.query(IntercomChannel).filter(IntercomChannel.id == channel_id).first()
+    result = channel.to_dict() if channel else None
+    session.close()
+    return result
+
+def create_intercom_channel(channel_id, name, participants=0, active=True):
+    """Create a new intercom channel in the database.
+    
+    Args:
+        channel_id: ID of the channel
+        name: Name of the channel
+        participants: Number of participants
+        active: Whether the channel is active
+        
+    Returns:
+        ID of the created channel
+    """
+    session = get_session()
+    try:
+        channel = IntercomChannel(
+            id=channel_id,
+            name=name,
+            participants=participants,
+            active=active
+        )
+        session.add(channel)
+        session.commit()
+        logger.info(f"Successfully created intercom channel with ID: {channel_id}")
+        return channel_id
+    except Exception as e:
+        session.rollback()
+        logger.error(f"Error creating intercom channel: {str(e)}")
+        raise
+    finally:
+        session.close()
+
+def update_intercom_channel(channel_id, **kwargs):
+    """Update an intercom channel in the database.
+    
+    Args:
+        channel_id: ID of the channel to update
+        **kwargs: Key-value pairs of attributes to update
+        
+    Returns:
+        ID of the updated channel
+    """
+    session = get_session()
+    try:
+        channel = session.query(IntercomChannel).filter(IntercomChannel.id == channel_id).first()
+        if not channel:
+            raise ValueError(f"Intercom channel with ID {channel_id} not found")
+        
+        # Update attributes
+        for key, value in kwargs.items():
+            if hasattr(channel, key) and key != 'id':
+                setattr(channel, key, value)
+        
+        session.commit()
+        logger.info(f"Successfully updated intercom channel with ID: {channel_id}")
+        return channel_id
+    except Exception as e:
+        session.rollback()
+        logger.error(f"Error updating intercom channel: {str(e)}")
+        raise
+    finally:
+        session.close()
+
+def delete_intercom_channel(channel_id):
+    """Delete an intercom channel from the database.
+    
+    Args:
+        channel_id: ID of the channel to delete
+        
+    Returns:
+        True if successful
+    """
+    session = get_session()
+    try:
+        channel = session.query(IntercomChannel).filter(IntercomChannel.id == channel_id).first()
+        if not channel:
+            raise ValueError(f"Intercom channel with ID {channel_id} not found")
+        
+        session.delete(channel)
+        session.commit()
+        logger.info(f"Successfully deleted intercom channel with ID: {channel_id}")
+        return True
+    except Exception as e:
+        session.rollback()
+        logger.error(f"Error deleting intercom channel: {str(e)}")
+        raise
+    finally:
+        session.close()
     return result
     
 # Environment Filter Functions
