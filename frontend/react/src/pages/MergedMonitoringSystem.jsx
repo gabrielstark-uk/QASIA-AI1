@@ -1591,6 +1591,24 @@ const MergedMonitoringSystem = () => {
                               <div>Last Active</div>
                               <div style={{ fontWeight: '500' }}>{transmitter.lastActive}</div>
                             </div>
+                            
+                            {transmitter.location && (
+                              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '0.5rem' }}>
+                                <div>Location</div>
+                                <div style={{ fontWeight: '500', maxWidth: '60%', textAlign: 'right' }}>
+                                  {transmitter.location.address}
+                                </div>
+                              </div>
+                            )}
+                            
+                            {transmitter.connected_intercom && (
+                              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '0.5rem' }}>
+                                <div>Connected Intercom</div>
+                                <div style={{ fontWeight: '500', color: 'var(--primary-color)' }}>
+                                  {intercomChannels.find(c => c.id === transmitter.connected_intercom)?.name || transmitter.connected_intercom}
+                                </div>
+                              </div>
+                            )}
                           </div>
                           
                           <SignalStrengthBars strength={transmitter.signalStrength} />
@@ -1757,6 +1775,46 @@ const MergedMonitoringSystem = () => {
                             onChange={(e) => setIntercomVolume(e.target.value)}
                           />
                         </VolumeControl>
+                        
+                        <div style={{ marginTop: '1rem' }}>
+                          <div style={{ fontWeight: '500', marginBottom: '0.5rem' }}>Transmit On</div>
+                          <select 
+                            style={{ 
+                              width: '100%', 
+                              padding: '0.5rem',
+                              backgroundColor: 'var(--card-bg)',
+                              color: 'var(--text-color)',
+                              border: '1px solid var(--border-color)',
+                              borderRadius: '4px'
+                            }}
+                            defaultValue={transmitters.find(t => t.connected_intercom === activeIntercomChannel)?.id || ""}
+                            onChange={(e) => {
+                              // If a transmitter is selected, add an alert
+                              if (e.target.value) {
+                                const transmitter = transmitters.find(t => t.id.toString() === e.target.value);
+                                if (transmitter) {
+                                  setAlerts(prev => [
+                                    { 
+                                      type: 'info', 
+                                      message: `Intercom channel now transmitting on ${transmitter.name}` 
+                                    },
+                                    ...prev
+                                  ]);
+                                }
+                              }
+                            }}
+                          >
+                            <option value="">Select a transmitter...</option>
+                            {transmitters.map(transmitter => (
+                              <option 
+                                key={transmitter.id} 
+                                value={transmitter.id}
+                              >
+                                {transmitter.name} ({Math.round(transmitter.signalStrength * 100)}% signal)
+                              </option>
+                            ))}
+                          </select>
+                        </div>
                         
                         <IntercomControls>
                           <IntercomControlButton
