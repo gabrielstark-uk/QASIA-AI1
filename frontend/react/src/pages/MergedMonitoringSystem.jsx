@@ -867,10 +867,31 @@ const MergedMonitoringSystem = () => {
       }
     };
     
+    // Load intercom channels from API
+    const loadIntercomChannels = async () => {
+      try {
+        const data = await fetchIntercomChannels();
+        setIntercomChannels(data);
+        
+        // Set default active channel after data is loaded
+        if (data.length > 0) {
+          setActiveIntercomChannel(data[0].id);
+        }
+      } catch (error) {
+        console.error('Failed to load intercom channels:', error);
+        // Show error alert
+        setAlerts(prev => [
+          { type: 'error', message: 'Failed to load intercom channel data' },
+          ...prev
+        ]);
+      }
+    };
+    
     // Initial data loads
     loadSpeakers();
     loadTransmitters();
     loadChartData();
+    loadIntercomChannels();
     
     // Initialize default alerts if none received from the API
     if (alerts.length === 0) {
