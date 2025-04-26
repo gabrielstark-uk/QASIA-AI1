@@ -1479,19 +1479,19 @@ const MergedAudioProcessor = () => {
                 </Tab>
               </TabsContainer>
               
-              <TabContent active={activeTab === 'enhance'}>
+              <TabContent $active={activeTab === 'enhance'}>
                 {renderEnhanceTab()}
               </TabContent>
               
-              <TabContent active={activeTab === 'split'}>
+              <TabContent $active={activeTab === 'split'}>
                 {renderSplitTab()}
               </TabContent>
               
-              <TabContent active={activeTab === 'transcribe'}>
+              <TabContent $active={activeTab === 'transcribe'}>
                 {renderTranscribeTab()}
               </TabContent>
               
-              <TabContent active={activeTab === 'spatial'}>
+              <TabContent $active={activeTab === 'spatial'}>
                 {renderSpatialTab()}
               </TabContent>
               
@@ -1510,28 +1510,28 @@ const MergedAudioProcessor = () => {
             <Card>
               <TabsContainer>
                 <Tab 
-                  active={activeTab === 'enhance'} 
+                  $active={activeTab === 'enhance'} 
                   onClick={() => setActiveTab('enhance')}
                 >
                   <FaMicrophone />
                   Enhancement
                 </Tab>
                 <Tab 
-                  active={activeTab === 'split'} 
+                  $active={activeTab === 'split'} 
                   onClick={() => setActiveTab('split')}
                 >
                   <FaRandom />
                   Splitting
                 </Tab>
                 <Tab 
-                  active={activeTab === 'transcribe'} 
+                  $active={activeTab === 'transcribe'} 
                   onClick={() => setActiveTab('transcribe')}
                 >
                   <FaFileAudio />
                   Transcription
                 </Tab>
                 <Tab 
-                  active={activeTab === 'spatial'} 
+                  $active={activeTab === 'spatial'} 
                   onClick={() => setActiveTab('spatial')}
                 >
                   <FaCube />
@@ -1552,7 +1552,7 @@ const MergedAudioProcessor = () => {
           <h3>{loadingStep}</h3>
           <ProgressContainer>
             <ProgressBar>
-              <ProgressFill progress={progress} />
+              <ProgressFill $progress={progress} />
             </ProgressBar>
             <p>{progress}% complete</p>
           </ProgressContainer>
