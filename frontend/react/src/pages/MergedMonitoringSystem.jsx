@@ -208,6 +208,19 @@ const TransmitterCard = styled.div`
   border: 1px solid var(--border-color);
   position: relative;
   overflow: hidden;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  
+  ${props => props.$active && `
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(255, 59, 48, 0.3);
+    border-color: var(--primary-color);
+  `}
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+  }
   
   &::before {
     content: '';
@@ -217,6 +230,11 @@ const TransmitterCard = styled.div`
     right: 0;
     height: 3px;
     background: ${props => props.$warning ? 'orange' : props.$critical ? 'red' : 'var(--primary-color)'};
+    transition: height 0.3s ease;
+    
+    ${props => props.$active && `
+      height: 5px;
+    `}
   }
 `;
 
@@ -736,14 +754,23 @@ const SignalStrengthBars = ({ strength }) => {
 
 // Import audio effects components
 import { AnimatedAudioVisualizer, useAudio } from '../components/AudioEffects';
+import EnhancedAudioWaveform from '../components/AudioWaveform';
 
-// Component for audio waveform visualization - static version for backward compatibility
-const AudioWaveformViz = ({ samples = 20, animated = false, intensity = 0.5 }) => {
+// Legacy component for backward compatibility
+const AudioWaveformViz = ({ 
+  samples = 20, 
+  animated = false, 
+  intensity = 0.5, 
+  active = false, 
+  status = 'inactive',
+  signalStrength = 0.5,
+  playSound = false, 
+  soundType = 'notification',
+  height = '50px',
+  showRipple = false
+}) => {
   const { play, stop, isPlaying } = useAudio();
   const [localPlaying, setLocalPlaying] = useState(false);
-  
-  // Generate random heights for the audio bars - used for static version
-  const heights = Array.from({ length: samples }, () => Math.random() * 40 + 5);
   
   useEffect(() => {
     // Start audio feedback when animated is true
@@ -784,13 +811,18 @@ const AudioWaveformViz = ({ samples = 20, animated = false, intensity = 0.5 }) =
     );
   }
   
-  // Use standard static visualization otherwise
+  // Use our new enhanced AudioWaveform component
   return (
-    <AudioWaveform>
-      {heights.map((height, i) => (
-        <AudioBar key={i} $height={height} $color={`rgba(255, ${Math.floor(Math.random() * 50) + 30}, ${Math.floor(Math.random() * 70) + 30}, 0.8)`} />
-      ))}
-    </AudioWaveform>
+    <EnhancedAudioWaveform
+      samples={samples}
+      height={height}
+      active={active}
+      status={status}
+      signalStrength={signalStrength}
+      playSound={playSound}
+      soundType={soundType}
+      showRipple={showRipple}
+    />
   );
 };
 
@@ -1323,7 +1355,13 @@ const MergedMonitoringSystem = () => {
                         >
                           <FaRadiation /> {transmitter.name}
                         </TransmitterName>
-                        <AudioWaveformViz />
+                        <AudioWaveformViz 
+  active={transmitter.id === activeTransmitter}
+  status={transmitter.status}
+  signalStrength={transmitter.signalStrength}
+  playSound={transmitter.id === activeTransmitter}
+  soundType="transmitterDetect"
+/>
                         <TransmitterDetails>
                           <div>
                             <span>Frequency:</span>

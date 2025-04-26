@@ -1,302 +1,298 @@
-import React, { useEffect, useRef, useState } from 'react';
-import WaveSurfer from 'wavesurfer.js';
-import styled from 'styled-components';
+import React, { useState, useEffect, useRef } from 'react';
+import styled, { keyframes } from 'styled-components';
+import { useAudio } from './AudioEffects';
 
+// Keyframes for animations
+const pulseKeyframe = keyframes`
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+`;
+
+const glowKeyframe = keyframes`
+  0% { box-shadow: 0 0 5px var(--primary-color); }
+  50% { box-shadow: 0 0 15px var(--primary-color); }
+  100% { box-shadow: 0 0 5px var(--primary-color); }
+`;
+
+const rippleKeyframe = keyframes`
+  0% {
+    transform: scale(0.8);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+`;
+
+// Styled components
 const WaveformContainer = styled.div`
+  position: relative;
   width: 100%;
-  margin: 1rem 0;
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 8px;
+  height: ${props => props.$height || '50px'};
+  background: ${props => props.$background || 'rgba(0, 0, 0, 0.2)'};
+  border-radius: 4px;
   overflow: hidden;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-`;
-
-const ControlsContainer = styled.div`
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-top: 0.5rem;
+  justify-content: center;
+  margin: ${props => props.$margin || '8px 0'};
+  ${props => props.$active && `
+    animation: ${glowKeyframe} 2s infinite ease-in-out;
+  `}
 `;
 
-const Button = styled.button`
-  background: var(--gradient);
-  color: white;
-  border: none;
-  border-radius: 20px;
-  padding: 0.4rem 1rem;
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: opacity 0.3s ease;
-  
-  &:hover {
-    opacity: 0.9;
-  }
-  
-  &:disabled {
-    background: #ccc;
-    cursor: not-allowed;
-  }
+const BarsContainer = styled.div`
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 100%;
+  width: 100%;
+  padding: 0 5px;
+  gap: 2px;
 `;
 
-const TimeDisplay = styled.div`
-  font-size: 0.8rem;
-  color: var(--light-text);
+const AudioBar = styled.div`
+  flex: 1;
+  height: ${props => props.$height}px;
+  background: ${props => props.$color || 'var(--primary-color)'};
+  border-radius: 2px;
+  transition: height 0.1s ease-out;
+`;
+
+const SignalIndicator = styled.div`
+  position: absolute;
+  top: ${props => props.$top || '5px'};
+  right: ${props => props.$right || '5px'};
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: ${props => {
+    switch(props.$status) {
+      case 'active': return 'var(--success-color)';
+      case 'warning': return 'var(--warning-color)';
+      case 'error': return 'var(--error-color)';
+      case 'offline': return 'var(--disabled-color)';
+      default: return 'var(--primary-color)';
+    }
+  }};
+  ${props => props.$status === 'active' && `
+    animation: ${pulseKeyframe} 2s infinite ease-in-out;
+  `}
+`;
+
+const RippleEffect = styled.div`
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: transparent;
+  border: 2px solid var(--accent-color);
+  transform: translate(-50%, -50%);
+  animation: ${rippleKeyframe} 2s infinite ease-out;
+  opacity: 0;
 `;
 
 /**
- * Audio Waveform Component
- * @param {Object} props
- * @param {string} props.audioUrl - URL of the audio file to display
- * @param {string} props.waveColor - Color of the waveform (default: #FF3B30)
- * @param {string} props.progressColor - Color of the progress (default: #FF9500)
- * @param {boolean} props.isRecording - Whether real-time recording visualization is active
+ * Dynamic Audio Waveform visualization component
  */
-const AudioWaveform = ({ 
-  audioUrl, 
-  waveColor = '#FF3B30', 
-  progressColor = '#FF9500',
-  height = 80,
-  showControls = true,
-  isRecording = false
+const AudioWaveform = ({
+  samples = 20,
+  height = '50px',
+  active = false,
+  status = 'inactive',
+  signalStrength = 0.5,
+  playSound = false,
+  soundType = 'notification',
+  responsiveAnimation = false,
+  background = 'rgba(0, 0, 0, 0.2)',
+  margin = '8px 0',
+  onTogglePlay,
+  showRipple = false
 }) => {
-  const waveformRef = useRef(null);
-  const wavesurfer = useRef(null);
-  const mediaStreamRef = useRef(null);
-  const animationRef = useRef(null);
-  const analyserRef = useRef(null);
-  const audioContextRef = useRef(null);
+  const [barHeights, setBarHeights] = useState([]);
+  const [isPlaying, setIsPlaying] = useState(active);
+  const animationFrame = useRef(null);
+  const audioContext = useRef(null);
+  const analyserNode = useRef(null);
+  const { play, stop } = useAudio();
   
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
-  const [microphoneActive, setMicrophoneActive] = useState(false);
-  
-  // Format time in mm:ss
-  const formatTime = (time) => {
-    const minutes = Math.floor(time / 60);
-    const seconds = Math.floor(time % 60);
-    return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
-  };
-  
-  // Initialize WaveSurfer for audio file visualization
+  // Initialize audio system
   useEffect(() => {
-    if (waveformRef.current && audioUrl && !isRecording) {
-      // Destroy previous instance
-      if (wavesurfer.current) {
-        wavesurfer.current.destroy();
+    // Create random initial heights for bars
+    const initialHeights = Array.from({ length: samples }, () => 
+      Math.floor(Math.random() * (signalStrength * 30) + 5)
+    );
+    setBarHeights(initialHeights);
+    
+    // Set up Audio Context for responsive animation if needed
+    if (responsiveAnimation && window.AudioContext) {
+      try {
+        audioContext.current = new (window.AudioContext || window.webkitAudioContext)();
+        analyserNode.current = audioContext.current.createAnalyser();
+        analyserNode.current.fftSize = 128;
+      } catch (error) {
+        console.error('Error setting up AudioContext:', error);
       }
-      
-      // Create new WaveSurfer instance
-      const ws = WaveSurfer.create({
-        container: waveformRef.current,
-        waveColor: waveColor,
-        progressColor: progressColor,
-        height: height,
-        barWidth: 2,
-        barGap: 1,
-        barRadius: 2,
-        cursorWidth: 1,
-        cursorColor: '#FF3B30',
-        responsive: true
-      });
-      
-      // Load audio
-      ws.load(audioUrl);
-      
-      // Set up event handlers
-      ws.on('ready', () => {
-        wavesurfer.current = ws;
-        setDuration(ws.getDuration());
-      });
-      
-      ws.on('audioprocess', () => {
-        setCurrentTime(ws.getCurrentTime());
-      });
-      
-      ws.on('play', () => {
-        setIsPlaying(true);
-      });
-      
-      ws.on('pause', () => {
-        setIsPlaying(false);
-      });
-      
-      ws.on('finish', () => {
-        setIsPlaying(false);
-      });
-      
-      // Clean up on unmount
-      return () => {
-        if (ws) {
-          ws.destroy();
-        }
-      };
     }
-  }, [audioUrl, waveColor, progressColor, height, isRecording]);
-  
-  // Initialize real-time visualization with microphone
-  useEffect(() => {
-    if (waveformRef.current && isRecording) {
-      // Clean up any existing WaveSurfer instance
-      if (wavesurfer.current) {
-        wavesurfer.current.destroy();
-        wavesurfer.current = null;
+    
+    return () => {
+      if (animationFrame.current) {
+        cancelAnimationFrame(animationFrame.current);
       }
       
-      // Stop any existing microphone connection
-      if (mediaStreamRef.current) {
-        mediaStreamRef.current.getTracks().forEach(track => track.stop());
-      }
-      
-      // Cancel any animation frames
-      if (animationRef.current) {
-        cancelAnimationFrame(animationRef.current);
-      }
-      
-      // Draw the real-time waveform visualization
-      const drawWaveform = () => {
-        const canvas = waveformRef.current.querySelector('canvas');
-        const ctx = canvas?.getContext('2d');
-        
-        if (ctx && analyserRef.current) {
-          const analyser = analyserRef.current;
-          const bufferLength = analyser.frequencyBinCount;
-          const dataArray = new Uint8Array(bufferLength);
-          
-          analyser.getByteTimeDomainData(dataArray);
-          
-          // Clear canvas
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          
-          // Set line style
-          ctx.lineWidth = 2;
-          ctx.strokeStyle = waveColor;
-          ctx.beginPath();
-          
-          const sliceWidth = canvas.width / bufferLength;
-          let x = 0;
-          
-          for (let i = 0; i < bufferLength; i++) {
-            const v = dataArray[i] / 128.0;
-            const y = (v * canvas.height) / 2;
-            
-            if (i === 0) {
-              ctx.moveTo(x, y);
-            } else {
-              ctx.lineTo(x, y);
-            }
-            
-            x += sliceWidth;
-          }
-          
-          ctx.lineTo(canvas.width, canvas.height / 2);
-          ctx.stroke();
-        }
-        
-        animationRef.current = requestAnimationFrame(drawWaveform);
-      };
-      
-      // Set up canvas for visualization
-      const setupCanvas = () => {
-        const canvas = document.createElement('canvas');
-        canvas.width = waveformRef.current.clientWidth;
-        canvas.height = height;
-        
-        // Clear any existing canvas
-        while (waveformRef.current.firstChild) {
-          waveformRef.current.removeChild(waveformRef.current.firstChild);
-        }
-        
-        waveformRef.current.appendChild(canvas);
-      };
-      
-      // Initialize audio context and connect to microphone
-      const initMicrophone = async () => {
+      if (audioContext.current && audioContext.current.state !== 'closed') {
         try {
-          // Create audio context
-          const AudioContext = window.AudioContext || window.webkitAudioContext;
-          audioContextRef.current = new AudioContext();
-          
-          // Get microphone access
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          mediaStreamRef.current = stream;
-          
-          // Create analyzer
-          const analyser = audioContextRef.current.createAnalyser();
-          analyser.fftSize = 2048;
-          analyserRef.current = analyser;
-          
-          // Connect source
-          const source = audioContextRef.current.createMediaStreamSource(stream);
-          source.connect(analyser);
-          
-          // Set up canvas and start drawing
-          setupCanvas();
-          drawWaveform();
-          
-          setMicrophoneActive(true);
-        } catch (err) {
-          console.error('Error accessing microphone:', err);
-          setMicrophoneActive(false);
+          audioContext.current.close();
+        } catch (error) {
+          console.error('Error closing AudioContext:', error);
         }
-      };
-      
-      // Start microphone and visualization
-      initMicrophone();
-      
-      // Cleanup on unmount or when recording stops
-      return () => {
-        if (mediaStreamRef.current) {
-          mediaStreamRef.current.getTracks().forEach(track => track.stop());
-        }
-        
-        if (animationRef.current) {
-          cancelAnimationFrame(animationRef.current);
-        }
-        
-        if (audioContextRef.current) {
-          audioContextRef.current.close();
-        }
-        
-        setMicrophoneActive(false);
-      };
-    }
-  }, [isRecording, waveColor, height]);
+      }
+    };
+  }, [samples, signalStrength, responsiveAnimation]);
   
-  // Toggle play/pause
-  const togglePlayPause = () => {
-    if (wavesurfer.current) {
-      wavesurfer.current.playPause();
+  // Manage playing state and play sounds if needed
+  useEffect(() => {
+    setIsPlaying(active);
+    
+    // Play sound if requested
+    if (active && playSound) {
+      play(soundType, { volume: Math.min(signalStrength + 0.2, 1.0) });
+    }
+    
+    // Start or stop animations based on active state
+    if (active) {
+      startAnimation();
+    } else {
+      // Reset to minimal heights when inactive
+      setBarHeights(prev => 
+        prev.map(() => Math.floor(Math.random() * 5) + 3)
+      );
+      
+      if (animationFrame.current) {
+        cancelAnimationFrame(animationFrame.current);
+      }
+    }
+    
+    return () => {
+      if (animationFrame.current) {
+        cancelAnimationFrame(animationFrame.current);
+      }
+    };
+  }, [active, playSound, soundType, signalStrength, play]);
+  
+  // Animation function for updating bar heights
+  const startAnimation = () => {
+    const updateBars = () => {
+      // Non-responsive animation (random heights)
+      if (!responsiveAnimation || !analyserNode.current) {
+        const maxHeight = 40 * signalStrength; // Max height based on signal strength
+        
+        setBarHeights(prev => 
+          prev.map(() => Math.floor(Math.random() * maxHeight) + 5)
+        );
+      } 
+      // Responsive animation based on audio data
+      else {
+        const bufferLength = analyserNode.current.frequencyBinCount;
+        const dataArray = new Uint8Array(bufferLength);
+        analyserNode.current.getByteFrequencyData(dataArray);
+        
+        // Map the frequency data to bar heights
+        const newHeights = Array.from({ length: samples }, (_, i) => {
+          const dataIndex = Math.floor(i * (bufferLength / samples));
+          const value = dataArray[dataIndex] || 0;
+          return Math.max(3, (value / 255) * 40 * signalStrength);
+        });
+        
+        setBarHeights(newHeights);
+      }
+      
+      animationFrame.current = requestAnimationFrame(updateBars);
+    };
+    
+    updateBars();
+  };
+  
+  // Handle manual play toggle
+  const handleClick = () => {
+    const newPlayingState = !isPlaying;
+    setIsPlaying(newPlayingState);
+    
+    if (onTogglePlay) {
+      onTogglePlay(newPlayingState);
+    }
+    
+    if (newPlayingState) {
+      play(soundType, { volume: 0.3 });
+      startAnimation();
+    } else {
+      stop(soundType);
+      
+      if (animationFrame.current) {
+        cancelAnimationFrame(animationFrame.current);
+      }
+      
+      // Reset to static height
+      setBarHeights(prev => 
+        prev.map(() => Math.floor(Math.random() * 5) + 3)
+      );
     }
   };
   
-  // Reset to beginning
-  const stop = () => {
-    if (wavesurfer.current) {
-      wavesurfer.current.stop();
+  // Generate colors based on signal strength and status
+  const getBarColor = (index) => {
+    if (status === 'offline') return 'var(--disabled-color)';
+    
+    if (active) {
+      const intensity = (index / samples) * 100;
+      
+      if (signalStrength > 0.8) {
+        return `rgba(255, ${30 + intensity}, ${30 + intensity}, 0.9)`;
+      } else if (signalStrength > 0.5) {
+        return `rgba(${180 + intensity}, ${90 + intensity}, 30, 0.9)`;
+      } else {
+        return `rgba(${100 + intensity}, ${30 + intensity}, ${30 + intensity}, 0.9)`;
+      }
     }
+    
+    return 'rgba(120, 120, 120, 0.4)';
   };
   
   return (
-    <div>
-      <WaveformContainer ref={waveformRef} />
+    <WaveformContainer 
+      $height={height} 
+      $active={active}
+      $background={background}
+      $margin={margin}
+      onClick={handleClick}
+    >
+      <BarsContainer>
+        {barHeights.map((height, index) => (
+          <AudioBar 
+            key={index} 
+            $height={active ? height : Math.min(height, 5)} 
+            $color={getBarColor(index)}
+          />
+        ))}
+      </BarsContainer>
       
-      {showControls && (
-        <ControlsContainer>
-          <Button onClick={togglePlayPause}>
-            {isPlaying ? 'Pause' : 'Play'}
-          </Button>
-          
-          <TimeDisplay>
-            {formatTime(currentTime)} / {formatTime(duration)}
-          </TimeDisplay>
-          
-          <Button onClick={stop} disabled={!isPlaying}>
-            Stop
-          </Button>
-        </ControlsContainer>
-      )}
-    </div>
+      <SignalIndicator $status={status} />
+      
+      {showRipple && active && <RippleEffect />}
+    </WaveformContainer>
   );
 };
 
