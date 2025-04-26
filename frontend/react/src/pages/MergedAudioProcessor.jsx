@@ -376,20 +376,20 @@ const Step = styled.div`
     width: 30px;
     height: 30px;
     border-radius: 50%;
-    background: ${props => props.active || props.completed ? 'var(--primary-color)' : 'var(--card-bg)'};
-    color: ${props => props.active || props.completed ? 'white' : 'var(--light-text)'};
+    background: ${props => props.$active || props.$completed ? 'var(--primary-color)' : 'var(--card-bg)'};
+    color: ${props => props.$active || props.$completed ? 'white' : 'var(--light-text)'};
     display: flex;
     align-items: center;
     justify-content: center;
     margin-bottom: 0.5rem;
     font-weight: bold;
-    border: 2px solid ${props => props.active || props.completed ? 'var(--primary-color)' : 'var(--border-color)'};
+    border: 2px solid ${props => props.$active || props.$completed ? 'var(--primary-color)' : 'var(--border-color)'};
   }
   
   .step-name {
     font-size: 0.8rem;
-    color: ${props => props.active ? 'var(--primary-color)' : 'var(--light-text)'};
-    font-weight: ${props => props.active ? '600' : '400'};
+    color: ${props => props.$active ? 'var(--primary-color)' : 'var(--light-text)'};
+    font-weight: ${props => props.$active ? '600' : '400'};
   }
 `;
 
@@ -1342,15 +1342,15 @@ const MergedAudioProcessor = () => {
       
       {/* Step Indicator */}
       <StepIndicator>
-        <Step active={currentStep === 1} completed={currentStep > 1}>
+        <Step $active={currentStep === 1} $completed={currentStep > 1}>
           <div className="step-number">1</div>
           <div className="step-name">Upload Audio</div>
         </Step>
-        <Step active={currentStep === 2} completed={currentStep > 2}>
+        <Step $active={currentStep === 2} $completed={currentStep > 2}>
           <div className="step-number">2</div>
           <div className="step-name">Configure Processing</div>
         </Step>
-        <Step active={currentStep === 3}>
+        <Step $active={currentStep === 3}>
           <div className="step-number">3</div>
           <div className="step-name">Results</div>
         </Step>
@@ -1379,7 +1379,7 @@ const MergedAudioProcessor = () => {
               </p>
               
               <UploadZone
-                isDragActive={isDragActive}
+                $isDragActive={isDragActive}
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
@@ -1450,28 +1450,28 @@ const MergedAudioProcessor = () => {
             <Card>
               <TabsContainer>
                 <Tab 
-                  active={activeTab === 'enhance'} 
+                  $active={activeTab === 'enhance'} 
                   onClick={() => setActiveTab('enhance')}
                 >
                   <FaMicrophone />
                   Voice Enhancement
                 </Tab>
                 <Tab 
-                  active={activeTab === 'split'} 
+                  $active={activeTab === 'split'} 
                   onClick={() => setActiveTab('split')}
                 >
                   <FaRandom />
                   Audio Splitting
                 </Tab>
                 <Tab 
-                  active={activeTab === 'transcribe'} 
+                  $active={activeTab === 'transcribe'} 
                   onClick={() => setActiveTab('transcribe')}
                 >
                   <FaFileAudio />
                   Transcription
                 </Tab>
                 <Tab 
-                  active={activeTab === 'spatial'} 
+                  $active={activeTab === 'spatial'} 
                   onClick={() => setActiveTab('spatial')}
                 >
                   <FaCube />
