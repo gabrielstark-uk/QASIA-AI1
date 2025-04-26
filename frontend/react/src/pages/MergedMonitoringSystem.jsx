@@ -1489,7 +1489,16 @@ const MergedMonitoringSystem = () => {
                         <div style={{ color: 'var(--medium-text)' }}>Recording...</div>
                       </div>
                       
-                      <AudioWaveformViz samples={30} />
+                      <AudioWaveformViz 
+                        samples={40}
+                        active={true} 
+                        status="active"
+                        signalStrength={0.8}
+                        playSound={true}
+                        soundType="ambient"
+                        height="80px"
+                        showRipple={true}
+                      />
                     </>
                   ) : isProcessing ? (
                     <ProgressContainer>
@@ -1646,7 +1655,16 @@ const MergedMonitoringSystem = () => {
                             </StatusBadge>
                           </div>
                           
-                          <AudioWaveformViz samples={30} />
+                          <AudioWaveformViz 
+                            samples={30}
+                            active={true}
+                            status={transmitter.status}
+                            signalStrength={transmitter.signalStrength}
+                            playSound={true}
+                            soundType="transmitterDetect"
+                            height="70px"
+                            showRipple={true}
+                          />
                           
                           <div style={{ marginTop: '1.5rem' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
@@ -1817,7 +1835,16 @@ const MergedMonitoringSystem = () => {
                             </div>
                           </div>
                         </div>
-                        <AudioWaveformViz samples={10} />
+                        <AudioWaveformViz 
+                          samples={10}
+                          active={channel.id === activeIntercomChannel}
+                          status={channel.active ? 'active' : 'inactive'}
+                          signalStrength={0.6}
+                          height="40px"
+                          showRipple={channel.id === activeIntercomChannel}
+                          playSound={channel.id === activeIntercomChannel && channel.active}
+                          soundType="intercomBeep"
+                        />
                       </IntercomChannel>
                     ))}
                   </IntercomChannelList>
@@ -1845,7 +1872,16 @@ const MergedMonitoringSystem = () => {
                       </div>
                       
                       <IntercomControlContainer>
-                        <AudioWaveformViz samples={40} />
+                        <AudioWaveformViz 
+                          samples={40}
+                          active={intercomActive && !intercomMuted}
+                          status={intercomActive ? 'active' : 'inactive'}
+                          signalStrength={intercomActive ? 0.9 : 0.3}
+                          height="80px"
+                          showRipple={intercomActive && !intercomMuted}
+                          playSound={intercomActive && !intercomMuted}
+                          soundType="intercomVoice"
+                        />
                         
                         <VolumeControl>
                           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.25rem' }}>
@@ -1992,7 +2028,15 @@ const MergedMonitoringSystem = () => {
                   </CardHeader>
                   
                   <div style={{ padding: '1rem', background: 'rgba(10, 10, 15, 0.3)', borderRadius: '8px', marginBottom: '1rem' }}>
-                    <AudioWaveformViz samples={50} />
+                    <AudioWaveformViz 
+                      samples={50}
+                      active={monitoringActive}
+                      status="active"
+                      signalStrength={0.75}
+                      playSound={false}
+                      height="120px"
+                      showRipple={false}
+                    />
                   </div>
                   
                   <FormGroup>
