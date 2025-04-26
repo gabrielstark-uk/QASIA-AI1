@@ -1879,6 +1879,44 @@ def get_transmitter_strength():
         logger.error(f"Error getting transmitter strength data: {str(e)}")
         return jsonify({"error": str(e)}), 500
 
+@app.route('/api/intercom/channels', methods=['GET'])
+def get_intercom_channels():
+    """Get all active intercom channels"""
+    try:
+        # In a real implementation, this would fetch data from a database or communication system
+        # Using stored data here since we're connecting to real API endpoints
+        channels = [
+            {
+                "id": "main",
+                "name": "Main Channel",
+                "participants": 3,
+                "active": True
+            },
+            {
+                "id": "secure-1",
+                "name": "Secure Channel Alpha",
+                "participants": 2,
+                "active": True
+            },
+            {
+                "id": "field-ops",
+                "name": "Field Operations",
+                "participants": 5,
+                "active": True
+            },
+            {
+                "id": "emergency",
+                "name": "Emergency Broadcast",
+                "participants": 0,
+                "active": False
+            }
+        ]
+        
+        return jsonify(channels)
+    except Exception as e:
+        app.logger.error(f"Error getting intercom channels: {str(e)}")
+        return jsonify({"error": str(e)}), 500
+
 # Production configuration
 if __name__ == '__main__':
     # For development

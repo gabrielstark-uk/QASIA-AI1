@@ -710,6 +710,16 @@ const fetchTransmitterStrengthData = async () => {
   }
 };
 
+const fetchIntercomChannels = async () => {
+  try {
+    const response = await axios.get('/api/intercom/channels');
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching intercom channels:', error);
+    return [];
+  }
+};
+
 // Component for signal strength bars
 const SignalStrengthBars = ({ strength }) => {
   const numBars = 8;
@@ -800,12 +810,7 @@ const MergedMonitoringSystem = () => {
   const [intercomMuted, setIntercomMuted] = useState(false);
   const [intercomVolume, setIntercomVolume] = useState(80);
   const [activeIntercomChannel, setActiveIntercomChannel] = useState('main');
-  const [intercomChannels, setIntercomChannels] = useState([
-    { id: 'main', name: 'Main Channel', participants: 3, active: true },
-    { id: 'secure-1', name: 'Secure Channel Alpha', participants: 2, active: true },
-    { id: 'field-ops', name: 'Field Operations', participants: 5, active: true },
-    { id: 'emergency', name: 'Emergency Broadcast', participants: 0, active: false }
-  ]);
+  const [intercomChannels, setIntercomChannels] = useState([]);
   
   // Load initial data
   useEffect(() => {
