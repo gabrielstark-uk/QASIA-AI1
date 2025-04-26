@@ -1317,7 +1317,7 @@ const MergedMonitoringSystem = () => {
                     {transmitters.map(transmitter => (
                       <SpeakerProfile 
                         key={transmitter.id}
-                        active={transmitter.id === activeTransmitter}
+                        $active={transmitter.id === activeTransmitter}
                         onClick={() => setActiveTransmitter(transmitter.id)}
                       >
                         <SpeakerAvatar>
@@ -1330,9 +1330,9 @@ const MergedMonitoringSystem = () => {
                           </SpeakerDetails>
                         </SpeakerInfo>
                         <StatusIndicator 
-                          active={transmitter.status === 'active'} 
-                          warning={transmitter.status === 'warning'}
-                          error={transmitter.status === 'critical'}
+                          $active={transmitter.status === 'active'} 
+                          $warning={transmitter.status === 'warning'}
+                          $error={transmitter.status === 'critical'}
                         />
                       </SpeakerProfile>
                     ))}
@@ -1356,9 +1356,9 @@ const MergedMonitoringSystem = () => {
                           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
                             <span style={{ fontWeight: '600', fontSize: '1.2rem' }}>{transmitter.name}</span>
                             <StatusBadge 
-                              active={transmitter.status === 'active'} 
-                              warning={transmitter.status === 'warning'}
-                              error={transmitter.status === 'critical'}
+                              $active={transmitter.status === 'active'} 
+                              $warning={transmitter.status === 'warning'}
+                              $error={transmitter.status === 'critical'}
                             >
                               {transmitter.status.toUpperCase()}
                             </StatusBadge>

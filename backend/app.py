@@ -1774,17 +1774,17 @@ def get_transmitters():
 @app.route('/api/monitoring/signal-data', methods=['GET'])
 def get_signal_data():
     """Get signal data for charting"""
-    from datetime import datetime
+    from datetime import datetime, timedelta
     
     try:
         # Generate time labels for the last hour (11 points at 5-minute intervals)
         labels = []
         now = datetime.now()
         
+        # Start from the current time (rounded down to nearest 5 minutes)
         for i in range(10, -1, -1):
-            time_point = now.replace(minute=(now.minute - (now.minute % 5) - (i * 5)) % 60)
-            if time_point.minute > now.minute:
-                time_point = time_point.replace(hour=time_point.hour - 1)
+            # Simply subtract minutes from current time to avoid hour underflow
+            time_point = now - timedelta(minutes=i * 5)
             labels.append(time_point.strftime("%H:%M"))
         
         # Get real signal data if available, otherwise create empty dataset
