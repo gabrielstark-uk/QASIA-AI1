@@ -11,13 +11,13 @@
   /* Background Colors */
   --bg-color: #121212; /* Dark background */
   --card-bg: rgba(20, 20, 30, 0.8); /* Semi-transparent card background */
-  --glass-bg: rgba(25, 25, 35, 0.7); /* Glass morphism background */
+  --glass-bg: rgb(22, 22, 29, 0.7); /* Glass morphism background */
   --dark-text: rgba(255, 255, 255, 0.9); /* Light text on dark background */
   --medium-text: rgba(255, 255, 255, 0.7); /* Semi-transparent white */
   --light-text: rgba(255, 255, 255, 0.5); /* More transparent white */
   
   /* Gradients */
-  --gradient-main: linear-gradient(135deg, rgba(10, 10, 30, 0.95) 0%, rgb(20, 20, 41, 0.95) 100%); /* Dark gradient background with royal blue tint */
+  --gradient-main: linear-gradient(135deg, rgb(5, 5, 15, 0.95) 0%, rgb(20, 20, 41, 0.95) 100%); /* Dark gradient background with royal blue tint */
   --gradient-card: linear-gradient(135deg, rgba(20, 20, 30, 0.8) 0%, rgb(24, 24, 32, 0.8) 100%); /* Card gradient */
   --gradient-primary: linear-gradient(90deg, var(--primary-color), var(--accent-color)); /* Red gradient */
   --gradient-secondary: linear-gradient(90deg, var(--primary-color), var(--secondary-color)); /* Red-orange gradient */

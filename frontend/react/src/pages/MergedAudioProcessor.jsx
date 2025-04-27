@@ -28,6 +28,33 @@ const waveAnimation = keyframes`
   }
 `;
 
+const pulseAnimation = keyframes`
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.3;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+`;
+
+const glowAnimation = keyframes`
+  0% {
+    box-shadow: 0 0 10px rgba(255, 59, 48, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(255, 59, 48, 0.5);
+  }
+  100% {
+    box-shadow: 0 0 10px rgba(255, 59, 48, 0.3);
+  }
+`;
+
 // Styled components
 const Container = styled.div`
   max-width: var(--container-max-width);
@@ -37,8 +64,8 @@ const Container = styled.div`
 
 const PageHeader = styled.div`
   text-align: center;
-  padding: 2.5rem 2rem;
-  background: linear-gradient(135deg, rgba(10, 10, 20, 0.9) 0%, rgba(40, 40, 60, 0.9) 100%);
+  padding: 3rem 2rem 2.5rem;
+  background: linear-gradient(135deg, rgba(10, 10, 20, 0.95) 0%, rgba(30, 30, 45, 0.95) 100%);
   border-radius: var(--border-radius-lg);
   margin-bottom: 2.5rem;
   backdrop-filter: var(--blur-backdrop);
@@ -57,6 +84,7 @@ const PageHeader = styled.div`
     height: 100%;
     background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.1), transparent);
     animation: ${waveAnimation} 3s infinite linear;
+    z-index: 0;
   }
   
   &::after {
@@ -65,36 +93,44 @@ const PageHeader = styled.div`
     top: 0;
     left: 0;
     width: 100%;
-    height: 3px;
-    background: var(--gradient-primary);
+    height: 4px;
+    background: linear-gradient(90deg, #FF3B30, #FF2D55);
   }
 `;
 
 const Title = styled.h1`
-  font-size: 2.8rem;
-  margin-bottom: 0.8rem;
-  background: var(--gradient-secondary);
+  font-size: 3rem;
+  margin-bottom: 1.2rem;
+  background: linear-gradient(90deg, #FF3B30, #FF2D55);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  text-shadow: var(--shadow-text);
+  text-shadow: 0px 2px 15px rgba(255, 45, 85, 0.5);
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 1.5px;
+  letter-spacing: 2.5px;
+  position: relative;
+  z-index: 2;
   
   @media (max-width: 768px) {
-    font-size: 2.4rem;
+    font-size: 2.5rem;
   }
 `;
 
 const Subtitle = styled.h2`
   font-weight: 500;
-  color: var(--medium-text);
-  margin-bottom: 1rem;
-  font-size: 1.4rem;
+  color: rgba(255, 255, 255, 0.85);
+  margin-bottom: 1.5rem;
+  font-size: 1.15rem;
   text-transform: uppercase;
-  letter-spacing: 1px;
-  font-size: 1.1rem;
+  letter-spacing: 3px;
+  position: relative;
+  z-index: 2;
+  
+  @media (max-width: 768px) {
+    font-size: 1rem;
+    letter-spacing: 2px;
+  }
 `;
 
 const ContentGrid = styled.div`
@@ -108,35 +144,56 @@ const ContentGrid = styled.div`
 `;
 
 const Card = styled.div`
-  background: var(--card-bg);
-  backdrop-filter: var(--blur-backdrop);
-  border-radius: var(--border-radius);
-  padding: 1.5rem;
-  margin-bottom: 1rem;
-  box-shadow: var(--shadow);
-  border: 1px solid var(--border-color);
-  transition: all 0.3s ease;
+  background: linear-gradient(135deg, rgba(20, 20, 30, 0.8) 0%, rgba(40, 40, 60, 0.8) 100%);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  padding: 1.8rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.4s ease;
+  position: relative;
+  overflow: hidden;
   
   &:hover {
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 0, 51, 0.3);
-    border-color: var(--primary-color);
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3), 0 0 20px rgba(255, 0, 51, 0.3);
+    border-color: rgba(255, 51, 102, 0.3);
+  }
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #FF3B30, #FF2D55);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  
+  &:hover::before {
+    opacity: 1;
   }
 `;
 
 const UploadZone = styled.div`
-  border: 2px dashed ${props => props.$isDragActive ? 'var(--primary-color)' : 'var(--border-color)'};
-  border-radius: var(--border-radius-lg);
-  padding: 3rem 2rem;
+  border: 2px dashed ${props => props.$isDragActive ? '#FF3B30' : 'rgba(255, 255, 255, 0.2)'};
+  border-radius: 16px;
+  padding: 3.5rem 2rem;
   text-align: center;
   cursor: pointer;
-  transition: var(--transition-medium);
-  background: ${props => props.$isDragActive ? 'rgba(255, 59, 48, 0.05)' : 'transparent'};
+  transition: all 0.3s ease;
+  background: ${props => props.$isDragActive ? 'rgba(255, 59, 48, 0.08)' : 'rgba(20, 20, 30, 0.5)'};
   margin-bottom: 2rem;
   position: relative;
+  animation: ${props => props.$isDragActive ? glowAnimation : 'none'} 1.5s infinite ease-in-out;
   
   &:hover {
-    border-color: var(--primary-color);
-    background: rgba(255, 59, 48, 0.05);
+    border-color: #FF3B30;
+    background: rgba(255, 59, 48, 0.08);
+    transform: translateY(-3px);
   }
   
   input {
@@ -152,34 +209,67 @@ const UploadZone = styled.div`
     background: var(--background);
     padding: 0 15px;
     font-size: 0.9rem;
-    color: var(--primary-color);
+    color: #FF3B30;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 1px;
+    letter-spacing: 2px;
+  }
+  
+  .drop-icon {
+    font-size: 3rem;
+    color: ${props => props.$isDragActive ? '#FF3B30' : 'rgba(255, 255, 255, 0.5)'};
+    margin-bottom: 1rem;
+    animation: ${pulseAnimation} 2s infinite;
+  }
+  
+  .formats {
+    margin-top: 1rem;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.9rem;
   }
 `;
 
 const Button = styled.button`
-  background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+  background: linear-gradient(90deg, #FF3B30, #FF2D55);
   color: white;
   border: none;
   border-radius: 50px;
-  padding: 0.6rem 1.5rem;
+  padding: 0.75rem 2rem;
   font-size: 0.95rem;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
-  margin-top: 1rem;
-  box-shadow: 0 4px 10px rgba(255, 0, 51, 0.3);
+  margin-top: 1.5rem;
+  box-shadow: 0 4px 12px rgba(255, 0, 51, 0.3);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  position: relative;
+  overflow: hidden;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transform: translateX(-100%);
+  }
   
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 15px rgba(255, 0, 51, 0.4);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(255, 0, 51, 0.4);
+    
+    &::before {
+      transform: translateX(100%);
+      transition: transform 0.8s ease;
+    }
   }
   
   &:disabled {
-    background: #3a3a3a;
-    opacity: 0.5;
+    background: #333;
+    opacity: 0.6;
     cursor: not-allowed;
     transform: none;
     box-shadow: none;
@@ -312,29 +402,58 @@ const DownloadButton = styled.a`
 const TabsContainer = styled.div`
   display: flex;
   flex-wrap: wrap;
-  margin-bottom: 1rem;
-  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(20, 20, 30, 0.5);
+  border-radius: 8px 8px 0 0;
+  padding: 0 0.5rem;
 `;
 
 const Tab = styled.button`
-  background: ${props => props.$active ? 'var(--card-bg)' : 'transparent'};
-  color: ${props => props.$active ? 'var(--primary-color)' : 'var(--light-text)'};
+  position: relative;
+  background: ${props => props.$active ? 'rgba(255, 59, 48, 0.1)' : 'transparent'};
+  color: ${props => props.$active ? '#FF3B30' : 'rgba(255, 255, 255, 0.7)'};
   border: none;
-  padding: 0.8rem 1.2rem;
+  padding: 1rem 1.5rem;
   cursor: pointer;
   transition: all 0.3s ease;
   font-weight: ${props => props.$active ? '600' : '400'};
-  border-bottom: 2px solid ${props => props.$active ? 'var(--primary-color)' : 'transparent'};
+  border-bottom: 3px solid ${props => props.$active ? '#FF3B30' : 'transparent'};
   box-shadow: none;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 0.9rem;
+  gap: 0.6rem;
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  overflow: hidden;
   
   &:hover {
-    background: ${props => !props.$active && 'rgba(255, 0, 51, 0.1)'};
-    transform: none;
-    box-shadow: none;
+    background: ${props => !props.$active && 'rgba(255, 59, 48, 0.05)'};
+    color: ${props => !props.$active && 'rgba(255, 255, 255, 0.9)'};
+  }
+  
+  &::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: ${props => props.$active ? '0' : '3px'};
+    background: linear-gradient(90deg, transparent, rgba(255, 59, 48, 0.3), transparent);
+    transform: translateX(-100%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  
+  &:hover::before {
+    opacity: 1;
+    animation: ${waveAnimation} 1.5s infinite;
+  }
+  
+  .icon {
+    font-size: 1.1rem;
+    color: ${props => props.$active ? '#FF3B30' : 'rgba(255, 255, 255, 0.6)'};
   }
 `;
 
