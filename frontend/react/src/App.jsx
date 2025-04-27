@@ -16,6 +16,8 @@ import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
 import MergedAudioProcessor from './pages/MergedAudioProcessor';
 import MergedMonitoringSystem from './pages/MergedMonitoringSystem';
+import SubscriptionPlans from './pages/SubscriptionPlans';
+import SubscriptionConfirmation from './pages/SubscriptionConfirmation';
 import TedAIAssistant from './components/TedAIAssistant';
 import JavaScriptAudioProcessor from './components/JavaScriptAudioProcessor';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -336,6 +338,10 @@ const App = () => {
                   </div>
                 </ErrorBoundary>
               } />
+              
+              {/* Subscription Routes */}
+              <Route path="/subscription-plans" element={<SubscriptionPlans />} />
+              <Route path="/subscription-confirmation" element={<SubscriptionConfirmation />} />
               
               {/* Admin Routes */}
               <Route path="/admin/login" element={<AdminLogin />} />
