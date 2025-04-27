@@ -135,6 +135,12 @@ const HeroContent = styled.div`
   position: relative;
   z-index: 1;
   max-width: 800px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
 `;
 
 const Title = styled.h1`
@@ -192,16 +198,22 @@ const FeatureTag = styled.span`
   font-size: 0.9rem;
   font-weight: 500;
   letter-spacing: 0.05em;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid rgba(255, 59, 48, 0.3);
+  border-radius: 50px;
+  background: rgba(255, 59, 48, 0.08);
 `;
 
 const ActionButtonsContainer = styled.div`
   display: flex;
   gap: 1.5rem;
   margin-bottom: 3rem;
+  justify-content: center;
   
   @media (max-width: 768px) {
     flex-direction: column;
     gap: 1rem;
+    align-items: center;
   }
 `;
 
@@ -735,12 +747,11 @@ const HomePage = () => {
     <Container>
       <HeroSection>
         <HeroContent>
-          <Title>Audify AI</Title>
+          <Title>AUDIFY AI</Title>
           <Subtitle>Cutting-Edge Audio Intelligence Platform</Subtitle>
           <HeroDescription>
-            Advanced audio processing platform with high-precision voice detection, 
-            AI-powered component separation, spatial audio encoding, and real-time monitoring
-            capabilities for professional and specialized applications.
+            Advanced audio processing platform with professional-grade capabilities for
+            audio enhancement, analysis, and transformation.
           </HeroDescription>
           <ActionButtonsContainer>
             <ActionButton to="/merged-audio-processor" $primary>
@@ -753,6 +764,14 @@ const HomePage = () => {
               Audio Spectrum Decomposition
             </ActionButton>
           </ActionButtonsContainer>
+          <FeatureList>
+            <FeatureTag>High-Precision Voice Detection</FeatureTag>
+            <FeatureTag>AI Component Separation</FeatureTag>
+            <FeatureTag>Speaker Recognition</FeatureTag>
+            <FeatureTag>Spatial Audio</FeatureTag>
+            <FeatureTag>Enhanced Transcription</FeatureTag>
+            <FeatureTag>Real-time Monitoring</FeatureTag>
+          </FeatureList>
         </HeroContent>
         
         {showScrollIndicator && (
