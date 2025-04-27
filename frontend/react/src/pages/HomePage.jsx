@@ -748,7 +748,7 @@ const HomePage = () => {
         )}
       </HeroSection>
       
-      <SectionTitle id="features-section">Core Capabilities</SectionTitle>
+      <SectionTitle id="features-section">Professional Audio Solutions</SectionTitle>
       
       <FeaturesGrid>
         <FeatureCard>
