@@ -835,8 +835,10 @@ const DownloadButton = styled.a`
   justify-content: center;
   gap: 0.5rem;
   padding: 0.8rem 1.5rem;
-  background: linear-gradient(90deg, #F5CC7F, #FFD700);
-  color: #222;
+  background: ${props => props.disabled ? 
+    'linear-gradient(90deg, #888, #666)' : 
+    'linear-gradient(90deg, #F5CC7F, #FFD700)'};
+  color: ${props => props.disabled ? '#DDD' : '#222'};
   border-radius: 50px;
   font-size: 0.9rem;
   font-weight: 600;
@@ -844,12 +846,20 @@ const DownloadButton = styled.a`
   transition: all 0.3s ease;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+  box-shadow: ${props => props.disabled ? 
+    '0 4px 10px rgba(100, 100, 100, 0.2)' : 
+    '0 4px 15px rgba(255, 215, 0, 0.3)'};
+  cursor: ${props => props.disabled ? 'not-allowed' : 'pointer'};
+  opacity: ${props => props.disabled ? 0.7 : 1};
   
   &:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 6px 20px rgba(255, 215, 0, 0.4);
-    background: linear-gradient(90deg, #FFD700, #FFA500);
+    transform: ${props => props.disabled ? 'none' : 'translateY(-3px)'};
+    box-shadow: ${props => props.disabled ? 
+      '0 4px 10px rgba(100, 100, 100, 0.2)' : 
+      '0 6px 20px rgba(255, 215, 0, 0.4)'};
+    background: ${props => props.disabled ? 
+      'linear-gradient(90deg, #888, #666)' : 
+      'linear-gradient(90deg, #FFD700, #FFA500)'};
   }
   
   .icon {

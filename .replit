@@ -6,7 +6,8 @@ packages = ["alsa-lib", "cairo", "cargo", "ffmpeg", "ffmpeg-full", "freetype", "
 
 [deployment]
 deploymentTarget = "autoscale"
-run = ["streamlit", "run", "app.py", "--server.port", "5000"]
+run = ["sh", "-c", "./deployment/start.sh"]
+build = ["sh", "-c", "./build-and-deploy.sh"]
 
 [workflows]
 runButton = "Project"
