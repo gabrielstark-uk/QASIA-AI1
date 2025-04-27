@@ -310,19 +310,19 @@ const FeaturesGrid = styled.div`
 
 const FeatureCard = styled.div`
   position: relative;
-  background: linear-gradient(135deg, rgba(20, 20, 30, 0.8) 0%, rgba(40, 40, 60, 0.8) 100%);
-  backdrop-filter: blur(10px);
+  background: var(--gradient-card);
+  backdrop-filter: var(--blur-backdrop);
   border-radius: 16px;
   padding: 2rem;
-  transition: all 0.4s ease;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  transition: var(--transition-medium);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-sm);
   overflow: hidden;
   
   &:hover {
     transform: translateY(-8px);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3), 0 0 20px rgba(255, 0, 51, 0.3);
-    border-color: rgba(255, 51, 102, 0.3);
+    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 0, 51, 0.25);
+    border-color: rgba(255, 51, 102, 0.5);
   }
   
   &::before {
@@ -330,15 +330,33 @@ const FeatureCard = styled.div`
     position: absolute;
     top: 0;
     left: 0;
-    right: 0;
-    height: 3px;
-    background: linear-gradient(90deg, #FF3B30, #FF2D55);
-    opacity: 0;
-    transition: opacity 0.3s ease;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, transparent, rgba(255, 59, 48, 0.03), transparent);
+    z-index: 0;
   }
   
-  &:hover::before {
-    opacity: 1;
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 0;
+    background: linear-gradient(to bottom, #FF3B30, #FF2D55);
+    transition: height 0.3s ease;
+  }
+  
+  &:hover::after {
+    height: 100%;
+  }
+
+  &:nth-child(odd) {
+    animation-delay: 0.2s;
+  }
+  
+  &:nth-child(even) {
+    animation-delay: 0.4s;
   }
 `;
 
@@ -347,13 +365,29 @@ const FeatureIcon = styled.div`
   color: var(--primary-color);
   margin-bottom: 1.5rem;
   position: relative;
-  width: 60px;
-  height: 60px;
+  width: 64px;
+  height: 64px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: rgba(255, 51, 102, 0.1);
+  background: rgba(255, 51, 102, 0.15);
+  transition: var(--transition-medium);
+  filter: drop-shadow(0 0 8px rgba(255, 51, 102, 0.3));
+  
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    padding: 3px;
+    background: linear-gradient(135deg, #FF3B30, #FF2D55, transparent);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0.6;
+    transition: opacity 0.3s ease;
+  }
   
   &::after {
     content: '';
@@ -362,6 +396,15 @@ const FeatureIcon = styled.div`
     height: 100%;
     border-radius: 50%;
     animation: ${pulseAnimation} 2s infinite;
+  }
+  
+  ${FeatureCard}:hover & {
+    transform: scale(1.1);
+    background: rgba(255, 51, 102, 0.2);
+    
+    &::before {
+      opacity: 1;
+    }
   }
 `;
 
@@ -420,26 +463,80 @@ const TechGrid = styled.div`
 `;
 
 const TechItem = styled.div`
-  padding: 1.2rem;
-  background: rgba(255, 255, 255, 0.05);
+  padding: 1.5rem;
+  background: var(--gradient-card);
   border-radius: 12px;
   text-align: center;
-  transition: all 0.3s ease;
+  transition: var(--transition-medium);
+  border: 1px solid var(--border-light);
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: var(--blur-backdrop);
   
   &:hover {
-    background: rgba(255, 51, 102, 0.1);
-    transform: translateY(-5px);
+    background: linear-gradient(135deg, rgba(30, 30, 40, 0.8) 0%, rgba(50, 50, 70, 0.8) 100%);
+    transform: translateY(-8px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 51, 102, 0.2);
+    border-color: rgba(255, 51, 102, 0.4);
+  }
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, #FF3B30, #FF2D55);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+  }
+  
+  &:hover::before {
+    transform: scaleX(1);
   }
   
   h4 {
     color: var(--primary-color);
-    margin: 0.5rem 0;
-    font-size: 1.1rem;
+    margin: 0.8rem 0;
+    font-size: 1.2rem;
+    position: relative;
+    display: inline-block;
+    
+    &::after {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 2px;
+      bottom: -4px;
+      left: 50%;
+      background: linear-gradient(90deg, #FF3B30, #FF2D55);
+      transition: all 0.3s ease;
+    }
+  }
+  
+  &:hover h4::after {
+    width: 100%;
+    left: 0;
   }
   
   p {
     color: rgba(255, 255, 255, 0.7);
-    font-size: 0.9rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  
+  &:nth-child(3n+1) {
+    animation-delay: 0.1s;
+  }
+  
+  &:nth-child(3n+2) {
+    animation-delay: 0.3s;
+  }
+  
+  &:nth-child(3n+3) {
+    animation-delay: 0.5s;
   }
 `;
 
@@ -513,27 +610,63 @@ const AdvancedFeaturesList = styled.ul`
 
 const AdvancedFeatureItem = styled.li`
   display: flex;
-  align-items: center;
-  margin-bottom: 1.5rem;
+  align-items: flex-start;
+  margin-bottom: 2rem;
+  transition: var(--transition-medium);
+  padding: 0.8rem;
+  border-radius: 8px;
+  
+  &:hover {
+    transform: translateY(-5px);
+    background: rgba(255, 59, 48, 0.08);
+  }
   
   .icon {
-    font-size: 1.5rem;
+    font-size: 1.6rem;
     color: var(--primary-color);
-    min-width: 30px;
+    min-width: 40px;
     margin-right: 1rem;
+    margin-top: 0.2rem;
+    filter: drop-shadow(0 0 8px rgba(255, 59, 48, 0.3));
+    transition: transform 0.3s ease;
+  }
+  
+  &:hover .icon {
+    transform: scale(1.2);
+    animation: ${pulseAnimation} 2s infinite;
   }
   
   .content {
     h5 {
       font-size: 1.1rem;
       color: rgba(255, 255, 255, 0.9);
-      margin-bottom: 0.3rem;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      position: relative;
+      display: inline-block;
+      
+      &::after {
+        content: '';
+        position: absolute;
+        bottom: -3px;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: var(--gradient-primary);
+        transition: width 0.3s ease;
+      }
+    }
+    
+    &:hover h5::after {
+      width: 100%;
     }
     
     p {
       font-size: 0.95rem;
       color: rgba(255, 255, 255, 0.7);
       margin-bottom: 0;
+      line-height: 1.6;
     }
   }
 `;

@@ -542,7 +542,7 @@ const ComponentsGrid = styled.div`
 `;
 
 const ComponentCard = styled.div`
-  background: var(--card-bg);
+  background: var(--gradient-card);
   border-radius: var(--border-radius-md);
   padding: 1.5rem;
   box-shadow: var(--shadow-sm);
@@ -551,11 +551,12 @@ const ComponentCard = styled.div`
   animation: ${fadeIn} 0.5s ease-out;
   position: relative;
   overflow: hidden;
+  backdrop-filter: var(--blur-backdrop);
   
   &:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 59, 48, 0.2);
-    border-color: rgba(255, 59, 48, 0.3);
+    transform: translateY(-8px);
+    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 0, 51, 0.25);
+    border-color: rgba(255, 51, 102, 0.5);
   }
   
   &::before {
@@ -564,36 +565,57 @@ const ComponentCard = styled.div`
     top: 0;
     left: 0;
     width: 100%;
-    height: 2px;
-    background: var(--gradient-primary);
-    opacity: 0;
-    transition: opacity 0.3s ease;
+    height: 100%;
+    background: linear-gradient(45deg, transparent, rgba(255, 59, 48, 0.03), transparent);
+    z-index: 0;
   }
   
-  &:hover::before {
-    opacity: 1;
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 0;
+    background: linear-gradient(to bottom, #FF3B30, #FF2D55);
+    transition: height 0.3s ease;
+  }
+  
+  &:hover::after {
+    height: 100%;
   }
   
   h4 {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: 1.2rem;
     margin-bottom: 1rem;
     color: var(--dark-text);
     text-transform: uppercase;
     letter-spacing: 1px;
     font-size: 0.95rem;
+    font-weight: 600;
+    position: relative;
+    z-index: 1;
     
     svg {
       color: var(--primary-color);
       transition: transform 0.3s ease;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.2));
     }
   }
   
   &:hover h4 svg {
     transform: scale(1.2);
     animation: ${pulseAnimation} 2s infinite;
+  }
+  
+  &:nth-child(odd) {
+    animation-delay: 0.2s;
+  }
+  
+  &:nth-child(even) {
+    animation-delay: 0.4s;
   }
 `;
 

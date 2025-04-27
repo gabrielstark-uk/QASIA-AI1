@@ -668,7 +668,7 @@ const MergedAudioProcessor = () => {
   const [transcription, setTranscription] = useState([
     { speaker: 'Speaker 1', text: 'This is an example of transcribed audio with speaker identification.', start: 0, end: 5, confidence: 0.92 },
     { speaker: 'Speaker 2', text: 'The AI can detect different speakers even from a distance.', start: 6, end: 10, confidence: 0.89 },
-    { speaker: 'Speaker 1', text: 'Military-grade voice detection ensures accurate transcription even in challenging environments.', start: 11, end: 17, confidence: 0.85 }
+    { speaker: 'Speaker 1', text: 'State-of-the-art voice detection ensures accurate transcription even in challenging environments.', start: 11, end: 17, confidence: 0.85 }
   ]);
   
   // Mock speaker profiles (would come from API)
@@ -1009,7 +1009,7 @@ const MergedAudioProcessor = () => {
     <div>
       <h3 style={{ color: 'var(--primary-color)', marginBottom: '1rem' }}>Voice Enhancement</h3>
       <p style={{ marginBottom: '1.5rem' }}>
-        Detect and amplify distant human voices with military-grade precision
+        Detect and amplify distant human voices with unprecedented precision
       </p>
       
       <div style={{ marginBottom: '1.5rem' }}>
