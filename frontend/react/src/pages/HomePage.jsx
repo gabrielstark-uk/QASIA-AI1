@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import styled, { keyframes } from 'styled-components';
+import styled, { keyframes, css } from 'styled-components';
 
 // Import Icons
 import { 
@@ -117,7 +117,7 @@ const HeroSection = styled.div`
   backdrop-filter: blur(10px);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(255, 0, 51, 0.3);
   border: 1px solid rgba(255, 51, 102, 0.3);
-  animation: ${floatAnimation} 8s infinite ease-in-out;
+  animation: ${css`${floatAnimation} 8s infinite ease-in-out`};
   
   &::before {
     content: '';
@@ -127,7 +127,7 @@ const HeroSection = styled.div`
     width: 100%;
     height: 100%;
     background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.1), transparent);
-    animation: ${waveAnimation} 3s infinite linear;
+    animation: ${css`${waveAnimation} 3s infinite linear`};
   }
 `;
 
@@ -221,7 +221,7 @@ const ScrollIndicator = styled.div`
   .icon {
     font-size: 1.5rem;
     color: rgba(255, 255, 255, 0.7);
-    animation: ${floatAnimation} 2s infinite ease-in-out;
+    animation: ${css`${floatAnimation} 2s infinite ease-in-out`};
   }
   
   span {
@@ -322,7 +322,7 @@ const FeatureIcon = styled.div`
     width: 100%;
     height: 100%;
     border-radius: 50%;
-    animation: ${pulseAnimation} 2s infinite;
+    animation: ${css`${pulseAnimation} 2s infinite`};
   }
 `;
 
@@ -368,7 +368,7 @@ const TechnologiesSection = styled.div`
   backdrop-filter: blur(10px);
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
   border: 1px solid var(--border-color);
-  animation: ${floatAnimation} 7s infinite ease-in-out;
+  animation: ${css`${floatAnimation} 7s infinite ease-in-out`};
   overflow: hidden; /* This constrains the wave animation inside */
 }
 `;
@@ -414,7 +414,7 @@ const AdvancedTechSection = styled.div`
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 25px rgba(255, 0, 51, 0.2);
   border: 1px solid rgba(255, 51, 102, 0.2);
   overflow: hidden;
-  animation: ${floatAnimation} 9s infinite ease-in-out;
+  animation: ${css`${floatAnimation} 9s infinite ease-in-out`};
   
   &::before {
     content: '';
@@ -435,7 +435,7 @@ const AdvancedTechSection = styled.div`
     width: 100%;
     height: 100%;
     background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.08), transparent);
-    animation: ${waveAnimation} 5s infinite linear;
+    animation: ${css`${waveAnimation} 5s infinite linear`};
     z-index: 0;
   }
 `;
@@ -509,7 +509,7 @@ const CTASection = styled.div`
   backdrop-filter: blur(10px);
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 0, 51, 0.2);
   border: 1px solid rgba(255, 51, 102, 0.2);
-  animation: ${floatAnimation} 10s infinite ease-in-out;
+  animation: ${css`${floatAnimation} 10s infinite ease-in-out`};
   overflow: hidden;
   
   &::before {
@@ -520,7 +520,7 @@ const CTASection = styled.div`
     width: 100%;
     height: 100%;
     background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.1), transparent);
-    animation: ${waveAnimation} 6s infinite linear;
+    animation: ${css`${waveAnimation} 6s infinite linear`};
     z-index: 0;
   }
 `;
@@ -554,7 +554,7 @@ const DownloadSection = styled.div`
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 25px rgba(255, 149, 0, 0.2);
   border: 1px solid rgba(255, 149, 0, 0.2);
   overflow: hidden;
-  animation: ${floatAnimation} 6s infinite ease-in-out;
+  animation: ${css`${floatAnimation} 6s infinite ease-in-out`};
   
   &::before {
     content: '';
@@ -564,7 +564,7 @@ const DownloadSection = styled.div`
     width: 100%;
     height: 100%;
     background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.15), transparent);
-    animation: ${goldWaveAnimation} 6s infinite linear;
+    animation: ${css`${goldWaveAnimation} 6s infinite linear`};
     z-index: 0;
   }
   
@@ -577,7 +577,7 @@ const DownloadSection = styled.div`
     height: 100%;
     background: radial-gradient(circle, rgba(255, 215, 0, 0.1) 5%, transparent 15%, rgba(255, 215, 0, 0.05) 20%);
     background-size: 200% 200%;
-    animation: ${sparkleAnimation} 8s infinite linear;
+    animation: ${css`${sparkleAnimation} 8s infinite linear`};
     z-index: 0;
   }
 `;
@@ -627,7 +627,7 @@ const PlatformCard = styled.div`
   border-radius: 16px;
   border: 1px solid rgba(255, 215, 0, 0.2);
   transition: all 0.3s ease;
-  animation: ${floatAnimation} 5s infinite ease-in-out;
+  animation: ${css`${floatAnimation} 5s infinite ease-in-out`};
   animation-delay: ${props => props.$delay || '0s'};
   
   &:hover {
@@ -826,22 +826,43 @@ const HomePage = () => {
       </FeaturesGrid>
       
       <TechnologiesSection>
-        <SectionTitle id="mla-title" style={{ marginTop: '0', marginBottom: '3.2rem' }}>
-          <span style={{ letterSpacing: '0.3em' }}>M L A</span>
-        </SectionTitle>
         <div style={{ 
-          fontSize: '0.8rem', 
-          textTransform: 'uppercase', 
-          letterSpacing: '1.2px', 
-          color: 'rgba(255, 255, 255, 0.8)', 
-          textAlign: 'center', 
-          marginTop: '-3rem',
-          marginBottom: '1.5rem',
-          fontWeight: '500',
-          position: 'relative',
-          zIndex: 5
+          position: 'relative', 
+          overflow: 'hidden', 
+          marginBottom: '2rem',
+          borderRadius: '12px',
+          background: 'linear-gradient(135deg, rgba(20, 20, 30, 0.6) 0%, rgba(40, 40, 60, 0.6) 100%)',
+          padding: '1.5rem 1rem 0.5rem',
+          boxShadow: '0 8px 20px rgba(0, 0, 0, 0.2)',
+          animation: css`${floatAnimation} 6s infinite ease-in-out`
         }}>
-          Multi-Language Architecture
+          <div style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: '100%',
+            height: '100%',
+            background: 'linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.08), transparent)',
+            animation: css`${waveAnimation} 4s infinite linear`,
+            zIndex: 0
+          }}></div>
+          <SectionTitle id="mla-title" style={{ marginTop: '0', marginBottom: '1.8rem', position: 'relative', zIndex: 1 }}>
+            <span style={{ letterSpacing: '0.3em' }}>M L A</span>
+          </SectionTitle>
+          <div style={{ 
+            fontSize: '0.8rem', 
+            textTransform: 'uppercase', 
+            letterSpacing: '1.2px', 
+            color: 'rgba(255, 255, 255, 0.8)', 
+            textAlign: 'center', 
+            marginTop: '-1.5rem',
+            marginBottom: '1rem',
+            fontWeight: '500',
+            position: 'relative',
+            zIndex: 1
+          }}>
+            Multi-Language Architecture
+          </div>
         </div>
         <p style={{ color: 'rgba(255, 255, 255, 0.8)', textAlign: 'center', maxWidth: '800px', margin: '0 auto 2rem', lineHeight: '1.6' }}>
           Audify AI utilizes a sophisticated multi-language architecture that combines specialized programming languages

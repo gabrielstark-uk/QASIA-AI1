@@ -1,6 +1,6 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
-import styled from 'styled-components';
+import styled, { keyframes, css } from 'styled-components';
 import HomePage from './pages/HomePage';
 import VoiceEnhancement from './pages/VoiceEnhancement';
 import AudioSplitter from './pages/AudioSplitter';
@@ -257,7 +257,7 @@ const App = () => {
   
   return (
     <Router>
-      <AppContainer>
+      <AppContainer className="app-container">
         <Header>
           <NavContainer>
             <Logo to="/">

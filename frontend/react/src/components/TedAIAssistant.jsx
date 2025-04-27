@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import styled, { keyframes } from 'styled-components';
+import styled, { keyframes, css } from 'styled-components';
 import { FaMicrophone, FaFileAudio, FaRobot, FaTimes, FaQuestion, FaChevronDown, FaChevronUp } from 'react-icons/fa';
 import axios from 'axios';
 import themeObject from '../styles/theme';
@@ -49,7 +49,7 @@ const IconButton = styled.div`
   position: ${props => props.$expanded ? 'absolute' : 'relative'};
   bottom: ${props => props.$expanded ? '15px' : '0'};
   right: ${props => props.$expanded ? '15px' : '0'};
-  animation: ${pulse} 2s infinite ease-in-out;
+  animation: ${css`${pulse} 2s infinite ease-in-out`};
   transition: all 0.3s ease;
   
   &:hover {
@@ -144,7 +144,7 @@ const Message = styled.div`
   background: ${props => props.$isUser ? themeObject.colors.primary : 'rgba(255, 255, 255, 0.15)'};
   align-self: ${props => props.$isUser ? 'flex-end' : 'flex-start'};
   position: relative;
-  animation: ${fadeIn} 0.3s ease-in-out;
+  animation: ${css`${fadeIn} 0.3s ease-in-out`};
   
   &:after {
     content: '';
@@ -187,7 +187,7 @@ const TypingIndicator = styled.div`
     background: rgba(255, 255, 255, 0.7);
     border-radius: 50%;
     display: inline-block;
-    animation: ${pulse} 1s infinite;
+    animation: ${css`${pulse} 1s infinite`};
     
     &:nth-child(2) {
       animation-delay: 0.2s;
