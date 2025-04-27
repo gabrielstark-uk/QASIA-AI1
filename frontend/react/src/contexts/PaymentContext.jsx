@@ -1,105 +1,82 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { checkActiveSubscription } from '../api/subscriptionApi';
+import React, { createContext, useContext, useState } from 'react';
 
-// Create context for payment and subscription
+// Create Payment Context
 const PaymentContext = createContext();
 
+// Payment Context Provider Component
 export const PaymentProvider = ({ children }) => {
-  const [loading, setLoading] = useState(true);
-  const [subscription, setSubscription] = useState(null);
-  const [hasAccess, setHasAccess] = useState(false);
-  const [error, setError] = useState(null);
+  // Payment state
+  const [paymentStatus, setPaymentStatus] = useState('idle');
+  const [paymentError, setPaymentError] = useState(null);
+  const [paymentMethod, setPaymentMethod] = useState(null);
+  const [transactionHistory, setTransactionHistory] = useState([]);
   
-  // Check if user has active subscription on component mount
-  useEffect(() => {
-    const checkSubscription = async () => {
-      try {
-        setLoading(true);
-        
-        // Get subscription token from local storage
-        const token = localStorage.getItem('subscription_token');
-        
-        if (token) {
-          // If token exists, validate with backend
-          const response = await checkActiveSubscription();
-          
-          if (response.success && response.active) {
-            setSubscription({
-              active: true,
-              plan: response.plan,
-              status: response.status
-            });
-            setHasAccess(true);
-          } else {
-            // Remove invalid token
-            localStorage.removeItem('subscription_token');
-            setSubscription(null);
-            setHasAccess(false);
-          }
-        } else {
-          // No token found
-          setSubscription(null);
-          setHasAccess(false);
-        }
-      } catch (err) {
-        console.error('Error checking subscription:', err);
-        setError('Unable to validate subscription status');
-        setSubscription(null);
-        setHasAccess(false);
-      } finally {
-        setLoading(false);
-      }
-    };
-    
-    checkSubscription();
-  }, []);
-  
-  // Save subscription token and details
-  const saveSubscription = (token, subscriptionDetails) => {
-    localStorage.setItem('subscription_token', token);
-    setSubscription(subscriptionDetails);
-    setHasAccess(true);
-  };
-  
-  // Clear subscription
-  const clearSubscription = () => {
-    localStorage.removeItem('subscription_token');
-    setSubscription(null);
-    setHasAccess(false);
-  };
-  
-  // Initialize payment processing
-  const initializePayment = async (planId) => {
+  // Process a payment
+  const processPayment = async (paymentDetails) => {
     try {
-      // This would be expanded with actual payment gateway integration
-      // For now, we're simulating payment process through our backend
+      setPaymentStatus('processing');
+      setPaymentError(null);
       
-      return {
-        success: true,
-        paymentUrl: `/api/payments/process?plan=${planId}`
-      };
-    } catch (err) {
-      console.error('Error initializing payment:', err);
-      return {
-        success: false,
-        error: 'Payment initialization failed'
-      };
+      // In a real app, this is where we would make an API call to process the payment
+      // For now, just simulate a successful payment after a short delay
+      
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      
+      // Set the payment method
+      setPaymentMethod({
+        type: 'card',
+        lastFour: paymentDetails.cardNumber.slice(-4),
+        expiryDate: paymentDetails.expiryDate
+      });
+      
+      // Add to transaction history
+      setTransactionHistory([
+        {
+          id: `txn_${Date.now()}`,
+          amount: paymentDetails.amount,
+          currency: paymentDetails.currency,
+          status: 'succeeded',
+          timestamp: new Date().toISOString(),
+          paymentMethod: 'card'
+        },
+        ...transactionHistory
+      ]);
+      
+      setPaymentStatus('succeeded');
+      return { success: true };
+    } catch (error) {
+      console.error('Payment processing error:', error);
+      setPaymentError(error.message || 'An error occurred during payment processing');
+      setPaymentStatus('failed');
+      return { success: false, error: error.message };
     }
   };
   
-  // Context value to provide
-  const contextValue = {
-    loading,
-    subscription,
-    hasAccess,
-    error,
-    saveSubscription,
-    clearSubscription,
-    initializePayment
+  // Clear payment method
+  const clearPaymentMethod = () => {
+    setPaymentMethod(null);
+  };
+  
+  // Get the current payment method
+  const getCurrentPaymentMethod = () => paymentMethod;
+  
+  // Get transaction history
+  const getTransactionHistory = () => transactionHistory;
+  
+  // Context value
+  const value = {
+    paymentStatus,
+    paymentError,
+    paymentMethod,
+    transactionHistory,
+    processPayment,
+    clearPaymentMethod,
+    getCurrentPaymentMethod,
+    getTransactionHistory
   };
   
   return (
-    <PaymentContext.Provider value={contextValue}>
+    <PaymentContext.Provider value={value}>
       {children}
     </PaymentContext.Provider>
   );
@@ -109,11 +86,9 @@ export const PaymentProvider = ({ children }) => {
 export const usePayment = () => {
   const context = useContext(PaymentContext);
   
-  if (context === undefined) {
+  if (!context) {
     throw new Error('usePayment must be used within a PaymentProvider');
   }
   
   return context;
 };
-
-export default PaymentContext;

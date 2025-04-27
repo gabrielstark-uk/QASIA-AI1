@@ -1,124 +1,110 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { checkActiveSubscription } from '../api/subscriptionApi';
 
-// Create context for subscription management
+// Create Subscription Context
 const SubscriptionContext = createContext();
 
-// Subscription provider component
-export const SubscriptionProvider = ({ children }) => {
-  const [subscription, setSubscription] = useState({
-    isLoading: true,
-    isActive: false,
-    plan: null,
-    status: null,
-    error: null
-  });
+// Load subscription from localStorage
+const loadSubscription = () => {
+  try {
+    const savedSubscription = localStorage.getItem('audify_subscription');
+    
+    if (savedSubscription) {
+      return JSON.parse(savedSubscription);
+    }
+  } catch (error) {
+    console.error('Error loading subscription from localStorage:', error);
+  }
   
-  // Check for active subscription on initial load
-  useEffect(() => {
-    const checkSubscription = async () => {
-      try {
-        // Check for subscription token in localStorage
-        const token = localStorage.getItem('subscriptionToken');
-        
-        if (!token) {
-          setSubscription({
-            isLoading: false,
-            isActive: false,
-            plan: null,
-            status: null,
-            error: null
-          });
-          return;
-        }
-        
-        // Add the token to request headers
-        const headers = new Headers();
-        headers.append('Authorization', `Bearer ${token}`);
-        
-        // Check subscription status with the API
-        const response = await checkActiveSubscription();
-        
-        if (response.success && response.active) {
-          setSubscription({
-            isLoading: false,
-            isActive: true,
-            plan: response.plan,
-            status: response.status,
-            error: null
-          });
-        } else {
-          // Clear invalid token
-          if (response.message && 
-            (response.message.includes('expired') || 
-             response.message.includes('invalid'))) {
-            localStorage.removeItem('subscriptionToken');
-          }
-          
-          setSubscription({
-            isLoading: false,
-            isActive: false,
-            plan: null,
-            status: null,
-            error: response.message
-          });
-        }
-      } catch (err) {
-        console.error('Error checking subscription:', err);
-        setSubscription({
-          isLoading: false,
-          isActive: false,
-          plan: null,
-          status: null,
-          error: 'Unable to verify subscription status'
-        });
-      }
+  return {
+    isSubscribed: false,
+    plan: null,
+    status: 'none',
+    token: null,
+    expiresAt: null
+  };
+};
+
+// Save subscription to localStorage
+const saveSubscription = (subscription) => {
+  try {
+    localStorage.setItem('audify_subscription', JSON.stringify(subscription));
+  } catch (error) {
+    console.error('Error saving subscription to localStorage:', error);
+  }
+};
+
+// Subscription Context Provider Component
+export const SubscriptionProvider = ({ children }) => {
+  // Initial state from localStorage
+  const [subscription, setSubscription] = useState(loadSubscription);
+  
+  // Update subscription
+  const updateSubscription = (newSubscription) => {
+    const updatedSubscription = {
+      ...subscription,
+      ...newSubscription,
+      isSubscribed: true
     };
     
-    checkSubscription();
-  }, []);
+    setSubscription(updatedSubscription);
+    saveSubscription(updatedSubscription);
+  };
   
-  // Update subscription after purchasing
-  const updateSubscription = (subscriptionData) => {
-    const { token, plan, status } = subscriptionData;
+  // Cancel subscription
+  const cancelSubscription = () => {
+    const canceledSubscription = {
+      isSubscribed: false,
+      plan: null,
+      status: 'none',
+      token: null,
+      expiresAt: null
+    };
     
-    // Save token to localStorage
-    if (token) {
-      localStorage.setItem('subscriptionToken', token);
+    setSubscription(canceledSubscription);
+    saveSubscription(canceledSubscription);
+  };
+  
+  // Check if the user has access to a specific feature
+  const hasAccess = (featureLevel = 'basic') => {
+    // Not subscribed, no access to any features
+    if (!subscription.isSubscribed) {
+      return false;
     }
     
-    setSubscription({
-      isLoading: false,
-      isActive: true,
-      plan,
-      status,
-      error: null
-    });
-  };
-  
-  // Clear subscription data on logout/cancel
-  const clearSubscription = () => {
-    localStorage.removeItem('subscriptionToken');
+    // If the subscription has expired, no access
+    if (subscription.expiresAt && new Date(subscription.expiresAt) < new Date()) {
+      return false;
+    }
     
-    setSubscription({
-      isLoading: false,
-      isActive: false,
-      plan: null,
-      status: null,
-      error: null
-    });
+    // All plans have access to basic features
+    if (featureLevel === 'basic') {
+      return true;
+    }
+    
+    // Professional and Enterprise plans have access to professional features
+    if (featureLevel === 'professional') {
+      return ['professional', 'enterprise'].includes(subscription.plan);
+    }
+    
+    // Only Enterprise plan has access to enterprise features
+    if (featureLevel === 'enterprise') {
+      return subscription.plan === 'enterprise';
+    }
+    
+    // Default case
+    return false;
   };
   
-  const contextValue = {
-    subscription,
+  // Expose context value
+  const value = {
+    ...subscription,
     updateSubscription,
-    clearSubscription,
-    isSubscriptionActive: subscription.isActive,
-    isLoading: subscription.isLoading
+    cancelSubscription,
+    hasAccess
   };
   
   return (
-    <SubscriptionContext.Provider value={contextValue}>
+    <SubscriptionContext.Provider value={value}>
       {children}
     </SubscriptionContext.Provider>
   );
@@ -128,11 +114,9 @@ export const SubscriptionProvider = ({ children }) => {
 export const useSubscription = () => {
   const context = useContext(SubscriptionContext);
   
-  if (context === undefined) {
+  if (!context) {
     throw new Error('useSubscription must be used within a SubscriptionProvider');
   }
   
   return context;
 };
-
-export default SubscriptionContext;
