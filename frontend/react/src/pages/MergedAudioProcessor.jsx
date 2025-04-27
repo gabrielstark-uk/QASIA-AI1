@@ -1410,7 +1410,7 @@ const MergedAudioProcessor = () => {
   return (
     <Container>
       <PageHeader>
-        <Title>Advanced Audio Processing Suite</Title>
+        <Title>AUDIO MASTER</Title>
         <Subtitle>Military-Grade Voice Enhancement, Audio Splitting, Transcription & Spatial Audio</Subtitle>
       </PageHeader>
       
