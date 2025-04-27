@@ -1,288 +1,349 @@
 import os
-import subprocess
-import tempfile
+import sys
 import json
 import logging
+import tempfile
+import subprocess
 import numpy as np
 import soundfile as sf
+from typing import Dict, Any, List, Tuple, Optional, Union
 
-# Set up logging
+# Configure logging
+logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-class JuliaAudioProcessor:
-    """
-    Bridge to the Julia audio processor implementation.
-    Allows calling the Julia-based high-performance audio processing from Python.
-    """
-    
-    def __init__(self):
-        """Initialize the Julia audio processor bridge."""
-        # Check if Julia is installed
-        try:
-            result = subprocess.run(
-                ["julia", "--version"], 
-                capture_output=True, 
-                text=True, 
-                check=True
-            )
-            logger.info(f"Julia detected: {result.stdout.strip()}")
-            self.julia_available = True
-        except (subprocess.SubprocessError, FileNotFoundError) as e:
-            logger.warning(f"Julia not found or error checking version: {e}")
-            self.julia_available = False
-            
-        # Path to Julia script
-        self.julia_script = os.path.join("julia", "audio_processor.jl")
-        
-        # Check if script exists
-        if not os.path.exists(self.julia_script):
-            logger.warning(f"Julia audio processor script not found at {self.julia_script}")
-            
-    def is_available(self):
-        """Check if Julia processing is available."""
-        return self.julia_available and os.path.exists(self.julia_script)
-        
-    def decompose_spectrum(self, audio, sample_rate, max_components=12, 
-                          sensitivity=0.95, mode="ENHANCED"):
-        """
-        Use Julia to perform military-grade audio spectrum decomposition.
-        
-        Args:
-            audio: Audio signal
-            sample_rate: Sample rate in Hz
-            max_components: Maximum number of components (6-18)
-            sensitivity: Sensitivity level (0.7-1.0)
-            mode: Processing mode ("STANDARD", "ENHANCED", "MAXIMUM", "ULTRA")
-            
-        Returns:
-            Dictionary with components, categories, and metadata
-        """
-        if not self.is_available():
-            logger.error("Julia audio processor not available")
-            raise RuntimeError("Julia audio processor not available")
-            
-        # Create temporary files
-        with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as input_file, \
-             tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as output_file:
-            
-            input_path = input_file.name
-            output_path = output_file.name
-            
-            # Save audio to input file
-            sf.write(input_path, audio, sample_rate)
-            
-            # Call Julia script
-            cmd = [
-                "julia", 
-                self.julia_script,
-                input_path,
-                output_path,
-                "--operation", "decompose",
-                "--max-components", str(max_components),
-                "--sensitivity", str(sensitivity),
-                "--mode", mode
-            ]
-            
-            try:
-                # Execute Julia process
-                result = subprocess.run(
-                    cmd, 
-                    capture_output=True, 
-                    text=True, 
-                    check=True
-                )
-                
-                logger.info(f"Julia decompose_spectrum completed: {result.stdout}")
-                
-                # Load metadata file
-                metadata_path = output_path.replace('.wav', '_metadata.json')
-                with open(metadata_path, 'r') as f:
-                    metadata = json.load(f)
-                    
-                # Load components
-                components = {}
-                component_categories = {}
-                
-                for name, path in metadata["component_files"].items():
-                    # Load audio file
-                    audio_data, _ = sf.read(path)
-                    components[name] = audio_data
-                    component_categories[name] = metadata["categories"][name]
-                    
-                # Clean up temporary files
-                try:
-                    os.unlink(input_path)
-                    os.unlink(output_path)
-                    os.unlink(metadata_path)
-                    
-                    # Delete component files
-                    for path in metadata["component_files"].values():
-                        if os.path.exists(path):
-                            os.unlink(path)
-                except Exception as e:
-                    logger.warning(f"Error cleaning up temporary files: {e}")
-                
-                # Return results
-                return {
-                    "components": components,
-                    "categories": component_categories,
-                    "metadata": metadata["processing_metadata"]
-                }
-                
-            except subprocess.SubprocessError as e:
-                logger.error(f"Error running Julia script: {e}")
-                if e.stderr:
-                    logger.error(f"Julia error output: {e.stderr}")
-                raise RuntimeError(f"Error in Julia processing: {e}")
-            
-    def isolate_distant_voice(self, audio, sample_rate, enhancement_level=3):
-        """
-        Use Julia to perform advanced distant voice isolation.
-        
-        Args:
-            audio: Audio signal
-            sample_rate: Sample rate in Hz
-            enhancement_level: Enhancement level (1-5)
-            
-        Returns:
-            Dictionary with isolated voice and metadata
-        """
-        if not self.is_available():
-            logger.error("Julia audio processor not available")
-            raise RuntimeError("Julia audio processor not available")
-            
-        # Create temporary files
-        with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as input_file, \
-             tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as output_file:
-            
-            input_path = input_file.name
-            output_path = output_file.name
-            
-            # Save audio to input file
-            sf.write(input_path, audio, sample_rate)
-            
-            # Call Julia script
-            cmd = [
-                "julia",
-                self.julia_script,
-                input_path,
-                output_path,
-                "--operation", "isolate_voice",
-                "--enhancement-level", str(enhancement_level)
-            ]
-            
-            try:
-                # Execute Julia process
-                result = subprocess.run(
-                    cmd, 
-                    capture_output=True, 
-                    text=True, 
-                    check=True
-                )
-                
-                logger.info(f"Julia isolate_distant_voice completed: {result.stdout}")
-                
-                # Load output audio
-                isolated_voice, _ = sf.read(output_path)
-                
-                # Clean up temporary files
-                try:
-                    os.unlink(input_path)
-                    os.unlink(output_path)
-                except Exception as e:
-                    logger.warning(f"Error cleaning up temporary files: {e}")
-                
-                # Extract metadata from stdout
-                processing_metadata = {
-                    "enhancement_level": enhancement_level,
-                    "algorithm_version": "julia-bridge-v1.0",
-                }
-                
-                # Return results
-                return {
-                    "isolated_voice": isolated_voice,
-                    "processing_metadata": processing_metadata
-                }
-                
-            except subprocess.SubprocessError as e:
-                logger.error(f"Error running Julia script: {e}")
-                if e.stderr:
-                    logger.error(f"Julia error output: {e.stderr}")
-                raise RuntimeError(f"Error in Julia processing: {e}")
-            
-    def enhance_audio(self, audio, sample_rate, enhancement_type="voice", params=None):
-        """
-        Use Julia to enhance audio with professional-grade algorithms.
-        
-        Args:
-            audio: Audio signal
-            sample_rate: Sample rate in Hz
-            enhancement_type: Type of enhancement ("voice", "clarity", "noise_reduction")
-            params: Additional parameters specific to enhancement type
-            
-        Returns:
-            Enhanced audio signal
-        """
-        if not self.is_available():
-            logger.error("Julia audio processor not available")
-            raise RuntimeError("Julia audio processor not available")
-        
-        if params is None:
-            params = {}
-            
-        # Create temporary files
-        with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as input_file, \
-             tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as output_file:
-            
-            input_path = input_file.name
-            output_path = output_file.name
-            
-            # Save audio to input file
-            sf.write(input_path, audio, sample_rate)
-            
-            # Convert params to JSON
-            params_json = json.dumps(params)
-            
-            # Call Julia script
-            cmd = [
-                "julia",
-                self.julia_script,
-                input_path,
-                output_path,
-                "--operation", "enhance",
-                "--enhancement-type", enhancement_type,
-                "--params", params_json
-            ]
-            
-            try:
-                # Execute Julia process
-                result = subprocess.run(
-                    cmd, 
-                    capture_output=True, 
-                    text=True, 
-                    check=True
-                )
-                
-                logger.info(f"Julia enhance_audio completed: {result.stdout}")
-                
-                # Load output audio
-                enhanced_audio, _ = sf.read(output_path)
-                
-                # Clean up temporary files
-                try:
-                    os.unlink(input_path)
-                    os.unlink(output_path)
-                except Exception as e:
-                    logger.warning(f"Error cleaning up temporary files: {e}")
-                
-                # Return enhanced audio
-                return enhanced_audio
-                
-            except subprocess.SubprocessError as e:
-                logger.error(f"Error running Julia script: {e}")
-                if e.stderr:
-                    logger.error(f"Julia error output: {e.stderr}")
-                raise RuntimeError(f"Error in Julia processing: {e}")
+# Julia script location
+JULIA_SCRIPT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'julia', 'audio_processor.jl')
 
-# Create a singleton instance
-julia_audio_processor = JuliaAudioProcessor()
+def check_julia_available() -> Dict[str, Any]:
+    """
+    Check if Julia is available and get version information.
+    
+    Returns:
+        Dict with status information about Julia availability
+    """
+    try:
+        # Check if Julia is installed
+        result = subprocess.run(
+            ['julia', '--version'],
+            capture_output=True,
+            text=True,
+            check=False
+        )
+        
+        if result.returncode == 0:
+            # Extract version from stdout
+            logger.info("Julia detected: {}".format(result.stdout.strip()))
+            return {
+                'available': True,
+                'version': result.stdout.strip(),
+                'script_path': JULIA_SCRIPT_PATH,
+                'script_exists': os.path.exists(JULIA_SCRIPT_PATH)
+            }
+        else:
+            logger.warning("Julia is not available: {}".format(result.stderr))
+            return {
+                'available': False,
+                'error': result.stderr
+            }
+    
+    except FileNotFoundError:
+        logger.warning("Julia not found in PATH")
+        return {
+            'available': False,
+            'error': 'Julia executable not found in PATH'
+        }
+    except Exception as e:
+        logger.error(f"Error checking Julia availability: {str(e)}")
+        return {
+            'available': False,
+            'error': str(e)
+        }
+
+def spectrum_decomposition(audio: np.ndarray, fs: int, num_components: int = 5, sensitivity: float = 0.7) -> Dict[str, Any]:
+    """
+    Decompose an audio signal into its spectral components using Julia's advanced decomposition algorithm.
+    
+    Args:
+        audio: Audio signal as numpy array
+        fs: Sample rate of the audio
+        num_components: Maximum number of components to extract
+        sensitivity: Sensitivity parameter (0-1) for detection threshold
+        
+    Returns:
+        Dictionary containing the decomposed audio components and their metadata
+    """
+    if not os.path.exists(JULIA_SCRIPT_PATH):
+        raise FileNotFoundError(f"Julia script not found at {JULIA_SCRIPT_PATH}")
+    
+    # Create a temporary file to store the audio data
+    with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as temp_file:
+        temp_path = temp_file.name
+        
+        # Save audio to temporary file
+        sf.write(temp_path, audio, fs)
+    
+    # Create a temporary file for the result
+    with tempfile.NamedTemporaryFile(suffix='.json', delete=False) as output_file:
+        output_path = output_file.name
+    
+    try:
+        # Call Julia script
+        cmd = [
+            'julia',
+            '-e', f'include("{JULIA_SCRIPT_PATH}"); using .AudioProcessor; open("{output_path}", "w") do io; write(io, JSON.json(spectrum_decomposition(readwav("{temp_path}")[1], {fs}, {num_components}, {sensitivity}))); end'
+        ]
+        
+        result = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            check=True
+        )
+        
+        # Read the result from the output file
+        with open(output_path, 'r') as f:
+            components = json.load(f)
+        
+        return components
+        
+    except subprocess.CalledProcessError as e:
+        logger.error(f"Julia script execution failed: {e}")
+        if e.stderr:
+            logger.error(f"Julia error: {e.stderr}")
+        raise RuntimeError(f"Julia script execution failed: {e}")
+        
+    except Exception as e:
+        logger.error(f"Error in spectrum_decomposition: {str(e)}")
+        raise
+        
+    finally:
+        # Clean up the temporary files
+        if os.path.exists(temp_path):
+            os.unlink(temp_path)
+        if os.path.exists(output_path):
+            os.unlink(output_path)
+
+def detect_distant_voices(audio: np.ndarray, fs: int, sensitivity: float = 0.7) -> np.ndarray:
+    """
+    Detect distant voice sources in audio using Julia's advanced spectral analysis.
+    
+    Args:
+        audio: Audio signal as numpy array
+        fs: Sample rate of the audio
+        sensitivity: Sensitivity parameter (0-1) for detection threshold
+        
+    Returns:
+        Boolean mask indicating frames containing distant voices
+    """
+    if not os.path.exists(JULIA_SCRIPT_PATH):
+        raise FileNotFoundError(f"Julia script not found at {JULIA_SCRIPT_PATH}")
+    
+    # Create a temporary file to store the audio data
+    with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as temp_file:
+        temp_path = temp_file.name
+        
+        # Save audio to temporary file
+        sf.write(temp_path, audio, fs)
+    
+    # Create a temporary file for the result
+    with tempfile.NamedTemporaryFile(suffix='.txt', delete=False) as output_file:
+        output_path = output_file.name
+    
+    try:
+        # Call Julia script
+        cmd = [
+            'julia',
+            '-e', f'include("{JULIA_SCRIPT_PATH}"); using .AudioProcessor; mask = detect_distant_voices(readwav("{temp_path}")[1], {fs}, {sensitivity}); open("{output_path}", "w") do io; writedlm(io, convert(Array{{Int}}, mask), ","); end'
+        ]
+        
+        result = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            check=True
+        )
+        
+        # Read the result from the output file
+        voice_mask = np.loadtxt(output_path, delimiter=',', dtype=bool)
+        
+        return voice_mask
+        
+    except subprocess.CalledProcessError as e:
+        logger.error(f"Julia script execution failed: {e}")
+        if e.stderr:
+            logger.error(f"Julia error: {e.stderr}")
+        raise RuntimeError(f"Julia script execution failed: {e}")
+        
+    except Exception as e:
+        logger.error(f"Error in detect_distant_voices: {str(e)}")
+        raise
+        
+    finally:
+        # Clean up the temporary files
+        if os.path.exists(temp_path):
+            os.unlink(temp_path)
+        if os.path.exists(output_path):
+            os.unlink(output_path)
+
+def enhance_audio(audio: np.ndarray, fs: int, voice_mask: np.ndarray, amplification: float = 2.0) -> np.ndarray:
+    """
+    Enhance voice components in audio using Julia's advanced audio enhancement algorithm.
+    
+    Args:
+        audio: Audio signal as numpy array
+        fs: Sample rate of the audio
+        voice_mask: Boolean mask indicating voice frames
+        amplification: Amplification factor for voice components
+        
+    Returns:
+        Enhanced audio signal
+    """
+    if not os.path.exists(JULIA_SCRIPT_PATH):
+        raise FileNotFoundError(f"Julia script not found at {JULIA_SCRIPT_PATH}")
+    
+    # Create temporary files
+    with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as audio_file, \
+         tempfile.NamedTemporaryFile(suffix='.txt', delete=False) as mask_file, \
+         tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as output_file:
+        
+        audio_path = audio_file.name
+        mask_path = mask_file.name
+        output_path = output_file.name
+        
+        # Save audio to temporary file
+        sf.write(audio_path, audio, fs)
+        
+        # Save voice mask to temporary file
+        np.savetxt(mask_path, voice_mask.astype(int), fmt='%d', delimiter=',')
+    
+    try:
+        # Call Julia script
+        cmd = [
+            'julia',
+            '-e', f'include("{JULIA_SCRIPT_PATH}"); using .AudioProcessor; audio, sr = readwav("{audio_path}"); mask = convert(BitArray, vec(readdlm("{mask_path}", \'," Int))); enhanced = enhance_audio(audio, sr, mask, {amplification}); writewav("{output_path}", enhanced, sr)'
+        ]
+        
+        result = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            check=True
+        )
+        
+        # Read the enhanced audio
+        enhanced_audio, _ = sf.read(output_path)
+        
+        return enhanced_audio
+        
+    except subprocess.CalledProcessError as e:
+        logger.error(f"Julia script execution failed: {e}")
+        if e.stderr:
+            logger.error(f"Julia error: {e.stderr}")
+        raise RuntimeError(f"Julia script execution failed: {e}")
+        
+    except Exception as e:
+        logger.error(f"Error in enhance_audio: {str(e)}")
+        raise
+        
+    finally:
+        # Clean up the temporary files
+        for path in [audio_path, mask_path, output_path]:
+            if os.path.exists(path):
+                os.unlink(path)
+
+def compute_spatial_coordinates(multi_channel_audio: np.ndarray, fs: int) -> List[Dict[str, Any]]:
+    """
+    Compute spatial coordinates of sound sources from multi-channel audio using Julia.
+    
+    Args:
+        multi_channel_audio: Multi-channel audio data (samples x channels)
+        fs: Sample rate of the audio
+        
+    Returns:
+        List of dictionaries containing source coordinates
+    """
+    if not os.path.exists(JULIA_SCRIPT_PATH):
+        raise FileNotFoundError(f"Julia script not found at {JULIA_SCRIPT_PATH}")
+    
+    # Ensure multi_channel_audio is in the right format (channels x samples)
+    if len(multi_channel_audio.shape) == 1:
+        # Single channel, cannot compute spatial coordinates
+        raise ValueError("Multi-channel audio required for spatial coordinate computation")
+    
+    # Transpose if needed (samples x channels -> channels x samples)
+    if multi_channel_audio.shape[1] < multi_channel_audio.shape[0]:
+        multi_channel_audio = multi_channel_audio.T
+    
+    # Create temporary files
+    with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as audio_file, \
+         tempfile.NamedTemporaryFile(suffix='.json', delete=False) as output_file:
+        
+        audio_path = audio_file.name
+        output_path = output_file.name
+        
+        # Save audio to temporary file
+        sf.write(audio_path, multi_channel_audio.T, fs)  # Transpose back for saving
+    
+    try:
+        # Call Julia script
+        cmd = [
+            'julia',
+            '-e', f'include("{JULIA_SCRIPT_PATH}"); using .AudioProcessor; audio, sr = readwav("{audio_path}"); audio = permutedims(audio); coords = compute_spatial_coordinates(audio, sr); open("{output_path}", "w") do io; write(io, JSON.json(coords)); end'
+        ]
+        
+        result = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            check=True
+        )
+        
+        # Read the result from the output file
+        with open(output_path, 'r') as f:
+            coordinates = json.load(f)
+        
+        return coordinates
+        
+    except subprocess.CalledProcessError as e:
+        logger.error(f"Julia script execution failed: {e}")
+        if e.stderr:
+            logger.error(f"Julia error: {e.stderr}")
+        raise RuntimeError(f"Julia script execution failed: {e}")
+        
+    except Exception as e:
+        logger.error(f"Error in compute_spatial_coordinates: {str(e)}")
+        raise
+        
+    finally:
+        # Clean up the temporary files
+        for path in [audio_path, output_path]:
+            if os.path.exists(path):
+                os.unlink(path)
+
+# Main function for testing
+if __name__ == "__main__":
+    # Print Julia availability
+    print(check_julia_available())
+    
+    # If Julia script exists, run a test with sample data
+    if os.path.exists(JULIA_SCRIPT_PATH):
+        test_audio = np.random.rand(44100)  # 1 second of random noise at 44.1kHz
+        try:
+            # Test spectrum decomposition
+            print("Testing spectrum decomposition...")
+            components = spectrum_decomposition(test_audio, 44100)
+            print(f"Found {len(components.get('components', {}))} components")
+            
+            # Test voice detection
+            print("Testing distant voice detection...")
+            voice_mask = detect_distant_voices(test_audio, 44100)
+            print(f"Voice detection result: {np.mean(voice_mask) * 100:.2f}% frames contain voice")
+            
+            # Test audio enhancement
+            print("Testing audio enhancement...")
+            enhanced = enhance_audio(test_audio, 44100, voice_mask)
+            print(f"Enhanced audio shape: {enhanced.shape}")
+            
+        except Exception as e:
+            print(f"Error during testing: {str(e)}")

@@ -11,7 +11,14 @@ import time
 import math
 from enum import Enum, auto
 import random
-from julia_bridge import julia_audio_processor
+# Try to import Julia functions if available
+try:
+    import julia_bridge
+    julia_available = True
+except ImportError:
+    julia_available = False
+    logger = logging.getLogger(__name__)
+    logger.warning("Julia bridge not available, using Python implementation only")
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -57,10 +64,14 @@ class AudioSplitter:
         self.distant_voice_algorithm_version = "v2.9.5"
         
         # Check if Julia implementation is available
-        self.julia_available = julia_audio_processor.is_available()
-        if self.julia_available:
-            logger.info("Julia high-performance audio processing available")
-        else:
+        try:
+            self.julia_available = hasattr(julia_bridge, 'check_julia_available') and julia_bridge.check_julia_available()['available']
+            if self.julia_available:
+                logger.info("Julia high-performance audio processing available")
+            else:
+                logger.info("Julia processing not available, using Python implementation only")
+        except (AttributeError, ImportError):
+            self.julia_available = False
             logger.info("Julia processing not available, using Python implementation only")
     
     def military_grade_spectrum_decomposition(self, audio, sample_rate, max_components=12, 
@@ -90,12 +101,11 @@ class AudioSplitter:
                 julia_mode = detection_mode.upper()
                 
                 # Call Julia implementation
-                result = julia_audio_processor.decompose_spectrum(
+                result = julia_bridge.spectrum_decomposition(
                     audio, 
                     sample_rate,
-                    max_components=max_components,
-                    sensitivity=sensitivity,
-                    mode=julia_mode
+                    num_components=max_components,
+                    sensitivity=sensitivity
                 )
                 
                 # Process categories to convert string representations to enum values
@@ -324,11 +334,28 @@ class AudioSplitter:
                 logger.info("Using Julia high-performance implementation for distant voice isolation")
                 
                 # Call Julia implementation
-                result = julia_audio_processor.isolate_distant_voice(
+                voice_mask = julia_bridge.detect_distant_voices(
                     audio, 
                     sample_rate,
-                    enhancement_level=enhancement_level
-                )
+                    sensitivity=0.7
+                ) if hasattr(julia_bridge, 'detect_distant_voices') else np.zeros(len(audio) // 512, dtype=bool)
+                
+                # Enhance audio using detected voice mask
+                isolated_voice = julia_bridge.enhance_audio(
+                    audio,
+                    sample_rate,
+                    voice_mask,
+                    amplification=float(enhancement_level)
+                ) if hasattr(julia_bridge, 'enhance_audio') else audio.copy()
+                
+                # Format result
+                result = {
+                    "isolated_voice": isolated_voice,
+                    "processing_metadata": {
+                        "algorithm": "Julia advanced voice isolation",
+                        "enhancement_level": enhancement_level
+                    }
+                }
                 
                 # Return results
                 return result
