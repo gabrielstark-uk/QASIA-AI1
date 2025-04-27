@@ -11,6 +11,7 @@ import time
 import math
 from enum import Enum, auto
 import random
+from julia_bridge import julia_audio_processor
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -41,6 +42,9 @@ class AudioSplitter:
     Provides military-grade audio splitting capabilities with advanced algorithms.
     This class includes AI-powered noise separation algorithms with maximum enhancement
     for detecting and isolating distant voices and specific sound components.
+    
+    This implementation combines Python-based processing with high-performance Julia
+    algorithms for optimal performance and advanced capabilities.
     """
     
     def __init__(self):
@@ -51,6 +55,13 @@ class AudioSplitter:
         # Initialize algorithm versions
         self.military_grade_algorithm_version = "v3.2.1"
         self.distant_voice_algorithm_version = "v2.9.5"
+        
+        # Check if Julia implementation is available
+        self.julia_available = julia_audio_processor.is_available()
+        if self.julia_available:
+            logger.info("Julia high-performance audio processing available")
+        else:
+            logger.info("Julia processing not available, using Python implementation only")
     
     def military_grade_spectrum_decomposition(self, audio, sample_rate, max_components=12, 
                                               sensitivity=0.95, detection_mode="enhanced"):
@@ -71,6 +82,47 @@ class AudioSplitter:
             - categories: Dictionary mapping component names to category enums
             - metadata: Dictionary with processing information
         """
+        # Try to use Julia high-performance implementation if available
+        if self.julia_available:
+            try:
+                logger.info("Using Julia high-performance implementation for military-grade decomposition")
+                # Convert detection_mode to uppercase for Julia enum
+                julia_mode = detection_mode.upper()
+                
+                # Call Julia implementation
+                result = julia_audio_processor.decompose_spectrum(
+                    audio, 
+                    sample_rate,
+                    max_components=max_components,
+                    sensitivity=sensitivity,
+                    mode=julia_mode
+                )
+                
+                # Process categories to convert string representations to enum values
+                processed_categories = {}
+                for name, category_str in result["categories"].items():
+                    # Find matching enum value
+                    try:
+                        category = AudioComponentCategory[category_str]
+                    except (KeyError, ValueError):
+                        # Default to UNDEFINED if not found
+                        category = AudioComponentCategory.UNDEFINED
+                    
+                    processed_categories[name] = category
+                
+                # Return results with processed categories
+                return {
+                    "components": result["components"],
+                    "categories": processed_categories,
+                    "metadata": result["metadata"]
+                }
+                
+            except Exception as e:
+                logger.warning(f"Error using Julia implementation, falling back to Python: {e}")
+                # Fall back to Python implementation
+                pass
+        
+        # Python implementation (used if Julia is not available or fails)
         # Start timing for performance measurement
         start_time = time.time()
         
@@ -266,6 +318,27 @@ class AudioSplitter:
             - isolated_voice: Audio array containing the isolated voice
             - processing_metadata: Dictionary with processing information
         """
+        # Try to use Julia high-performance implementation if available
+        if self.julia_available:
+            try:
+                logger.info("Using Julia high-performance implementation for distant voice isolation")
+                
+                # Call Julia implementation
+                result = julia_audio_processor.isolate_distant_voice(
+                    audio, 
+                    sample_rate,
+                    enhancement_level=enhancement_level
+                )
+                
+                # Return results
+                return result
+                
+            except Exception as e:
+                logger.warning(f"Error using Julia implementation, falling back to Python: {e}")
+                # Fall back to Python implementation
+                pass
+        
+        # Python implementation (used if Julia is not available or fails)
         # Start timing for performance measurement
         start_time = time.time()
         
