@@ -2,9 +2,9 @@ import os
 import logging
 import json
 from datetime import datetime 
-from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime, Boolean, Text, LargeBinary
+from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime, Boolean, Text, LargeBinary, ForeignKey, Enum
 from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import sessionmaker, relationship
 
 # Set up logging
 logger = logging.getLogger(__name__)
@@ -346,6 +346,7 @@ class User(Base):
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     last_login = Column(DateTime)
+    has_subscription = Column(Boolean, default=False)
     
     def to_dict(self):
         return {
@@ -353,12 +354,123 @@ class User(Base):
             "username": self.username,
             "email": self.email,
             "password_hash": self.password_hash,  # Include password_hash for internal functions
+            "has_subscription": self.has_subscription,
             "first_name": self.first_name,
             "last_name": self.last_name,
             "is_admin": self.is_admin,
             "is_active": self.is_active,
             "created_at": self.created_at.isoformat() if self.created_at else None,
             "last_login": self.last_login.isoformat() if self.last_login else None
+        }
+
+class SubscriptionPlan(Base):
+    """Model for subscription plans"""
+    __tablename__ = "subscription_plans"
+    
+    id = Column(Integer, primary_key=True)
+    name = Column(String(100), nullable=False)
+    description = Column(Text)
+    price = Column(Float, nullable=False)
+    currency = Column(String(10), default="GBP")  # Default to British Pounds
+    duration_days = Column(Integer, nullable=False)
+    features = Column(Text)  # JSON string of included features
+    trial_period_days = Column(Integer, default=3)  # 3-day trial period by default
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "name": self.name,
+            "description": self.description,
+            "price": self.price,
+            "currency": self.currency,
+            "duration_days": self.duration_days,
+            "features": json.loads(self.features) if isinstance(self.features, str) else self.features,
+            "trial_period_days": self.trial_period_days,
+            "is_active": self.is_active,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+            "updated_at": self.updated_at.isoformat() if self.updated_at else None
+        }
+
+class UserSubscription(Base):
+    """Model for user subscriptions"""
+    __tablename__ = "user_subscriptions"
+    
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    plan_id = Column(Integer, ForeignKey("subscription_plans.id"), nullable=False)
+    start_date = Column(DateTime, nullable=False, default=datetime.utcnow)
+    end_date = Column(DateTime, nullable=False)
+    is_active = Column(Boolean, default=True)
+    is_trial = Column(Boolean, default=False)
+    trial_end_date = Column(DateTime)
+    auto_renew = Column(Boolean, default=True)
+    cancel_requested = Column(Boolean, default=False)
+    canceled_at = Column(DateTime)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    # Define relationships
+    user = relationship("User", backref="subscriptions")
+    plan = relationship("SubscriptionPlan")
+    
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "user_id": self.user_id,
+            "plan_id": self.plan_id,
+            "start_date": self.start_date.isoformat() if self.start_date else None,
+            "end_date": self.end_date.isoformat() if self.end_date else None,
+            "is_active": self.is_active,
+            "is_trial": self.is_trial,
+            "trial_end_date": self.trial_end_date.isoformat() if self.trial_end_date else None,
+            "auto_renew": self.auto_renew,
+            "cancel_requested": self.cancel_requested,
+            "canceled_at": self.canceled_at.isoformat() if self.canceled_at else None,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+            "updated_at": self.updated_at.isoformat() if self.updated_at else None,
+            "plan": self.plan.to_dict() if self.plan else None
+        }
+
+class Transaction(Base):
+    """Model for payment transactions"""
+    __tablename__ = "transactions"
+    
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    subscription_id = Column(Integer, ForeignKey("user_subscriptions.id"))
+    transaction_type = Column(String(20), nullable=False)  # 'payment', 'refund', 'credit', etc.
+    amount = Column(Float, nullable=False)
+    currency = Column(String(10), default="GBP")
+    status = Column(String(20), nullable=False, default='pending')  # 'pending', 'completed', 'failed', 'refunded'
+    payment_method = Column(String(50))
+    payment_id = Column(String(100))  # ID from payment processor
+    description = Column(Text)
+    transaction_data = Column(Text)  # JSON string for additional data (renamed from metadata)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    # Define relationships
+    user = relationship("User", backref="transactions")
+    subscription = relationship("UserSubscription", backref="transactions")
+    
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "user_id": self.user_id,
+            "subscription_id": self.subscription_id,
+            "transaction_type": self.transaction_type,
+            "amount": self.amount,
+            "currency": self.currency,
+            "status": self.status,
+            "payment_method": self.payment_method,
+            "payment_id": self.payment_id,
+            "description": self.description,
+            "transaction_data": json.loads(self.transaction_data) if isinstance(self.transaction_data, str) and self.transaction_data else None,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+            "updated_at": self.updated_at.isoformat() if self.updated_at else None
         }
 
 # Create all tables
@@ -1442,3 +1554,322 @@ def get_default_preset(preset_type):
     result = preset.to_dict() if preset else None
     session.close()
     return result
+
+# Subscription Plan Functions
+def create_subscription_plan(name, price, duration_days, description=None, currency="GBP", 
+                           features=None, trial_period_days=3, is_active=True):
+    """Create a new subscription plan.
+    
+    Args:
+        name: Plan name
+        price: Price of the plan
+        duration_days: Duration in days
+        description: Plan description (optional)
+        currency: Currency code (default: GBP)
+        features: List of included features (optional)
+        trial_period_days: Trial period in days (default: 3)
+        is_active: Whether the plan is active (default: True)
+        
+    Returns:
+        ID of the created plan
+    """
+    session = get_session()
+    try:
+        features_json = json.dumps(features) if features else None
+        
+        plan = SubscriptionPlan(
+            name=name,
+            description=description,
+            price=price,
+            currency=currency,
+            duration_days=duration_days,
+            features=features_json,
+            trial_period_days=trial_period_days,
+            is_active=is_active
+        )
+        session.add(plan)
+        session.commit()
+        plan_id = plan.id
+        logger.info(f"Successfully created subscription plan '{name}' with ID: {plan_id}")
+        return plan_id
+    except Exception as e:
+        session.rollback()
+        logger.error(f"Error creating subscription plan: {str(e)}")
+        raise
+    finally:
+        session.close()
+
+def get_subscription_plans(active_only=True):
+    """Get all subscription plans.
+    
+    Args:
+        active_only: If True, only return active plans (default: True)
+        
+    Returns:
+        List of subscription plan dictionaries
+    """
+    session = get_session()
+    try:
+        if active_only:
+            plans = session.query(SubscriptionPlan).filter(SubscriptionPlan.is_active == True).all()
+        else:
+            plans = session.query(SubscriptionPlan).all()
+        
+        return [plan.to_dict() for plan in plans]
+    except Exception as e:
+        logger.error(f"Error retrieving subscription plans: {str(e)}")
+        return []
+    finally:
+        session.close()
+
+def get_subscription_plan_by_id(plan_id):
+    """Get a subscription plan by ID.
+    
+    Args:
+        plan_id: ID of the plan to retrieve
+        
+    Returns:
+        Subscription plan dictionary or None if not found
+    """
+    session = get_session()
+    try:
+        plan = session.query(SubscriptionPlan).filter(SubscriptionPlan.id == plan_id).first()
+        if plan:
+            return plan.to_dict()
+        return None
+    except Exception as e:
+        logger.error(f"Error retrieving subscription plan: {str(e)}")
+        return None
+    finally:
+        session.close()
+
+# User Subscription Functions
+def create_user_subscription(user_id, plan_id, is_trial=False, auto_renew=True):
+    """Create a new user subscription.
+    
+    Args:
+        user_id: ID of the user
+        plan_id: ID of the subscription plan
+        is_trial: Whether this is a trial subscription (default: False)
+        auto_renew: Whether to auto-renew the subscription (default: True)
+        
+    Returns:
+        ID of the created subscription or None on error
+    """
+    session = get_session()
+    try:
+        # Get the plan details
+        plan = session.query(SubscriptionPlan).filter(SubscriptionPlan.id == plan_id).first()
+        if not plan:
+            logger.error(f"Cannot create subscription: Plan with ID {plan_id} not found")
+            return None
+        
+        # Calculate end date
+        start_date = datetime.utcnow()
+        end_date = start_date + datetime.timedelta(days=plan.duration_days)
+        
+        # Calculate trial end date if applicable
+        trial_end_date = None
+        if is_trial and plan.trial_period_days > 0:
+            trial_end_date = start_date + datetime.timedelta(days=plan.trial_period_days)
+        
+        # Update user's subscription status
+        user = session.query(User).filter(User.id == user_id).first()
+        if user:
+            user.has_subscription = True
+        
+        # Create the subscription
+        subscription = UserSubscription(
+            user_id=user_id,
+            plan_id=plan_id,
+            start_date=start_date,
+            end_date=end_date,
+            is_active=True,
+            is_trial=is_trial,
+            trial_end_date=trial_end_date,
+            auto_renew=auto_renew
+        )
+        session.add(subscription)
+        session.commit()
+        subscription_id = subscription.id
+        logger.info(f"Successfully created subscription for user {user_id} with plan {plan_id}")
+        return subscription_id
+    except Exception as e:
+        session.rollback()
+        logger.error(f"Error creating user subscription: {str(e)}")
+        return None
+    finally:
+        session.close()
+
+def get_user_subscription(user_id, active_only=True):
+    """Get a user's subscription.
+    
+    Args:
+        user_id: ID of the user
+        active_only: If True, only return active subscriptions (default: True)
+        
+    Returns:
+        Subscription dictionary or None if not found
+    """
+    session = get_session()
+    try:
+        query = session.query(UserSubscription).filter(UserSubscription.user_id == user_id)
+        if active_only:
+            query = query.filter(UserSubscription.is_active == True)
+        
+        subscription = query.order_by(UserSubscription.created_at.desc()).first()
+        if subscription:
+            return subscription.to_dict()
+        return None
+    except Exception as e:
+        logger.error(f"Error retrieving user subscription: {str(e)}")
+        return None
+    finally:
+        session.close()
+
+def cancel_subscription(subscription_id, immediate=False):
+    """Cancel a user subscription.
+    
+    Args:
+        subscription_id: ID of the subscription to cancel
+        immediate: If True, immediately deactivate the subscription (default: False)
+        
+    Returns:
+        Boolean indicating success
+    """
+    session = get_session()
+    try:
+        subscription = session.query(UserSubscription).filter(UserSubscription.id == subscription_id).first()
+        if not subscription:
+            return False
+        
+        subscription.cancel_requested = True
+        subscription.canceled_at = datetime.utcnow()
+        
+        if immediate:
+            subscription.is_active = False
+            
+            # Update user's subscription status
+            user = session.query(User).filter(User.id == subscription.user_id).first()
+            if user:
+                user.has_subscription = False
+        
+        session.commit()
+        logger.info(f"Successfully {'canceled' if immediate else 'marked for cancellation'} subscription ID: {subscription_id}")
+        return True
+    except Exception as e:
+        session.rollback()
+        logger.error(f"Error canceling subscription: {str(e)}")
+        return False
+    finally:
+        session.close()
+
+# Transaction Functions
+def create_transaction(user_id, amount, transaction_type, subscription_id=None, currency="GBP", 
+                     status="pending", payment_method=None, payment_id=None, description=None, transaction_data=None):
+    """Create a new transaction record.
+    
+    Args:
+        user_id: ID of the user
+        amount: Transaction amount
+        transaction_type: Type of transaction (e.g., 'payment', 'refund')
+        subscription_id: ID of the related subscription (optional)
+        currency: Currency code (default: GBP)
+        status: Transaction status (default: 'pending')
+        payment_method: Payment method used (optional)
+        payment_id: ID from payment processor (optional)
+        description: Transaction description (optional)
+        transaction_data: Additional data as dictionary (optional)
+        
+    Returns:
+        ID of the created transaction or None on error
+    """
+    session = get_session()
+    try:
+        transaction_data_json = json.dumps(transaction_data) if transaction_data else None
+        
+        transaction = Transaction(
+            user_id=user_id,
+            subscription_id=subscription_id,
+            transaction_type=transaction_type,
+            amount=amount,
+            currency=currency,
+            status=status,
+            payment_method=payment_method,
+            payment_id=payment_id,
+            description=description,
+            transaction_data=transaction_data_json
+        )
+        session.add(transaction)
+        session.commit()
+        transaction_id = transaction.id
+        logger.info(f"Successfully created {transaction_type} transaction for user {user_id} with amount {amount} {currency}")
+        return transaction_id
+    except Exception as e:
+        session.rollback()
+        logger.error(f"Error creating transaction: {str(e)}")
+        return None
+    finally:
+        session.close()
+
+def update_transaction_status(transaction_id, new_status, payment_id=None, transaction_data=None):
+    """Update a transaction's status.
+    
+    Args:
+        transaction_id: ID of the transaction to update
+        new_status: New status value
+        payment_id: Updated payment processor ID (optional)
+        transaction_data: Additional data to append (optional)
+        
+    Returns:
+        Boolean indicating success
+    """
+    session = get_session()
+    try:
+        transaction = session.query(Transaction).filter(Transaction.id == transaction_id).first()
+        if not transaction:
+            return False
+        
+        transaction.status = new_status
+        
+        if payment_id:
+            transaction.payment_id = payment_id
+            
+        if transaction_data:
+            # Append to existing data if any
+            existing_data = json.loads(transaction.transaction_data) if transaction.transaction_data else {}
+            updated_data = {**existing_data, **transaction_data}
+            transaction.transaction_data = json.dumps(updated_data)
+        
+        session.commit()
+        logger.info(f"Successfully updated transaction ID: {transaction_id} to status: {new_status}")
+        return True
+    except Exception as e:
+        session.rollback()
+        logger.error(f"Error updating transaction: {str(e)}")
+        return False
+    finally:
+        session.close()
+
+def get_user_transactions(user_id, limit=10):
+    """Get a user's transaction history.
+    
+    Args:
+        user_id: ID of the user
+        limit: Maximum number of transactions to return (default: 10)
+        
+    Returns:
+        List of transaction dictionaries
+    """
+    session = get_session()
+    try:
+        transactions = session.query(Transaction).filter(
+            Transaction.user_id == user_id
+        ).order_by(Transaction.created_at.desc()).limit(limit).all()
+        
+        return [transaction.to_dict() for transaction in transactions]
+    except Exception as e:
+        logger.error(f"Error retrieving user transactions: {str(e)}")
+        return []
+    finally:
+        session.close()
