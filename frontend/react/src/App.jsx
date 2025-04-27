@@ -3,7 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import styled from 'styled-components';
 import HomePage from './pages/HomePage';
 import VoiceEnhancement from './pages/VoiceEnhancement';
-import AudioSplitter from './pages/AudioSplitter';
+import EnhancedAudioSplitter from './pages/EnhancedAudioSplitter';
 import Transcription from './pages/Transcription';
 import AINoiseSeperator from './pages/AINoiseSeperator';
 import RealTimeMonitoring from './pages/RealTimeMonitoring';
@@ -288,7 +288,7 @@ const App = () => {
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/voice-enhancement" element={<VoiceEnhancement />} />
-              <Route path="/audio-splitter" element={<AudioSplitter />} />
+              <Route path="/audio-splitter" element={<EnhancedAudioSplitter />} />
               <Route path="/transcription" element={<Transcription />} />
               <Route path="/ai-noise-separator" element={<AINoiseSeperator />} />
               <Route path="/spatial-audio" element={<SpatialAudio />} />
