@@ -1,7 +1,7 @@
 import os
 import logging
 import json
-from datetime import datetime 
+from datetime import datetime, timedelta
 from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime, Boolean, Text, LargeBinary, ForeignKey, Enum
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker, relationship
@@ -1666,12 +1666,12 @@ def create_user_subscription(user_id, plan_id, is_trial=False, auto_renew=True):
         
         # Calculate end date
         start_date = datetime.utcnow()
-        end_date = start_date + datetime.timedelta(days=plan.duration_days)
+        end_date = start_date + timedelta(days=plan.duration_days)
         
         # Calculate trial end date if applicable
         trial_end_date = None
         if is_trial and plan.trial_period_days > 0:
-            trial_end_date = start_date + datetime.timedelta(days=plan.trial_period_days)
+            trial_end_date = start_date + timedelta(days=plan.trial_period_days)
         
         # Update user's subscription status
         user = session.query(User).filter(User.id == user_id).first()
