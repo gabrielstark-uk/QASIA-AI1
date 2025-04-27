@@ -212,6 +212,13 @@ const SectionTitle = styled.h2`
     background: linear-gradient(90deg, #FF3B30, #FF2D55);
     border-radius: 3px;
   }
+  
+  /* Override the default styles for the MLA section */
+  &#mla-title {
+    &::after {
+      bottom: -30px;
+    }
+  }
 `;
 
 const FeaturesGrid = styled.div`
@@ -601,29 +608,22 @@ const HomePage = () => {
       </FeaturesGrid>
       
       <TechnologiesSection>
-        <SectionTitle style={{ marginTop: '0', marginBottom: '2.5rem' }}>M.L.A.</SectionTitle>
+        <SectionTitle id="mla-title" style={{ marginTop: '0', marginBottom: '3.2rem' }}>
+          <span style={{ letterSpacing: '0.3em' }}>M L A</span>
+        </SectionTitle>
         <div style={{ 
           fontSize: '0.8rem', 
           textTransform: 'uppercase', 
           letterSpacing: '1.2px', 
           color: 'rgba(255, 255, 255, 0.8)', 
           textAlign: 'center', 
-          marginTop: '-2.5rem',
-          marginBottom: '1.2rem',
-          fontWeight: '500'
+          marginTop: '-3rem',
+          marginBottom: '1.5rem',
+          fontWeight: '500',
+          position: 'relative',
+          zIndex: 5
         }}>
           Multi-Language Architecture
-        </div>
-        <div style={{ 
-          fontSize: '0.8rem', 
-          color: 'rgba(255, 255, 255, 0.7)', 
-          textAlign: 'center', 
-          marginBottom: '1.5rem',
-          background: 'linear-gradient(90deg, rgba(255, 120, 130, 0.1), rgba(255, 120, 130, 0.2), rgba(255, 120, 130, 0.1))',
-          padding: '0.5rem',
-          borderRadius: '4px'
-        }}>
-          Featuring Julia, R, and Cg/HLSL for advanced computations
         </div>
         <p style={{ color: 'rgba(255, 255, 255, 0.8)', textAlign: 'center', maxWidth: '800px', margin: '0 auto 2rem', lineHeight: '1.6' }}>
           Audify AI utilizes a sophisticated multi-language architecture that combines specialized programming languages
