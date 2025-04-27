@@ -1,232 +1,197 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import styled from 'styled-components';
-import { FaCheckCircle, FaRegClock, FaArrowRight } from 'react-icons/fa';
-import axios from 'axios';
+import styled, { keyframes } from 'styled-components';
+import { getSubscription } from '../api/subscriptionApi';
 
+// Styled Components
 const Container = styled.div`
-  width: 100%;
-  min-height: 100vh;
+  max-width: 800px;
+  margin: 0 auto;
   padding: 3rem 1rem;
-  background: var(--gradient-main);
-  color: #fff;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  text-align: center;
+`;
+
+const Title = styled.h1`
+  font-size: 2.5rem;
+  background: linear-gradient(90deg, #FF3366, #FF9500);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 1.5rem;
 `;
 
 const ConfirmationCard = styled.div`
-  background: linear-gradient(135deg, rgba(40, 40, 60, 0.8), rgba(30, 30, 45, 0.8));
+  background: rgba(20, 20, 30, 0.8);
   border-radius: 12px;
-  padding: 3rem 2rem;
-  width: 100%;
-  max-width: 600px;
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
-  text-align: center;
+  padding: 2.5rem;
+  margin: 2rem 0;
+  border: 1px solid rgba(255, 51, 102, 0.2);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+`;
+
+const SubscriptionDetails = styled.div`
+  margin: 2rem 0;
+  padding: 1.5rem;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  text-align: left;
+`;
+
+const DetailItem = styled.div`
+  display: flex;
+  justify-content: space-between;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   
-  @media (max-width: 768px) {
-    padding: 2rem 1.5rem;
+  &:last-child {
+    border-bottom: none;
+  }
+`;
+
+const DetailLabel = styled.span`
+  color: rgba(255, 255, 255, 0.7);
+`;
+
+const DetailValue = styled.span`
+  color: white;
+  font-weight: 500;
+`;
+
+const Message = styled.p`
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: var(--light-text);
+  margin: 1.5rem 0;
+`;
+
+const Button = styled.button`
+  background: linear-gradient(90deg, #FF3366, #FF9500);
+  color: white;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 1.5rem;
+  
+  &:hover {
+    opacity: 0.9;
+    transform: translateY(-3px);
+    box-shadow: 0 7px 15px rgba(255, 51, 102, 0.4);
+  }
+`;
+
+const pulseAnimation = keyframes`
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
   }
 `;
 
 const SuccessIcon = styled.div`
-  font-size: 5rem;
-  color: #4CD964;
+  width: 80px;
+  height: 80px;
+  background: rgba(0, 255, 100, 0.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.5rem auto;
+  animation: ${pulseAnimation} 2s infinite;
+  
+  &::before {
+    content: '✓';
+    color: #00FF64;
+    font-size: 2.5rem;
+    font-weight: bold;
+  }
+`;
+
+const ErrorIcon = styled.div`
+  width: 80px;
+  height: 80px;
+  background: rgba(255, 50, 50, 0.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.5rem auto;
+  
+  &::before {
+    content: '×';
+    color: #FF3232;
+    font-size: 2.5rem;
+    font-weight: bold;
+  }
+`;
+
+const LoadingContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+`;
+
+const spinAnimation = keyframes`
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+`;
+
+const LoadingSpinner = styled.div`
+  width: 50px;
+  height: 50px;
+  border: 3px solid rgba(255, 255, 255, 0.1);
+  border-top: 3px solid #FF3366;
+  border-radius: 50%;
+  animation: ${spinAnimation} 1s linear infinite;
   margin-bottom: 1.5rem;
-  animation: pulse 2s infinite;
-  
-  @keyframes pulse {
-    0% {
-      transform: scale(1);
-    }
-    50% {
-      transform: scale(1.1);
-    }
-    100% {
-      transform: scale(1);
-    }
-  }
 `;
 
-const Title = styled.h1`
-  font-size: 2rem;
-  margin-bottom: 1rem;
-  
-  @media (max-width: 768px) {
-    font-size: 1.7rem;
-  }
-`;
-
-const Subtitle = styled.p`
-  font-size: 1.1rem;
-  opacity: 0.8;
-  margin-bottom: 2rem;
-  line-height: 1.6;
-`;
-
-const TrialInfo = styled.div`
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 8px;
-  padding: 1.5rem;
-  margin: 1.5rem 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 1rem;
-`;
-
-const TrialTime = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-weight: 600;
-  
-  .icon {
-    color: #FF9500;
-  }
-`;
-
-const PlanInfo = styled.div`
-  margin-top: 0.5rem;
-  font-size: 1rem;
-  
-  .name {
-    font-weight: 600;
-    color: #FF2D55;
-  }
-`;
-
-const ActionButton = styled.button`
-  background: linear-gradient(90deg, #FF9500, #FF2D55);
-  color: white;
-  border: none;
-  border-radius: 50px;
-  padding: 0.9rem 2rem;
-  font-size: 1rem;
-  font-weight: 600;
-  margin-top: 2rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  
-  &:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 15px rgba(255, 45, 85, 0.3);
-  }
-`;
-
-const SubscriptionDetails = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  background: rgba(0, 0, 0, 0.2);
-  border-radius: 8px;
-  padding: 1.5rem;
-  text-align: left;
-  margin-top: 2rem;
-  
-  h3 {
-    font-size: 1.2rem;
-    margin-bottom: 0.5rem;
-  }
-  
-  .detail-row {
-    display: flex;
-    justify-content: space-between;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    padding-bottom: 0.5rem;
-    
-    &:last-child {
-      border-bottom: none;
-    }
-    
-    .label {
-      opacity: 0.7;
-    }
-    
-    .value {
-      font-weight: 600;
-    }
-  }
-`;
-
+// Main Component
 const SubscriptionConfirmation = () => {
-  const location = useLocation();
-  const navigate = useNavigate();
   const [subscription, setSubscription] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const location = useLocation();
+  const navigate = useNavigate();
   
-  // Extract the subscription plan from query parameters
   useEffect(() => {
-    const searchParams = new URLSearchParams(location.search);
-    const planId = searchParams.get('plan') || 'professional'; // default to professional if no plan specified
-    
     const fetchSubscriptionDetails = async () => {
       try {
+        const params = new URLSearchParams(location.search);
+        const subscriptionId = params.get('id');
+        
+        if (!subscriptionId) {
+          throw new Error('No subscription ID provided');
+        }
+        
         setLoading(true);
-        // In a real implementation, this would fetch the subscription details from the backend
-        // For demo purposes, we're simulating this with a timeout and predefined data
+        const response = await getSubscription(subscriptionId);
         
-        // Simulated API call
-        // const response = await axios.get(`/api/subscriptions/${planId}`);
-        // setSubscription(response.data);
-        
-        // Simulated response based on plan ID
-        setTimeout(() => {
-          const plans = {
-            starter: {
-              name: 'Starter',
-              price: '$9.99',
-              trialDays: 3,
-              nextBillingDate: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toLocaleDateString(),
-              features: [
-                'Basic voice enhancement',
-                '5 hours of processing per month',
-                'Standard transcription',
-                'Basic audio file conversion'
-              ]
-            },
-            professional: {
-              name: 'Professional',
-              price: '$24.99',
-              trialDays: 3,
-              nextBillingDate: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toLocaleDateString(),
-              features: [
-                'Advanced voice enhancement',
-                '20 hours of processing per month',
-                'Advanced transcription with speaker labels',
-                'All audio format conversion',
-                'Advanced spectrum decomposition',
-                'Basic spatial audio processing'
-              ]
-            },
-            enterprise: {
-              name: 'Enterprise',
-              price: '$49.99',
-              trialDays: 3,
-              nextBillingDate: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toLocaleDateString(),
-              features: [
-                'State-of-the-art voice enhancement',
-                'Unlimited processing hours',
-                'Premium transcription with time codes',
-                'All audio format conversion',
-                'Premium spectrum decomposition',
-                'Advanced Dolby Atmos spatial audio',
-                'AI-powered speaker identification & profiles'
-              ]
-            }
-          };
-          
-          setSubscription(plans[planId] || plans.professional);
-          setLoading(false);
-        }, 1000);
-      } catch (error) {
-        console.error('Error fetching subscription details:', error);
+        if (response.success && response.subscription) {
+          setSubscription(response.subscription);
+        } else {
+          throw new Error(response.message || 'Failed to fetch subscription details');
+        }
+      } catch (err) {
+        console.error('Error fetching subscription details:', err);
+        setError(err.message || 'An error occurred while fetching subscription details');
+      } finally {
         setLoading(false);
       }
     };
@@ -234,80 +199,84 @@ const SubscriptionConfirmation = () => {
     fetchSubscriptionDetails();
   }, [location.search]);
   
+  const handleGoHome = () => {
+    navigate('/');
+  };
+  
   if (loading) {
     return (
       <Container>
+        <LoadingContainer>
+          <LoadingSpinner />
+          <Message>Loading subscription details...</Message>
+        </LoadingContainer>
+      </Container>
+    );
+  }
+  
+  if (error) {
+    return (
+      <Container>
+        <ErrorIcon />
+        <Title>Subscription Error</Title>
         <ConfirmationCard>
-          <div>Loading subscription details...</div>
+          <Message>{error}</Message>
+          <Message>Please try again or contact our support team for assistance.</Message>
+          <Button onClick={handleGoHome}>Return to Home</Button>
         </ConfirmationCard>
       </Container>
     );
   }
   
-  if (!subscription) {
-    return (
-      <Container>
-        <ConfirmationCard>
-          <div>Error loading subscription details. Please try again.</div>
-          <ActionButton onClick={() => navigate('/subscription-plans')}>
-            Back to Plans
-          </ActionButton>
-        </ConfirmationCard>
-      </Container>
-    );
-  }
+  // Format date to a user-friendly string
+  const formatDate = (dateString) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-GB', { 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric'
+    });
+  };
   
   return (
     <Container>
+      <SuccessIcon />
+      <Title>Subscription Confirmed!</Title>
       <ConfirmationCard>
-        <SuccessIcon>
-          <FaCheckCircle />
-        </SuccessIcon>
-        
-        <Title>Your Trial Has Started!</Title>
-        <Subtitle>
-          Thank you for starting your free trial of Audify AI. You now have full access to all features included in your selected plan.
-        </Subtitle>
-        
-        <TrialInfo>
-          <TrialTime>
-            <FaRegClock className="icon" />
-            <span>{subscription.trialDays}-Day Free Trial</span>
-          </TrialTime>
-          
-          <PlanInfo>
-            <div>You've selected the <span className="name">{subscription.name} Plan</span></div>
-            <div>{subscription.price}/month after trial</div>
-          </PlanInfo>
-        </TrialInfo>
+        <Message>
+          Thank you for subscribing to Audify AI. Your subscription has been successfully activated
+          and your trial period has begun. You now have access to all premium features.
+        </Message>
         
         <SubscriptionDetails>
-          <h3>Subscription Details</h3>
-          
-          <div className="detail-row">
-            <div className="label">Plan</div>
-            <div className="value">{subscription.name}</div>
-          </div>
-          
-          <div className="detail-row">
-            <div className="label">Trial Period</div>
-            <div className="value">{subscription.trialDays} Days</div>
-          </div>
-          
-          <div className="detail-row">
-            <div className="label">Next Billing Date</div>
-            <div className="value">{subscription.nextBillingDate}</div>
-          </div>
-          
-          <div className="detail-row">
-            <div className="label">Monthly Price</div>
-            <div className="value">{subscription.price}</div>
-          </div>
+          <DetailItem>
+            <DetailLabel>Plan:</DetailLabel>
+            <DetailValue>{subscription.plan.name}</DetailValue>
+          </DetailItem>
+          <DetailItem>
+            <DetailLabel>Price:</DetailLabel>
+            <DetailValue>£{subscription.plan.price} / month</DetailValue>
+          </DetailItem>
+          <DetailItem>
+            <DetailLabel>Trial Period:</DetailLabel>
+            <DetailValue>{subscription.plan.trialDays} days</DetailValue>
+          </DetailItem>
+          <DetailItem>
+            <DetailLabel>Trial Ends:</DetailLabel>
+            <DetailValue>{formatDate(subscription.trialEndDate)}</DetailValue>
+          </DetailItem>
+          <DetailItem>
+            <DetailLabel>First Billing Date:</DetailLabel>
+            <DetailValue>{formatDate(subscription.nextBillingDate)}</DetailValue>
+          </DetailItem>
         </SubscriptionDetails>
         
-        <ActionButton onClick={() => navigate('/merged-audio-processor')}>
-          Start Using Audify AI <FaArrowRight />
-        </ActionButton>
+        <Message>
+          During your trial period, you can cancel at any time without being charged.
+          After the trial period, your subscription will automatically continue at the regular price.
+        </Message>
+        
+        <Button onClick={handleGoHome}>Start Using Premium Features</Button>
       </ConfirmationCard>
     </Container>
   );
