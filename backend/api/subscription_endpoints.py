@@ -6,9 +6,24 @@ For handling subscription and plan-related operations
 import json
 import os
 import time
+import logging
 from datetime import datetime, timedelta
 from flask import Blueprint, jsonify, request
 import jwt
+
+# Import database functions
+import sys
+sys.path.append('..')
+from database import (
+    get_subscription_plans, 
+    get_subscription_plan_by_id,
+    create_user_subscription,
+    get_user_subscription,
+    cancel_subscription
+)
+
+# Configure logging
+logger = logging.getLogger(__name__)
 
 # Create Blueprint
 subscription_bp = Blueprint('subscription', __name__, url_prefix='/api/subscription')
@@ -16,130 +31,180 @@ subscription_bp = Blueprint('subscription', __name__, url_prefix='/api/subscript
 # Secret key for JWT token generation
 JWT_SECRET_KEY = os.environ.get('JWT_SECRET_KEY', 'audify-subscription-secret-key')
 
-# Subscription plans
-SUBSCRIPTION_PLANS = [
-    {
-        'id': 'basic',
-        'name': 'Basic Plan',
-        'price': 9.99,
-        'trialDays': 3,
-        'currency': 'GBP',
-        'features': [
-            'Voice Enhancement',
-            'Basic Transcription',
-            'Noise Reduction',
-            'Email Support'
-        ]
-    },
-    {
-        'id': 'professional',
-        'name': 'Professional Plan',
-        'price': 19.99,
-        'trialDays': 3,
-        'currency': 'GBP',
-        'features': [
-            'All Basic Plan Features',
-            'Advanced Transcription',
-            'Speaker Recognition',
-            'Audio Splitting',
-            'Priority Support'
-        ]
-    },
-    {
-        'id': 'enterprise',
-        'name': 'Enterprise Plan',
-        'price': 39.99,
-        'trialDays': 3,
-        'currency': 'GBP',
-        'features': [
-            'All Professional Plan Features',
-            'Real-time Processing',
-            'Spatial Audio Processing',
-            'Custom Integration Solutions',
-            '24/7 Dedicated Support'
-        ]
-    }
-]
-
 # Get all subscription plans
 @subscription_bp.route('/plans', methods=['GET'])
 def get_plans():
     """
-    Return all available subscription plans
+    Return all available subscription plans from the database
     """
-    return jsonify({
-        'success': True,
-        'plans': SUBSCRIPTION_PLANS
-    })
+    try:
+        plans = get_subscription_plans(active_only=True)
+        return jsonify({
+            'success': True,
+            'plans': plans
+        })
+    except Exception as e:
+        logger.error(f"Error retrieving subscription plans: {str(e)}")
+        return jsonify({
+            'success': False,
+            'message': 'Failed to retrieve subscription plans'
+        }), 500
 
 # Get subscription plan by ID
 @subscription_bp.route('/plans/<plan_id>', methods=['GET'])
 def get_plan(plan_id):
     """
-    Return a specific subscription plan by ID
+    Return a specific subscription plan by ID from the database
     """
-    plan = next((p for p in SUBSCRIPTION_PLANS if p['id'] == plan_id), None)
-    
-    if not plan:
+    try:
+        plan = get_subscription_plan_by_id(int(plan_id))
+        
+        if not plan:
+            return jsonify({
+                'success': False,
+                'message': f'Plan with ID {plan_id} not found'
+            }), 404
+        
+        return jsonify({
+            'success': True,
+            'plan': plan
+        })
+    except Exception as e:
+        logger.error(f"Error retrieving subscription plan: {str(e)}")
         return jsonify({
             'success': False,
-            'message': f'Plan with ID {plan_id} not found'
-        }), 404
-    
-    return jsonify({
-        'success': True,
-        'plan': plan
-    })
+            'message': 'Failed to retrieve subscription plan'
+        }), 500
 
 # Create subscription
 @subscription_bp.route('/create', methods=['POST'])
-def create_subscription():
+def create_subscription_endpoint():
     """
     Create a new subscription based on selected plan
     """
     data = request.json
+    user_id = data.get('userId')
     plan_id = data.get('planId')
+    is_trial = data.get('isTrial', False)
     
-    if not plan_id:
+    if not user_id or not plan_id:
         return jsonify({
             'success': False,
-            'message': 'Plan ID is required'
+            'message': 'User ID and Plan ID are required'
         }), 400
     
-    # Find requested plan
-    plan = next((p for p in SUBSCRIPTION_PLANS if p['id'] == plan_id), None)
-    
-    if not plan:
+    try:
+        # Get plan details
+        plan = get_subscription_plan_by_id(int(plan_id))
+        
+        if not plan:
+            return jsonify({
+                'success': False,
+                'message': f'Plan with ID {plan_id} not found'
+            }), 404
+        
+        # Create subscription in database
+        subscription_id = create_user_subscription(
+            user_id=int(user_id),
+            plan_id=int(plan_id),
+            is_trial=is_trial,
+            auto_renew=True
+        )
+        
+        if not subscription_id:
+            return jsonify({
+                'success': False,
+                'message': 'Failed to create subscription'
+            }), 500
+        
+        # Generate JWT token with subscription info
+        payload = {
+            'user_id': user_id,
+            'plan_id': plan_id,
+            'subscription_id': subscription_id,
+            'is_trial': is_trial,
+            'created': datetime.utcnow().isoformat(),
+            'expires': (datetime.utcnow() + timedelta(days=30)).isoformat()
+        }
+        
+        token = jwt.encode(payload, JWT_SECRET_KEY, algorithm='HS256')
+        
+        return jsonify({
+            'success': True,
+            'subscriptionId': subscription_id,
+            'token': token,
+            'plan': plan
+        })
+    except Exception as e:
+        logger.error(f"Error creating subscription: {str(e)}")
         return jsonify({
             'success': False,
-            'message': f'Plan with ID {plan_id} not found'
-        }), 404
-    
-    # Generate session ID (in a real system, this would be stored in a database)
-    session_id = f"session_{int(time.time())}"
-    
-    # Generate JWT token with subscription info
-    payload = {
-        'plan': plan_id,
-        'session': session_id,
-        'status': 'pending',
-        'created': datetime.utcnow().isoformat(),
-        'expires': (datetime.utcnow() + timedelta(hours=24)).isoformat()
-    }
-    
-    token = jwt.encode(payload, JWT_SECRET_KEY, algorithm='HS256')
-    
-    # Redirect URL for payment
-    redirect_url = f"/payment?session={session_id}&plan={plan_id}"
-    
-    return jsonify({
-        'success': True,
-        'sessionId': session_id,
-        'token': token,
-        'redirectUrl': redirect_url
-    })
+            'message': 'Failed to create subscription'
+        }), 500
 
-# Verify subscription
+# Get user's subscription
+@subscription_bp.route('/user/<user_id>', methods=['GET'])
+def get_user_subscription_endpoint(user_id):
+    """
+    Get a user's current subscription
+    """
+    try:
+        subscription = get_user_subscription(int(user_id))
+        
+        if not subscription:
+            return jsonify({
+                'success': False,
+                'message': 'No active subscription found for this user'
+            }), 404
+        
+        return jsonify({
+            'success': True,
+            'subscription': subscription
+        })
+    except Exception as e:
+        logger.error(f"Error retrieving user subscription: {str(e)}")
+        return jsonify({
+            'success': False,
+            'message': 'Failed to retrieve subscription'
+        }), 500
+
+# Cancel subscription
+@subscription_bp.route('/cancel', methods=['POST'])
+def cancel_subscription_endpoint():
+    """
+    Cancel a user's subscription
+    """
+    data = request.json
+    subscription_id = data.get('subscriptionId')
+    immediate = data.get('immediate', False)
+    
+    if not subscription_id:
+        return jsonify({
+            'success': False,
+            'message': 'Subscription ID is required'
+        }), 400
+    
+    try:
+        result = cancel_subscription(int(subscription_id), immediate=immediate)
+        
+        if not result:
+            return jsonify({
+                'success': False,
+                'message': f'Failed to cancel subscription with ID {subscription_id}'
+            }), 404
+        
+        return jsonify({
+            'success': True,
+            'message': 'Subscription cancelled successfully' if immediate else 'Subscription marked for cancellation at the end of billing period'
+        })
+    except Exception as e:
+        logger.error(f"Error cancelling subscription: {str(e)}")
+        return jsonify({
+            'success': False,
+            'message': 'Failed to cancel subscription'
+        }), 500
+
+# Verify subscription token
 @subscription_bp.route('/verify', methods=['POST'])
 def verify_subscription():
     """
@@ -165,6 +230,16 @@ def verify_subscription():
                 'success': False,
                 'message': 'Token has expired'
             }), 401
+        
+        # Verify subscription in database
+        user_id = payload.get('user_id')
+        if user_id:
+            subscription = get_user_subscription(int(user_id))
+            if not subscription or not subscription.get('is_active'):
+                return jsonify({
+                    'success': False,
+                    'message': 'Subscription is not active'
+                }), 401
         
         return jsonify({
             'success': True,
