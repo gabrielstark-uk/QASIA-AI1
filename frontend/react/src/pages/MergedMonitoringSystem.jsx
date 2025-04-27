@@ -15,6 +15,12 @@ import {
   FaMicrophone,
   FaMicrophoneSlash
 } from 'react-icons/fa';
+import { 
+  isAppleSilicon, 
+  getOptimalAudioSettings, 
+  hasWideFieldMicrophones,
+  getAudioInputDevices
+} from '../utils/platformDetection';
 import axios from 'axios';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, BarElement } from 'chart.js';
 import { Line, Bar } from 'react-chartjs-2';
@@ -1966,6 +1972,65 @@ const MergedMonitoringSystem = () => {
                           playSound={intercomActive && !intercomMuted}
                           soundType="intercomVoice"
                         />
+                        
+                        <VolumeControl style={{ marginBottom: '1rem' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.25rem' }}>
+                            <div>Microphone</div>
+                            <div>
+                              {isM1Optimized && (
+                                <span style={{ fontSize: '0.8rem', color: '#4CD964', marginRight: '8px' }}>
+                                  M-Series
+                                </span>
+                              )}
+                              {isWideFieldMicrophone && (
+                                <span style={{ fontSize: '0.8rem', color: '#FF9500', marginRight: '8px' }}>
+                                  Wide-Field
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          <select 
+                            style={{ 
+                              width: '100%', 
+                              padding: '0.5rem',
+                              backgroundColor: 'var(--card-bg)',
+                              color: 'var(--text-color)',
+                              border: '1px solid var(--border-color)',
+                              borderRadius: '4px',
+                              marginBottom: '0.5rem'
+                            }}
+                            value={selectedMicrophone}
+                            onChange={(e) => {
+                              setSelectedMicrophone(e.target.value);
+                              // Add alert about microphone change
+                              const micLabel = availableMicrophones.find(mic => mic.deviceId === e.target.value)?.label || 'Default Microphone';
+                              setAlerts(prev => [
+                                { 
+                                  type: 'info', 
+                                  message: `Switched to microphone: ${micLabel}` 
+                                },
+                                ...prev
+                              ]);
+                            }}
+                            disabled={!micPermissionGranted || !intercomActive}
+                          >
+                            <option value="default">Default Microphone</option>
+                            {availableMicrophones.map((mic, index) => (
+                              <option 
+                                key={mic.deviceId} 
+                                value={mic.deviceId}
+                              >
+                                {mic.label || `Microphone ${index + 1}`}
+                                {mic.label && mic.label.toLowerCase().includes('wide') ? ' (Wide-field)' : ''}
+                              </option>
+                            ))}
+                          </select>
+                          {!micPermissionGranted && (
+                            <div style={{ fontSize: '0.8rem', color: 'var(--primary-color)', marginBottom: '0.75rem' }}>
+                              Connect to grant microphone access
+                            </div>
+                          )}
+                        </VolumeControl>
                         
                         <VolumeControl>
                           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.25rem' }}>
