@@ -1447,13 +1447,13 @@ const EnhancedAudioSplitter = () => {
             {methodsBasic.map(method => (
               <MethodCard 
                 key={method.id}
-                selected={selectedMethod === method.id}
+                $selected={selectedMethod === method.id}
                 onClick={() => setSelectedMethod(method.id)}
               >
-                <MethodIcon selected={selectedMethod === method.id}>
+                <MethodIcon $selected={selectedMethod === method.id}>
                   {method.icon}
                 </MethodIcon>
-                <MethodTitle selected={selectedMethod === method.id}>
+                <MethodTitle $selected={selectedMethod === method.id}>
                   {method.title}
                 </MethodTitle>
                 <MethodDescription>
@@ -1469,13 +1469,13 @@ const EnhancedAudioSplitter = () => {
             {methodsAdvanced.map(method => (
               <MethodCard 
                 key={method.id}
-                selected={selectedMethod === method.id}
+                $selected={selectedMethod === method.id}
                 onClick={() => setSelectedMethod(method.id)}
               >
-                <MethodIcon selected={selectedMethod === method.id}>
+                <MethodIcon $selected={selectedMethod === method.id}>
                   {method.icon}
                 </MethodIcon>
-                <MethodTitle selected={selectedMethod === method.id}>
+                <MethodTitle $selected={selectedMethod === method.id}>
                   {method.title}
                 </MethodTitle>
                 <MethodDescription>
@@ -1502,7 +1502,7 @@ const EnhancedAudioSplitter = () => {
             <h3 style={{ marginBottom: '1rem', color: 'var(--dark-text)' }}>Processing Audio</h3>
             <ProgressBarContainer>
               <ProgressBar>
-                <ProgressFill progress={progress} />
+                <ProgressFill $progress={progress} />
               </ProgressBar>
               <ProgressText>
                 <span>{progress.toFixed(0)}% Complete</span>
