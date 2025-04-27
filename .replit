@@ -24,6 +24,10 @@ args = "Backend API Server"
 task = "workflow.run"
 args = "Frontend React App"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Electron Desktop App"
+
 [[workflows.workflow]]
 name = "Backend API Server"
 author = "agent"
@@ -53,6 +57,14 @@ task = "packager.installForAll"
 task = "shell.exec"
 args = "cd frontend/react && npx vite --port 5000 --host"
 waitForPort = 5000
+
+[[workflows.workflow]]
+name = "Electron Desktop App"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd electron && node main.js"
 
 [[ports]]
 localPort = 5000

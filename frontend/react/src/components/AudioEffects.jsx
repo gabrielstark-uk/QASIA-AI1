@@ -306,10 +306,10 @@ const WaveBar = styled.div`
   background: ${props => props.color || 'var(--primary-color)'};
   border-radius: 2px;
   transition: height 0.1s ease;
-  height: ${props => (props.active ? props.height : '3px')};
-  opacity: ${props => (props.active ? '0.8' : '0.3')};
-  animation: ${waveAnimation} ${props => props.speed || '0.5s'} ease-in-out infinite;
-  animation-delay: ${props => props.delay || '0s'};
+  height: ${props => (props.$active ? props.height : '3px')};
+  opacity: ${props => (props.$active ? '0.8' : '0.3')};
+  animation: ${waveAnimation} ${props => props.$speed || '0.5s'} ease-in-out infinite;
+  animation-delay: ${props => props.$delay || '0s'};
 `;
 
 const PulseCircle = styled.div`
@@ -392,10 +392,10 @@ export const AnimatedAudioVisualizer = ({
           <WaveBar 
             key={index}
             height={`${height}px`}
-            active={isPlaying}
+            $active={isPlaying}
             color={isPlaying ? activeColor : inactiveColor}
-            speed={`${0.3 + (index % 5) * 0.1}s`}
-            delay={`${(index % 10) * 0.05}s`}
+            $speed={`${0.3 + (index % 5) * 0.1}s`}
+            $delay={`${(index % 10) * 0.05}s`}
           />
         ))}
       </WaveContainer>
@@ -448,9 +448,4 @@ export const AmbientSoundPlayer = ({ autoPlay = false, volume = 0.2 }) => {
   );
 };
 
-export default {
-  useAudio,
-  AnimatedAudioVisualizer,
-  AmbientSoundPlayer,
-  createAudioFiles
-};
+// No additional exports needed here since components are already exported individually

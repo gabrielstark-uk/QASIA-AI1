@@ -1,9 +1,7 @@
 const { app, BrowserWindow, ipcMain } = require('electron');
-const serve = require('electron-serve');
 const path = require('path');
 const { spawn } = require('child_process');
-
-const loadURL = serve({ directory: path.join(__dirname, '../frontend/react/dist') });
+const fs = require('fs');
 
 let mainWindow;
 let backendProcess;
@@ -56,8 +54,11 @@ function createWindow() {
   
   // Load the app
   if (app.isPackaged) {
-    loadURL(mainWindow);
+    // In packaged mode, load from the asar or unpacked directory
+    const indexPath = path.join(__dirname, '../frontend/react/dist/index.html');
+    mainWindow.loadFile(indexPath);
   } else {
+    // In development mode, load from the dev server
     mainWindow.loadURL('http://localhost:5000');
   }
   
