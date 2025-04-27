@@ -367,6 +367,19 @@ const TechnologiesSection = styled.div`
   backdrop-filter: blur(10px);
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
   border: 1px solid var(--border-color);
+  animation: ${floatAnimation} 7s infinite ease-in-out;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.08), transparent);
+    animation: ${waveAnimation} 4s infinite linear;
+    z-index: 0;
+  }
 `;
 
 const TechGrid = styled.div`
@@ -410,6 +423,7 @@ const AdvancedTechSection = styled.div`
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 25px rgba(255, 0, 51, 0.2);
   border: 1px solid rgba(255, 51, 102, 0.2);
   overflow: hidden;
+  animation: ${floatAnimation} 9s infinite ease-in-out;
   
   &::before {
     content: '';
@@ -420,6 +434,18 @@ const AdvancedTechSection = styled.div`
     height: 100%;
     background: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTAwIDAgTDIwMCAxMDAgTDEwMCAyMDAgTDAgMTAwIFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgyNTUsIDUxLCAxMDIsIDAuMSkiIHN0cm9rZS13aWR0aD0iMiIvPjwvc3ZnPg==');
     opacity: 0.1;
+  }
+  
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.08), transparent);
+    animation: ${waveAnimation} 5s infinite linear;
+    z-index: 0;
   }
 `;
 
@@ -483,6 +509,7 @@ const AdvancedFeatureItem = styled.li`
 `;
 
 const CTASection = styled.div`
+  position: relative;
   text-align: center;
   padding: 3rem 2rem;
   margin: 4rem 0 2rem;
@@ -491,12 +518,28 @@ const CTASection = styled.div`
   backdrop-filter: blur(10px);
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 0, 51, 0.2);
   border: 1px solid rgba(255, 51, 102, 0.2);
+  animation: ${floatAnimation} 10s infinite ease-in-out;
+  overflow: hidden;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.1), transparent);
+    animation: ${waveAnimation} 6s infinite linear;
+    z-index: 0;
+  }
 `;
 
 const CTATitle = styled.h2`
   font-size: 2.2rem;
   color: white;
   margin-bottom: 1.5rem;
+  position: relative;
+  z-index: 1;
 `;
 
 const CTADescription = styled.p`
@@ -505,6 +548,8 @@ const CTADescription = styled.p`
   max-width: 700px;
   margin: 0 auto 2rem;
   line-height: 1.7;
+  position: relative;
+  z-index: 1;
 `;
 
 // Downloadable Client section
@@ -562,7 +607,6 @@ const DownloadTitle = styled.h2`
   text-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
   font-weight: 800;
   letter-spacing: -1px;
-  animation: ${floatAnimation} 4s infinite ease-in-out;
 `;
 
 const DownloadDescription = styled.p`
@@ -980,7 +1024,7 @@ const HomePage = () => {
           explore the real-time monitoring capabilities, dive deep with Audio Spectrum Decomposition,
           or try our JavaScript-based client-side audio processing with Web Audio API.
         </CTADescription>
-        <ActionButtonsContainer style={{ justifyContent: 'center', margin: 0, gap: '1rem' }}>
+        <ActionButtonsContainer style={{ justifyContent: 'center', margin: 0, gap: '1rem', position: 'relative', zIndex: 1 }}>
           <ActionButton to="/merged-audio-processor" $primary>
             Get Started Now
           </ActionButton>
