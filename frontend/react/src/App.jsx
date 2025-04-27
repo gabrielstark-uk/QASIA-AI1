@@ -17,6 +17,7 @@ import AdminDashboard from './pages/AdminDashboard';
 import MergedAudioProcessor from './pages/MergedAudioProcessor';
 import MergedMonitoringSystem from './pages/MergedMonitoringSystem';
 import TedAIAssistant from './components/TedAIAssistant';
+import JavaScriptAudioProcessor from './components/JavaScriptAudioProcessor';
 import ErrorBoundary from './components/ErrorBoundary';
 import './styles/index.css';
 
@@ -272,6 +273,7 @@ const App = () => {
               <NavLink to="/merged-audio-processor">AUDIO MASTER</NavLink>
               <NavLink to="/audio-splitter">Audio Spectrum Decomposition</NavLink>
               <NavLink to="/merged-monitoring-system">Monitoring System</NavLink>
+              <NavLink to="/javascript-processor">JS Audio Processing</NavLink>
             </Nav>
             
             <MobileMenuButton onClick={toggleMobileMenu}>
@@ -284,6 +286,7 @@ const App = () => {
             <MobileNavLink to="/merged-audio-processor" onClick={closeMobileMenu}>AUDIO MASTER</MobileNavLink>
             <MobileNavLink to="/audio-splitter" onClick={closeMobileMenu}>Audio Spectrum Decomposition</MobileNavLink>
             <MobileNavLink to="/merged-monitoring-system" onClick={closeMobileMenu}>Monitoring System</MobileNavLink>
+            <MobileNavLink to="/javascript-processor" onClick={closeMobileMenu}>JS Audio Processing</MobileNavLink>
           </MobileMenu>
         </Header>
         
@@ -322,6 +325,15 @@ const App = () => {
               <Route path="/comprehensive-analysis/:sessionId" element={
                 <ErrorBoundary>
                   <ComprehensiveAnalysis />
+                </ErrorBoundary>
+              } />
+              
+              {/* JavaScript Audio Processing */}
+              <Route path="/javascript-processor" element={
+                <ErrorBoundary>
+                  <div style={{ maxWidth: "1200px", margin: "2rem auto", padding: "0 1rem" }}>
+                    <JavaScriptAudioProcessor />
+                  </div>
                 </ErrorBoundary>
               } />
               
