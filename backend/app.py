@@ -10,6 +10,11 @@ import numpy as np
 import soundfile as sf
 import logging
 
+# Set up logging
+logging.basicConfig(level=logging.INFO, 
+                   format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+logger = logging.getLogger(__name__)
+
 # Add the root directory to the path so we can import our modules
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -102,10 +107,10 @@ app.register_blueprint(audio_bp)
 app.register_blueprint(download_bp)
 
 # Register the subscription API blueprint
-app.register_blueprint(subscription_bp, url_prefix='/api/subscriptions')
+app.register_blueprint(subscription_bp)
 
 # Register the payment API blueprint
-app.register_blueprint(payment_bp, url_prefix='/api/payments')
+app.register_blueprint(payment_bp)
 
 # Register the real-time monitoring blueprint if available
 if real_time_bp_available:

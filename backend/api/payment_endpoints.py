@@ -1,217 +1,133 @@
 """
-Payment API endpoints for Audify AI
-Manages payment processing for subscriptions
+Payment Endpoints
+For handling payment processing and verification
 """
 
-from flask import Blueprint, request, jsonify
-import json
 import os
-import uuid
-import datetime
-from functools import wraps
 import logging
+import time
+import uuid
+from datetime import datetime, timedelta
+from flask import Blueprint, jsonify, request
 
-# Create blueprint
-payment_bp = Blueprint('payment', __name__)
-
-# Initialize logger
+# Configure logging
 logger = logging.getLogger(__name__)
 
-# In-memory payment database (replace with real DB in production)
-PAYMENTS = {}
-PAYMENT_SESSIONS = {}
+# Create Blueprint
+payment_bp = Blueprint('payment', __name__, url_prefix='/api/payments')
 
-# Check if we have a Stripe API key (for actual payment processing)
-STRIPE_API_KEY = os.environ.get('STRIPE_API_KEY')
-PAYMENT_MODE = 'live' if STRIPE_API_KEY else 'simulation'
+# Dummy transaction store (in a real system, this would be a database)
+transactions = {}
 
-logger.info(f"Payment system initialized in {PAYMENT_MODE} mode")
+# Initialize payment system
+@payment_bp.before_app_request
+def init_payment_system():
+    """Initialize the payment system"""
+    logger.info("Payment system initialized in simulation mode")
+    return None
 
-# Routes
-
-@payment_bp.route('/initialize', methods=['POST'])
-def initialize_payment():
-    """Initialize a payment session for subscription checkout"""
-    data = request.json
-    
-    if not data or 'planId' not in data:
-        return jsonify({
-            'success': False,
-            'message': 'Plan ID is required'
-        }), 400
-    
-    # Create a new payment session
-    session_id = str(uuid.uuid4())
-    
-    # Store session data
-    PAYMENT_SESSIONS[session_id] = {
-        'id': session_id,
-        'planId': data['planId'],
-        'customer': data.get('customer', {}),
-        'createdAt': datetime.datetime.now().isoformat(),
-        'status': 'pending',
-        'expiresAt': (datetime.datetime.now() + datetime.timedelta(hours=1)).isoformat()
-    }
-    
-    # If we're in live mode with Stripe, we would create a Stripe session here
-    if PAYMENT_MODE == 'live':
-        try:
-            # Stripe integration would go here
-            # For now, we'll just simulate the response
-            stripe_session = {
-                'id': f"stripe_{session_id}",
-                'url': f"/checkout?session={session_id}"
-            }
-            
-            PAYMENT_SESSIONS[session_id]['stripeSessionId'] = stripe_session['id']
-            
-            return jsonify({
-                'success': True,
-                'sessionId': session_id,
-                'redirectUrl': stripe_session['url']
-            })
-            
-        except Exception as e:
-            logger.error(f"Error creating Stripe session: {str(e)}")
-            return jsonify({
-                'success': False,
-                'message': 'Error creating payment session'
-            }), 500
-    
-    # In simulation mode, just return success
-    return jsonify({
-        'success': True,
-        'sessionId': session_id,
-        'redirectUrl': f"/payment?session={session_id}"
-    })
-
+# Process payment
 @payment_bp.route('/process', methods=['POST'])
 def process_payment():
-    """Process a payment with provided details"""
+    """
+    Process a payment 
+    """
     data = request.json
+    session_id = data.get('sessionId')
+    card_number = data.get('cardNumber')
+    expiry_date = data.get('expiryDate')
+    cvv = data.get('cvv')
+    name = data.get('name')
     
-    if not data or 'sessionId' not in data:
+    # Validation
+    if not session_id:
         return jsonify({
             'success': False,
             'message': 'Session ID is required'
         }), 400
     
-    session_id = data['sessionId']
-    
-    # Check if session exists
-    if session_id not in PAYMENT_SESSIONS:
+    if not card_number or not expiry_date or not cvv or not name:
         return jsonify({
             'success': False,
-            'message': 'Invalid payment session'
+            'message': 'Payment details are incomplete'
         }), 400
     
-    session = PAYMENT_SESSIONS[session_id]
+    # In a real system, this would make an API call to a payment processor
+    # For demo purposes, we'll simulate a successful payment
     
-    # Check if session is still valid
-    session_expiry = datetime.datetime.fromisoformat(session['expiresAt'])
-    if datetime.datetime.now() > session_expiry:
-        return jsonify({
-            'success': False,
-            'message': 'Payment session has expired'
-        }), 400
+    # Generate transaction ID
+    transaction_id = f"txn_{uuid.uuid4().hex[:8]}"
     
-    # In live mode, we would process with Stripe
-    if PAYMENT_MODE == 'live':
-        try:
-            # Stripe payment processing would go here
-            # For now, just simulate a successful payment
-            payment_id = str(uuid.uuid4())
-            
-            # Store payment details
-            PAYMENTS[payment_id] = {
-                'id': payment_id,
-                'sessionId': session_id,
-                'planId': session['planId'],
-                'amount': 19.99,  # This would be based on the plan
-                'currency': 'GBP',
-                'status': 'succeeded',
-                'createdAt': datetime.datetime.now().isoformat()
-            }
-            
-            # Update session status
-            session['status'] = 'completed'
-            session['paymentId'] = payment_id
-            
-            return jsonify({
-                'success': True,
-                'paymentId': payment_id,
-                'status': 'succeeded'
-            })
-            
-        except Exception as e:
-            logger.error(f"Error processing payment: {str(e)}")
-            return jsonify({
-                'success': False,
-                'message': 'Error processing payment'
-            }), 500
-    
-    # In simulation mode, always succeed with test data
-    payment_id = str(uuid.uuid4())
-    
-    # Store payment details
-    PAYMENTS[payment_id] = {
-        'id': payment_id,
-        'sessionId': session_id,
-        'planId': session['planId'],
-        'amount': 19.99,  # This would be based on the plan
-        'currency': 'GBP',
+    # Store transaction details (in a real system, this would be in a database)
+    transactions[transaction_id] = {
+        'id': transaction_id,
+        'session_id': session_id,
+        'amount': None,  # Would be set based on the subscription plan
         'status': 'succeeded',
-        'createdAt': datetime.datetime.now().isoformat()
+        'created': datetime.utcnow().isoformat(),
+        'card_last4': card_number[-4:] if card_number else None
     }
     
-    # Update session status
-    session['status'] = 'completed'
-    session['paymentId'] = payment_id
+    # Generate a subscription token (in a real system, this would be more secure)
+    subscription_token = f"sub_{uuid.uuid4().hex[:12]}"
+    
+    logger.info(f"Payment processed successfully: {transaction_id}")
     
     return jsonify({
         'success': True,
-        'paymentId': payment_id,
-        'status': 'succeeded',
-        'redirectUrl': f"/subscription-confirmation?id={payment_id}"
+        'transactionId': transaction_id,
+        'token': subscription_token,
+        'redirectUrl': '/subscription-confirmation'
     })
 
-@payment_bp.route('/verify/<payment_id>', methods=['GET'])
-def verify_payment(payment_id):
-    """Verify a payment status"""
-    if payment_id not in PAYMENTS:
+# Verify payment
+@payment_bp.route('/verify/<transaction_id>', methods=['GET'])
+def verify_payment(transaction_id):
+    """
+    Verify a payment transaction
+    """
+    transaction = transactions.get(transaction_id)
+    
+    if not transaction:
         return jsonify({
             'success': False,
-            'message': 'Payment not found'
+            'message': f'Transaction {transaction_id} not found'
         }), 404
     
-    payment = PAYMENTS[payment_id]
-    
     return jsonify({
         'success': True,
-        'payment': payment
+        'verified': transaction['status'] == 'succeeded',
+        'transaction': transaction
     })
 
-@payment_bp.route('/history', methods=['GET'])
-def get_payment_history():
-    """Get payment history for the user"""
-    # In a real app, we would filter by user ID from authentication
-    # For now, just return all payments
+# Cancel payment (for demo purposes)
+@payment_bp.route('/cancel', methods=['POST'])
+def cancel_payment():
+    """
+    Cancel a pending payment
+    """
+    data = request.json
+    transaction_id = data.get('transactionId')
     
-    # Convert dict to list for better format
-    payments_list = list(PAYMENTS.values())
+    if not transaction_id:
+        return jsonify({
+            'success': False,
+            'message': 'Transaction ID is required'
+        }), 400
+    
+    transaction = transactions.get(transaction_id)
+    
+    if not transaction:
+        return jsonify({
+            'success': False,
+            'message': f'Transaction {transaction_id} not found'
+        }), 404
+    
+    # Update transaction status
+    transaction['status'] = 'cancelled'
+    transactions[transaction_id] = transaction
     
     return jsonify({
         'success': True,
-        'payments': payments_list
-    })
-
-@payment_bp.route('/method', methods=['PUT'])
-def update_payment_method():
-    """Update payment method for future billing"""
-    # In a real app, we would update the payment method in Stripe
-    # For now, just simulate success
-    
-    return jsonify({
-        'success': True,
-        'message': 'Payment method updated successfully'
+        'message': 'Payment cancelled successfully'
     })

@@ -1,277 +1,177 @@
 """
-Subscription API endpoints for Audify AI
-Manages subscriptions, plans, and trial periods
+Subscription Endpoints
+For handling subscription and plan-related operations
 """
 
-from flask import Blueprint, request, jsonify
-import jwt
-import uuid
-import datetime
-from functools import wraps
+import json
 import os
+import time
+from datetime import datetime, timedelta
+from flask import Blueprint, jsonify, request
+import jwt
 
-# Create blueprint
-subscription_bp = Blueprint('subscription', __name__)
+# Create Blueprint
+subscription_bp = Blueprint('subscription', __name__, url_prefix='/api/subscription')
+
+# Secret key for JWT token generation
+JWT_SECRET_KEY = os.environ.get('JWT_SECRET_KEY', 'audify-subscription-secret-key')
 
 # Subscription plans
-SUBSCRIPTION_PLANS = {
-    'basic': {
+SUBSCRIPTION_PLANS = [
+    {
         'id': 'basic',
-        'name': 'Basic',
+        'name': 'Basic Plan',
         'price': 9.99,
         'trialDays': 3,
+        'currency': 'GBP',
         'features': [
-            'Basic voice enhancement',
-            'Transcription (up to 30 minutes)',
-            'Speaker identification (2 profiles)',
-            'Email support'
+            'Voice Enhancement',
+            'Basic Transcription',
+            'Noise Reduction',
+            'Email Support'
         ]
     },
-    'professional': {
+    {
         'id': 'professional',
-        'name': 'Professional',
+        'name': 'Professional Plan',
         'price': 19.99,
         'trialDays': 3,
+        'currency': 'GBP',
         'features': [
-            'Advanced voice enhancement',
-            'Unlimited transcription',
-            'AI-powered noise separation',
-            'Speaker identification (unlimited profiles)',
-            'Priority email support',
-            'Spatial audio processing',
-            'Export in all formats'
+            'All Basic Plan Features',
+            'Advanced Transcription',
+            'Speaker Recognition',
+            'Audio Splitting',
+            'Priority Support'
         ]
     },
-    'enterprise': {
+    {
         'id': 'enterprise',
-        'name': 'Enterprise',
-        'price': 49.99,
+        'name': 'Enterprise Plan',
+        'price': 39.99,
         'trialDays': 3,
+        'currency': 'GBP',
         'features': [
-            'All Professional features',
-            'Dedicated account manager',
-            'API access for automation',
-            'Custom audio processing pipelines',
-            'Advanced analytics',
-            '24/7 priority support',
-            'On-premise deployment option',
-            'Custom branding'
+            'All Professional Plan Features',
+            'Real-time Processing',
+            'Spatial Audio Processing',
+            'Custom Integration Solutions',
+            '24/7 Dedicated Support'
         ]
     }
-}
+]
 
-# In-memory subscriptions database (replace with real DB in production)
-ACTIVE_SUBSCRIPTIONS = {}
-
-# JWT Secret (should be an environment variable in production)
-JWT_SECRET = os.environ.get('JWT_SECRET', 'audify-subscription-secret-key')
-
-# Token expiry (30 days)
-TOKEN_EXPIRY = 30 * 24 * 60 * 60  # in seconds
-
-# Helper for token verification
-def token_required(f):
-    @wraps(f)
-    def decorated(*args, **kwargs):
-        token = None
-        auth_header = request.headers.get('Authorization')
-        
-        if auth_header and auth_header.startswith('Bearer '):
-            token = auth_header.split(' ')[1]
-            
-        if not token:
-            return jsonify({
-                'success': False,
-                'message': 'Authentication token is missing'
-            }), 401
-            
-        try:
-            data = jwt.decode(token, JWT_SECRET, algorithms=['HS256'])
-            current_user = data['sub']
-        except jwt.ExpiredSignatureError:
-            return jsonify({
-                'success': False,
-                'message': 'Authentication token has expired'
-            }), 401
-        except jwt.InvalidTokenError:
-            return jsonify({
-                'success': False,
-                'message': 'Invalid authentication token'
-            }), 401
-            
-        return f(current_user, *args, **kwargs)
-    
-    return decorated
-
-# Routes
-
+# Get all subscription plans
 @subscription_bp.route('/plans', methods=['GET'])
-def get_subscription_plans():
-    """Get all available subscription plans"""
+def get_plans():
+    """
+    Return all available subscription plans
+    """
     return jsonify({
         'success': True,
         'plans': SUBSCRIPTION_PLANS
     })
 
-@subscription_bp.route('/plan/<plan_id>', methods=['GET'])
-def get_subscription_plan(plan_id):
-    """Get details for a specific plan"""
-    if plan_id not in SUBSCRIPTION_PLANS:
+# Get subscription plan by ID
+@subscription_bp.route('/plans/<plan_id>', methods=['GET'])
+def get_plan(plan_id):
+    """
+    Return a specific subscription plan by ID
+    """
+    plan = next((p for p in SUBSCRIPTION_PLANS if p['id'] == plan_id), None)
+    
+    if not plan:
         return jsonify({
             'success': False,
             'message': f'Plan with ID {plan_id} not found'
         }), 404
-        
+    
     return jsonify({
         'success': True,
-        'plan': SUBSCRIPTION_PLANS[plan_id]
+        'plan': plan
     })
 
-@subscription_bp.route('/start', methods=['POST'])
-def start_subscription():
-    """Start a new subscription with trial period"""
+# Create subscription
+@subscription_bp.route('/create', methods=['POST'])
+def create_subscription():
+    """
+    Create a new subscription based on selected plan
+    """
     data = request.json
+    plan_id = data.get('planId')
     
-    if not data or 'planId' not in data:
+    if not plan_id:
         return jsonify({
             'success': False,
             'message': 'Plan ID is required'
         }), 400
-        
-    plan_id = data['planId']
     
-    if plan_id not in SUBSCRIPTION_PLANS:
+    # Find requested plan
+    plan = next((p for p in SUBSCRIPTION_PLANS if p['id'] == plan_id), None)
+    
+    if not plan:
         return jsonify({
             'success': False,
             'message': f'Plan with ID {plan_id} not found'
         }), 404
     
-    # Create a new subscription
-    plan = SUBSCRIPTION_PLANS[plan_id]
-    subscription_id = str(uuid.uuid4())
+    # Generate session ID (in a real system, this would be stored in a database)
+    session_id = f"session_{int(time.time())}"
     
-    now = datetime.datetime.now()
-    trial_end = now + datetime.timedelta(days=plan['trialDays'])
-    next_billing = trial_end
-    
-    # Generate JWT token
-    token_payload = {
-        'sub': subscription_id,  # subject (subscription ID)
+    # Generate JWT token with subscription info
+    payload = {
         'plan': plan_id,
-        'iat': datetime.datetime.now(),
-        'exp': datetime.datetime.now() + datetime.timedelta(seconds=TOKEN_EXPIRY)
+        'session': session_id,
+        'status': 'pending',
+        'created': datetime.utcnow().isoformat(),
+        'expires': (datetime.utcnow() + timedelta(hours=24)).isoformat()
     }
     
-    token = jwt.encode(token_payload, JWT_SECRET, algorithm='HS256')
+    token = jwt.encode(payload, JWT_SECRET_KEY, algorithm='HS256')
     
-    # Store subscription details
-    ACTIVE_SUBSCRIPTIONS[subscription_id] = {
-        'id': subscription_id,
-        'createdAt': now.isoformat(),
-        'plan': plan,
-        'status': 'trialing',
-        'trialEndDate': trial_end.isoformat(),
-        'nextBillingDate': next_billing.isoformat(),
-        'token': token
-    }
+    # Redirect URL for payment
+    redirect_url = f"/payment?session={session_id}&plan={plan_id}"
     
     return jsonify({
         'success': True,
-        'subscriptionId': subscription_id,
+        'sessionId': session_id,
         'token': token,
-        'redirectUrl': f'/subscription-confirmation?id={subscription_id}'
+        'redirectUrl': redirect_url
     })
 
-@subscription_bp.route('/<subscription_id>', methods=['GET'])
-def get_subscription(subscription_id):
-    """Get details for a specific subscription"""
-    if subscription_id not in ACTIVE_SUBSCRIPTIONS:
+# Verify subscription
+@subscription_bp.route('/verify', methods=['POST'])
+def verify_subscription():
+    """
+    Verify a subscription token is valid
+    """
+    data = request.json
+    token = data.get('token')
+    
+    if not token:
         return jsonify({
             'success': False,
-            'message': f'Subscription with ID {subscription_id} not found'
-        }), 404
-        
-    subscription = ACTIVE_SUBSCRIPTIONS[subscription_id]
-    
-    # Don't include token in response
-    subscription_data = {k: v for k, v in subscription.items() if k != 'token'}
-    
-    return jsonify({
-        'success': True,
-        'subscription': subscription_data
-    })
-
-@subscription_bp.route('/<subscription_id>/cancel', methods=['POST'])
-def cancel_subscription(subscription_id):
-    """Cancel a subscription"""
-    if subscription_id not in ACTIVE_SUBSCRIPTIONS:
-        return jsonify({
-            'success': False,
-            'message': f'Subscription with ID {subscription_id} not found'
-        }), 404
-        
-    subscription = ACTIVE_SUBSCRIPTIONS[subscription_id]
-    
-    # If in trial period, set to canceled immediately
-    if subscription['status'] == 'trialing':
-        subscription['status'] = 'canceled'
-    else:
-        # Otherwise, allow access until the end of the current billing period
-        subscription['status'] = 'canceling'
-    
-    return jsonify({
-        'success': True,
-        'message': 'Subscription has been canceled'
-    })
-
-@subscription_bp.route('/check', methods=['GET'])
-def check_subscription():
-    """Check if user has active subscription (requires token)"""
-    auth_header = request.headers.get('Authorization')
-    
-    if not auth_header or not auth_header.startswith('Bearer '):
-        return jsonify({
-            'success': False,
-            'active': False,
-            'message': 'No subscription token provided'
-        })
-        
-    token = auth_header.split(' ')[1]
+            'message': 'Token is required'
+        }), 400
     
     try:
-        # Decode and verify token
-        data = jwt.decode(token, JWT_SECRET, algorithms=['HS256'])
-        subscription_id = data['sub']
+        # Decode token
+        payload = jwt.decode(token, JWT_SECRET_KEY, algorithms=['HS256'])
         
-        # Check if subscription exists and is active
-        if subscription_id in ACTIVE_SUBSCRIPTIONS:
-            subscription = ACTIVE_SUBSCRIPTIONS[subscription_id]
-            
-            # Check subscription status
-            status = subscription['status']
-            is_active = status in ['trialing', 'active', 'canceling']
-            
-            return jsonify({
-                'success': True,
-                'active': is_active,
-                'plan': data['plan'],
-                'status': status
-            })
-        else:
+        # Check if token is expired
+        expires = datetime.fromisoformat(payload['expires'])
+        if expires < datetime.utcnow():
             return jsonify({
                 'success': False,
-                'active': False,
-                'message': 'Subscription not found'
-            })
-    except jwt.ExpiredSignatureError:
+                'message': 'Token has expired'
+            }), 401
+        
+        return jsonify({
+            'success': True,
+            'subscription': payload
+        })
+    except jwt.PyJWTError as e:
         return jsonify({
             'success': False,
-            'active': False,
-            'message': 'Subscription token has expired'
-        })
-    except jwt.InvalidTokenError:
-        return jsonify({
-            'success': False,
-            'active': False,
-            'message': 'Invalid subscription token'
-        })
+            'message': f'Invalid token: {str(e)}'
+        }), 401
