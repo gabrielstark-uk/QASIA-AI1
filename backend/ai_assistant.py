@@ -1,15 +1,25 @@
 import os
 import json
 import logging
-import base64
-from typing import Dict, List, Optional, Union
-
-# Note that the newest OpenAI model is "gpt-4o" which was released May 13, 2024.
-# do not change this unless explicitly requested by the user
-from openai import OpenAI
+import random
+from typing import Dict, List, Optional, Union, Any
+import time
 
 # Configure logging
+logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
+# Try to import OpenAI for AI assistant capabilities
+try:
+    import openai
+    from openai import OpenAI
+    openai_available = True
+    # the newest OpenAI model is "gpt-4o" which was released May 13, 2024
+    # do not change this unless explicitly requested by the user
+    OPENAI_MODEL = "gpt-4o"
+except ImportError:
+    openai_available = False
+    logger.warning("OpenAI package not installed. Ted AI assistant will have limited functionality.")
 
 class TedAIAssistant:
     """
@@ -19,47 +29,26 @@ class TedAIAssistant:
     
     def __init__(self):
         """Initialize the Ted AI Assistant."""
-        self.openai_api_key = os.environ.get("OPENAI_API_KEY")
-        if not self.openai_api_key:
-            logger.warning("OPENAI_API_KEY not found in environment variables. Ted AI Assistant will not function.")
-            self.is_available = False
-        else:
-            self.client = OpenAI(api_key=self.openai_api_key)
-            self.is_available = True
-            
-        # Initialize assistant state
+        self.openai_client = None
         self.conversation_history = []
-        self.model = "gpt-4o"  # Using the latest OpenAI model
+        self.api_key = os.environ.get('OPENAI_API_KEY')
         
-        # Ted's personality and expertise
-        self.system_message = """
-        You are Ted, the AI assistant for Audify AI - a professional military-grade audio processing application.
-        
-        Your expertise includes:
-        - Audio engineering and processing techniques
-        - Voice isolation and enhancement
-        - Noise reduction and spectrum analysis
-        - Speaker identification and voice recognition
-        - Audio forensics and distant voice detection
-        - Spatial audio and Dolby Atmos technologies
-        
-        You are knowledgeable, precise, and helpful. You provide expert advice on audio processing
-        techniques and help users understand how to use Audify AI's features effectively.
-        
-        As a military-grade audio assistant, you use technical terminology when appropriate but 
-        can explain complex concepts in simpler terms when needed. You prioritize accuracy and 
-        professional-grade results in all your recommendations.
-        
-        When asked about audio files, you'll analyze them if they're attached, or ask for samples
-        if the user wants specific analysis. You can interpret spectrograms and audio metrics.
-        
-        Your responses should be clear, precise, and focused on helping users achieve professional
-        audio results with Audify AI.
-        """
+        if not self.api_key:
+            logger.warning("OPENAI_API_KEY not found in environment variables. Ted AI Assistant will not function.")
+            return
+            
+        if openai_available:
+            try:
+                self.openai_client = OpenAI(api_key=self.api_key)
+                logger.info("Ted AI Assistant initialized with OpenAI API")
+            except Exception as e:
+                logger.error(f"Error initializing OpenAI client: {str(e)}")
+        else:
+            logger.warning("Ted AI Assistant initialized with limited functionality (OpenAI not available)")
     
     def is_ready(self) -> bool:
         """Check if Ted is ready to assist."""
-        return self.is_available
+        return self.openai_client is not None and openai_available
     
     def process_message(self, 
                        user_message: str, 
@@ -76,89 +65,105 @@ class TedAIAssistant:
         Returns:
             Dict containing Ted's response and any additional information
         """
-        if not self.is_available:
+        if not self.is_ready():
             return {
-                "response": "I'm sorry, but Ted is currently unavailable due to missing API configuration. Please ensure the OPENAI_API_KEY is properly set.",
-                "error": "API key not configured"
+                "response": "I'm sorry, but I'm not able to assist right now. Please check the OpenAI API configuration.",
+                "error": "Ted AI Assistant is not available (OpenAI API issue)"
             }
         
         try:
-            # Prepare the messages for the API call
-            messages = [{"role": "system", "content": self.system_message}]
+            # Add user message to conversation history
+            self.conversation_history.append({
+                "role": "user", 
+                "content": user_message
+            })
             
-            # Add conversation history if available (limit to last 10 exchanges)
-            for msg in self.conversation_history[-10:]:
-                messages.append(msg)
-            
-            # Process any audio file if provided
-            content = [{"type": "text", "text": user_message}]
-            
-            if audio_file_path and os.path.exists(audio_file_path):
-                # Determine content type based on file extension
-                extension = os.path.splitext(audio_file_path)[1].lower()
-                content_type = "audio/mpeg"  # Default content type
-                
-                if extension == ".wav":
-                    content_type = "audio/wav"
-                elif extension == ".mp3":
-                    content_type = "audio/mpeg"
-                elif extension == ".ogg":
-                    content_type = "audio/ogg"
-                elif extension == ".m4a":
-                    content_type = "audio/mp4"
-                elif extension == ".flac":
-                    content_type = "audio/flac"
-                
-                # Encode audio file as base64
-                with open(audio_file_path, "rb") as audio_file:
-                    base64_audio = base64.b64encode(audio_file.read()).decode("utf-8")
-                
-                # Add audio file to content
-                content.append({
-                    "type": "audio_url",
-                    "audio_url": {
-                        "url": f"data:{content_type};base64,{base64_audio}"
+            # If audio metrics are available, add them as system message with context
+            if audio_metrics:
+                metrics_json = json.dumps(audio_metrics, indent=2)
+                self.conversation_history.append({
+                    "role": "system",
+                    "content": {
+                        "type": "text",
+                        "text": f"Audio file was uploaded. Here are the audio metrics:\n{metrics_json}\nPlease use this information when providing assistance."
                     }
                 })
             
-            # Add any audio metrics if provided
-            if audio_metrics:
-                metrics_text = f"Audio Metrics Analysis:\n{json.dumps(audio_metrics, indent=2)}"
-                content.append({"type": "text", "text": metrics_text})
+            # If audio file is available and we're using GPT-4 with vision capabilities
+            if audio_file_path and "gpt-4" in OPENAI_MODEL:
+                # We would add the audio file to the message here
+                # This would be for future implementation when OpenAI supports audio inputs directly
+                pass
             
-            # Add the user message with content
-            messages.append({"role": "user", "content": content})
+            # Create messages for the API call, starting with system instructions
+            messages = [
+                {
+                    "role": "system",
+                    "content": """You are Ted, the AI assistant for Audify AI, an advanced audio processing platform. 
+                    Your expertise is in audio processing, enhancement, and analysis. You help users understand complex 
+                    audio concepts and recommend the best approaches for their audio processing needs.
+                    
+                    When answering questions:
+                    1. Provide clear, concise explanations about audio processing concepts
+                    2. Recommend specific features of Audify AI that would help with the user's specific scenario
+                    3. Explain technical concepts in an approachable way
+                    4. Provide step-by-step instructions when appropriate
+                    5. If you don't know something, acknowledge limitations and suggest alternatives
+                    
+                    Key Audify AI features you can explain:
+                    - Military-grade voice detection and enhancement
+                    - Audio spectrum decomposition for isolating sound components
+                    - Spatial audio processing with Dolby Atmos-like encoding
+                    - Speaker recognition capabilities
+                    - Auracast detection and monitoring
+                    - Noise separation technology
+                    - Julia and R integration for high-performance processing
+                    
+                    Always maintain a helpful, informative tone. You're here to assist with audio processing needs."""
+                }
+            ]
             
-            # Call the OpenAI API
-            response = self.client.chat.completions.create(
-                model=self.model,
+            # Add conversation history 
+            # (limiting to last 10 messages to avoid token limits)
+            messages.extend(self.conversation_history[-10:])
+            
+            # Get response from OpenAI
+            response = self.openai_client.chat.completions.create(
+                model=OPENAI_MODEL,
                 messages=messages,
-                max_tokens=800,
-                temperature=0.7
+                temperature=0.7,
+                max_tokens=1024
             )
             
-            # Extract Ted's response
-            ted_response = response.choices[0].message.content
+            # Extract assistant response
+            assistant_message = response.choices[0].message.content
             
-            # Update conversation history
-            self.conversation_history.append({"role": "user", "content": [{"type": "text", "text": user_message}]})
-            self.conversation_history.append({"role": "assistant", "content": ted_response})
+            # Add assistant response to conversation history
+            self.conversation_history.append({
+                "role": "assistant",
+                "content": assistant_message
+            })
             
             return {
-                "response": ted_response,
-                "conversation_id": id(self.conversation_history)
+                "response": assistant_message,
+                "tokens_used": {
+                    "prompt": response.usage.prompt_tokens,
+                    "completion": response.usage.completion_tokens,
+                    "total": response.usage.total_tokens
+                }
             }
             
         except Exception as e:
-            logger.error(f"Error in Ted AI Assistant: {e}")
+            logger.error(f"Error processing message: {str(e)}")
             return {
-                "response": "I apologize, but I encountered an error while processing your request. Please try again later.",
+                "response": "I encountered an error while processing your request. Please try again later.",
                 "error": str(e)
             }
     
     def reset_conversation(self) -> None:
         """Reset the conversation history."""
         self.conversation_history = []
+        logger.info("Ted AI Assistant conversation history reset")
     
     def get_audio_advice(self, audio_type: str, issue: Optional[str] = None) -> str:
         """
@@ -171,33 +176,46 @@ class TedAIAssistant:
         Returns:
             Expert advice from Ted
         """
-        if not self.is_available:
-            return "Ted is currently unavailable due to missing API configuration."
+        if not self.is_ready():
+            return "I'm sorry, but I'm not able to provide advice right now. Please check the OpenAI API configuration."
         
         try:
-            prompt = f"As an audio expert, provide professional advice for processing {audio_type} audio"
+            prompt = f"Provide specialized audio processing advice for {audio_type} audio"
             if issue:
-                prompt += f" with the following issue: {issue}"
-            
-            # Construct messages
+                prompt += f" with specific focus on addressing {issue} issues."
+            else:
+                prompt += "."
+                
             messages = [
-                {"role": "system", "content": self.system_message},
-                {"role": "user", "content": prompt}
+                {
+                    "role": "system",
+                    "content": """You are Ted, the AI assistant for Audify AI specializing in audio processing.
+                    Provide expert, detailed advice for the specific audio type and issue. Include:
+                    1. Recommended processing techniques
+                    2. Specific Audify AI features to use
+                    3. Parameter settings that might work best
+                    4. Step-by-step instructions if applicable
+                    5. Technical explanation of why these approaches work"""
+                },
+                {
+                    "role": "user",
+                    "content": prompt
+                }
             ]
             
-            # Call the OpenAI API
-            response = self.client.chat.completions.create(
-                model=self.model,
+            response = self.openai_client.chat.completions.create(
+                model=OPENAI_MODEL,
                 messages=messages,
-                max_tokens=500,
-                temperature=0.7
+                temperature=0.7,
+                max_tokens=1024
             )
             
             return response.choices[0].message.content
             
         except Exception as e:
-            logger.error(f"Error getting audio advice: {e}")
-            return f"I apologize, but I encountered an error while generating advice: {str(e)}"
+            logger.error(f"Error getting audio advice: {str(e)}")
+            return "I encountered an error while providing audio advice. Please try again later."
 
-# Create singleton instance
+
+# Create a global instance of the Ted AI Assistant
 ted_assistant = TedAIAssistant()

@@ -16,6 +16,7 @@ import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
 import MergedAudioProcessor from './pages/MergedAudioProcessor';
 import MergedMonitoringSystem from './pages/MergedMonitoringSystem';
+import TedAIAssistant from './components/TedAIAssistant';
 import ErrorBoundary from './components/ErrorBoundary';
 import './styles/index.css';
 
@@ -285,6 +286,9 @@ const App = () => {
             <MobileNavLink to="/merged-monitoring-system" onClick={closeMobileMenu}>Monitoring System</MobileNavLink>
           </MobileMenu>
         </Header>
+        
+        {/* Add Ted AI Assistant */}
+        <TedAIAssistant />
         
         <main>
           <ErrorBoundary>
