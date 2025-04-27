@@ -33,6 +33,7 @@ from api.transcription_endpoints import transcription_bp
 from api.audio_endpoints import audio_bp
 from api.download_endpoints import download_bp
 from api.subscription_endpoints import subscription_bp
+from api.payment_endpoints import payment_bp
 
 # Import Advanced Processing API for Julia and R integration
 try:
@@ -102,6 +103,9 @@ app.register_blueprint(download_bp)
 
 # Register the subscription API blueprint
 app.register_blueprint(subscription_bp, url_prefix='/api/subscriptions')
+
+# Register the payment API blueprint
+app.register_blueprint(payment_bp, url_prefix='/api/payments')
 
 # Register the real-time monitoring blueprint if available
 if real_time_bp_available:
