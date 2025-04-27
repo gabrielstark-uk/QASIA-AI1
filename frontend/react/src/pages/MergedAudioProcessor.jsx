@@ -1,42 +1,99 @@
 import React, { useState, useEffect, useRef } from 'react';
-import styled from 'styled-components';
+import styled, { keyframes } from 'styled-components';
 import { useNavigate } from 'react-router-dom';
 import { audioApi } from '../api/audioApi';
 import AudioWaveform from '../components/AudioWaveform';
 import PresetManager from '../components/PresetManager';
 import { FaFileAudio, FaVolumeUp, FaCube, FaMicrophone, FaRandom, FaUserTag } from 'react-icons/fa';
 
+// Import animations
+const floatAnimation = keyframes`
+  0% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+  100% {
+    transform: translateY(0px);
+  }
+`;
+
+const waveAnimation = keyframes`
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+`;
+
 // Styled components
 const Container = styled.div`
-  max-width: 1200px;
+  max-width: var(--container-max-width);
   margin: 0 auto;
-  padding: 2rem;
+  padding: var(--container-padding);
 `;
 
 const PageHeader = styled.div`
   text-align: center;
-  padding: 2rem 0;
-  background: var(--card-bg);
+  padding: 2.5rem 2rem;
+  background: linear-gradient(135deg, rgba(10, 10, 20, 0.9) 0%, rgba(40, 40, 60, 0.9) 100%);
+  border-radius: var(--border-radius-lg);
+  margin-bottom: 2.5rem;
   backdrop-filter: var(--blur-backdrop);
-  border-radius: var(--border-radius);
-  margin-bottom: 2rem;
-  box-shadow: var(--shadow);
-  border: 1px solid var(--border-color);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(255, 0, 51, 0.3);
+  border: 1px solid rgba(255, 51, 102, 0.3);
+  position: relative;
+  overflow: hidden;
+  animation: ${floatAnimation} 5s infinite ease-in-out;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.1), transparent);
+    animation: ${waveAnimation} 3s infinite linear;
+  }
+  
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: var(--gradient-primary);
+  }
 `;
 
 const Title = styled.h1`
-  font-size: 2.2rem;
-  margin-bottom: 0.5rem;
-  background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+  font-size: 2.8rem;
+  margin-bottom: 0.8rem;
+  background: var(--gradient-secondary);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
+  text-shadow: var(--shadow-text);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  
+  @media (max-width: 768px) {
+    font-size: 2.4rem;
+  }
 `;
 
-const Subtitle = styled.h3`
-  font-weight: 400;
+const Subtitle = styled.h2`
+  font-weight: 500;
   color: var(--medium-text);
-  margin-bottom: 0;
+  margin-bottom: 1rem;
+  font-size: 1.4rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
   font-size: 1.1rem;
 `;
 
@@ -68,20 +125,37 @@ const Card = styled.div`
 
 const UploadZone = styled.div`
   border: 2px dashed ${props => props.$isDragActive ? 'var(--primary-color)' : 'var(--border-color)'};
-  border-radius: var(--border-radius);
-  padding: 2rem;
+  border-radius: var(--border-radius-lg);
+  padding: 3rem 2rem;
   text-align: center;
   cursor: pointer;
-  transition: all 0.3s ease;
-  background: ${props => props.$isDragActive ? 'rgba(255, 0, 51, 0.1)' : 'transparent'};
+  transition: var(--transition-medium);
+  background: ${props => props.$isDragActive ? 'rgba(255, 59, 48, 0.05)' : 'transparent'};
+  margin-bottom: 2rem;
+  position: relative;
   
   &:hover {
     border-color: var(--primary-color);
-    background: rgba(255, 0, 51, 0.05);
+    background: rgba(255, 59, 48, 0.05);
   }
   
   input {
     display: none;
+  }
+  
+  &::before {
+    content: 'UPLOAD AUDIO';
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--background);
+    padding: 0 15px;
+    font-size: 0.9rem;
+    color: var(--primary-color);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
   }
 `;
 
