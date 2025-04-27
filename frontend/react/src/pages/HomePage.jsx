@@ -642,8 +642,8 @@ const HomePage = () => {
           </TechItem>
           
           <TechItem>
-            <h4>React Frontend</h4>
-            <p>Responsive UI with real-time visualizations and waveform rendering</p>
+            <h4>JavaScript</h4>
+            <p>Client-side audio processing with Web Audio API and real-time capabilities</p>
           </TechItem>
           
           <TechItem>
@@ -659,6 +659,16 @@ const HomePage = () => {
           <TechItem>
             <h4>Cg/HLSL Shaders</h4>
             <p>GPU-accelerated audio visualization and real-time frequency analysis</p>
+          </TechItem>
+          
+          <TechItem>
+            <h4>MATLAB</h4>
+            <p>Advanced signal processing and algorithm prototyping for audio enhancement</p>
+          </TechItem>
+          
+          <TechItem>
+            <h4>Chuck & Faust</h4>
+            <p>Real-time audio synthesis and digital signal processing for sound manipulation</p>
           </TechItem>
           
           <TechItem>
