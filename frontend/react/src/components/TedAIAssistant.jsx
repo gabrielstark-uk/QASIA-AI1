@@ -17,18 +17,18 @@ const pulse = keyframes`
 
 const Container = styled.div`
   position: fixed;
-  bottom: ${props => props.expanded ? '0' : '0'};
+  bottom: ${props => props.$expanded ? '0' : '0'};
   right: 20px;
-  width: ${props => props.expanded ? '375px' : 'auto'};
-  height: ${props => props.expanded ? '500px' : 'auto'};
-  background: ${props => props.expanded ? 'rgba(20, 20, 25, 0.95)' : 'transparent'};
+  width: ${props => props.$expanded ? '375px' : 'auto'};
+  height: ${props => props.$expanded ? '500px' : 'auto'};
+  background: ${props => props.$expanded ? 'rgba(20, 20, 25, 0.95)' : 'transparent'};
   color: #fff;
-  border-radius: ${props => props.expanded ? '12px 12px 0 0' : '50%'};
+  border-radius: ${props => props.$expanded ? '12px 12px 0 0' : '50%'};
   display: flex;
   flex-direction: column;
-  backdrop-filter: ${props => props.expanded ? 'blur(10px)' : 'none'};
-  box-shadow: ${props => props.expanded ? '0 -2px 15px rgba(0, 0, 0, 0.3)' : 'none'};
-  border: ${props => props.expanded ? `1px solid ${themeObject.colors.primary}` : 'none'};
+  backdrop-filter: ${props => props.$expanded ? 'blur(10px)' : 'none'};
+  box-shadow: ${props => props.$expanded ? '0 -2px 15px rgba(0, 0, 0, 0.3)' : 'none'};
+  border: ${props => props.$expanded ? `1px solid ${themeObject.colors.primary}` : 'none'};
   border-bottom: none;
   transition: all 0.3s ease;
   z-index: 1000;
@@ -43,12 +43,12 @@ const IconButton = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: ${props => props.expanded ? '0' : '0 0 20px 0'};
+  margin: ${props => props.$expanded ? '0' : '0 0 20px 0'};
   cursor: pointer;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-  position: ${props => props.expanded ? 'absolute' : 'relative'};
-  bottom: ${props => props.expanded ? '15px' : '0'};
-  right: ${props => props.expanded ? '15px' : '0'};
+  position: ${props => props.$expanded ? 'absolute' : 'relative'};
+  bottom: ${props => props.$expanded ? '15px' : '0'};
+  right: ${props => props.$expanded ? '15px' : '0'};
   animation: ${pulse} 2s infinite ease-in-out;
   transition: all 0.3s ease;
   
@@ -141,8 +141,8 @@ const Message = styled.div`
   padding: 12px 15px;
   border-radius: 18px;
   max-width: 85%;
-  background: ${props => props.isUser ? themeObject.colors.primary : 'rgba(255, 255, 255, 0.15)'};
-  align-self: ${props => props.isUser ? 'flex-end' : 'flex-start'};
+  background: ${props => props.$isUser ? themeObject.colors.primary : 'rgba(255, 255, 255, 0.15)'};
+  align-self: ${props => props.$isUser ? 'flex-end' : 'flex-start'};
   position: relative;
   animation: ${fadeIn} 0.3s ease-in-out;
   
@@ -150,10 +150,10 @@ const Message = styled.div`
     content: '';
     position: absolute;
     bottom: 0;
-    ${props => props.isUser ? 'right: -8px' : 'left: -8px'};
+    ${props => props.$isUser ? 'right: -8px' : 'left: -8px'};
     width: 15px;
     height: 15px;
-    background: ${props => props.isUser ? themeObject.colors.primary : 'rgba(255, 255, 255, 0.15)'};
+    background: ${props => props.$isUser ? themeObject.colors.primary : 'rgba(255, 255, 255, 0.15)'};
     border-radius: 50%;
     z-index: -1;
   }
@@ -171,7 +171,7 @@ const StatusIndicator = styled.div`
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: ${props => props.available ? '#4CAF50' : '#F44336'};
+  background: ${props => props.$available ? '#4CAF50' : '#F44336'};
   margin-right: 8px;
 `;
 
@@ -356,12 +356,12 @@ const TedAIAssistant = () => {
   };
   
   return (
-    <Container expanded={expanded}>
+    <Container $expanded={expanded}>
       {expanded ? (
         <>
           <Header>
             <div style={{ display: 'flex', alignItems: 'center' }}>
-              <StatusIndicator available={statusInfo.available} />
+              <StatusIndicator $available={statusInfo.available} />
               <span>{statusInfo.name || 'Ted'} AI Assistant</span>
             </div>
             <div style={{ display: 'flex', gap: '10px' }}>
@@ -380,7 +380,7 @@ const TedAIAssistant = () => {
           
           <ChatWindow ref={chatWindowRef}>
             {messages.map(message => (
-              <Message key={message.id} isUser={message.isUser}>
+              <Message key={message.id} $isUser={message.isUser}>
                 <div>{message.text}</div>
                 <div style={{ 
                   fontSize: '10px', 
@@ -436,7 +436,7 @@ const TedAIAssistant = () => {
         </>
       ) : (
         <IconButton 
-          expanded={expanded} 
+          $expanded={expanded} 
           onClick={() => setExpanded(true)}
           title={statusInfo.available ? "Talk to Ted AI Assistant" : "Ted AI Assistant (Unavailable)"}
         >
