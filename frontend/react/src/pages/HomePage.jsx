@@ -360,6 +360,7 @@ const FeatureButton = styled(Link)`
 `;
 
 const TechnologiesSection = styled.div`
+  position: relative;
   padding: 2rem;
   background: linear-gradient(135deg, rgba(15, 15, 25, 0.8) 0%, rgba(40, 40, 60, 0.8) 100%);
   border-radius: 16px;
@@ -368,18 +369,8 @@ const TechnologiesSection = styled.div`
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
   border: 1px solid var(--border-color);
   animation: ${floatAnimation} 7s infinite ease-in-out;
-  
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.08), transparent);
-    animation: ${waveAnimation} 4s infinite linear;
-    z-index: 0;
-  }
+  overflow: hidden; /* This constrains the wave animation inside */
+}
 `;
 
 const TechGrid = styled.div`
