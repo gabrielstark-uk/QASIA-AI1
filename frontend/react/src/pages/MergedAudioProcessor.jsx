@@ -57,9 +57,10 @@ const glowAnimation = keyframes`
 
 // Styled components
 const Container = styled.div`
-  max-width: var(--container-max-width);
+  max-width: 1600px;
+  width: 100%;
   margin: 0 auto;
-  padding: var(--container-padding);
+  padding: 0 1.5rem;
 `;
 
 const PageHeader = styled.div`
@@ -135,8 +136,11 @@ const Subtitle = styled.h2`
 
 const ContentGrid = styled.div`
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
   
   @media (max-width: 768px) {
     grid-template-columns: 1fr;

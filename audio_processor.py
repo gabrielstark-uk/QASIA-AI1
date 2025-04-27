@@ -21,9 +21,9 @@ class AudioProcessor:
         Process audio to enhance voices and reduce noise with professional-grade
         processing capabilities.
         
-        This high-precision algorithm combines advanced spectral filtering, military-grade
-        voice isolation, and adaptive amplification targeting specifically the human voice
-        frequency range with an emphasis on distant voices.
+        This high-precision algorithm combines advanced spectral filtering, unprecedented technology for
+        voice enhancement, audio splitting, transcription and spatial audio, and adaptive amplification
+        targeting specifically the human voice frequency range with an emphasis on distant voices.
         
         Args:
             audio: Audio signal
