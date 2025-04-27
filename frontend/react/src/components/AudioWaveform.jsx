@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import styled, { keyframes } from 'styled-components';
+import styled, { keyframes, css } from 'styled-components';
 import { useAudio } from './AudioEffects';
 
 // Keyframes for animations
@@ -47,7 +47,7 @@ const WaveformContainer = styled.div`
   align-items: center;
   justify-content: center;
   margin: ${props => props.$margin || '8px 0'};
-  ${props => props.$active && `
+  ${props => props.$active && css`
     animation: ${glowKeyframe} 2s infinite ease-in-out;
   `}
 `;
@@ -86,7 +86,7 @@ const SignalIndicator = styled.div`
       default: return 'var(--primary-color)';
     }
   }};
-  ${props => props.$status === 'active' && `
+  ${props => props.$status === 'active' && css`
     animation: ${pulseKeyframe} 2s infinite ease-in-out;
   `}
 `;
