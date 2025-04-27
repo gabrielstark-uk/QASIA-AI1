@@ -602,12 +602,15 @@ const HomePage = () => {
       
       <TechnologiesSection>
         <SectionTitle style={{ marginTop: '0' }}>M.L.A.</SectionTitle>
-        <div style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '1px', color: 'rgba(255, 255, 255, 0.6)', textAlign: 'center', marginTop: '-1.8rem', marginBottom: '1.2rem' }}>
+        <div style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '1.2px', color: 'rgba(255, 255, 255, 0.7)', textAlign: 'center', marginTop: '-1.8rem', marginBottom: '0.8rem' }}>
           Multi-Language Architecture
+        </div>
+        <div style={{ fontSize: '0.7rem', fontStyle: 'italic', color: 'rgba(255, 51, 102, 0.8)', textAlign: 'center', marginBottom: '1.2rem' }}>
+          Featuring Julia, R, and Cg/HLSL for advanced computations
         </div>
         <p style={{ color: 'rgba(255, 255, 255, 0.8)', textAlign: 'center', maxWidth: '800px', margin: '0 auto 2rem', lineHeight: '1.6' }}>
           Audify AI utilizes a sophisticated multi-language architecture that combines specialized programming languages
-          to deliver optimal performance across all audio processing functions:
+          to deliver unparalleled performance across all audio processing functions:
         </p>
         
         <TechGrid>
@@ -634,6 +637,11 @@ const HomePage = () => {
           <TechItem>
             <h4>Julia & R</h4>
             <p>High-performance numerical computing and statistical analysis algorithms</p>
+          </TechItem>
+          
+          <TechItem>
+            <h4>Cg/HLSL Shaders</h4>
+            <p>GPU-accelerated audio visualization and real-time frequency analysis</p>
           </TechItem>
           
           <TechItem>
