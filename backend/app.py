@@ -32,6 +32,14 @@ from api.comprehensive_endpoints import comprehensive_bp
 from api.transcription_endpoints import transcription_bp
 from api.audio_endpoints import audio_bp
 
+# Import Advanced Processing API for Julia and R integration
+try:
+    from api.advanced_processing_api import advanced_processing_bp
+    advanced_processing_available = True
+except ImportError:
+    advanced_processing_available = False
+    logger.warning("Could not import Advanced Processing API blueprint")
+
 # Import Ted AI assistant API
 try:
     from api.ted_api import ted_api
@@ -95,6 +103,14 @@ if real_time_bp_available:
     except ValueError as e:
         logger.warning(f"Could not register real-time blueprint: {str(e)}")
         
+# Register the Advanced Processing API blueprint if available
+if advanced_processing_available:
+    try:
+        app.register_blueprint(advanced_processing_bp, url_prefix='/api/advanced')
+        logger.info("Registered Advanced Processing API blueprint")
+    except ValueError as e:
+        logger.warning(f"Could not register Advanced Processing API blueprint: {str(e)}")
+
 # Register the Ted AI assistant API blueprint if available
 if ted_api_available:
     try:

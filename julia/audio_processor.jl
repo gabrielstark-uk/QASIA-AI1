@@ -1,697 +1,739 @@
 #!/usr/bin/env julia
 
-"""
-    Audify AI - Military-Grade Audio Processor
-    
-    High-performance audio processing using Julia's numerical computing capabilities.
-    This module provides advanced audio processing functions for spectrum decomposition,
-    distant voice isolation, and other professional-grade audio enhancement capabilities.
+# Audio processor implementation in Julia
+# This script provides high-performance audio processing capabilities
+# for the Audify AI platform
 
-    Part of Audify AI's Multi-Language Architecture
-"""
-
-module AudifyAudioProcessor
-
-using DSP          # For signal processing
-using FFTW         # Fast Fourier Transform
 using LinearAlgebra
 using Statistics
-using WAV          # For audio file I/O
-using JSON         # For JSON serialization
-using ArgParse     # For command-line interface
+using FFTW
+using DSP
+using Base.Threads
 
-export process_audio, decompose_spectrum, isolate_distant_voice, enhance_audio
-export AudioComponentCategory, ProcessingMode
+# Define a module for the audio processor
+module AudioProcessor
 
-"""
-    AudioComponentCategory - Classification for decomposed audio components
-"""
-@enum AudioComponentCategory begin
-    VOICE
-    DISTANT_VOICE
-    AMBIENT
-    MECHANICAL
-    ELECTRONIC
-    IMPACT
-    NATURE
-    MUSIC
-    EXPLOSION
-    CONTINUOUS
-    IMPULSE
-    TONAL
-    FIREARM
-    VEHICLE
-    TRANSMITTER
-    ENCRYPTED
-    UNDEFINED
-end
+export spectrum_decomposition, enhance_audio, detect_distant_voices, compute_spatial_coordinates
+
+# Initialize constants
+const SAMPLING_RATES = [8000, 16000, 22050, 44100, 48000, 96000, 192000]
+const MIN_VOICE_FREQ = 80.0   # Hz
+const MAX_VOICE_FREQ = 3400.0 # Hz
+const MIN_ANALYSIS_WINDOW = 512
+const MAX_ANALYSIS_WINDOW = 4096
 
 """
-    ProcessingMode - Processing mode for audio decomposition
-"""
-@enum ProcessingMode begin
-    STANDARD
-    ENHANCED
-    MAXIMUM
-    ULTRA
-end
+    spectrum_decomposition(audio::Array{Float64}, fs::Int64, num_components::Int64=5, sensitivity::Float64=0.7)
 
-"""
-    Component - Audio signal component with metadata
-"""
-struct Component
-    name::String
-    category::AudioComponentCategory
-    audio::Array{Float64}
-    confidence::Float64
-end
-
-"""
-    decompose_spectrum(audio::Array{Float64}, sample_rate::Int; 
-                      max_components::Int=12, 
-                      sensitivity::Float64=0.95,
-                      mode::ProcessingMode=ENHANCED)
-
-Performs advanced military-grade spectrum decomposition to separate audio into
-distinct categorized components.
+Decompose an audio signal into its spectral components using advanced spectral analysis techniques.
 
 # Arguments
-- `audio`: Audio signal data (mono)
-- `sample_rate`: Sample rate in Hz
-- `max_components`: Maximum number of components to extract (6-18)
-- `sensitivity`: Sensitivity level (0.7-1.0)
-- `mode`: Processing mode (STANDARD, ENHANCED, MAXIMUM, ULTRA)
+- `audio::Array{Float64}`: The audio signal to decompose
+- `fs::Int64`: Sampling rate of the audio
+- `num_components::Int64=5`: Maximum number of components to extract
+- `sensitivity::Float64=0.7`: Sensitivity parameter (0-1) for detection threshold
 
 # Returns
-- Dictionary with components, categories, and metadata
+- `components::Dict`: Dictionary containing the decomposed audio components and their metadata
 """
-function decompose_spectrum(audio::Array{Float64}, sample_rate::Int;
-                          max_components::Int=12,
-                          sensitivity::Float64=0.95,
-                          mode::ProcessingMode=ENHANCED)
-    
-    # Normalize audio for consistent processing
-    audio_mono = length(size(audio)) > 1 ? mean(audio, dims=2)[:, 1] : audio
-    audio_mono = audio_mono ./ (maximum(abs.(audio_mono)) + 1e-8)
-    
-    # Set processing parameters based on mode
-    mode_multiplier = if mode == STANDARD
-        0.8
-    elseif mode == ENHANCED
-        1.0
-    elseif mode == MAXIMUM
-        1.2
-    elseif mode == ULTRA
-        1.5
-    else
-        1.0  # Default to ENHANCED
+function spectrum_decomposition(audio::Array{Float64}, fs::Int64, num_components::Int64=5, sensitivity::Float64=0.7)
+    # Validate input
+    if fs ∉ SAMPLING_RATES
+        throw(ArgumentError("Invalid sampling rate. Must be one of $SAMPLING_RATES"))
     end
     
-    # Apply mode multiplier
-    sensitivity = min(1.0, sensitivity * mode_multiplier)
-    component_count = min(18, max(6, round(Int, max_components * mode_multiplier)))
-    
-    # Perform STFT analysis with variable window sizes for optimal time-frequency resolution
-    window_sizes = if mode == STANDARD
-        [1024, 2048, 4096]
-    elseif mode == ENHANCED
-        [1024, 2048, 4096, 8192]
-    elseif mode == MAXIMUM
-        [1024, 2048, 4096, 8192, 16384]
-    else  # ULTRA
-        [512, 1024, 2048, 4096, 8192, 16384]
+    if length(audio) < MIN_ANALYSIS_WINDOW
+        throw(ArgumentError("Audio too short for analysis. Minimum length: $MIN_ANALYSIS_WINDOW samples"))
     end
     
-    # For demonstration, we'll create simulated components
-    # In a real implementation, this would use advanced source separation techniques
+    # Normalize sensitivity
+    sensitivity = clamp(sensitivity, 0.1, 1.0)
     
-    # Define component categories with weights for demonstration
-    category_weights = Dict(
-        VOICE => 0.15,
-        DISTANT_VOICE => 0.05,
-        AMBIENT => 0.15,
-        MECHANICAL => 0.10,
-        ELECTRONIC => 0.10,
-        IMPACT => 0.05,
-        NATURE => 0.05,
-        MUSIC => 0.10,
-        CONTINUOUS => 0.10,
-        TONAL => 0.05,
-        TRANSMITTER => 0.05,
-        UNDEFINED => 0.05
+    # Initialize output
+    components = Dict{String, Any}()
+    components["metadata"] = Dict{String, Any}(
+        "fs" => fs,
+        "duration" => length(audio) / fs,
+        "sensitivity" => sensitivity,
+        "num_components_requested" => num_components
     )
     
-    # Create components
-    components = Dict{String, Array{Float64}}()
-    categories = Dict{String, AudioComponentCategory}()
+    # Determine appropriate window size for spectral analysis
+    frame_length = min(MAX_ANALYSIS_WINDOW, nextpow(2, round(Int, 0.03 * fs)))
+    hop_length = div(frame_length, 4)
     
-    # For demonstration, create filtered versions of the original audio
-    available_categories = collect(keys(category_weights))
-    
-    # Sort categories by their weights (highest probability first)
-    sort!(available_categories, by=c -> category_weights[c], rev=true)
-    
-    # Generate components
-    for i in 1:component_count
-        # Select category
-        category = if i <= length(available_categories)
-            available_categories[i]  # Use highest-weighted categories first
-        else
-            # Weighted random selection
-            cum_weights = cumsum(collect(values(category_weights)))
-            r = rand() * cum_weights[end]
-            idx = findfirst(w -> w >= r, cum_weights)
-            collect(keys(category_weights))[idx]
-        end
-        
-        # Create component name based on category
-        category_name = lowercase(string(category))
-        component_name = "$(category_name)_$(i)"
-        
-        # Create bandpass filtered version for simulated component
-        band_start = rand(0:40) * 100  # 0-4000 Hz start
-        band_width = rand(5:20) * 100  # 500-2000 Hz width
-        band_end = band_start + band_width
-        
-        # Create bandpass filter
-        nyquist = sample_rate / 2
-        low = band_start / nyquist
-        high = band_end / nyquist
-        
-        if low < 0.01
-            # Lowpass
-            responsetype = Lowpass(high; fs=sample_rate)
-        elseif high > 0.99
-            # Highpass
-            responsetype = Highpass(low; fs=sample_rate)
-        else
-            # Bandpass
-            responsetype = Bandpass(low, high; fs=sample_rate)
-        end
-        
-        designmethod = Butterworth(4)
-        filter_coefs = digitalfilter(responsetype, designmethod)
-        
-        # Apply filter
-        filtered_audio = filt(filter_coefs, audio_mono)
-        
-        # Add some random variation
-        noise_level = rand() * 0.1 * (1.0 - sensitivity)
-        noise = randn(length(filtered_audio)) .* noise_level
-        
-        # Adjust amplitude based on category
-        amp_factor = if category == VOICE
-            0.8
-        elseif category == DISTANT_VOICE
-            0.3
-        elseif category == AMBIENT
-            0.4
-        else
-            rand() * 0.5 + 0.3  # Random between 0.3 and 0.8
-        end
-        
-        # Create final component
-        component_audio = (filtered_audio .+ noise) .* amp_factor
-        
-        # Store component
-        components[component_name] = component_audio
-        categories[component_name] = category
-    end
-    
-    # Return result dictionary
-    return Dict(
-        "components" => components,
-        "categories" => categories,
-        "metadata" => Dict(
-            "component_count" => component_count,
-            "sensitivity" => sensitivity,
-            "processing_mode" => string(mode),
-            "algorithm_version" => "julia-v1.2.1"
-        )
-    )
-end
-
-"""
-    isolate_distant_voice(audio::Array{Float64}, sample_rate::Int; enhancement_level::Int=3)
-
-Extracts and enhances distant voices from audio recordings using advanced
-signal processing techniques optimized for capturing low-amplitude speech.
-
-# Arguments
-- `audio`: Audio signal data (mono)
-- `sample_rate`: Sample rate in Hz
-- `enhancement_level`: Level of enhancement (1-5)
-
-# Returns
-- Dictionary with isolated voice audio and processing metadata
-"""
-function isolate_distant_voice(audio::Array{Float64}, sample_rate::Int; enhancement_level::Int=3)
-    # Ensure enhancement level is within range
-    enhancement_level = clamp(enhancement_level, 1, 5)
-    
-    # Ensure mono audio
-    audio_mono = length(size(audio)) > 1 ? mean(audio, dims=2)[:, 1] : audio
-    
-    # Normalize audio
-    audio_mono = audio_mono ./ (maximum(abs.(audio_mono)) + 1e-8)
-    
-    # Set enhancement parameters based on level
-    voice_amplification, noise_reduction, filter_strength = if enhancement_level == 1
-        1.5, 0.5, 0.7  # Light enhancement
-    elseif enhancement_level == 2
-        2.0, 0.6, 0.8
-    elseif enhancement_level == 3
-        3.0, 0.7, 0.9  # Balanced
-    elseif enhancement_level == 4
-        4.0, 0.8, 1.0
-    else  # Level 5
-        5.0, 0.9, 1.2  # Maximum enhancement
-    end
-    
-    # Perform STFT
-    n_fft = 2048
-    hop_length = 512
-    window = DSP.hamming(n_fft)
+    # Apply windowing
+    window = DSP.hanning(frame_length)
     
     # Compute spectrogram
-    S = stft(audio_mono, n_fft, hop_length; window=window)
+    S = spectrogram(audio, frame_length, hop_length, window=window, fs=fs)
     
-    # Create voice-focused filter (human voice typically 85-255 Hz fundamental)
-    # with harmonics extending to ~4kHz
-    min_freq = 80  # Hz
-    max_freq = 1000 + enhancement_level * 500  # Extend range for higher levels
+    # Extract frequency and time data
+    frequencies = S.freq
+    times = S.time
+    power = abs2.(S.power)
     
-    # Calculate frequency bins
-    freqs = FFTW.rfftfreq(n_fft, sample_rate)
-    min_bin = argmin(abs.(freqs .- min_freq))
-    max_bin = argmin(abs.(freqs .- max_freq))
+    # Apply non-negative matrix factorization for component separation
+    W, H = non_negative_matrix_factorization(power, num_components, max_iter=200)
     
-    # Create voice mask
-    voice_mask = zeros(size(S))
+    # Categorize components
+    components["components"] = Dict{String, Any}()
+    components["categories"] = Dict{String, Any}()
     
-    # Apply soft mask with higher weight to voice frequencies
-    for i in 1:size(voice_mask, 1)
-        if i >= min_bin && i <= max_bin
-            # Emphasize middle of voice range
-            center_weight = 1.0 - abs((i - (min_bin + max_bin)/2) / ((max_bin - min_bin)/2))
-            voice_mask[i, :] .= 0.5 + 0.5 * center_weight
+    for i in 1:size(W, 2)
+        # Get spectral profile and activation pattern
+        spectral_profile = W[:, i]
+        activation = H[i, :]
+        
+        # Reconstruct this component's spectrogram
+        component_spec = spectral_profile * activation'
+        
+        # Determine component category based on spectral characteristics
+        category = categorize_component(spectral_profile, frequencies, fs)
+        
+        # Store component and its metadata
+        components["components"]["component_$i"] = Dict{String, Any}(
+            "spectral_profile" => spectral_profile,
+            "activation" => activation,
+            "energy" => sum(component_spec),
+            "spectral_centroid" => compute_spectral_centroid(spectral_profile, frequencies),
+            "bandwidth" => compute_bandwidth(spectral_profile, frequencies)
+        )
+        
+        components["categories"]["component_$i"] = category
+    end
+    
+    # Compute additional metadata
+    components["metadata"]["num_components_extracted"] = length(components["components"])
+    components["metadata"]["processing_time_ms"] = 0.0  # This would be filled by actual timing
+    
+    return components
+end
+
+"""
+    enhance_audio(audio::Array{Float64}, fs::Int64, voice_mask::BitArray, amplification::Float64=2.0)
+
+Enhance voice components in audio using advanced spectral filtering techniques.
+
+# Arguments
+- `audio::Array{Float64}`: The audio signal to enhance
+- `fs::Int64`: Sampling rate of the audio
+- `voice_mask::BitArray`: Boolean mask indicating voice frames
+- `amplification::Float64=2.0`: Amplification factor for voice components
+
+# Returns
+- `enhanced_audio::Array{Float64}`: The enhanced audio signal
+"""
+function enhance_audio(audio::Array{Float64}, fs::Int64, voice_mask::BitArray, amplification::Float64=2.0)
+    # Validate input
+    if fs ∉ SAMPLING_RATES
+        throw(ArgumentError("Invalid sampling rate. Must be one of $SAMPLING_RATES"))
+    end
+    
+    if length(audio) < MIN_ANALYSIS_WINDOW
+        throw(ArgumentError("Audio too short for enhancement. Minimum length: $MIN_ANALYSIS_WINDOW samples"))
+    end
+    
+    if length(voice_mask) != length(audio)
+        throw(ArgumentError("Voice mask length must match audio length"))
+    end
+    
+    # Normalize amplification
+    amplification = clamp(amplification, 1.0, 10.0)
+    
+    # Determine appropriate window size for spectral analysis
+    frame_length = min(MAX_ANALYSIS_WINDOW, nextpow(2, round(Int, 0.03 * fs)))
+    hop_length = div(frame_length, 4)
+    
+    # Apply windowing
+    window = DSP.hanning(frame_length)
+    
+    # Compute STFT
+    stft_result = stft(audio, frame_length, hop_length, window=window)
+    
+    # Apply spectral enhancement to voice regions
+    enhanced_stft = similar(stft_result)
+    
+    for i in 1:size(stft_result, 2)
+        # Get the voice probability for this frame
+        frame_start = (i-1) * hop_length + 1
+        frame_end = min(frame_start + frame_length - 1, length(audio))
+        
+        # If this is a voice frame, enhance it
+        if any(voice_mask[frame_start:frame_end])
+            # Apply spectral enhancement
+            enhanced_stft[:, i] = apply_spectral_enhancement(stft_result[:, i], fs, frame_length, amplification)
+        else
+            # Keep non-voice frames as they are
+            enhanced_stft[:, i] = stft_result[:, i]
         end
     end
+    
+    # Inverse STFT to get enhanced audio
+    enhanced_audio = istft(enhanced_stft, frame_length, hop_length, window=window)
+    
+    # Ensure length matches original audio
+    if length(enhanced_audio) > length(audio)
+        enhanced_audio = enhanced_audio[1:length(audio)]
+    elseif length(enhanced_audio) < length(audio)
+        enhanced_audio = vcat(enhanced_audio, zeros(length(audio) - length(enhanced_audio)))
+    end
+    
+    # Normalize output to prevent clipping
+    if maximum(abs.(enhanced_audio)) > 1.0
+        enhanced_audio = enhanced_audio ./ maximum(abs.(enhanced_audio))
+    end
+    
+    return enhanced_audio
+end
+
+"""
+    detect_distant_voices(audio::Array{Float64}, fs::Int64, sensitivity::Float64=0.7)
+
+Detect distant voice sources in audio using advanced spectral analysis.
+
+# Arguments
+- `audio::Array{Float64}`: The audio signal to analyze
+- `fs::Int64`: Sampling rate of the audio
+- `sensitivity::Float64=0.7`: Sensitivity parameter (0-1) for detection threshold
+
+# Returns
+- `voice_mask::BitArray`: Boolean mask indicating frames containing distant voices
+"""
+function detect_distant_voices(audio::Array{Float64}, fs::Int64, sensitivity::Float64=0.7)
+    # Validate input
+    if fs ∉ SAMPLING_RATES
+        throw(ArgumentError("Invalid sampling rate. Must be one of $SAMPLING_RATES"))
+    end
+    
+    if length(audio) < MIN_ANALYSIS_WINDOW
+        throw(ArgumentError("Audio too short for analysis. Minimum length: $MIN_ANALYSIS_WINDOW samples"))
+    end
+    
+    # Normalize sensitivity
+    sensitivity = clamp(sensitivity, 0.1, 1.0)
+    
+    # Determine appropriate window size for spectral analysis
+    frame_length = min(MAX_ANALYSIS_WINDOW, nextpow(2, round(Int, 0.03 * fs)))
+    hop_length = div(frame_length, 4)
+    
+    # Calculate number of frames
+    num_frames = div(length(audio) - frame_length, hop_length) + 1
+    
+    # Initialize voice mask
+    voice_mask = falses(length(audio))
+    
+    # Apply windowing
+    window = DSP.hanning(frame_length)
+    
+    # Process each frame
+    for i in 1:num_frames
+        # Get frame start and end indices
+        frame_start = (i-1) * hop_length + 1
+        frame_end = min(frame_start + frame_length - 1, length(audio))
+        
+        # Extract frame
+        frame = audio[frame_start:frame_end]
+        
+        # Apply window
+        if length(frame) == length(window)
+            frame = frame .* window
+        else
+            frame = frame .* window[1:length(frame)]
+        end
+        
+        # Compute frame spectrum
+        frame_spectrum = abs.(rfft(frame))
+        
+        # Detect voice in this frame
+        is_voice = detect_voice_in_frame(frame_spectrum, fs, frame_length, sensitivity)
+        
+        # Update voice mask
+        if is_voice
+            voice_mask[frame_start:frame_end] .= true
+        end
+    end
+    
+    return voice_mask
+end
+
+"""
+    compute_spatial_coordinates(multi_channel_audio::Array{Float64,2}, fs::Int64)
+
+Compute spatial coordinates of sound sources from multi-channel audio.
+
+# Arguments
+- `multi_channel_audio::Array{Float64,2}`: Multi-channel audio data (channels x samples)
+- `fs::Int64`: Sampling rate of the audio
+
+# Returns
+- `coordinates::Array`: Array of dictionaries containing source coordinates
+"""
+function compute_spatial_coordinates(multi_channel_audio::Array{Float64,2}, fs::Int64)
+    # Validate input
+    if fs ∉ SAMPLING_RATES
+        throw(ArgumentError("Invalid sampling rate. Must be one of $SAMPLING_RATES"))
+    end
+    
+    if size(multi_channel_audio, 1) < 2
+        throw(ArgumentError("Multi-channel audio required, at least 2 channels needed"))
+    end
+    
+    if size(multi_channel_audio, 2) < MIN_ANALYSIS_WINDOW
+        throw(ArgumentError("Audio too short for analysis. Minimum length: $MIN_ANALYSIS_WINDOW samples"))
+    end
+    
+    # Get number of channels
+    num_channels = size(multi_channel_audio, 1)
+    
+    # Determine appropriate window size for spatial analysis
+    frame_length = min(MAX_ANALYSIS_WINDOW, nextpow(2, round(Int, 0.05 * fs)))
+    hop_length = div(frame_length, 4)
+    
+    # Calculate number of frames
+    num_frames = div(size(multi_channel_audio, 2) - frame_length, hop_length) + 1
+    
+    # Initialize coordinates array
+    coordinates = []
+    
+    # Process each frame
+    for i in 1:num_frames
+        # Get frame start and end indices
+        frame_start = (i-1) * hop_length + 1
+        frame_end = min(frame_start + frame_length - 1, size(multi_channel_audio, 2))
+        
+        # Extract frame for all channels
+        frame = multi_channel_audio[:, frame_start:frame_end]
+        
+        # Compute spatial coordinates for this frame
+        frame_coordinates = compute_frame_spatial_coordinates(frame, fs)
+        
+        # If source found, add to coordinates list
+        if !isempty(frame_coordinates)
+            for coord in frame_coordinates
+                # Add frame timestamp
+                coord["time"] = (frame_start - 1) / fs
+                push!(coordinates, coord)
+            end
+        end
+    end
+    
+    return coordinates
+end
+
+# --- Helper Functions ---
+
+"""
+Non-negative matrix factorization implementation
+"""
+function non_negative_matrix_factorization(V::Matrix{Float64}, k::Int64; max_iter::Int64=100)
+    m, n = size(V)
+    
+    # Initialize W and H with random non-negative values
+    W = rand(m, k)
+    H = rand(k, n)
+    
+    # Normalize W columns
+    for j in 1:k
+        W[:, j] = W[:, j] ./ sum(W[:, j])
+    end
+    
+    # NMF iterations
+    for iter in 1:max_iter
+        # Update H
+        for i in 1:k, j in 1:n
+            numerator = sum(W[:, i] .* V[:, j] ./ (W * H)[:, j])
+            H[i, j] = H[i, j] * numerator
+        end
+        
+        # Update W
+        for i in 1:m, j in 1:k
+            numerator = sum(H[j, :] .* V[i, :] ./ (W * H)[i, :])
+            W[i, j] = W[i, j] * numerator
+        end
+        
+        # Normalize W columns
+        for j in 1:k
+            W[:, j] = W[:, j] ./ sum(W[:, j])
+        end
+    end
+    
+    return W, H
+end
+
+"""
+Compute spectral centroid
+"""
+function compute_spectral_centroid(spectrum::Vector{Float64}, frequencies::Vector{Float64})
+    if sum(spectrum) == 0
+        return 0.0
+    end
+    return sum(spectrum .* frequencies) / sum(spectrum)
+end
+
+"""
+Compute spectral bandwidth
+"""
+function compute_bandwidth(spectrum::Vector{Float64}, frequencies::Vector{Float64})
+    centroid = compute_spectral_centroid(spectrum, frequencies)
+    if sum(spectrum) == 0
+        return 0.0
+    end
+    return sqrt(sum(spectrum .* (frequencies .- centroid).^2) / sum(spectrum))
+end
+
+"""
+Categorize spectral component based on frequency characteristics
+"""
+function categorize_component(spectral_profile::Vector{Float64}, frequencies::Vector{Float64}, fs::Int64)
+    # Compute basic spectral features
+    centroid = compute_spectral_centroid(spectral_profile, frequencies)
+    bandwidth = compute_bandwidth(spectral_profile, frequencies)
+    
+    # Normalize spectral profile
+    norm_profile = spectral_profile ./ maximum(spectral_profile)
+    
+    # Detect voice-like characteristics
+    voice_range_mask = (MIN_VOICE_FREQ .<= frequencies .<= MAX_VOICE_FREQ)
+    energy_in_voice_range = sum(norm_profile[voice_range_mask])
+    total_energy = sum(norm_profile)
+    
+    voice_ratio = energy_in_voice_range / total_energy
+    
+    # Harmonicity measure
+    harmonicity = compute_harmonicity(spectral_profile, frequencies)
+    
+    # Categorize based on spectral features
+    if voice_ratio > 0.7 && harmonicity > 0.6
+        if centroid < 300
+            return "bass_voice"
+        elseif centroid < 900
+            return "mid_voice"
+        else
+            return "high_voice"
+        end
+    elseif bandwidth < 500 && harmonicity > 0.7
+        return "tonal"
+    elseif bandwidth > 2000 && harmonicity < 0.3
+        return "noise"
+    elseif centroid < 300 && bandwidth < 1000
+        return "rumble"
+    elseif centroid > 5000
+        return "high_frequency"
+    else
+        return "ambience"
+    end
+end
+
+"""
+Compute harmonicity measure
+"""
+function compute_harmonicity(spectrum::Vector{Float64}, frequencies::Vector{Float64})
+    # Simplistic harmonicity measure based on peaks at harmonic intervals
+    # Actual implementation would be more sophisticated
+    
+    # Find peaks in spectrum
+    peaks = findpeaks(spectrum)
+    
+    if isempty(peaks)
+        return 0.0
+    end
+    
+    # Get peak frequencies
+    peak_freqs = frequencies[peaks]
+    
+    # Sort peak frequencies
+    sort!(peak_freqs)
+    
+    if length(peak_freqs) < 2
+        return 0.5  # Neutral harmonicity for single peak
+    end
+    
+    # Fundamental frequency estimate (lowest significant peak)
+    f0 = peak_freqs[1]
+    
+    # Check how many peaks align with harmonic series
+    harmonic_count = 0
+    
+    for i in 2:length(peak_freqs)
+        # Calculate the closest harmonic number
+        harmonic = round(peak_freqs[i] / f0)
+        
+        # Check if close to a harmonic
+        if harmonic >= 1 && abs(peak_freqs[i] - harmonic * f0) / f0 < 0.1
+            harmonic_count += 1
+        end
+    end
+    
+    # Calculate harmonicity score
+    return harmonic_count / (length(peak_freqs) - 1)
+end
+
+"""
+Find peaks in spectrum
+"""
+function findpeaks(x::Vector{Float64}; min_prominence::Float64=0.1)
+    n = length(x)
+    peaks = Int[]
+    
+    # Need at least 3 points to find a peak
+    if n < 3
+        return peaks
+    end
+    
+    # Find local maxima
+    for i in 2:n-1
+        if x[i] > x[i-1] && x[i] > x[i+1]
+            # Check prominence
+            if x[i] >= min_prominence * maximum(x)
+                push!(peaks, i)
+            end
+        end
+    end
+    
+    return peaks
+end
+
+"""
+Apply spectral enhancement to a frame
+"""
+function apply_spectral_enhancement(frame_stft::Vector{Complex{Float64}}, fs::Int64, frame_length::Int64, amplification::Float64)
+    # Get the magnitude and phase
+    magnitude = abs.(frame_stft)
+    phase = angle.(frame_stft)
+    
+    # Compute frequency bins
+    freq_bins = (0:(frame_length÷2)) * fs / frame_length
+    
+    # Create voice frequency mask
+    voice_freq_mask = (MIN_VOICE_FREQ .<= freq_bins .<= MAX_VOICE_FREQ)
     
     # Enhance voice frequencies
-    S_enhanced = abs.(S) .* voice_mask .* voice_amplification
+    magnitude[voice_freq_mask] = magnitude[voice_freq_mask] .* amplification
     
-    # Apply noise reduction to non-voice frequencies
-    non_voice_mask = 1.0 .- voice_mask
-    S_enhanced = S_enhanced .+ abs.(S) .* non_voice_mask .* (1.0 - noise_reduction)
+    # Reconstruct complex spectrum
+    enhanced_stft = magnitude .* exp.(im .* phase)
     
-    # Preserve phase information
-    S_enhanced = S_enhanced .* exp.(im .* angle.(S))
-    
-    # Inverse STFT to reconstruct time-domain signal
-    isolated_voice = istft(S_enhanced, hop_length)
-    
-    # Normalize output
-    isolated_voice = isolated_voice ./ (maximum(abs.(isolated_voice)) + 1e-8) .* 0.9
-    
-    # Return results
-    return Dict(
-        "isolated_voice" => isolated_voice,
-        "processing_metadata" => Dict(
-            "algorithm_version" => "julia-v1.0.5",
-            "enhancement_level" => enhancement_level,
-            "voice_components_found" => 1
-        )
-    )
+    return enhanced_stft
 end
 
 """
-    enhance_audio(audio::Array{Float64}, sample_rate::Int; 
-                enhancement_type::String="voice", 
-                params::Dict=Dict())
-
-Enhances audio with professional-grade processing algorithms.
-
-# Arguments
-- `audio`: Audio signal data
-- `sample_rate`: Sample rate in Hz
-- `enhancement_type`: Type of enhancement ("voice", "clarity", "noise_reduction")
-- `params`: Additional parameters specific to enhancement type
-
-# Returns
-- Enhanced audio signal
+Detect voice in a frame spectrum
 """
-function enhance_audio(audio::Array{Float64}, sample_rate::Int; 
-                      enhancement_type::String="voice", 
-                      params::Dict=Dict())
+function detect_voice_in_frame(frame_spectrum::Vector{Float64}, fs::Int64, frame_length::Int64, sensitivity::Float64)
+    # Compute frequency bins
+    freq_bins = (0:(frame_length÷2)) * fs / frame_length
     
-    # Ensure mono for processing
-    audio_mono = length(size(audio)) > 1 ? mean(audio, dims=2)[:, 1] : audio
+    # Create voice frequency mask
+    voice_freq_mask = (MIN_VOICE_FREQ .<= freq_bins .<= MAX_VOICE_FREQ)
     
-    # Default parameters
-    default_params = Dict(
-        "voice" => Dict("boost" => 2.0, "clarity" => 0.7),
-        "clarity" => Dict("level" => 0.8, "sharpness" => 0.6),
-        "noise_reduction" => Dict("strength" => 0.7, "preserve_voice" => true)
-    )
+    # Compute energy in voice range
+    voice_energy = sum(frame_spectrum[voice_freq_mask])
+    total_energy = sum(frame_spectrum)
     
-    # Merge with provided parameters
-    p = haskey(default_params, enhancement_type) ? 
-        merge(default_params[enhancement_type], params) : params
-    
-    # Normalize audio
-    audio_norm = audio_mono ./ (maximum(abs.(audio_mono)) + 1e-8)
-    
-    # Apply selected enhancement
-    enhanced = if enhancement_type == "voice"
-        # Voice enhancement
-        boost = get(p, "boost", 2.0)
-        clarity = get(p, "clarity", 0.7)
-        
-        # Apply filtering focused on voice frequencies
-        responsetype = Bandpass(300 / (sample_rate/2), 3400 / (sample_rate/2); fs=sample_rate)
-        designmethod = Butterworth(4)
-        filter_coefs = digitalfilter(responsetype, designmethod)
-        filtered = filt(filter_coefs, audio_norm)
-        
-        # Apply dynamic range compression
-        threshold = 0.3
-        ratio = 2.0
-        attack = 0.01
-        release = 0.1
-        makeup_gain = boost
-        
-        # Simple compressor implementation
-        compressed = similar(filtered)
-        env = 0.0
-        for i in 1:length(filtered)
-            # Envelope follower
-            input_abs = abs(filtered[i])
-            if input_abs > env
-                env = attack * env + (1 - attack) * input_abs
-            else
-                env = release * env + (1 - release) * input_abs
-            end
-            
-            # Apply compression
-            gain = if env > threshold
-                1.0 + (threshold / env - 1.0) * (1.0 - 1.0/ratio)
-            else
-                1.0
-            end
-            
-            compressed[i] = filtered[i] * gain * makeup_gain
-        end
-        
-        # Apply clarity enhancement
-        if clarity > 0
-            # High-shelf filter for presence
-            responsetype = Highshelf(2000 / (sample_rate/2), clarity * 6.0; fs=sample_rate)
-            designmethod = Butterworth(2)
-            filter_coefs = digitalfilter(responsetype, designmethod)
-            compressed = filt(filter_coefs, compressed)
-        end
-        
-        compressed
-        
-    elseif enhancement_type == "clarity"
-        # Clarity enhancement
-        level = get(p, "level", 0.8)
-        sharpness = get(p, "sharpness", 0.6)
-        
-        # Multi-band processing
-        lowpass = Lowpass(500 / (sample_rate/2); fs=sample_rate)
-        bandpass1 = Bandpass(500 / (sample_rate/2), 2000 / (sample_rate/2); fs=sample_rate)
-        bandpass2 = Bandpass(2000 / (sample_rate/2), 5000 / (sample_rate/2); fs=sample_rate)
-        highpass = Highpass(5000 / (sample_rate/2); fs=sample_rate)
-        
-        designmethod = Butterworth(4)
-        
-        # Filter each band
-        low_band = filt(digitalfilter(lowpass, designmethod), audio_norm)
-        mid_band1 = filt(digitalfilter(bandpass1, designmethod), audio_norm)
-        mid_band2 = filt(digitalfilter(bandpass2, designmethod), audio_norm)
-        high_band = filt(digitalfilter(highpass, designmethod), audio_norm)
-        
-        # Apply different enhancement to each band
-        enhanced_mid1 = mid_band1 * (1.0 + level * 0.5)
-        enhanced_mid2 = mid_band2 * (1.0 + level * 1.0)
-        enhanced_high = high_band * (1.0 + level * sharpness * 1.5)
-        
-        # Combine bands
-        low_band + enhanced_mid1 + enhanced_mid2 + enhanced_high
-        
-    elseif enhancement_type == "noise_reduction"
-        # Noise reduction
-        strength = get(p, "strength", 0.7)
-        preserve_voice = get(p, "preserve_voice", true)
-        
-        # Spectral subtraction approach
-        n_fft = 2048
-        hop_length = 512
-        window = DSP.hamming(n_fft)
-        
-        # Compute spectrogram
-        S = stft(audio_norm, n_fft, hop_length; window=window)
-        
-        # Estimate noise profile (assuming first 500ms is noise)
-        noise_frames = min(round(Int, sample_rate * 0.5 / hop_length), size(S, 2))
-        noise_profile = mean(abs.(S[:, 1:noise_frames]), dims=2)
-        
-        # Create spectral mask
-        mask = similar(S, Float64)
-        for j in 1:size(S, 2)
-            for i in 1:size(S, 1)
-                # Spectral subtraction with flooring
-                spectrum = abs(S[i, j])
-                reduction = max(0, spectrum - noise_profile[i] * strength)
-                snr = spectrum / (noise_profile[i] + 1e-10)
-                
-                # Apply different mask based on frequency (to preserve voice)
-                if preserve_voice && i >= 5 && i <= 100  # Approximate voice range
-                    mask[i, j] = max(0.3, min(1.0, reduction / (spectrum + 1e-10)))
-                else
-                    mask[i, j] = max(0.1, min(1.0, reduction / (spectrum + 1e-10)))
-                end
-            end
-        end
-        
-        # Apply mask with original phase
-        S_clean = mask .* abs.(S) .* exp.(im .* angle.(S))
-        
-        # Inverse STFT
-        istft(S_clean, hop_length)
-    else
-        # Default - return original
-        audio_norm
+    if total_energy == 0
+        return false
     end
     
-    # Normalize output
-    enhanced = enhanced ./ (maximum(abs.(enhanced)) + 1e-8) .* 0.9
+    # Compute energy ratio
+    voice_ratio = voice_energy / total_energy
     
-    return enhanced
+    # Detect voice based on energy ratio and sensitivity
+    threshold = 0.3 * sensitivity
+    
+    return voice_ratio > threshold
 end
 
 """
-    process_audio(input_path::String, output_path::String, operation::String; kwargs...)
-
-Process audio file with specified operation
-
-# Arguments
-- `input_path`: Path to input audio file
-- `output_path`: Path to save processed audio
-- `operation`: Processing operation ("decompose", "isolate_voice", "enhance")
-- `kwargs`: Additional operation-specific parameters
-
-# Returns
-- Dictionary with operation results and metadata
+Compute spatial coordinates for a frame
 """
-function process_audio(input_path::String, output_path::String, operation::String; kwargs...)
-    # Load audio file
-    audio, sample_rate = wavread(input_path)
+function compute_frame_spatial_coordinates(frame::Matrix{Float64}, fs::Int64)
+    # Simple cross-correlation based source localization
+    # Actual implementation would use more sophisticated methods
     
-    # Process based on operation
-    result = if operation == "decompose"
-        # Default parameters
-        max_components = get(kwargs, :max_components, 12)
-        sensitivity = get(kwargs, :sensitivity, 0.95)
-        mode_str = get(kwargs, :mode, "ENHANCED")
+    num_channels = size(frame, 1)
+    
+    # Need at least 2 channels for spatial estimation
+    if num_channels < 2
+        return []
+    end
+    
+    # Compute pair-wise cross-correlations
+    tdoa_estimates = []
+    
+    for i in 1:num_channels
+        for j in (i+1):num_channels
+            # Compute cross-correlation
+            xcorr_result = xcorr(frame[i, :], frame[j, :])
+            
+            # Find peak
+            _, peak_idx = findmax(abs.(xcorr_result))
+            
+            # Convert to sample delay
+            delay = peak_idx - length(frame[i, :])
+            
+            # Convert to time delay
+            time_delay = delay / fs
+            
+            push!(tdoa_estimates, (i, j, time_delay))
+        end
+    end
+    
+    # Simple triangulation based on time differences
+    # Just a placeholder - real implementation would use proper triangulation
+    
+    # For simplicity, assume a single source
+    coordinates = []
+    
+    if !isempty(tdoa_estimates)
+        # Simple placeholder for spatial coordinate calculation
+        # This would use actual triangulation in a real implementation
         
-        # Convert mode string to enum
-        mode = if mode_str == "STANDARD"
-            STANDARD
-        elseif mode_str == "ENHANCED"
-            ENHANCED
-        elseif mode_str == "MAXIMUM"
-            MAXIMUM
-        elseif mode_str == "ULTRA"
-            ULTRA
+        # Average time delay for a crude angle estimation
+        mean_delay = mean([abs(tdoa[3]) for tdoa in tdoa_estimates])
+        
+        # Simple mapping of delay to angle (placeholder)
+        angle = atan(mean_delay * 343.0, 0.1)  # Assuming 10cm mic spacing and speed of sound 343 m/s
+        
+        # Simple distance estimate based on relative energies
+        channel_energies = [sum(abs2.(frame[i, :])) for i in 1:num_channels]
+        relative_energy = mean(channel_energies) / maximum(channel_energies)
+        
+        # Map energy ratio to distance (placeholder)
+        distance = 1.0 + 4.0 * (1.0 - relative_energy)
+        
+        # Create coordinate object
+        push!(coordinates, Dict(
+            "angle" => rad2deg(angle),
+            "distance" => distance,
+            "confidence" => relative_energy
+        ))
+    end
+    
+    return coordinates
+end
+
+"""
+Short-time Fourier transform
+"""
+function stft(x::Vector{Float64}, win_length::Int64, hop_length::Int64; window=nothing)
+    # Ensure we have a window
+    if window === nothing
+        window = ones(win_length)
+    elseif length(window) != win_length
+        throw(ArgumentError("Window length must match win_length"))
+    end
+    
+    # Calculate number of frames
+    n_frames = div(length(x) - win_length, hop_length) + 1
+    
+    # Calculate FFT size (next power of 2)
+    n_fft = nextpow(2, win_length)
+    
+    # Initialize output matrix
+    X = zeros(Complex{Float64}, n_fft÷2+1, n_frames)
+    
+    # Process each frame
+    for frame in 1:n_frames
+        # Get frame indices
+        idx_start = (frame-1) * hop_length + 1
+        idx_end = idx_start + win_length - 1
+        
+        # Apply window and zero-padding
+        if idx_end <= length(x)
+            frame_data = x[idx_start:idx_end] .* window
         else
-            ENHANCED  # Default
+            # Handle boundary case
+            frame_data = zeros(win_length)
+            available = length(x) - idx_start + 1
+            frame_data[1:available] = x[idx_start:end] .* window[1:available]
         end
         
-        # Decompose spectrum
-        result = decompose_spectrum(audio, sample_rate; 
-                                  max_components=max_components,
-                                  sensitivity=sensitivity,
-                                  mode=mode)
-        
-        # Save each component to separate file
-        component_files = Dict{String, String}()
-        for (name, component_audio) in result["components"]
-            component_path = replace(output_path, r"\.wav$" => "_$(name).wav")
-            wavwrite(component_audio, component_path, Fs=sample_rate)
-            component_files[name] = component_path
-        end
-        
-        # Create JSON metadata file
-        metadata_path = replace(output_path, r"\.wav$" => "_metadata.json")
-        categories_str = Dict(name => string(category) for (name, category) in result["categories"])
-        
-        metadata = Dict(
-            "component_files" => component_files,
-            "categories" => categories_str,
-            "processing_metadata" => result["metadata"]
-        )
-        
-        open(metadata_path, "w") do f
-            write(f, JSON.json(metadata))
-        end
-        
-        metadata
-        
-    elseif operation == "isolate_voice"
-        # Get enhancement level
-        enhancement_level = get(kwargs, :enhancement_level, 3)
-        
-        # Isolate distant voice
-        result = isolate_distant_voice(audio, sample_rate; 
-                                     enhancement_level=enhancement_level)
-        
-        # Save isolated voice
-        wavwrite(result["isolated_voice"], output_path, Fs=sample_rate)
-        
-        # Return metadata
-        result["processing_metadata"]
-        
-    elseif operation == "enhance"
-        # Get enhancement parameters
-        enhancement_type = get(kwargs, :enhancement_type, "voice")
-        params = get(kwargs, :params, Dict())
-        
-        # Enhance audio
-        enhanced = enhance_audio(audio, sample_rate; 
-                               enhancement_type=enhancement_type, 
-                               params=params)
-        
-        # Save enhanced audio
-        wavwrite(enhanced, output_path, Fs=sample_rate)
-        
-        Dict(
-            "enhancement_type" => enhancement_type,
-            "params" => params
-        )
-        
-    else
-        error("Unknown operation: $operation")
+        # Compute FFT
+        X[:, frame] = rfft(frame_data, n_fft)
     end
     
-    return result
+    return X
 end
 
 """
-    Command-line interface for the Audify Audio Processor
+Inverse short-time Fourier transform
 """
-function main()
-    s = ArgParseSettings(description="Audify AI - Military-Grade Audio Processor (Julia implementation)")
-    
-    @add_arg_table! s begin
-        "input"
-            help = "Input audio file path"
-            required = true
-            arg_type = String
-        "output"
-            help = "Output audio file path"
-            required = true
-            arg_type = String
-        "--operation", "-o"
-            help = "Processing operation: decompose, isolate_voice, enhance"
-            arg_type = String
-            default = "enhance"
-        "--max-components", "-c"
-            help = "Maximum number of components (for decompose)"
-            arg_type = Int
-            default = 12
-        "--sensitivity", "-s"
-            help = "Sensitivity level (for decompose)"
-            arg_type = Float64
-            default = 0.95
-        "--mode", "-m"
-            help = "Processing mode: STANDARD, ENHANCED, MAXIMUM, ULTRA (for decompose)"
-            arg_type = String
-            default = "ENHANCED"
-        "--enhancement-level", "-l"
-            help = "Enhancement level 1-5 (for isolate_voice)"
-            arg_type = Int
-            default = 3
-        "--enhancement-type", "-t"
-            help = "Enhancement type: voice, clarity, noise_reduction (for enhance)"
-            arg_type = String
-            default = "voice"
-        "--params", "-p"
-            help = "Additional parameters as JSON string (for enhance)"
-            arg_type = String
-            default = "{}"
+function istft(X::Matrix{Complex{Float64}}, win_length::Int64, hop_length::Int64; window=nothing)
+    # Ensure we have a window
+    if window === nothing
+        window = ones(win_length)
+    elseif length(window) != win_length
+        throw(ArgumentError("Window length must match win_length"))
     end
     
-    args = parse_args(s)
+    # Get dimensions
+    n_fft = (size(X, 1) - 1) * 2
+    n_frames = size(X, 2)
     
-    # Extract parameters
-    input_path = args["input"]
-    output_path = args["output"]
-    operation = args["operation"]
+    # Estimate output length
+    output_length = (n_frames - 1) * hop_length + win_length
     
-    # Process audio based on operation
-    try
-        if operation == "decompose"
-            result = process_audio(input_path, output_path, operation;
-                                max_components=args["max-components"],
-                                sensitivity=args["sensitivity"],
-                                mode=args["mode"])
-                                
-            println("Spectrum decomposition completed successfully")
-            println("Components created: $(length(result["component_files"]))")
-            
-        elseif operation == "isolate_voice"
-            result = process_audio(input_path, output_path, operation;
-                                enhancement_level=args["enhancement-level"])
-                                
-            println("Distant voice isolation completed successfully")
-            println("Algorithm version: $(result["algorithm_version"])")
-            
-        elseif operation == "enhance"
-            params = JSON.parse(args["params"])
-            result = process_audio(input_path, output_path, operation;
-                                enhancement_type=args["enhancement-type"],
-                                params=params)
-                                
-            println("Audio enhancement completed successfully")
-            println("Enhancement type: $(result["enhancement_type"])")
-            
+    # Initialize output
+    y = zeros(output_length)
+    
+    # Initialize normalization buffer
+    norm_buffer = zeros(output_length)
+    
+    # Process each frame
+    for frame in 1:n_frames
+        # Compute IFFT
+        ifft_result = irfft(X[:, frame], n_fft)
+        
+        # Trim to window length
+        ifft_windowed = ifft_result[1:win_length] .* window
+        
+        # Add to output with overlap
+        idx_start = (frame-1) * hop_length + 1
+        idx_end = idx_start + win_length - 1
+        
+        if idx_end <= output_length
+            y[idx_start:idx_end] += ifft_windowed
+            norm_buffer[idx_start:idx_end] += window .^ 2
         else
-            error("Unknown operation: $operation")
+            # Handle boundary case
+            available = output_length - idx_start + 1
+            y[idx_start:end] += ifft_windowed[1:available]
+            norm_buffer[idx_start:end] += window[1:available] .^ 2
         end
-        
-        println("Output saved to: $output_path")
-        
-    catch e
-        println("Error processing audio: $e")
-        exit(1)
     end
+    
+    # Normalize by the sum of squared windows
+    norm_buffer = max.(norm_buffer, 1e-10)  # Avoid division by zero
+    y = y ./ norm_buffer
+    
+    return y
 end
 
-if abspath(PROGRAM_FILE) == @__FILE__
-    main()
+"""
+Cross-correlation function
+"""
+function xcorr(x::Vector{Float64}, y::Vector{Float64})
+    nx = length(x)
+    ny = length(y)
+    
+    # Pad to equal length
+    n = max(nx, ny)
+    x_padded = zeros(2n - 1)
+    y_padded = zeros(2n - 1)
+    
+    x_padded[n-(nx÷2):n+(nx÷2)] = x
+    y_padded[n-(ny÷2):n+(ny÷2)] = y
+    
+    # FFT-based cross-correlation
+    X = fft(x_padded)
+    Y = fft(y_padded)
+    
+    # Compute the cross-correlation
+    xcorr_result = real.(ifft(X .* conj.(Y)))
+    
+    # Shift for proper alignment
+    return fftshift(xcorr_result)
 end
 
-end # module AudifyAudioProcessor
+end  # module AudioProcessor
