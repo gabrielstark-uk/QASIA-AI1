@@ -59,6 +59,11 @@ class WebAudioProcessor {
    * @param {ArrayBuffer} arrayBuffer - The audio data as ArrayBuffer
    * @returns {Promise<AudioBuffer>} Decoded audio buffer
    */
+  /**
+   * Load audio data from ArrayBuffer with enhanced format support
+   * @param {ArrayBuffer} arrayBuffer - Audio data as ArrayBuffer
+   * @returns {Promise<AudioBuffer>} Decoded audio buffer
+   */
   async loadAudioData(arrayBuffer) {
     if (!this.isInitialized) {
       if (!this.initialize()) {
@@ -66,13 +71,73 @@ class WebAudioProcessor {
       }
     }
     
+    if (!arrayBuffer || arrayBuffer.byteLength === 0) {
+      throw new Error('Invalid or empty audio data');
+    }
+    
     try {
-      this.audioBuffer = await this.audioContext.decodeAudioData(arrayBuffer);
-      return this.audioBuffer;
+      // Check if arrayBuffer might be a video file
+      const header = new Uint8Array(arrayBuffer.slice(0, 16));
+      const isLikelyVideo = this._checkIfVideoFormat(header);
+      
+      if (isLikelyVideo) {
+        console.warn('Video format detected. Some browsers may not be able to decode this directly.');
+      }
+      
+      try {
+        // Try standard decoding first
+        this.audioBuffer = await this.audioContext.decodeAudioData(arrayBuffer);
+        return this.audioBuffer;
+      } catch (initialError) {
+        console.warn('Initial decode attempt failed:', initialError);
+        
+        // For some formats like AAC in some browsers, we need to try again with a copy of the buffer
+        const arrayBufferCopy = arrayBuffer.slice(0);
+        try {
+          this.audioBuffer = await this.audioContext.decodeAudioData(arrayBufferCopy);
+          return this.audioBuffer;
+        } catch (retryError) {
+          console.error('Failed to decode audio after retry:', retryError);
+          throw new Error(`Format not supported by your browser. Error: ${retryError.message || 'Unknown error'}`);
+        }
+      }
     } catch (error) {
-      console.error('Error decoding audio data:', error);
+      console.error('Failed to decode audio data:', error);
       throw error;
     }
+  }
+  
+  /**
+   * Helper method to check if buffer might be a video format
+   * @private
+   * @param {Uint8Array} header - First bytes of the file
+   * @returns {boolean} True if likely a video format
+   */
+  _checkIfVideoFormat(header) {
+    // Check for common video format signatures
+    
+    // MP4/MOV (ftyp, moov)
+    if (
+      (header[4] === 0x66 && header[5] === 0x74 && header[6] === 0x79 && header[7] === 0x70) || // 'ftyp'
+      (header[4] === 0x6D && header[5] === 0x6F && header[6] === 0x6F && header[7] === 0x76) // 'moov'
+    ) {
+      return true;
+    }
+    
+    // AVI (RIFF....AVI)
+    if (
+      header[0] === 0x52 && header[1] === 0x49 && header[2] === 0x46 && header[3] === 0x46 && // 'RIFF'
+      header[8] === 0x41 && header[9] === 0x56 && header[10] === 0x49 // 'AVI'
+    ) {
+      return true;
+    }
+    
+    // WebM/MKV (starts with 0x1A 0x45 0xDF 0xA3)
+    if (header[0] === 0x1A && header[1] === 0x45 && header[2] === 0xDF && header[3] === 0xA3) {
+      return true;
+    }
+    
+    return false;
   }
   
   /**

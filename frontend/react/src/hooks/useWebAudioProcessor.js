@@ -64,30 +64,80 @@ const useWebAudioProcessor = (options = {}) => {
   /**
    * Load audio from a file or Blob
    * @param {File|Blob} file - Audio file or blob
-   * @returns {Promise<boolean>} Success status
+   * @returns {Promise<{success: boolean, error?: string}>} Result with success status and error message if applicable
    */
   const loadAudio = useCallback(async (file) => {
     if (!isInitialized) {
       console.error('Web Audio API not initialized');
-      return false;
+      return { success: false, error: 'Web Audio API not initialized' };
     }
     
     try {
+      // Check if file type is supported
+      const fileType = file.type.toLowerCase();
+      const fileName = file.name.toLowerCase();
+      
+      // Comprehensive format checking
+      const isAudioVideo = 
+        fileType.includes('audio') || 
+        fileType.includes('video') || 
+        fileName.endsWith('.mp3') || 
+        fileName.endsWith('.wav') || 
+        fileName.endsWith('.m4a') || 
+        fileName.endsWith('.aac') || 
+        fileName.endsWith('.flac') || 
+        fileName.endsWith('.ogg') || 
+        fileName.endsWith('.opus') || 
+        fileName.endsWith('.aiff') || 
+        fileName.endsWith('.wma') || 
+        fileName.endsWith('.alac') || 
+        fileName.endsWith('.mp4') || 
+        fileName.endsWith('.mov') || 
+        fileName.endsWith('.avi') || 
+        fileName.endsWith('.wmv');
+      
+      if (!isAudioVideo) {
+        return { 
+          success: false, 
+          error: `Unsupported file format: ${file.type || 'Unknown'}. Please use a supported audio or video format.` 
+        };
+      }
+      
       // Read file as ArrayBuffer
       const arrayBuffer = await new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
+        reader.onerror = (e) => reject(new Error(`FileReader error: ${e.message || 'Unknown error'}`));
         reader.readAsArrayBuffer(file);
       });
       
-      // Decode audio data
-      const buffer = await webAudioProcessor.loadAudioData(arrayBuffer);
-      setAudioBuffer(buffer);
-      return true;
+      if (!arrayBuffer || arrayBuffer.byteLength === 0) {
+        return { success: false, error: 'File is empty or could not be read' };
+      }
+      
+      // Decode audio data with enhanced error handling
+      try {
+        const buffer = await webAudioProcessor.loadAudioData(arrayBuffer);
+        
+        if (!buffer) {
+          return { success: false, error: 'Failed to decode audio data' };
+        }
+        
+        setAudioBuffer(buffer);
+        return { success: true };
+      } catch (decodeError) {
+        console.error('Audio decoding error:', decodeError);
+        return { 
+          success: false, 
+          error: `Could not decode audio data: ${decodeError.message || 'Format may be unsupported by your browser'}`
+        };
+      }
     } catch (error) {
       console.error('Failed to load audio:', error);
-      return false;
+      return { 
+        success: false, 
+        error: `Failed to load audio: ${error.message || 'Unknown error'}`
+      };
     }
   }, [isInitialized]);
   

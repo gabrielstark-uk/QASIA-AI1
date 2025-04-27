@@ -305,13 +305,21 @@ const JavaScriptAudioProcessor = () => {
   const animationRef = useRef(null);
   const dropdownRef = useRef(null);
   
+  const [errorMessage, setErrorMessage] = useState(null);
+  
   // Handle file selection
   const handleFileChange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
     
     setCurrentFile(file);
-    await loadAudio(file);
+    setErrorMessage(null);
+    
+    const result = await loadAudio(file);
+    if (!result.success) {
+      console.error('Error loading audio:', result.error);
+      setErrorMessage(result.error || 'Failed to load audio file');
+    }
   };
   
   // Toggle playback
@@ -705,7 +713,7 @@ const JavaScriptAudioProcessor = () => {
             Select Audio File
             <input 
               type="file" 
-              accept="audio/*"
+              accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.aiff,.wma,.alac,.mp4,.mov,.avi,.wmv"
               onChange={handleFileChange}
             />
           </Button>
@@ -714,6 +722,22 @@ const JavaScriptAudioProcessor = () => {
         <CurrentFileDisplay className={!currentFile ? 'no-file' : ''}>
           {currentFile ? currentFile.name : 'No file selected'}
         </CurrentFileDisplay>
+        
+        {errorMessage && (
+          <div style={{
+            color: '#ff3366',
+            background: 'rgba(255, 51, 102, 0.1)',
+            padding: '0.5rem 1rem',
+            borderRadius: '4px',
+            margin: '0.5rem 0',
+            fontSize: '0.85rem',
+            borderLeft: '3px solid #ff3366',
+            width: '100%',
+            boxSizing: 'border-box'
+          }}>
+            {errorMessage}
+          </div>
+        )}
         
         <VolumeControl>
           <label>Volume:</label>
