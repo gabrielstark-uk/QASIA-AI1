@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import styled, { keyframes } from 'styled-components';
 import { FaMicrophone, FaFileAudio, FaRobot, FaTimes, FaQuestion, FaChevronDown, FaChevronUp } from 'react-icons/fa';
 import axios from 'axios';
-import { theme } from '../styles/theme';
+import themeObject from '../styles/theme';
 
 const fadeIn = keyframes`
   from { opacity: 0; transform: translateY(10px); }
@@ -28,7 +28,7 @@ const Container = styled.div`
   flex-direction: column;
   backdrop-filter: ${props => props.expanded ? 'blur(10px)' : 'none'};
   box-shadow: ${props => props.expanded ? '0 -2px 15px rgba(0, 0, 0, 0.3)' : 'none'};
-  border: ${props => props.expanded ? `1px solid ${theme.colors.red[700]}` : 'none'};
+  border: ${props => props.expanded ? `1px solid ${themeObject.colors.primary}` : 'none'};
   border-bottom: none;
   transition: all 0.3s ease;
   z-index: 1000;
@@ -39,7 +39,7 @@ const IconButton = styled.div`
   width: 60px;
   height: 60px;
   border-radius: 50%;
-  background: ${theme.colors.red[700]};
+  background: ${themeObject.colors.primary};
   display: flex;
   align-items: center;
   justify-content: center;
@@ -53,7 +53,7 @@ const IconButton = styled.div`
   transition: all 0.3s ease;
   
   &:hover {
-    background: ${theme.colors.red[800]};
+    background: ${themeObject.colors.accent};
     transform: scale(1.05);
   }
 `;
@@ -115,7 +115,7 @@ const StyledInput = styled.input`
 `;
 
 const ActionButton = styled.button`
-  background: ${props => props.secondary ? 'rgba(255, 255, 255, 0.15)' : theme.colors.red[600]};
+  background: ${props => props.secondary ? 'rgba(255, 255, 255, 0.15)' : themeObject.colors.primary};
   color: white;
   border: none;
   border-radius: 50%;
@@ -128,7 +128,7 @@ const ActionButton = styled.button`
   transition: all 0.2s ease;
   
   &:hover {
-    background: ${props => props.secondary ? 'rgba(255, 255, 255, 0.25)' : theme.colors.red[700]};
+    background: ${props => props.secondary ? 'rgba(255, 255, 255, 0.25)' : themeObject.colors.accent};
   }
   
   &:disabled {
@@ -141,7 +141,7 @@ const Message = styled.div`
   padding: 12px 15px;
   border-radius: 18px;
   max-width: 85%;
-  background: ${props => props.isUser ? theme.colors.red[700] : 'rgba(255, 255, 255, 0.15)'};
+  background: ${props => props.isUser ? themeObject.colors.primary : 'rgba(255, 255, 255, 0.15)'};
   align-self: ${props => props.isUser ? 'flex-end' : 'flex-start'};
   position: relative;
   animation: ${fadeIn} 0.3s ease-in-out;
@@ -153,7 +153,7 @@ const Message = styled.div`
     ${props => props.isUser ? 'right: -8px' : 'left: -8px'};
     width: 15px;
     height: 15px;
-    background: ${props => props.isUser ? theme.colors.red[700] : 'rgba(255, 255, 255, 0.15)'};
+    background: ${props => props.isUser ? themeObject.colors.primary : 'rgba(255, 255, 255, 0.15)'};
     border-radius: 50%;
     z-index: -1;
   }
