@@ -7,22 +7,24 @@
   --primary-color: #FF3B30; /* Audify AI signature red */
   --secondary-color: #FF9500; /* Audify AI orange */
   --accent-color: #FF2D55; /* Audify AI light red */
+  --gold-color: #D4AF37; /* 24K gold color */
+  --white-gold-color: #E5E4E2; /* White gold color */
   
   /* Background Colors */
-  --bg-color: #121212; /* Dark background */
-  --card-bg: rgba(20, 20, 30, 0.8); /* Semi-transparent card background */
-  --glass-bg: rgba(25, 25, 35, 0.7); /* Glass morphism background */
+  --bg-color: #000000; /* Pure deep black background */
+  --card-bg: rgba(10, 10, 10, 0.8); /* Semi-transparent card background */
+  --glass-bg: rgba(15, 15, 15, 0.7); /* Glass morphism background */
   --dark-text: rgba(255, 255, 255, 0.9); /* Light text on dark background */
   --medium-text: rgba(255, 255, 255, 0.7); /* Semi-transparent white */
   --light-text: rgba(255, 255, 255, 0.5); /* More transparent white */
   
   /* Gradients */
-  --gradient-main: linear-gradient(135deg, rgba(10, 10, 30, 0.95) 0%, rgb(20, 20, 41, 0.95) 100%); /* Dark gradient background with royal blue tint */
-  --gradient-card: linear-gradient(135deg, rgba(20, 20, 30, 0.8) 0%, rgb(24, 24, 32, 0.8) 100%); /* Card gradient */
+  --gradient-main: #000000; /* Pure deep black background */
+  --gradient-card: linear-gradient(135deg, rgba(10, 10, 10, 0.8) 0%, rgb(15, 15, 15, 0.8) 100%); /* Card gradient */
   --gradient-primary: linear-gradient(90deg, var(--primary-color), var(--accent-color)); /* Red gradient */
   --gradient-secondary: linear-gradient(90deg, var(--primary-color), var(--secondary-color)); /* Red-orange gradient */
   --gradient-cta: linear-gradient(135deg, rgba(255, 59, 48, 0.15) 0%, rgba(255, 45, 85, 0.15) 100%); /* Subtle CTA background */
-  --gradient-royal-blue: linear-gradient(135deg, rgba(25, 25, 112, 0.7) 0%, rgba(65, 105, 225, 0.7) 100%); /* Royal blue gradient */
+  --gradient-gold: linear-gradient(90deg, #D4AF37, #E5E4E2, #D4AF37); /* 24K white gold gradient */
   
   /* Effects */
   --shadow-sm: 0 4px 10px rgba(0, 0, 0, 0.2), 0 0 5px rgba(255, 0, 51, 0.1); /* Small shadow */
@@ -83,7 +85,7 @@ html {
   }
 }
 
-@keyframes horizontalWave {
+@keyframes horizontalWaveRight {
   0% {
     transform: translateX(-100%);
   }
@@ -92,12 +94,20 @@ html {
   }
 }
 
+@keyframes horizontalWaveLeft {
+  0% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   line-height: 1.6;
   color: var(--dark-text);
-  background: var(--gradient-main);
-  background-attachment: fixed;
+  background: var(--bg-color);
   min-height: 100vh;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -113,10 +123,8 @@ body::before {
   left: 0;
   width: 100%;
   height: 100%;
-  background: var(--gradient-main);
-  background-size: 400% 400%;
+  background: var(--bg-color);
   z-index: -1;
-  opacity: 0.8;
   pointer-events: none;
 }
 
@@ -129,14 +137,14 @@ body::after {
   height: 100%;
   background: linear-gradient(90deg, 
     transparent, 
-    rgba(255, 45, 85, 0.1), 
-    rgba(255, 45, 85, 0.2), 
-    rgba(255, 45, 85, 0.1), 
+    rgba(229, 228, 226, 0.05), /* White gold color */
+    rgba(212, 175, 55, 0.1),  /* 24K gold color */
+    rgba(229, 228, 226, 0.05), /* White gold color */
     transparent
   );
   z-index: -1;
   pointer-events: none;
-  animation: horizontalWave 12s linear infinite;
+  animation: horizontalWaveLeft 15s linear infinite; /* Animation going left */
 }
 
 /* Add a diagonal second wave moving in opposite direction */
@@ -153,14 +161,14 @@ body::after {
   height: 200%;
   background: linear-gradient(135deg, 
     transparent 20%, 
-    rgba(255, 45, 85, 0.05) 30%, 
-    rgba(255, 45, 85, 0.1) 40%, 
-    rgba(255, 45, 85, 0.05) 50%, 
+    rgba(229, 228, 226, 0.03) 30%, /* White gold color */
+    rgba(212, 175, 55, 0.07) 40%,  /* 24K gold color */
+    rgba(229, 228, 226, 0.03) 50%, /* White gold color */
     transparent 60%
   );
   z-index: -1;
   pointer-events: none;
-  animation: horizontalWave 18s linear infinite reverse;
+  animation: horizontalWaveLeft 25s linear infinite; /* Animation going left */
   opacity: 0.7;
 }
 

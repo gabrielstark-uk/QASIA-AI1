@@ -401,14 +401,26 @@ const FeatureButton = styled(Link)`
 const TechnologiesSection = styled.div`
   position: relative;
   padding: 2rem;
-  background: linear-gradient(135deg, rgba(15, 15, 25, 0.8) 0%, rgba(40, 40, 60, 0.8) 100%);
+  background: rgba(0, 0, 0, 0.9); /* Pure deep black background with slight transparency */
   border-radius: 16px;
   margin: 3rem 0;
   backdrop-filter: blur(10px);
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
-  border: 1px solid var(--border-color);
+  border: 1px solid rgba(212, 175, 55, 0.2); /* 24K gold border */
   animation: ${floatAnimation} 7s infinite ease-in-out;
   overflow: hidden; /* This constrains the wave animation inside */
+  
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(229, 228, 226, 0.05), rgba(212, 175, 55, 0.07), rgba(229, 228, 226, 0.05), transparent);
+    animation: ${css`${waveAnimation} 8s infinite linear`}; /* Animation going right */
+    z-index: 0;
+  }
 }
 `;
 
@@ -446,12 +458,12 @@ const TechItem = styled.div`
 const AdvancedTechSection = styled.div`
   position: relative;
   padding: 3rem 2rem;
-  background: linear-gradient(135deg, rgba(20, 20, 30, 0.9) 0%, rgba(40, 40, 60, 0.9) 100%);
+  background: rgba(0, 0, 0, 0.9); /* Pure deep black background with slight transparency */
   border-radius: 16px;
   margin: 4rem 0;
   backdrop-filter: blur(15px);
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 25px rgba(255, 0, 51, 0.2);
-  border: 1px solid rgba(255, 51, 102, 0.2);
+  border: 1px solid rgba(212, 175, 55, 0.2); /* 24K gold border */
   overflow: hidden;
   animation: ${floatAnimation} 9s infinite ease-in-out;
   
@@ -462,7 +474,7 @@ const AdvancedTechSection = styled.div`
     left: 0;
     width: 100%;
     height: 100%;
-    background: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTAwIDAgTDIwMCAxMDAgTDEwMCAyMDAgTDAgMTAwIFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgyNTUsIDUxLCAxMDIsIDAuMSkiIHN0cm9rZS13aWR0aD0iMiIvPjwvc3ZnPg==');
+    background: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTAwIDAgTDIwMCAxMDAgTDEwMCAyMDAgTDAgMTAwIFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgyMTIsIDE3NSwgNTUsIDAuMSkiIHN0cm9rZS13aWR0aD0iMiIvPjwvc3ZnPg==');
     opacity: 0.1;
   }
   
@@ -473,8 +485,8 @@ const AdvancedTechSection = styled.div`
     left: 0;
     width: 100%;
     height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.08), transparent);
-    animation: ${css`${waveAnimation} 5s infinite linear`};
+    background: linear-gradient(90deg, transparent, rgba(229, 228, 226, 0.05), rgba(212, 175, 55, 0.08), rgba(229, 228, 226, 0.05), transparent);
+    animation: ${css`${waveAnimation} 5s infinite linear`}; /* Animation going right */
     z-index: 0;
   }
 `;
@@ -544,10 +556,10 @@ const CTASection = styled.div`
   padding: 3rem 2rem;
   margin: 4rem 0 2rem;
   border-radius: 16px;
-  background: linear-gradient(135deg, rgba(255, 59, 48, 0.15) 0%, rgba(255, 45, 85, 0.15) 100%);
+  background: rgba(0, 0, 0, 0.9); /* Pure deep black background with slight transparency */
   backdrop-filter: blur(10px);
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 0, 51, 0.2);
-  border: 1px solid rgba(255, 51, 102, 0.2);
+  border: 1px solid rgba(212, 175, 55, 0.2); /* 24K gold border */
   animation: ${floatAnimation} 10s infinite ease-in-out;
   overflow: hidden;
   
@@ -558,8 +570,8 @@ const CTASection = styled.div`
     left: 0;
     width: 100%;
     height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.1), transparent);
-    animation: ${css`${waveAnimation} 6s infinite linear`};
+    background: linear-gradient(90deg, transparent, rgba(229, 228, 226, 0.04), rgba(212, 175, 55, 0.08), rgba(229, 228, 226, 0.04), transparent);
+    animation: ${css`${waveAnimation} 6s infinite linear`}; /* Animation going right */
     z-index: 0;
   }
 `;
@@ -586,12 +598,12 @@ const CTADescription = styled.p`
 const DownloadSection = styled.div`
   position: relative;
   padding: 3rem 2rem;
-  background: linear-gradient(135deg, rgba(25, 25, 35, 0.9) 0%, rgba(45, 45, 65, 0.9) 100%);
+  background: rgba(0, 0, 0, 0.9); /* Pure deep black background with slight transparency */
   border-radius: 16px;
   margin: 4rem 0;
   backdrop-filter: blur(15px);
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 25px rgba(255, 149, 0, 0.2);
-  border: 1px solid rgba(255, 149, 0, 0.2);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 25px rgba(212, 175, 55, 0.2);
+  border: 1px solid rgba(212, 175, 55, 0.2); /* 24K gold border */
   overflow: hidden;
   animation: ${floatAnimation} 6s infinite ease-in-out;
   
@@ -602,8 +614,8 @@ const DownloadSection = styled.div`
     left: 0;
     width: 100%;
     height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.15), transparent);
-    animation: ${css`${goldWaveAnimation} 6s infinite linear`};
+    background: linear-gradient(90deg, transparent, rgba(229, 228, 226, 0.05), rgba(212, 175, 55, 0.08), rgba(229, 228, 226, 0.05), transparent);
+    animation: ${css`${waveAnimation} 6s infinite linear`}; /* Animation going right */
     z-index: 0;
   }
   
@@ -614,7 +626,7 @@ const DownloadSection = styled.div`
     left: 0;
     width: 100%;
     height: 100%;
-    background: radial-gradient(circle, rgba(255, 215, 0, 0.1) 5%, transparent 15%, rgba(255, 215, 0, 0.05) 20%);
+    background: radial-gradient(circle, rgba(212, 175, 55, 0.1) 5%, transparent 15%, rgba(229, 228, 226, 0.05) 20%);
     background-size: 200% 200%;
     animation: ${css`${sparkleAnimation} 8s infinite linear`};
     z-index: 0;
