@@ -31,6 +31,7 @@ from api.environment_filter_endpoints import environment_filter_bp, create_defau
 from api.comprehensive_endpoints import comprehensive_bp
 from api.transcription_endpoints import transcription_bp
 from api.audio_endpoints import audio_bp
+from api.download_endpoints import download_bp
 
 # Import Advanced Processing API for Julia and R integration
 try:
@@ -94,6 +95,9 @@ app.register_blueprint(transcription_bp, url_prefix='/api/transcription')
 
 # Register the audio API blueprint
 app.register_blueprint(audio_bp)
+
+# Register the download API blueprint
+app.register_blueprint(download_bp)
 
 # Register the real-time monitoring blueprint if available
 if real_time_bp_available:
