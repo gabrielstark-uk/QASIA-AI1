@@ -78,24 +78,13 @@ const waveAnimation = keyframes`
 
 const floatAnimation = keyframes`
   0% {
-    transform: translateY(0px) rotate(0deg);
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-  }
-  25% {
-    transform: translateY(-6px) rotate(0.5deg);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    transform: translateY(0px);
   }
   50% {
-    transform: translateY(-12px) rotate(0deg);
-    box-shadow: 0 15px 25px rgba(0, 0, 0, 0.1);
-  }
-  75% {
-    transform: translateY(-6px) rotate(-0.5deg);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    transform: translateY(-10px);
   }
   100% {
-    transform: translateY(0px) rotate(0deg);
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    transform: translateY(0px);
   }
 `;
 
@@ -510,16 +499,14 @@ const ComponentCard = styled.div`
   box-shadow: var(--shadow-sm);
   transition: var(--transition-medium);
   border: 1px solid var(--border-light);
+  animation: ${fadeIn} 0.5s ease-out;
   position: relative;
   overflow: hidden;
-  animation: ${floatAnimation} 8s infinite ease-in-out;
-  transform-origin: center bottom;
   
   &:hover {
-    transform: translateY(-5px) scale(1.02);
-    box-shadow: 0 15px 25px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 59, 48, 0.2);
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 59, 48, 0.2);
     border-color: rgba(255, 59, 48, 0.3);
-    animation-play-state: paused;
   }
   
   &::before {
@@ -538,24 +525,6 @@ const ComponentCard = styled.div`
     opacity: 1;
   }
   
-  &::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.05), transparent);
-    animation: ${waveAnimation} 4s infinite linear;
-    z-index: 0;
-    opacity: 0;
-    transition: opacity 0.3s ease;
-  }
-  
-  &:hover::after {
-    opacity: 1;
-  }
-  
   h4 {
     display: flex;
     align-items: center;
@@ -563,8 +532,6 @@ const ComponentCard = styled.div`
     font-size: 1.2rem;
     margin-bottom: 1rem;
     color: var(--dark-text);
-    position: relative;
-    z-index: 1;
     text-transform: uppercase;
     letter-spacing: 1px;
     font-size: 0.95rem;
@@ -773,7 +740,7 @@ const MilitaryGradeSection = styled.div`
   border: 1px solid rgba(255, 59, 48, 0.2);
   position: relative;
   overflow: hidden;
-  animation: ${floatAnimation} 8s infinite ease-in-out;
+  animation: ${floatAnimation} 5s infinite ease-in-out;
   
   &::before {
     content: '';
@@ -837,16 +804,11 @@ const MilitaryGradeSection = styled.div`
       display: flex;
       align-items: flex-start;
       gap: 1rem;
-      animation: ${floatAnimation} 6s infinite ease-in-out;
-      animation-delay: calc(var(--item-index, 0) * 0.5s);
-      transform-origin: center bottom;
+      transition: var(--transition-medium);
       
-      &:nth-child(1) { --item-index: 1; }
-      &:nth-child(2) { --item-index: 2; }
-      &:nth-child(3) { --item-index: 3; }
-      &:nth-child(4) { --item-index: 4; }
-      &:nth-child(5) { --item-index: 5; }
-      &:nth-child(6) { --item-index: 6; }
+      &:hover {
+        transform: translateY(-5px);
+      }
       
       .icon {
         font-size: 1.3rem;
