@@ -1562,13 +1562,28 @@ const MergedAudioProcessor = () => {
         <div>
           {currentStep === 1 && (
             <Card>
-              <h3 style={{ color: 'var(--primary-color)', marginBottom: '1rem' }}>Upload Audio</h3>
-              <p style={{ marginBottom: '1rem' }}>
-                Upload your audio or video file to begin processing
-              </p>
-              
-              <p style={{ fontSize: '0.9rem', color: 'var(--light-text)', marginBottom: '1rem' }}>
-                Supported formats: {formatsString}
+              <h3 style={{ 
+                color: '#FF3B30', 
+                marginBottom: '1.2rem', 
+                fontSize: '1.5rem', 
+                fontWeight: '700', 
+                letterSpacing: '1px',
+                position: 'relative',
+                display: 'inline-block',
+                paddingBottom: '0.5rem'
+              }}>
+                Upload Audio
+                <div style={{
+                  position: 'absolute',
+                  bottom: 0,
+                  left: 0,
+                  width: '50%',
+                  height: '3px',
+                  background: 'linear-gradient(90deg, #FF3B30, transparent)'
+                }}></div>
+              </h3>
+              <p style={{ marginBottom: '1.2rem', color: 'rgba(255, 255, 255, 0.8)', lineHeight: '1.5' }}>
+                Upload your audio or video file to begin processing with advanced AI algorithms
               </p>
               
               <UploadZone
@@ -1585,27 +1600,40 @@ const MergedAudioProcessor = () => {
                   onChange={(e) => handleFileSelection(e.target.files[0])}
                 />
                 
+                <div className="drop-icon">
+                  <FaFileAudio />
+                </div>
+                
                 {selectedFile ? (
                   <div>
-                    <p style={{ fontWeight: 'bold', marginBottom: '0.5rem' }}>Selected file:</p>
-                    <p>{selectedFile.name}</p>
+                    <p style={{ fontWeight: '600', fontSize: '1.1rem', marginBottom: '0.5rem' }}>
+                      Selected File: <span style={{ color: '#FF3B30' }}>{selectedFile.name}</span>
+                    </p>
+                    <p style={{ fontSize: '0.9rem', color: 'rgba(255, 255, 255, 0.7)', marginBottom: '0.5rem' }}>
+                      Ready for processing with advanced AI algorithms
+                    </p>
                   </div>
                 ) : (
                   <div>
-                    <p>Drag & drop your audio file here</p>
-                    <p style={{ fontSize: '0.9rem', color: 'var(--light-text)', marginTop: '0.5rem' }}>
-                      or click to browse files
+                    <p style={{ fontWeight: '600', fontSize: '1.1rem', marginBottom: '0.5rem' }}>
+                      Drag & Drop Audio File
                     </p>
+                    <p style={{ fontSize: '0.9rem', color: 'rgba(255, 255, 255, 0.7)', marginBottom: '0.5rem' }}>
+                      or click to browse your files
+                    </p>
+                    <div className="formats">
+                      Supported formats: {formatsString}
+                    </div>
                   </div>
                 )}
               </UploadZone>
               
-              <div style={{ textAlign: 'center' }}>
+              <div style={{ textAlign: 'center', marginTop: '1rem' }}>
                 <Button 
                   onClick={handleUpload}
                   disabled={!selectedFile}
                 >
-                  Upload & Convert
+                  Process Audio
                 </Button>
               </div>
             </Card>
@@ -1613,7 +1641,26 @@ const MergedAudioProcessor = () => {
           
           {currentStep > 1 && (
             <Card>
-              <h3 style={{ color: 'var(--primary-color)', marginBottom: '1rem' }}>Original Audio</h3>
+              <h3 style={{ 
+                color: '#FF3B30', 
+                marginBottom: '1.2rem', 
+                fontSize: '1.5rem', 
+                fontWeight: '700', 
+                letterSpacing: '1px',
+                position: 'relative',
+                display: 'inline-block',
+                paddingBottom: '0.5rem'
+              }}>
+                Original Audio
+                <div style={{
+                  position: 'absolute',
+                  bottom: 0,
+                  left: 0,
+                  width: '50%',
+                  height: '3px',
+                  background: 'linear-gradient(90deg, #FF3B30, transparent)'
+                }}></div>
+              </h3>
               {originalAudioUrl && (
                 <AudioWaveform 
                   audioUrl={originalAudioUrl} 
