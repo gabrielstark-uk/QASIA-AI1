@@ -195,13 +195,13 @@ const Grid = styled.div`
 `;
 
 const MethodCard = styled.div`
-  background: ${props => props.selected ? 'linear-gradient(135deg, rgba(255,59,48,0.15) 0%, rgba(255,45,85,0.15) 100%)' : 'var(--card-bg)'};
+  background: ${props => props.$selected ? 'linear-gradient(135deg, rgba(255,59,48,0.15) 0%, rgba(255,45,85,0.15) 100%)' : 'var(--card-bg)'};
   border-radius: var(--border-radius-md);
   padding: 1.5rem;
-  box-shadow: ${props => props.selected ? 'var(--shadow-md), 0 0 15px rgba(255, 59, 48, 0.3)' : 'var(--shadow-sm)'};
+  box-shadow: ${props => props.$selected ? 'var(--shadow-md), 0 0 15px rgba(255, 59, 48, 0.3)' : 'var(--shadow-sm)'};
   transition: var(--transition-medium);
   cursor: pointer;
-  border: 1px solid ${props => props.selected ? 'var(--primary-color)' : 'var(--border-light)'};
+  border: 1px solid ${props => props.$selected ? 'var(--primary-color)' : 'var(--border-light)'};
   animation: ${fadeIn} 0.3s ease-out;
   position: relative;
   overflow: hidden;
@@ -209,10 +209,10 @@ const MethodCard = styled.div`
   &:hover {
     transform: translateY(-5px);
     box-shadow: var(--shadow-md);
-    border-color: ${props => props.selected ? 'var(--primary-color)' : 'rgba(255, 59, 48, 0.3)'};
+    border-color: ${props => props.$selected ? 'var(--primary-color)' : 'rgba(255, 59, 48, 0.3)'};
   }
   
-  ${props => props.selected && `
+  ${props => props.$selected && `
     &::after {
       content: '';
       position: absolute;
@@ -227,25 +227,25 @@ const MethodCard = styled.div`
 
 const MethodIcon = styled.div`
   font-size: 2rem;
-  color: ${props => props.selected ? 'var(--primary-color)' : 'var(--medium-text)'};
+  color: ${props => props.$selected ? 'var(--primary-color)' : 'var(--medium-text)'};
   margin-bottom: 1rem;
   width: 48px;
   height: 48px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: ${props => props.selected ? 'rgba(255, 59, 48, 0.1)' : 'rgba(255, 255, 255, 0.05)'};
+  background: ${props => props.$selected ? 'rgba(255, 59, 48, 0.1)' : 'rgba(255, 255, 255, 0.05)'};
   border-radius: 50%;
   transition: var(--transition-medium);
   
-  ${props => props.selected && `
+  ${props => props.$selected && `
     animation: ${pulseAnimation} 2s infinite;
   `}
 `;
 
 const MethodTitle = styled.h3`
   margin-bottom: 0.8rem;
-  color: ${props => props.selected ? 'var(--primary-color)' : 'var(--dark-text)'};
+  color: ${props => props.$selected ? 'var(--primary-color)' : 'var(--dark-text)'};
   font-size: 1.3rem;
   font-weight: 600;
 `;
@@ -257,13 +257,13 @@ const MethodDescription = styled.p`
 `;
 
 const UploadArea = styled.div`
-  border: 2px dashed ${props => props.isDragOver ? 'var(--primary-color)' : 'var(--border-color)'};
+  border: 2px dashed ${props => props.$isDragOver ? 'var(--primary-color)' : 'var(--border-color)'};
   border-radius: var(--border-radius-lg);
   padding: 3rem 2rem;
   text-align: center;
   margin-bottom: 2rem;
   transition: var(--transition-medium);
-  background: ${props => props.isDragOver ? 'rgba(255, 59, 48, 0.05)' : 'transparent'};
+  background: ${props => props.$isDragOver ? 'rgba(255, 59, 48, 0.05)' : 'transparent'};
   
   &:hover {
     border-color: var(--primary-color);
@@ -299,9 +299,9 @@ const UploadText = styled.div`
 `;
 
 const Button = styled.button`
-  background: ${props => props.secondary ? 'transparent' : 'var(--gradient-primary)'};
-  color: ${props => props.secondary ? 'var(--primary-color)' : 'white'};
-  border: ${props => props.secondary ? '1px solid var(--primary-color)' : 'none'};
+  background: ${props => props.$secondary ? 'transparent' : 'var(--gradient-primary)'};
+  color: ${props => props.$secondary ? 'var(--primary-color)' : 'white'};
+  border: ${props => props.$secondary ? '1px solid var(--primary-color)' : 'none'};
   border-radius: var(--border-radius-pill);
   padding: 0.8rem 1.8rem;
   font-weight: 600;
@@ -313,11 +313,11 @@ const Button = styled.button`
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  box-shadow: ${props => props.secondary ? '0 0 10px rgba(255, 59, 48, 0.1)' : 'var(--shadow-sm)'};
+  box-shadow: ${props => props.$secondary ? '0 0 10px rgba(255, 59, 48, 0.1)' : 'var(--shadow-sm)'};
   
   &:hover {
     transform: translateY(-3px);
-    box-shadow: ${props => props.secondary ? '0 0 15px rgba(255, 59, 48, 0.2)' : 'var(--shadow-md)'};
+    box-shadow: ${props => props.$secondary ? '0 0 15px rgba(255, 59, 48, 0.2)' : 'var(--shadow-md)'};
   }
   
   &:active {
@@ -325,9 +325,9 @@ const Button = styled.button`
   }
   
   &:disabled {
-    background: ${props => props.secondary ? 'transparent' : '#6c6c6c'};
+    background: ${props => props.$secondary ? 'transparent' : '#6c6c6c'};
     border-color: #6c6c6c;
-    color: ${props => props.secondary ? '#6c6c6c' : 'rgba(255, 255, 255, 0.7)'};
+    color: ${props => props.$secondary ? '#6c6c6c' : 'rgba(255, 255, 255, 0.7)'};
     cursor: not-allowed;
     transform: none;
     box-shadow: none;
@@ -358,13 +358,13 @@ const ProgressBar = styled.div`
 
 const ProgressFill = styled.div`
   height: 100%;
-  background: ${props => props.progress === 100
+  background: ${props => props.$progress === 100
     ? 'var(--gradient-primary)'
     : 'linear-gradient(90deg, var(--primary-color), var(--accent-color), var(--primary-color))'};
-  width: ${props => props.progress}%;
+  width: ${props => props.$progress}%;
   transition: width 0.3s ease;
   background-size: 200% 100%;
-  animation: ${props => props.progress < 100 ? progressAnimation : 'none'} 2s linear infinite;
+  animation: ${props => props.$progress < 100 ? progressAnimation : 'none'} 2s linear infinite;
 `;
 
 const ProgressText = styled.div`
@@ -468,11 +468,29 @@ const ComponentCard = styled.div`
   transition: var(--transition-medium);
   border: 1px solid var(--border-light);
   animation: ${fadeIn} 0.5s ease-out;
+  position: relative;
+  overflow: hidden;
   
   &:hover {
     transform: translateY(-5px);
-    box-shadow: var(--shadow-md);
-    border-color: var(--border-color);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 59, 48, 0.2);
+    border-color: rgba(255, 59, 48, 0.3);
+  }
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--gradient-primary);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  
+  &:hover::before {
+    opacity: 1;
   }
   
   h4 {
@@ -485,7 +503,13 @@ const ComponentCard = styled.div`
     
     svg {
       color: var(--primary-color);
+      transition: transform 0.3s ease;
     }
+  }
+  
+  &:hover h4 svg {
+    transform: scale(1.2);
+    animation: ${pulseAnimation} 2s infinite;
   }
 `;
 
@@ -521,6 +545,15 @@ const AudioPlayer = styled.audio`
   }
 `;
 
+const waveMovement = keyframes`
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-100px);
+  }
+`;
+
 const WaveformVisualization = styled.div`
   height: 60px;
   background: linear-gradient(180deg, rgba(255, 59, 48, 0.2) 0%, rgba(255, 45, 85, 0.05) 100%);
@@ -534,11 +567,30 @@ const WaveformVisualization = styled.div`
     position: absolute;
     top: 0;
     left: 0;
-    width: 100%;
+    width: 200%;
     height: 100%;
     background-image: url("data:image/svg+xml,%3Csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0,30 Q5,40 10,25 T20,30 T30,20 T40,30 T50,15 T60,30 T70,25 T80,30 T90,20 T100,30' stroke='rgba(255,59,48,0.5)' fill='none' stroke-width='2'/%3E%3C/svg%3E");
     background-repeat: repeat-x;
     background-size: 100px 100%;
+    animation: ${waveMovement} 10s linear infinite;
+  }
+  
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, transparent 50%, rgba(0, 0, 0, 0.2) 150%);
+    mix-blend-mode: overlay;
+    opacity: 0.7;
+  }
+  
+  ${ComponentCard}:hover & {
+    &::before {
+      animation-duration: 5s;
+    }
   }
 `;
 
@@ -599,17 +651,17 @@ const TabGroup = styled.div`
 
 const Tab = styled.button`
   padding: 0.8rem 1.5rem;
-  background: ${props => props.active ? 'var(--gradient-primary)' : 'rgba(255, 255, 255, 0.05)'};
-  color: ${props => props.active ? 'white' : 'var(--medium-text)'};
+  background: ${props => props.$active ? 'var(--gradient-primary)' : 'rgba(255, 255, 255, 0.05)'};
+  color: ${props => props.$active ? 'white' : 'var(--medium-text)'};
   border: none;
   cursor: pointer;
   border-radius: 8px 8px 0 0;
-  font-weight: ${props => props.active ? '600' : '400'};
+  font-weight: ${props => props.$active ? '600' : '400'};
   transition: var(--transition-medium);
   
   &:hover {
-    background: ${props => props.active ? 'var(--gradient-primary)' : 'rgba(255, 255, 255, 0.1)'};
-    color: ${props => props.active ? 'white' : 'var(--dark-text)'};
+    background: ${props => props.$active ? 'var(--gradient-primary)' : 'rgba(255, 255, 255, 0.1)'};
+    color: ${props => props.$active ? 'white' : 'var(--dark-text)'};
   }
 `;
 
@@ -1478,9 +1530,19 @@ const EnhancedAudioSplitter = () => {
                    component.category === 'MUSIC' ? <FaMusic /> :
                    <FaWaveSquare />} {component.name}
                 </h4>
-                <WaveformVisualization />
+                
+                {/* Add AnimatedAudioVisualizer instead of static waveform */}
+                <AnimatedAudioVisualizer 
+                  bars={20}
+                  intensity={component.category === 'VOICE' ? 0.8 : 0.5}
+                  activeColor={component.category === 'VOICE' ? '#FF3B30' : 
+                              component.category === 'MUSIC' ? '#FF9500' : 
+                              '#1DB954'}
+                  showControls={false}
+                />
+                
                 <AudioPlayer controls src={component.url} />
-                <DownloadButton secondary>
+                <DownloadButton $secondary>
                   <FaDownload /> Download Component
                 </DownloadButton>
               </ComponentCard>
