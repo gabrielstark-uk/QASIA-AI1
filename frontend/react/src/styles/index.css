@@ -153,9 +153,9 @@ body::after {
   height: 200%;
   background: linear-gradient(135deg, 
     transparent 20%, 
-    rgba(65, 105, 225, 0.05) 30%, 
-    rgba(65, 105, 225, 0.1) 40%, 
-    rgba(65, 105, 225, 0.05) 50%, 
+    rgba(255, 45, 85, 0.05) 30%, 
+    rgba(255, 45, 85, 0.1) 40%, 
+    rgba(255, 45, 85, 0.05) 50%, 
     transparent 60%
   );
   z-index: -1;
