@@ -1,366 +1,347 @@
-#!/usr/bin/env Rscript
+library(jsonlite)
+library(stats)
+library(signal)
+library(seewave)
+library(tuneR)
 
-# basic_stats.R - Advanced statistical analysis for audio data
-# This script provides complementary R-based statistical analysis capabilities
-# for the Audify AI platform
-
-# Load required libraries
-suppressMessages(library(stats))
-suppressMessages(library(signal))
-
-# Function to compute advanced statistical metrics for audio data
+# Audio signal statistics
 compute_audio_statistics <- function(audio_data, sample_rate) {
-  # Ensure audio data is numeric
-  audio_data <- as.numeric(audio_data)
+  # Basic statistical measures
+  basic_stats <- list(
+    mean = mean(audio_data),
+    median = median(audio_data),
+    sd = sd(audio_data),
+    min = min(audio_data),
+    max = max(audio_data),
+    range = max(audio_data) - min(audio_data),
+    rms = sqrt(mean(audio_data^2)),
+    zero_crossings = sum(diff(sign(audio_data)) != 0) / length(audio_data)
+  )
   
-  # Basic statistics
-  mean_val <- mean(audio_data)
-  median_val <- median(audio_data)
-  std_dev <- sd(audio_data)
-  skewness_val <- skewness(audio_data)
-  kurtosis_val <- kurtosis(audio_data) 
+  # Add percentiles
+  percentiles <- quantile(audio_data, probs = c(0.05, 0.25, 0.5, 0.75, 0.95))
+  names(percentiles) <- c("p05", "p25", "p50", "p75", "p95")
   
-  # RMS (Root Mean Square)
-  rms <- sqrt(mean(audio_data^2))
-  
-  # Zero-crossing rate
-  zero_crossings <- sum(diff(sign(audio_data)) != 0) / length(audio_data)
-  
-  # Spectral characteristics
-  # Compute spectrogram
-  spec <- spectrogram(audio_data, sample_rate)
-  
-  # Compute spectral centroid
-  spectral_centroid <- compute_spectral_centroid(spec$magnitude, spec$frequency)
-  
-  # Compute spectral flatness
-  spectral_flatness <- compute_spectral_flatness(spec$magnitude)
-  
-  # Return all statistics as a named list
-  return(list(
-    "basic" = list(
-      "mean" = mean_val,
-      "median" = median_val,
-      "std_dev" = std_dev,
-      "rms" = rms,
-      "skewness" = skewness_val,
-      "kurtosis" = kurtosis_val,
-      "zero_crossing_rate" = zero_crossings
-    ),
-    "spectral" = list(
-      "spectral_centroid" = spectral_centroid,
-      "spectral_flatness" = spectral_flatness
+  # Calculate spectral centroid if sample rate is available
+  spectral_features <- list()
+  if (!is.null(sample_rate) && sample_rate > 0) {
+    # Simple spectral centroid calculation
+    # In a real implementation, we would use more advanced methods
+    spec <- abs(fft(audio_data))
+    spec <- spec[1:(length(spec)/2)]
+    freqs <- seq(0, sample_rate/2, length.out = length(spec))
+    
+    # Spectral centroid (weighted average of frequencies)
+    if (sum(spec) > 0) {
+      spectral_centroid <- sum(freqs * spec) / sum(spec)
+    } else {
+      spectral_centroid <- NA
+    }
+    
+    # Spectral rolloff (frequency below which 85% of energy is contained)
+    cum_energy <- cumsum(spec) / sum(spec)
+    rolloff_idx <- which(cum_energy >= 0.85)[1]
+    spectral_rolloff <- if (!is.na(rolloff_idx)) freqs[rolloff_idx] else NA
+    
+    spectral_features <- list(
+      spectral_centroid = spectral_centroid,
+      spectral_rolloff = spectral_rolloff
     )
-  ))
-}
-
-# Function to perform statistical test between two audio segments
-compare_audio_segments <- function(segment1, segment2, test_type = "t.test") {
-  # Ensure audio data is numeric
-  segment1 <- as.numeric(segment1)
-  segment2 <- as.numeric(segment2)
-  
-  # Perform the requested statistical test
-  if (test_type == "t.test") {
-    # Student's t-test
-    test_result <- t.test(segment1, segment2)
-    return(list(
-      "test_type" = "t.test",
-      "t_statistic" = test_result$statistic,
-      "p_value" = test_result$p.value,
-      "confidence_interval" = test_result$conf.int,
-      "significantly_different" = test_result$p.value < 0.05
-    ))
-    
-  } else if (test_type == "wilcox.test") {
-    # Wilcoxon rank sum test (non-parametric)
-    test_result <- wilcox.test(segment1, segment2)
-    return(list(
-      "test_type" = "wilcox.test",
-      "statistic" = test_result$statistic,
-      "p_value" = test_result$p.value,
-      "significantly_different" = test_result$p.value < 0.05
-    ))
-    
-  } else if (test_type == "ks.test") {
-    # Kolmogorov-Smirnov test (distribution comparison)
-    test_result <- ks.test(segment1, segment2)
-    return(list(
-      "test_type" = "ks.test",
-      "d_statistic" = test_result$statistic,
-      "p_value" = test_result$p.value,
-      "significantly_different" = test_result$p.value < 0.05
-    ))
-    
-  } else {
-    stop(paste("Unsupported test type:", test_type))
   }
+  
+  # Combine all statistics
+  result <- c(
+    basic_stats,
+    as.list(percentiles),
+    spectral_features
+  )
+  
+  return(result)
 }
 
-# Function to perform time series analysis on audio data
+# Time series analysis of audio data
 analyze_time_series <- function(audio_data, sample_rate) {
-  # Ensure audio data is numeric
-  audio_data <- as.numeric(audio_data)
+  # Calculate autocorrelation
+  max_lag <- min(1000, length(audio_data) - 1)
+  acf_result <- acf(audio_data, lag.max = max_lag, plot = FALSE)
+  acf_values <- as.numeric(acf_result$acf)
   
-  # Convert to time series object
-  ts_data <- ts(audio_data, frequency = sample_rate)
+  # Find peaks in autocorrelation (potential periodicities)
+  # Exclude lag 0 (perfect correlation with itself)
+  peaks <- which(diff(sign(diff(acf_values))) < 0) + 1
+  peaks <- peaks[peaks > 1]  # Exclude first point
   
-  # Perform autocorrelation analysis
-  acf_result <- acf(ts_data, plot = FALSE)
-  
-  # Fit ARIMA model
-  tryCatch({
-    arima_model <- auto.arima(ts_data)
-    arima_order <- arimaorder(arima_model)
-    arima_summary <- summary(arima_model)
+  # Get top peaks
+  if (length(peaks) > 0) {
+    peak_values <- acf_values[peaks]
+    top_peaks <- peaks[order(peak_values, decreasing = TRUE)]
+    top_peak_values <- acf_values[top_peaks]
     
-    return(list(
-      "autocorrelation" = list(
-        "lags" = acf_result$lag,
-        "values" = acf_result$acf
-      ),
-      "arima" = list(
-        "order" = list(
-          "p" = arima_order[1],
-          "d" = arima_order[2],
-          "q" = arima_order[3]
-        ),
-        "coefficients" = arima_model$coef,
-        "sigma2" = arima_model$sigma2
-      )
-    ))
-  }, error = function(e) {
-    # Return just autocorrelation if ARIMA fails
-    return(list(
-      "autocorrelation" = list(
-        "lags" = acf_result$lag,
-        "values" = acf_result$acf
-      ),
-      "arima" = list(
-        "error" = "ARIMA model could not be fitted"
-      )
-    ))
-  })
+    # Limit to top 5 peaks
+    top_count <- min(5, length(top_peaks))
+    top_peaks <- top_peaks[1:top_count]
+    top_peak_values <- top_peak_values[1:top_count]
+    
+    # Convert peak lags to frequencies if sample rate is available
+    peak_frequencies <- list()
+    if (!is.null(sample_rate) && sample_rate > 0) {
+      peak_freq <- sample_rate / top_peaks
+      peak_frequencies <- as.list(peak_freq)
+      names(peak_frequencies) <- paste0("peak_frequency_", 1:length(peak_freq))
+    }
+  } else {
+    top_peaks <- numeric(0)
+    top_peak_values <- numeric(0)
+    peak_frequencies <- list()
+  }
+  
+  # Calculate trend using simple linear regression
+  time_indices <- 1:length(audio_data)
+  trend_model <- lm(audio_data ~ time_indices)
+  trend_slope <- coef(trend_model)[2]
+  trend_intercept <- coef(trend_model)[1]
+  
+  # Assemble results
+  result <- list(
+    trend_slope = trend_slope,
+    trend_intercept = trend_intercept,
+    autocorrelation_peaks = as.list(top_peaks),
+    autocorrelation_peak_values = as.list(top_peak_values)
+  )
+  
+  # Add peak frequencies if available
+  if (length(peak_frequencies) > 0) {
+    result <- c(result, peak_frequencies)
+  }
+  
+  return(result)
 }
 
-# Function to detect outliers and anomalies in audio data
+# Rhythm analysis 
+analyze_rhythm <- function(audio_data, sample_rate) {
+  # Function requires sample rate
+  if (is.null(sample_rate) || sample_rate <= 0) {
+    return(list(error = "Valid sample rate required for rhythm analysis"))
+  }
+  
+  # Simplify the signal (use amplitude envelope)
+  # In a real implementation, we would use more sophisticated methods
+  frame_size <- floor(sample_rate / 50)  # ~20ms frames
+  if (frame_size < 1) frame_size <- 1
+  
+  # Calculate energy of each frame
+  num_frames <- floor(length(audio_data) / frame_size)
+  energy <- numeric(num_frames)
+  
+  for (i in 1:num_frames) {
+    start_idx <- (i - 1) * frame_size + 1
+    end_idx <- min(i * frame_size, length(audio_data))
+    frame <- audio_data[start_idx:end_idx]
+    energy[i] <- mean(frame^2)
+  }
+  
+  # Normalize energy
+  energy <- energy / max(energy)
+  
+  # Apply lowpass filter to smooth energy curve
+  lp_filter <- signal::butter(3, 0.1, type = "low")
+  smooth_energy <- signal::filtfilt(lp_filter, energy)
+  
+  # Find peaks in energy (beat candidates)
+  peaks <- which(diff(sign(diff(smooth_energy))) < 0) + 1
+  
+  # Filter out weak peaks
+  peak_threshold <- 0.1
+  strong_peaks <- peaks[smooth_energy[peaks] > peak_threshold]
+  
+  # Calculate inter-peak intervals
+  if (length(strong_peaks) > 1) {
+    intervals <- diff(strong_peaks)
+    
+    # Convert intervals to milliseconds
+    interval_ms <- intervals * (1000 * frame_size / sample_rate)
+    
+    # Calculate statistics of intervals
+    mean_interval <- mean(interval_ms)
+    median_interval <- median(interval_ms)
+    sd_interval <- sd(interval_ms)
+    
+    # Estimate tempo in BPM
+    tempo_bpm <- 60000 / median_interval
+    
+    # Estimate rhythm regularity (lower SD = more regular)
+    regularity <- 1 - min(1, sd_interval / mean_interval)
+  } else {
+    mean_interval <- NA
+    median_interval <- NA
+    sd_interval <- NA
+    tempo_bpm <- NA
+    regularity <- NA
+  }
+  
+  # Assemble results
+  result <- list(
+    tempo_bpm = tempo_bpm,
+    beat_regularity = regularity,
+    mean_beat_interval_ms = mean_interval,
+    median_beat_interval_ms = median_interval,
+    sd_beat_interval_ms = sd_interval,
+    strong_beat_count = length(strong_peaks)
+  )
+  
+  return(result)
+}
+
+# Anomaly detection in audio
 detect_audio_anomalies <- function(audio_data, method = "mad") {
-  # Ensure audio data is numeric
-  audio_data <- as.numeric(audio_data)
+  # Method options: "mad" (Median Absolute Deviation) or "iqr" (Interquartile Range)
   
   if (method == "mad") {
-    # Median Absolute Deviation method
-    median_val <- median(audio_data)
-    mad_val <- mad(audio_data)
+    # MAD method
+    med <- median(audio_data)
+    mad_value <- median(abs(audio_data - med))
     
-    # Define threshold (typically 3 * MAD)
-    threshold <- 3
+    # Scale factor for normal distribution equivalence
+    scale_factor <- 1.4826
+    scaled_mad <- mad_value * scale_factor
     
-    # Find outliers
-    outliers <- which(abs(audio_data - median_val) / mad_val > threshold)
+    # Define threshold (typically 3-5 times MAD)
+    threshold <- 3.5 * scaled_mad
     
-    return(list(
-      "method" = "mad",
-      "median" = median_val,
-      "mad" = mad_val,
-      "threshold" = threshold,
-      "outlier_indices" = outliers,
-      "outlier_count" = length(outliers),
-      "outlier_percentage" = 100 * length(outliers) / length(audio_data)
-    ))
-    
+    # Identify anomalies
+    anomalies <- which(abs(audio_data - med) > threshold)
   } else if (method == "iqr") {
-    # Interquartile Range method
-    q1 <- quantile(audio_data, 0.25)
-    q3 <- quantile(audio_data, 0.75)
-    iqr <- q3 - q1
+    # IQR method
+    q <- quantile(audio_data, c(0.25, 0.75))
+    iqr <- q[2] - q[1]
     
-    # Define threshold (typically 1.5 * IQR)
-    lower_bound <- q1 - 1.5 * iqr
-    upper_bound <- q3 + 1.5 * iqr
+    # Define bounds
+    lower_bound <- q[1] - 1.5 * iqr
+    upper_bound <- q[2] + 1.5 * iqr
     
-    # Find outliers
-    outliers <- which(audio_data < lower_bound | audio_data > upper_bound)
-    
-    return(list(
-      "method" = "iqr",
-      "q1" = q1,
-      "q3" = q3,
-      "iqr" = iqr,
-      "lower_bound" = lower_bound,
-      "upper_bound" = upper_bound,
-      "outlier_indices" = outliers,
-      "outlier_count" = length(outliers),
-      "outlier_percentage" = 100 * length(outliers) / length(audio_data)
-    ))
-    
+    # Identify anomalies
+    anomalies <- which(audio_data < lower_bound | audio_data > upper_bound)
   } else {
-    stop(paste("Unsupported anomaly detection method:", method))
+    return(list(error = "Invalid method. Use 'mad' or 'iqr'."))
   }
+  
+  # Calculate percentage of anomalies
+  anomaly_percentage <- length(anomalies) / length(audio_data) * 100
+  
+  # Calculate statistics of anomalies
+  if (length(anomalies) > 0) {
+    anomaly_values <- audio_data[anomalies]
+    anomaly_mean <- mean(anomaly_values)
+    anomaly_median <- median(anomaly_values)
+    anomaly_min <- min(anomaly_values)
+    anomaly_max <- max(anomaly_values)
+    
+    # Find clusters of anomalies (consecutive anomalies)
+    diffs <- diff(anomalies)
+    cluster_starts <- c(1, which(diffs > 1) + 1)
+    cluster_ends <- c(which(diffs > 1), length(anomalies))
+    cluster_lengths <- cluster_ends - cluster_starts + 1
+    
+    # Get statistics of clusters
+    cluster_count <- length(cluster_starts)
+    mean_cluster_length <- mean(cluster_lengths)
+    max_cluster_length <- max(cluster_lengths)
+  } else {
+    anomaly_mean <- NA
+    anomaly_median <- NA
+    anomaly_min <- NA
+    anomaly_max <- NA
+    cluster_count <- 0
+    mean_cluster_length <- NA
+    max_cluster_length <- NA
+  }
+  
+  # Assemble results
+  result <- list(
+    anomaly_indices = as.list(anomalies),
+    anomaly_count = length(anomalies),
+    anomaly_percentage = anomaly_percentage,
+    anomaly_mean = anomaly_mean,
+    anomaly_median = anomaly_median,
+    anomaly_min = anomaly_min,
+    anomaly_max = anomaly_max,
+    cluster_count = cluster_count,
+    mean_cluster_length = mean_cluster_length,
+    max_cluster_length = max_cluster_length,
+    method = method
+  )
+  
+  return(result)
 }
 
-# Function to analyze rhythmic patterns in audio
-analyze_rhythm <- function(audio_data, sample_rate) {
-  # Ensure audio data is numeric
-  audio_data <- as.numeric(audio_data)
+# Statistical comparison of two audio segments
+compare_audio_segments <- function(segment1, segment2, test_type = "t.test") {
+  # Ensure segments are of same length
+  min_length <- min(length(segment1), length(segment2))
+  segment1 <- segment1[1:min_length]
+  segment2 <- segment2[1:min_length]
   
-  # Compute energy function (envelope)
-  # Using a simple low-pass filter approach
-  window_size <- floor(0.02 * sample_rate)  # 20ms window
-  
-  # Compute energy
-  energy <- rep(0, length(audio_data))
-  for (i in 1:(length(audio_data) - window_size)) {
-    window <- audio_data[i:(i + window_size - 1)]
-    energy[i] <- sum(window^2) / window_size
-  }
-  
-  # Downsample energy
-  ds_factor <- floor(sample_rate / 100)  # Downsample to ~100 Hz
-  energy_ds <- energy[seq(1, length(energy), by = ds_factor)]
-  
-  # Compute autocorrelation to find periodicity
-  acf_result <- acf(energy_ds, lag.max = length(energy_ds) / 3, plot = FALSE)
-  
-  # Find peaks in autocorrelation
-  # Simple peak finding
-  is_peak <- c(FALSE, diff(diff(acf_result$acf) > 0) < 0)
-  peak_indices <- which(is_peak)
-  peak_values <- acf_result$acf[peak_indices]
-  
-  # Filter out small peaks
-  threshold <- 0.1 * max(peak_values)
-  significant_peaks <- peak_indices[peak_values > threshold]
-  significant_values <- peak_values[peak_values > threshold]
-  
-  # Convert peak indices to time (seconds)
-  peak_times <- acf_result$lag[significant_peaks] * ds_factor / sample_rate
-  
-  # Estimate tempo from peak times
-  if (length(peak_times) > 0) {
-    # First significant peak often relates to tempo
-    first_peak_time <- peak_times[1]
+  # Perform statistical test
+  if (test_type == "t.test") {
+    # T-test for comparing means
+    test_result <- t.test(segment1, segment2)
     
-    # Convert to BPM
-    estimated_bpm <- 60 / first_peak_time
-    
-    # If BPM is too fast, divide by 2
-    if (estimated_bpm > 300) {
-      estimated_bpm <- estimated_bpm / 2
-    }
-    # If BPM is too slow, multiply by 2
-    if (estimated_bpm < 40) {
-      estimated_bpm <- estimated_bpm * 2
-    }
-  } else {
-    estimated_bpm <- NA
-  }
-  
-  return(list(
-    "energy_envelope" = list(
-      "original" = energy,
-      "downsampled" = energy_ds
-    ),
-    "rhythm_analysis" = list(
-      "significant_peaks" = list(
-        "times" = peak_times,
-        "values" = significant_values
-      ),
-      "estimated_bpm" = estimated_bpm
+    result <- list(
+      test_name = "t_test",
+      t_statistic = test_result$statistic,
+      p_value = test_result$p.value,
+      confidence_interval = as.list(test_result$conf.int),
+      mean_difference = test_result$estimate[1] - test_result$estimate[2],
+      significant_difference = test_result$p.value < 0.05
     )
-  ))
-}
-
-# Helper function to compute spectral centroid
-compute_spectral_centroid <- function(magnitude, frequency) {
-  if (sum(magnitude) == 0) {
-    return(0)
-  }
-  return(sum(magnitude * frequency) / sum(magnitude))
-}
-
-# Helper function to compute spectral flatness
-compute_spectral_flatness <- function(magnitude) {
-  # Add small epsilon to avoid log(0)
-  magnitude <- magnitude + 1e-10
-  
-  # Geometric mean
-  geo_mean <- exp(mean(log(magnitude)))
-  
-  # Arithmetic mean
-  arith_mean <- mean(magnitude)
-  
-  # Spectral flatness
-  return(geo_mean / arith_mean)
-}
-
-# Helper function to compute skewness
-skewness <- function(x) {
-  n <- length(x)
-  m <- mean(x)
-  s <- sd(x)
-  if (s == 0) return(0)
-  sum((x - m)^3) / (n * s^3)
-}
-
-# Helper function to compute kurtosis
-kurtosis <- function(x) {
-  n <- length(x)
-  m <- mean(x)
-  s <- sd(x)
-  if (s == 0) return(0)
-  (sum((x - m)^4) / (n * s^4)) - 3
-}
-
-# Helper function to compute spectrogram
-spectrogram <- function(audio_data, sample_rate, window_size = 1024, overlap = 0.5) {
-  # Number of samples to hop
-  hop_size <- floor(window_size * (1 - overlap))
-  
-  # Number of frames
-  num_frames <- floor((length(audio_data) - window_size) / hop_size) + 1
-  
-  # Initialize spectrogram
-  spec <- matrix(0, nrow = floor(window_size/2 + 1), ncol = num_frames)
-  
-  # For each frame
-  for (i in 1:num_frames) {
-    # Get frame start and end indices
-    start_idx <- (i-1) * hop_size + 1
-    end_idx <- start_idx + window_size - 1
+  } else if (test_type == "wilcox.test") {
+    # Wilcoxon rank sum test (non-parametric alternative to t-test)
+    test_result <- wilcox.test(segment1, segment2)
     
-    # Extract frame
-    if (end_idx <= length(audio_data)) {
-      frame <- audio_data[start_idx:end_idx]
-    } else {
-      # Zero padding if at the end of the signal
-      frame <- c(audio_data[start_idx:length(audio_data)], 
-                 rep(0, end_idx - length(audio_data)))
-    }
+    result <- list(
+      test_name = "wilcoxon_test",
+      w_statistic = test_result$statistic,
+      p_value = test_result$p.value,
+      significant_difference = test_result$p.value < 0.05
+    )
+  } else if (test_type == "ks.test") {
+    # Kolmogorov-Smirnov test for comparing distributions
+    test_result <- ks.test(segment1, segment2)
     
-    # Apply window
-    window <- signal::hanning(window_size)
-    frame <- frame * window
-    
-    # Compute FFT
-    fft_result <- abs(fft(frame))
-    
-    # Take the first half of the FFT (positive frequencies)
-    spec[, i] <- fft_result[1:(window_size/2 + 1)]
+    result <- list(
+      test_name = "kolmogorov_smirnov_test",
+      d_statistic = test_result$statistic,
+      p_value = test_result$p.value,
+      significant_difference = test_result$p.value < 0.05
+    )
+  } else {
+    return(list(error = "Invalid test_type. Use 't.test', 'wilcox.test', or 'ks.test'."))
   }
   
-  # Compute frequency axis
-  freq <- (0:(window_size/2)) * sample_rate / window_size
+  # Calculate correlation
+  correlation <- cor(segment1, segment2)
   
-  return(list(
-    "magnitude" = spec,
-    "frequency" = freq,
-    "time" = (0:(num_frames-1)) * hop_size / sample_rate
-  ))
-}
-
-# If run as a script, print usage information
-if (!interactive()) {
-  cat("This R script provides statistical analysis functions for audio data.\n")
-  cat("It is designed to be called from Python via the r_bridge.py module.\n")
+  # Calculate similarity metrics
+  rmse <- sqrt(mean((segment1 - segment2)^2))
+  mean_abs_error <- mean(abs(segment1 - segment2))
+  
+  # Calculate normalized cross-correlation
+  # For simplicity, use R's built-in ccf function
+  ccf_result <- ccf(segment1, segment2, lag.max = min(100, min_length - 1), plot = FALSE)
+  max_correlation <- max(ccf_result$acf)
+  optimal_lag <- ccf_result$lag[which.max(ccf_result$acf)]
+  
+  # Add additional metrics to result
+  result <- c(
+    result,
+    list(
+      correlation = correlation,
+      rmse = rmse,
+      mean_absolute_error = mean_abs_error,
+      max_cross_correlation = max_correlation,
+      optimal_lag = optimal_lag
+    )
+  )
+  
+  return(result)
 }
