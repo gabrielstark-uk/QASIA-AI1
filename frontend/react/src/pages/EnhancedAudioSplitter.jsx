@@ -1350,7 +1350,7 @@ const EnhancedAudioSplitter = () => {
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
-          isDragOver={isDragOver}
+          $isDragOver={isDragOver}
         >
           <UploadIcon>
             <FaFileAudio />
@@ -1401,19 +1401,19 @@ const EnhancedAudioSplitter = () => {
         
         <TabGroup>
           <Tab 
-            active={activeTab === 'military'} 
+            $active={activeTab === 'military'} 
             onClick={() => setActiveTab('military')}
           >
             Military-Grade
           </Tab>
           <Tab 
-            active={activeTab === 'basic'} 
+            $active={activeTab === 'basic'} 
             onClick={() => setActiveTab('basic')}
           >
             Basic Methods
           </Tab>
           <Tab 
-            active={activeTab === 'advanced'} 
+            $active={activeTab === 'advanced'} 
             onClick={() => setActiveTab('advanced')}
           >
             Advanced Methods
@@ -1425,13 +1425,13 @@ const EnhancedAudioSplitter = () => {
             {methodsMilitary.map(method => (
               <MethodCard 
                 key={method.id}
-                selected={selectedMethod === method.id}
+                $selected={selectedMethod === method.id}
                 onClick={() => setSelectedMethod(method.id)}
               >
-                <MethodIcon selected={selectedMethod === method.id}>
+                <MethodIcon $selected={selectedMethod === method.id}>
                   {method.icon}
                 </MethodIcon>
-                <MethodTitle selected={selectedMethod === method.id}>
+                <MethodTitle $selected={selectedMethod === method.id}>
                   {method.title}
                 </MethodTitle>
                 <MethodDescription>
