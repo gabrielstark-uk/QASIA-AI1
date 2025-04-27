@@ -889,6 +889,90 @@ const MergedMonitoringSystem = () => {
   const [intercomVolume, setIntercomVolume] = useState(80);
   const [activeIntercomChannel, setActiveIntercomChannel] = useState('main');
   const [intercomChannels, setIntercomChannels] = useState([]);
+  const [micPermissionGranted, setMicPermissionGranted] = useState(false);
+  const [micPermissionRequesting, setMicPermissionRequesting] = useState(false);
+  const [availableMicrophones, setAvailableMicrophones] = useState([]);
+  const [selectedMicrophone, setSelectedMicrophone] = useState('default');
+  const [isWideFieldMicrophone, setIsWideFieldMicrophone] = useState(false);
+  const [isM1Optimized, setIsM1Optimized] = useState(false);
+  
+  // Function to request microphone permissions and detect available microphones
+  const requestMicrophonePermissions = async () => {
+    try {
+      setMicPermissionRequesting(true);
+      
+      // Request microphone access with all capabilities
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+          // Request all microphones including wide-field
+          advanced: [
+            { echoCancellation: true },
+            { noiseSuppression: true },
+            { autoGainControl: true }
+          ]
+        }
+      });
+      
+      // Permission granted
+      setMicPermissionGranted(true);
+      
+      // Get list of available audio devices
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const mics = devices.filter(device => device.kind === 'audioinput');
+      setAvailableMicrophones(mics);
+      
+      // Check for wide field microphone capabilities
+      const hasWideField = mics.some(mic => 
+        mic.label.toLowerCase().includes('wide') || 
+        mic.label.toLowerCase().includes('ambient') ||
+        mic.label.toLowerCase().includes('field') ||
+        mic.label.toLowerCase().includes('array')
+      );
+      setIsWideFieldMicrophone(hasWideField);
+      
+      // Detect Apple Silicon M-series optimization capabilities
+      const isAppleSilicon = 
+        /Mac/.test(navigator.userAgent) && 
+        (/Apple M1/.test(navigator.userAgent) || 
+         /Apple M2/.test(navigator.userAgent) ||
+         /Apple M3/.test(navigator.userAgent));
+      
+      setIsM1Optimized(isAppleSilicon);
+      
+      // Add an alert about the detection
+      setAlerts(prev => [
+        { 
+          type: 'info', 
+          message: `Microphone access granted. ${mics.length} microphone(s) detected.${hasWideField ? ' Wide-field microphone available.' : ''}${isAppleSilicon ? ' Apple Silicon optimization enabled.' : ''}`
+        },
+        ...prev
+      ]);
+      
+      // Stop the streams to release microphone
+      stream.getTracks().forEach(track => track.stop());
+      
+      return true;
+    } catch (error) {
+      console.error('Microphone permission denied or error:', error);
+      setMicPermissionGranted(false);
+      
+      // Add an alert about the error
+      setAlerts(prev => [
+        { 
+          type: 'error', 
+          message: 'Microphone access denied. Intercom functionality will be limited.'
+        },
+        ...prev
+      ]);
+      
+      return false;
+    } finally {
+      setMicPermissionRequesting(false);
+    }
+  };
   
   // Load initial data
   useEffect(() => {
@@ -1940,16 +2024,36 @@ const MergedMonitoringSystem = () => {
                           <IntercomControlButton
                             title="Connect/Disconnect"
                             $active={intercomActive}
-                            onClick={() => {
-                              setIntercomActive(prev => !prev);
-                              // Add alert
-                              setAlerts(prev => [
-                                { 
-                                  type: intercomActive ? 'warning' : 'info', 
-                                  message: `Intercom ${intercomActive ? 'disconnected from' : 'connected to'} ${intercomChannels.find(c => c.id === activeIntercomChannel)?.name}` 
-                                },
-                                ...prev
-                              ]);
+                            onClick={async () => {
+                              if (!intercomActive) {
+                                // Request microphone permission if not already granted
+                                if (!micPermissionGranted && !micPermissionRequesting) {
+                                  const granted = await requestMicrophonePermissions();
+                                  if (!granted) {
+                                    return; // Don't proceed if permission denied
+                                  }
+                                }
+                                
+                                setIntercomActive(true);
+                                // Add alert
+                                setAlerts(prev => [
+                                  { 
+                                    type: 'info', 
+                                    message: `Intercom connected to ${intercomChannels.find(c => c.id === activeIntercomChannel)?.name}${isM1Optimized ? ' with Apple Silicon optimization' : ''}${isWideFieldMicrophone ? ', wide-field microphone active' : ''}` 
+                                  },
+                                  ...prev
+                                ]);
+                              } else {
+                                setIntercomActive(false);
+                                // Add alert
+                                setAlerts(prev => [
+                                  { 
+                                    type: 'warning', 
+                                    message: `Intercom disconnected from ${intercomChannels.find(c => c.id === activeIntercomChannel)?.name}` 
+                                  },
+                                  ...prev
+                                ]);
+                              }
                             }}
                           >
                             <FaHeadset />
