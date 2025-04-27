@@ -153,7 +153,7 @@ const Subtitle = styled.h2`
   font-size: 1.4rem;
 `;
 
-const MilitaryGradeBadge = styled.div`
+const TechBadge = styled.div`
   display: inline-block;
   background: rgba(255, 59, 48, 0.15);
   color: var(--dark-text);
@@ -165,6 +165,8 @@ const MilitaryGradeBadge = styled.div`
   letter-spacing: 1px;
   margin-top: 0.5rem;
   border: 1px solid rgba(255, 59, 48, 0.3);
+  box-shadow: 0 4px 12px rgba(255, 59, 48, 0.15);
+  animation: ${pulseAnimation} 3s infinite;
 `;
 
 const SectionTitle = styled.h2`
@@ -195,10 +197,39 @@ const Card = styled.div`
   box-shadow: var(--shadow-md);
   border: 1px solid var(--border-color);
   transition: var(--transition-medium);
+  position: relative;
+  overflow: hidden;
   
   &:hover {
-    box-shadow: var(--shadow-lg);
-    border-color: rgba(255, 59, 48, 0.3);
+    transform: translateY(-5px);
+    box-shadow: 0 12px 20px rgba(0, 0, 0, 0.2), 0 0 15px rgba(255, 0, 51, 0.2);
+    border-color: rgba(255, 51, 102, 0.5);
+  }
+  
+  &::before {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, transparent, rgba(255, 59, 48, 0.03), transparent);
+    top: 0;
+    left: 0;
+    z-index: 0;
+  }
+  
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 0;
+    background: linear-gradient(to bottom, #FF3B30, #FF2D55);
+    transition: height 0.3s ease;
+  }
+  
+  &:hover::after {
+    height: 100%;
   }
 `;
 
@@ -298,10 +329,26 @@ const UploadArea = styled.div`
   margin-bottom: 2rem;
   transition: var(--transition-medium);
   background: ${props => props.$isDragOver ? 'rgba(255, 59, 48, 0.05)' : 'transparent'};
+  position: relative;
+  overflow: hidden;
+  animation: ${floatAnimation} 6s infinite ease-in-out;
   
   &:hover {
     border-color: var(--primary-color);
     background: rgba(255, 59, 48, 0.05);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2), 0 0 15px rgba(255, 0, 51, 0.2);
+  }
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.05), transparent);
+    animation: ${waveAnimation} 3s infinite linear;
+    z-index: 0;
   }
 `;
 
@@ -1421,8 +1468,8 @@ const EnhancedAudioSplitter = () => {
     <Container>
       <PageHeader>
         <Title>Audio Spectrum Decomposition</Title>
-        <Subtitle>Separate audio into distinct components with military-grade technology</Subtitle>
-        <MilitaryGradeBadge>Military-Grade Precision</MilitaryGradeBadge>
+        <Subtitle>Separate audio into distinct components with unprecedented technology for voice enhancement, audio splitting, transcription and spatial audio</Subtitle>
+        <TechBadge>Unprecedented Technology</TechBadge>
       </PageHeader>
       
       <Card>
@@ -1485,7 +1532,7 @@ const EnhancedAudioSplitter = () => {
             $active={activeTab === 'military'} 
             onClick={() => setActiveTab('military')}
           >
-            Military-Grade
+            Advanced Processing
           </Tab>
           <Tab 
             $active={activeTab === 'basic'} 
