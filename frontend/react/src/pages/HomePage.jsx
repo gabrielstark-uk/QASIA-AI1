@@ -859,6 +859,56 @@ const DownloadButton = styled.a`
 
 const HomePage = () => {
   const [showScrollIndicator, setShowScrollIndicator] = useState(true);
+  const [downloadInfo, setDownloadInfo] = useState({
+    windows: [],
+    mac: [],
+    linux: []
+  });
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+  
+  useEffect(() => {
+    // Fetch download information from the backend
+    const fetchDownloadInfo = async () => {
+      try {
+        setIsLoading(true);
+        const response = await axios.get('/api/downloads/info');
+        if (response.data.success) {
+          setDownloadInfo(response.data.downloads);
+        } else {
+          setError("Failed to load download information");
+        }
+      } catch (err) {
+        console.error("Error fetching download info:", err);
+        setError("Error connecting to download server");
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    
+    fetchDownloadInfo();
+  }, []);
+  
+  const getDownloadUrl = (platform) => {
+    const downloads = downloadInfo[platform];
+    if (downloads && downloads.length > 0 && downloads[0].available) {
+      return downloads[0].url;
+    }
+    return "#";
+  };
+  
+  const isDownloadAvailable = (platform) => {
+    const downloads = downloadInfo[platform];
+    return downloads && downloads.length > 0 && downloads[0].available;
+  };
+  
+  const getBuildMessage = (platform) => {
+    const downloads = downloadInfo[platform];
+    if (downloads && downloads.length > 0 && !downloads[0].available) {
+      return downloads[0].message || `Build for ${platform} not available yet`;
+    }
+    return `${platform.charAt(0).toUpperCase() + platform.slice(1)} build in progress...`;
+  };
   
   useEffect(() => {
     const handleScroll = () => {
@@ -1171,9 +1221,19 @@ const HomePage = () => {
                 Optimized for Windows 10/11 with full GPU acceleration 
                 for real-time processing and visualization
               </p>
-              <DownloadButton href="#windows-download">
-                <FaDownload className="icon" /> Download for Windows
-              </DownloadButton>
+              {isLoading ? (
+                <DownloadButton href="#" disabled>
+                  <FaDownload className="icon" /> Loading...
+                </DownloadButton>
+              ) : isDownloadAvailable('windows') ? (
+                <DownloadButton href={getDownloadUrl('windows')}>
+                  <FaDownload className="icon" /> Download for Windows
+                </DownloadButton>
+              ) : (
+                <DownloadButton href="#" disabled title={getBuildMessage('windows')}>
+                  <FaDownload className="icon" /> Coming Soon
+                </DownloadButton>
+              )}
             </PlatformCard>
             
             <PlatformCard $delay="0.2s">
@@ -1185,9 +1245,19 @@ const HomePage = () => {
                 Native Apple Silicon support with optimizations for M-series chips 
                 and enhanced Apple audio format handling
               </p>
-              <DownloadButton href="#macos-download">
-                <FaDownload className="icon" /> Download for macOS
-              </DownloadButton>
+              {isLoading ? (
+                <DownloadButton href="#" disabled>
+                  <FaDownload className="icon" /> Loading...
+                </DownloadButton>
+              ) : isDownloadAvailable('mac') ? (
+                <DownloadButton href={getDownloadUrl('mac')}>
+                  <FaDownload className="icon" /> Download for macOS
+                </DownloadButton>
+              ) : (
+                <DownloadButton href="#" disabled title={getBuildMessage('mac')}>
+                  <FaDownload className="icon" /> Coming Soon
+                </DownloadButton>
+              )}
             </PlatformCard>
             
             <PlatformCard $delay="0.4s">
@@ -1199,9 +1269,19 @@ const HomePage = () => {
                 Compatible with major distributions including Ubuntu, Fedora, and Debian 
                 with access to advanced audio processing APIs
               </p>
-              <DownloadButton href="#linux-download">
-                <FaDownload className="icon" /> Download for Linux
-              </DownloadButton>
+              {isLoading ? (
+                <DownloadButton href="#" disabled>
+                  <FaDownload className="icon" /> Loading...
+                </DownloadButton>
+              ) : isDownloadAvailable('linux') ? (
+                <DownloadButton href={getDownloadUrl('linux')}>
+                  <FaDownload className="icon" /> Download for Linux
+                </DownloadButton>
+              ) : (
+                <DownloadButton href="#" disabled title={getBuildMessage('linux')}>
+                  <FaDownload className="icon" /> Coming Soon
+                </DownloadButton>
+              )}
             </PlatformCard>
           </PlatformGrid>
         </DownloadContent>
