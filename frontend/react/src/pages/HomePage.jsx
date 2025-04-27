@@ -748,7 +748,11 @@ const HomePage = () => {
         )}
       </HeroSection>
       
-      <SectionTitle id="features-section">Professional Audio Solutions</SectionTitle>
+      <SectionTitle id="features-section">
+        <span style={{ textTransform: 'uppercase', fontSize: '0.9em', letterSpacing: '0.05em' }}>
+          Professional Audio Tools
+        </span>
+      </SectionTitle>
       
       <FeaturesGrid>
         <FeatureCard>
