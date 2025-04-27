@@ -16,6 +16,7 @@ import {
   FaExclamationTriangle
 } from 'react-icons/fa';
 import { BiAnalyse, BiCategoryAlt } from 'react-icons/bi';
+import { AnimatedAudioVisualizer, useAudio } from '../components/AudioEffects';
 
 // Animation keyframes
 const pulseAnimation = keyframes`
@@ -53,6 +54,27 @@ const progressAnimation = keyframes`
   }
 `;
 
+const waveAnimation = keyframes`
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+`;
+
+const floatAnimation = keyframes`
+  0% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+  100% {
+    transform: translateY(0px);
+  }
+`;
+
 // Styled Components
 const Container = styled.div`
   max-width: var(--container-max-width);
@@ -63,14 +85,25 @@ const Container = styled.div`
 const PageHeader = styled.div`
   text-align: center;
   padding: 2.5rem 2rem;
-  background: var(--gradient-card);
+  background: linear-gradient(135deg, rgba(10, 10, 20, 0.9) 0%, rgba(40, 40, 60, 0.9) 100%);
   border-radius: var(--border-radius-lg);
   margin-bottom: 2.5rem;
   backdrop-filter: var(--blur-backdrop);
-  box-shadow: var(--shadow-md);
-  border: 1px solid var(--border-color);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(255, 0, 51, 0.3);
+  border: 1px solid rgba(255, 51, 102, 0.3);
   position: relative;
   overflow: hidden;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.1), transparent);
+    animation: ${waveAnimation} 3s infinite linear;
+  }
   
   &::after {
     content: '';
@@ -589,6 +622,19 @@ const MilitaryGradeSection = styled.div`
   border: 1px solid rgba(255, 59, 48, 0.2);
   position: relative;
   overflow: hidden;
+  animation: ${floatAnimation} 5s infinite ease-in-out;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.1), transparent);
+    animation: ${waveAnimation} 4s infinite linear;
+    z-index: 0;
+  }
   
   &::after {
     content: '';
@@ -598,6 +644,7 @@ const MilitaryGradeSection = styled.div`
     width: 100%;
     height: 3px;
     background: var(--gradient-primary);
+    z-index: 1;
   }
   
   h3 {
@@ -607,6 +654,8 @@ const MilitaryGradeSection = styled.div`
     display: flex;
     align-items: center;
     gap: 0.8rem;
+    position: relative;
+    z-index: 2;
   }
   
   p {
@@ -614,6 +663,8 @@ const MilitaryGradeSection = styled.div`
     line-height: 1.6;
     font-size: 1.05rem;
     margin-bottom: 1.5rem;
+    position: relative;
+    z-index: 2;
   }
   
   ul {
@@ -623,6 +674,8 @@ const MilitaryGradeSection = styled.div`
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: 1.5rem;
     margin-top: 2rem;
+    position: relative;
+    z-index: 2;
     
     li {
       display: flex;
@@ -634,6 +687,7 @@ const MilitaryGradeSection = styled.div`
         color: var(--primary-color);
         min-width: 24px;
         margin-top: 0.2rem;
+        animation: ${pulseAnimation} 3s infinite;
       }
       
       .content {
