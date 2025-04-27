@@ -749,7 +749,7 @@ const HomePage = () => {
       </HeroSection>
       
       <SectionTitle id="features-section">
-        <span style={{ textTransform: 'uppercase', fontSize: '0.9em', letterSpacing: '0.05em' }}>
+        <span style={{ textTransform: 'uppercase', fontSize: '0.7em', letterSpacing: '0.08em', fontWeight: '600' }}>
           Professional Audio Tools
         </span>
       </SectionTitle>
