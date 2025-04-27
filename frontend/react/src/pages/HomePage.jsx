@@ -117,7 +117,7 @@ const HeroSection = styled.div`
   backdrop-filter: blur(10px);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(255, 0, 51, 0.3);
   border: 1px solid rgba(255, 51, 102, 0.3);
-  animation: ${css`${floatAnimation} 8s infinite ease-in-out`};
+  animation: ${floatAnimation} 8s infinite ease-in-out;
   
   &::before {
     content: '';
@@ -127,7 +127,7 @@ const HeroSection = styled.div`
     width: 100%;
     height: 100%;
     background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.1), transparent);
-    animation: ${css`${waveAnimation} 3s infinite linear`};
+    animation: ${waveAnimation} 3s infinite linear;
   }
 `;
 
@@ -221,7 +221,7 @@ const ScrollIndicator = styled.div`
   .icon {
     font-size: 1.5rem;
     color: rgba(255, 255, 255, 0.7);
-    animation: ${css`${floatAnimation} 2s infinite ease-in-out`};
+    animation: ${floatAnimation} 2s infinite ease-in-out;
   }
   
   span {
@@ -322,7 +322,7 @@ const FeatureIcon = styled.div`
     width: 100%;
     height: 100%;
     border-radius: 50%;
-    animation: ${css`${pulseAnimation} 2s infinite`};
+    animation: ${pulseAnimation} 2s infinite;
   }
 `;
 
@@ -368,7 +368,7 @@ const TechnologiesSection = styled.div`
   backdrop-filter: blur(10px);
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
   border: 1px solid var(--border-color);
-  animation: ${css`${floatAnimation} 7s infinite ease-in-out`};
+  animation: ${floatAnimation} 7s infinite ease-in-out;
   overflow: hidden; /* This constrains the wave animation inside */
 }
 `;
@@ -414,7 +414,7 @@ const AdvancedTechSection = styled.div`
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 25px rgba(255, 0, 51, 0.2);
   border: 1px solid rgba(255, 51, 102, 0.2);
   overflow: hidden;
-  animation: ${css`${floatAnimation} 9s infinite ease-in-out`};
+  animation: ${floatAnimation} 9s infinite ease-in-out;
   
   &::before {
     content: '';
@@ -509,7 +509,7 @@ const CTASection = styled.div`
   backdrop-filter: blur(10px);
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 0, 51, 0.2);
   border: 1px solid rgba(255, 51, 102, 0.2);
-  animation: ${css`${floatAnimation} 10s infinite ease-in-out`};
+  animation: ${floatAnimation} 10s infinite ease-in-out;
   overflow: hidden;
   
   &::before {
@@ -554,7 +554,7 @@ const DownloadSection = styled.div`
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 25px rgba(255, 149, 0, 0.2);
   border: 1px solid rgba(255, 149, 0, 0.2);
   overflow: hidden;
-  animation: ${css`${floatAnimation} 6s infinite ease-in-out`};
+  animation: ${floatAnimation} 6s infinite ease-in-out;
   
   &::before {
     content: '';
@@ -627,7 +627,7 @@ const PlatformCard = styled.div`
   border-radius: 16px;
   border: 1px solid rgba(255, 215, 0, 0.2);
   transition: all 0.3s ease;
-  animation: ${css`${floatAnimation} 5s infinite ease-in-out`};
+  animation: ${floatAnimation} 5s infinite ease-in-out;
   animation-delay: ${props => props.$delay || '0s'};
   
   &:hover {
@@ -833,8 +833,7 @@ const HomePage = () => {
           borderRadius: '12px',
           background: 'linear-gradient(135deg, rgba(20, 20, 30, 0.6) 0%, rgba(40, 40, 60, 0.6) 100%)',
           padding: '1.5rem 1rem 0.5rem',
-          boxShadow: '0 8px 20px rgba(0, 0, 0, 0.2)',
-          animation: css`${floatAnimation} 6s infinite ease-in-out`
+          boxShadow: '0 8px 20px rgba(0, 0, 0, 0.2)'
         }}>
           <div style={{
             position: 'absolute',
@@ -843,7 +842,6 @@ const HomePage = () => {
             width: '100%',
             height: '100%',
             background: 'linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.08), transparent)',
-            animation: css`${waveAnimation} 4s infinite linear`,
             zIndex: 0
           }}></div>
           <SectionTitle id="mla-title" style={{ marginTop: '0', marginBottom: '1.8rem', position: 'relative', zIndex: 1 }}>
