@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using System.Threading.Tasks;
-using AuracastDesktop.Models;
+using AudifyAI.Models;
 using MathNet.Numerics;
 using MathNet.Numerics.IntegralTransforms;
 using NAudio.Wave;
 
-namespace AuracastDesktop.Audio
+namespace AudifyAI.Audio
 {
     /// <summary>
     /// Advanced signal processing for audio analysis in C#
@@ -20,7 +20,7 @@ namespace AuracastDesktop.Audio
         private const int FFT_SIZE = 4096;
         private const float SAMPLE_RATE = 44100f;
         
-        private const double AURACAST_DETECTION_THRESHOLD = 0.75;
+        private const double AUDIFY_DETECTION_THRESHOLD = 0.75;
         private const double SOUND_CANNON_DETECTION_THRESHOLD = 0.70;
         
         // Frequency bands of interest
@@ -35,8 +35,8 @@ namespace AuracastDesktop.Audio
             // Initialize frequency bands
             _frequencyBands = new Dictionary<string, (double, double)>
             {
-                // Auracast bands
-                { "auracast_standard", (2400.0, 2483.5) },  // Bluetooth LE Audio range in MHz
+                // Audify AI bands
+                { "audify_standard", (2400.0, 2483.5) },  // Bluetooth LE Audio range in MHz
                 { "proprietary_band1", (2450.0, 2480.0) },
                 { "proprietary_band2", (2400.0, 2425.0) },
                 

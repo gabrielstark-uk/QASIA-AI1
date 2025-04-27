@@ -4,10 +4,10 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Text.Json.Serialization;
 
-namespace AuracastDesktop.Models
+namespace AudifyAI.Models
 {
     /// <summary>
-    /// Model representing an Auracast transmitter
+    /// Model representing an Audify AI transmitter
     /// This is the C# version of the shared model across platforms
     /// Implements INotifyPropertyChanged for WPF data binding
     /// </summary>
@@ -97,16 +97,16 @@ namespace AuracastDesktop.Models
         }
 
         /// <summary>
-        /// Create an Auracast transmitter
+        /// Create an Audify AI transmitter
         /// </summary>
         /// <param name="band">Frequency band</param>
-        /// <returns>TransmitterModel representing an Auracast transmitter</returns>
-        public static TransmitterModel CreateAuracastTransmitter(string band)
+        /// <returns>TransmitterModel representing an Audify AI transmitter</returns>
+        public static TransmitterModel CreateAudifyTransmitter(string band)
         {
             var random = new Random();
             return new TransmitterModel(
-                $"Auracast Transmitter ({band})",
-                "auracast",
+                $"Audify AI Transmitter ({band})",
+                "audify",
                 band,
                 18000 + (random.NextDouble() * 4000),
                 0.7 + (random.NextDouble() * 0.3),
