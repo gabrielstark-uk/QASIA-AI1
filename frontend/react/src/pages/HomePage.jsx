@@ -756,17 +756,21 @@ const HomePage = () => {
             Advanced audio processing platform with professional-grade capabilities for
             audio enhancement, analysis, and transformation.
           </HeroDescription>
-          <ActionButtonsContainer>
-            <ActionButton to="/merged-audio-processor" $primary>
-              AUDIO MASTER
-            </ActionButton>
-            <ActionButton to="/enhanced-audio-splitter">
-              AUDIO SPECTRUM DECOMPOSITION
-            </ActionButton>
-            <ActionButton to="/merged-monitoring-system" $primary>
-              MONITORING SYSTEM
-            </ActionButton>
-          </ActionButtonsContainer>
+          <div style={{ marginBottom: '2rem', width: '100%', maxWidth: '800px', margin: '0 auto' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
+              <ActionButton to="/merged-audio-processor" $primary style={{ width: '280px' }}>
+                AUDIO MASTER
+              </ActionButton>
+              <ActionButton to="/merged-monitoring-system" $primary style={{ width: '280px' }}>
+                MONITORING SYSTEM
+              </ActionButton>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'center' }}>
+              <ActionButton to="/enhanced-audio-splitter" style={{ width: '380px' }}>
+                AUDIO SPECTRUM DECOMPOSITION
+              </ActionButton>
+            </div>
+          </div>
         </HeroContent>
         
         {showScrollIndicator && (
