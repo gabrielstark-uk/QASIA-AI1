@@ -276,6 +276,7 @@ const App = () => {
               <NavLink to="/audio-splitter">Audio Spectrum Decomposition</NavLink>
               <NavLink to="/merged-monitoring-system">Monitoring System</NavLink>
               <NavLink to="/javascript-processor">JS Audio Processing</NavLink>
+              <NavLink to="/subscription-plans" style={{ color: "#FFD700" }}>Pro Plans</NavLink>
             </Nav>
             
             <MobileMenuButton onClick={toggleMobileMenu}>
@@ -289,6 +290,7 @@ const App = () => {
             <MobileNavLink to="/audio-splitter" onClick={closeMobileMenu}>Audio Spectrum Decomposition</MobileNavLink>
             <MobileNavLink to="/merged-monitoring-system" onClick={closeMobileMenu}>Monitoring System</MobileNavLink>
             <MobileNavLink to="/javascript-processor" onClick={closeMobileMenu}>JS Audio Processing</MobileNavLink>
+            <MobileNavLink to="/subscription-plans" onClick={closeMobileMenu} style={{ color: "#FFD700" }}>Pro Plans</MobileNavLink>
           </MobileMenu>
         </Header>
         
@@ -340,8 +342,16 @@ const App = () => {
               } />
               
               {/* Subscription Routes */}
-              <Route path="/subscription-plans" element={<SubscriptionPlans />} />
-              <Route path="/subscription-confirmation" element={<SubscriptionConfirmation />} />
+              <Route path="/subscription-plans" element={
+                <ErrorBoundary>
+                  <SubscriptionPlans />
+                </ErrorBoundary>
+              } />
+              <Route path="/subscription-confirmation" element={
+                <ErrorBoundary>
+                  <SubscriptionConfirmation />
+                </ErrorBoundary>
+              } />
               
               {/* Admin Routes */}
               <Route path="/admin/login" element={<AdminLogin />} />

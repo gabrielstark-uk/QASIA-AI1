@@ -27,7 +27,7 @@ export const getSubscriptionPlans = async () => {
  */
 export const getSubscriptionPlan = async (planId) => {
   try {
-    const response = await axios.get(`${SUBSCRIPTION_URL}/plans/${planId}`);
+    const response = await axios.get(`${SUBSCRIPTION_URL}/plan/${planId}`);
     return response.data;
   } catch (error) {
     console.error(`Error fetching plan ${planId}:`, error);
@@ -86,7 +86,7 @@ export const cancelSubscription = async (subscriptionId) => {
  */
 export const checkActiveSubscription = async () => {
   try {
-    const response = await axios.get(`${SUBSCRIPTION_URL}/active`);
+    const response = await axios.get(`${SUBSCRIPTION_URL}/check`);
     return response.data;
   } catch (error) {
     console.error('Error checking active subscription:', error);

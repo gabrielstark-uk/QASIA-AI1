@@ -1,6 +1,6 @@
 /**
- * API configuration settings
+ * API Configuration
  */
 
-// Use relative URL to work with Replit's proxy
+// Set the base URL for API requests
 export const API_BASE_URL = '/api';
