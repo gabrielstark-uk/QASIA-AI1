@@ -315,19 +315,62 @@ const JavaScriptAudioProcessor = () => {
     setCurrentFile(file);
     setErrorMessage(null);
     
+    // Check if file is likely a video based on its type or extension
+    const isLikelyVideo = 
+      file.type.includes('video') || 
+      file.name.toLowerCase().match(/\.(mp4|mov|avi|wmv|flv|mkv|webm)$/);
+    
+    // Provide helpful message for video files
+    if (isLikelyVideo) {
+      // Still try to load it, but warn the user
+      setErrorMessage(
+        "Note: You've selected a video file. Web browsers can extract audio from some video formats, " +
+        "but this may not work in all browsers. If you encounter issues, try using the server-side " + 
+        "processor in the Audio Master section, which can handle all video formats."
+      );
+    }
+    
     const result = await loadAudio(file);
     if (!result.success) {
       console.error('Error loading audio:', result.error);
-      setErrorMessage(result.error || 'Failed to load audio file');
+      
+      // Special message for video files that failed to load
+      if (isLikelyVideo && result.error) {
+        setErrorMessage(
+          "Could not extract audio from this video file in your browser. " +
+          "Please use the Audio Master processor instead for video files. " +
+          "Technical details: " + result.error
+        );
+      } else {
+        setErrorMessage(result.error || 'Failed to load audio file');
+      }
+    } else if (!isLikelyVideo) {
+      // Clear any warning messages if the file loaded successfully and wasn't a video
+      setErrorMessage(null);
     }
   };
   
   // Toggle playback
-  const togglePlayback = () => {
+  const togglePlayback = async () => {
     if (isPlaying) {
       stopAudio();
     } else {
-      playAudio();
+      try {
+        // Web Audio requires a user gesture to start audio context in many browsers
+        // Force a context resume before trying to play
+        if (audioContext && audioContext.state === 'suspended') {
+          console.log('Resuming suspended audio context on user interaction');
+          await audioContext.resume();
+        }
+        
+        // Brief delay to ensure context is fully resumed
+        await new Promise(resolve => setTimeout(resolve, 100));
+        
+        await playAudio(0);
+      } catch (error) {
+        console.error('Error in togglePlayback:', error);
+        setErrorMessage('Playback failed: ' + (error.message || 'Unknown error'));
+      }
     }
   };
   

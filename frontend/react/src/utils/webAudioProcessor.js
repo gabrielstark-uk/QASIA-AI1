@@ -55,12 +55,8 @@ class WebAudioProcessor {
   }
   
   /**
-   * Load audio from an ArrayBuffer
-   * @param {ArrayBuffer} arrayBuffer - The audio data as ArrayBuffer
-   * @returns {Promise<AudioBuffer>} Decoded audio buffer
-   */
-  /**
    * Load audio data from ArrayBuffer with enhanced format support
+   * Supports a wide range of audio formats with fallback mechanisms
    * @param {ArrayBuffer} arrayBuffer - Audio data as ArrayBuffer
    * @returns {Promise<AudioBuffer>} Decoded audio buffer
    */
@@ -147,47 +143,89 @@ class WebAudioProcessor {
    */
   async playAudio(offset = 0) {
     if (!this.audioBuffer) {
+      console.error('Audio buffer is not loaded');
       throw new Error('No audio loaded');
     }
     
-    // Stop any currently playing audio
-    if (this.source) {
-      try {
-        this.source.stop();
-      } catch (e) {
-        // Ignore errors if source was already stopped
+    if (!this.audioContext) {
+      console.error('Audio context is not initialized');
+      throw new Error('Audio context not initialized');
+    }
+
+    try {    
+      // Stop any currently playing audio
+      if (this.source) {
+        try {
+          this.source.stop();
+          this.source.disconnect();
+        } catch (e) {
+          // Ignore errors if source was already stopped
+          console.warn('Error stopping previous source:', e);
+        }
       }
+      
+      console.log('Creating new audio source with buffer length:', this.audioBuffer.length);
+      
+      // Create new source node
+      this.source = this.audioContext.createBufferSource();
+      this.source.buffer = this.audioBuffer;
+      
+      // Build processing chain
+      let currentNode = this.source;
+      
+      // Add all processing nodes in order if any exist
+      if (this.processingNodes.size > 0) {
+        for (const [name, node] of this.processingNodes) {
+          if (!node || !node.node) {
+            console.warn(`Processing node ${name} is invalid, skipping`);
+            continue;
+          }
+          try {
+            currentNode.connect(node.node);
+            currentNode = node.node;
+          } catch (e) {
+            console.error(`Error connecting node ${name}:`, e);
+          }
+        }
+      }
+      
+      // Make sure the gain node exists
+      if (!this.gainNode) {
+        console.log('Creating new gain node as it was missing');
+        this.gainNode = this.audioContext.createGain();
+        this.gainNode.gain.value = 1.0;
+        this.gainNode.connect(this.analyser || this.audioContext.destination);
+      }
+      
+      // Connect to gain node
+      try {
+        currentNode.connect(this.gainNode);
+      } catch (e) {
+        console.error('Error connecting to gain node:', e);
+        // Try direct connection as fallback
+        this.source.connect(this.audioContext.destination);
+      }
+      
+      // Resume the audio context if it's suspended
+      if (this.audioContext.state === 'suspended') {
+        console.log('Resuming suspended audio context');
+        await this.audioContext.resume();
+      }
+      
+      // Start playback with safety checks
+      console.log('Starting audio playback');
+      this.source.start(0, Math.min(offset || 0, this.audioBuffer.duration - 0.01));
+      
+      return new Promise((resolve) => {
+        this.source.onended = () => {
+          console.log('Audio playback ended');
+          resolve();
+        };
+      });
+    } catch (error) {
+      console.error('Playback error details:', error);
+      throw error;
     }
-    
-    // Create new source node
-    this.source = this.audioContext.createBufferSource();
-    this.source.buffer = this.audioBuffer;
-    
-    // Build processing chain
-    let currentNode = this.source;
-    
-    // Add all processing nodes in order
-    for (const [name, node] of this.processingNodes) {
-      currentNode.connect(node.node);
-      currentNode = node.node;
-    }
-    
-    // Connect to gain node
-    currentNode.connect(this.gainNode);
-    
-    // Resume the audio context if it's suspended
-    if (this.audioContext.state === 'suspended') {
-      await this.audioContext.resume();
-    }
-    
-    // Start playback
-    this.source.start(0, offset);
-    
-    return new Promise((resolve) => {
-      this.source.onended = () => {
-        resolve();
-      };
-    });
   }
   
   /**

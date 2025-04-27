@@ -147,17 +147,40 @@ const useWebAudioProcessor = (options = {}) => {
    * @returns {Promise<void>}
    */
   const playAudio = useCallback(async (offset = 0) => {
-    if (!isInitialized || !audioBuffer) {
-      console.error('Cannot play: Audio not loaded or API not initialized');
+    if (!isInitialized) {
+      console.error('Cannot play: Web Audio API not initialized');
+      return;
+    }
+    
+    if (!audioBuffer) {
+      console.error('Cannot play: No audio loaded');
       return;
     }
     
     try {
+      // First make sure the audio context is resumed
+      if (webAudioProcessor.audioContext && webAudioProcessor.audioContext.state === 'suspended') {
+        console.log('Resuming suspended audio context before playback');
+        // Some browsers require a user interaction to resume the context
+        await webAudioProcessor.audioContext.resume();
+      }
+      
       setIsPlaying(true);
-      await webAudioProcessor.playAudio(offset);
+      console.log('Starting audio playback in hook, buffer length:', audioBuffer.length);
+      
+      // Add a timeout to fix issues with rapid start/stop calls
+      await new Promise(resolve => setTimeout(resolve, 50));
+      
+      try {
+        await webAudioProcessor.playAudio(offset);
+        console.log('Playback completed normally');
+      } catch (playError) {
+        console.error('Playback error in processor:', playError);
+      }
+      
       setIsPlaying(false);
     } catch (error) {
-      console.error('Failed to play audio:', error);
+      console.error('Failed to play audio in hook:', error);
       setIsPlaying(false);
     }
   }, [isInitialized, audioBuffer]);
