@@ -269,6 +269,7 @@ const App = () => {
             
             <Nav>
               <NavLink to="/merged-audio-processor">All-in-One Processor</NavLink>
+              <NavLink to="/audio-splitter">Audio Spectrum Decomposition</NavLink>
               <NavLink to="/merged-monitoring-system">Monitoring System</NavLink>
             </Nav>
             
@@ -280,6 +281,7 @@ const App = () => {
           <MobileMenu $isOpen={isMobileMenuOpen}>
             <MobileNavLink to="/" onClick={closeMobileMenu}>Home</MobileNavLink>
             <MobileNavLink to="/merged-audio-processor" onClick={closeMobileMenu}>All-in-One Processor</MobileNavLink>
+            <MobileNavLink to="/audio-splitter" onClick={closeMobileMenu}>Audio Spectrum Decomposition</MobileNavLink>
             <MobileNavLink to="/merged-monitoring-system" onClick={closeMobileMenu}>Monitoring System</MobileNavLink>
           </MobileMenu>
         </Header>
@@ -332,6 +334,7 @@ const App = () => {
             
             <FooterLinks>
               <Link to="/merged-audio-processor">All-in-One Processor</Link>
+              <Link to="/audio-splitter">Audio Spectrum Decomposition</Link>
               <Link to="/merged-monitoring-system">Monitoring System</Link>
               <Link to="/admin/login" style={{ opacity: 0.6 }}>Admin</Link>
             </FooterLinks>
