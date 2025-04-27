@@ -20,10 +20,10 @@ const startBackend = () => {
   console.log('Starting backend server...');
   
   const pythonExecutable = process.platform === 'win32' ? 'python' : 'python3';
-  const backendProcess = spawn(pythonExecutable, ['app.py'], {
+  const backendProcess = spawn(pythonExecutable, ['app.py', '--port', '5002'], {
     cwd: path.join(__dirname, '../backend'),
     stdio: 'inherit',
-    env: { ...process.env, FLASK_ENV: 'production' }
+    env: { ...process.env, FLASK_ENV: 'production', PORT: '5002' }
   });
   
   backendProcess.on('close', (code) => {
