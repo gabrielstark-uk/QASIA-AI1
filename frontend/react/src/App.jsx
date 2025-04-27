@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import styled from 'styled-components';
 import HomePage from './pages/HomePage';
 import VoiceEnhancement from './pages/VoiceEnhancement';
+import AudioSplitter from './pages/AudioSplitter';
 import EnhancedAudioSplitter from './pages/EnhancedAudioSplitter';
 import Transcription from './pages/Transcription';
 import AINoiseSeperator from './pages/AINoiseSeperator';

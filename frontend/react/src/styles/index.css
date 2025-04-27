@@ -1,3 +1,6 @@
+/* Import fonts */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
 /* Base styles and CSS variables - Audify AI Theme with RED Accents */
 :root {
   /* Main Color Palette */
@@ -51,9 +54,6 @@
   --section-spacing: 3rem;
   --element-spacing: 1.5rem;
 }
-
-/* Import fonts */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
 /* Apply theme globally to HTML element for consistent sizing */
 html {
