@@ -780,7 +780,7 @@ const Tab = styled.button`
   }
 `;
 
-const MilitaryGradeSection = styled.div`
+const AdvancedTechSection = styled.div`
   padding: 2.5rem;
   background: linear-gradient(135deg, rgba(20, 20, 30, 0.9) 0%, rgba(40, 40, 60, 0.9) 100%);
   border-radius: var(--border-radius-lg);
@@ -1043,14 +1043,14 @@ const EnhancedAudioSplitter = () => {
   const methodsMilitary = [
     {
       id: 'military_grade',
-      title: 'Military-Grade Decomposition',
-      description: 'Advanced spectrum decomposition into 12+ categorized components with maximum clarity.',
+      title: 'Advanced Processing Decomposition',
+      description: 'Unprecedented spectrum decomposition into 12+ categorized components with maximum clarity.',
       icon: <BiCategoryAlt />
     },
     {
       id: 'distant_voice',
       title: 'Distant Voice Isolation',
-      description: 'Extract and enhance extremely distant voices using proprietary algorithms.',
+      description: 'Extract and enhance extremely distant voices using state-of-the-art algorithms.',
       icon: <FaMicrophone />
     }
   ];
@@ -1281,7 +1281,7 @@ const EnhancedAudioSplitter = () => {
       case 'military_grade':
         return (
           <SettingsPanel>
-            <h3><FaCog /> Military-Grade Decomposition Settings</h3>
+            <h3><FaCog /> Advanced Processing Settings</h3>
             <SettingRow>
               <SettingLabel>Max Components:</SettingLabel>
               <Slider 
@@ -1634,7 +1634,7 @@ const EnhancedAudioSplitter = () => {
               </ProgressBar>
               <ProgressText>
                 <span>{progress.toFixed(0)}% Complete</span>
-                <span>{selectedMethod === 'military_grade' ? 'Decomposing Sound Components' : 'Processing Audio'}</span>
+                <span>{selectedMethod === 'military_grade' ? 'Advanced Sound Decomposition' : 'Processing Audio'}</span>
               </ProgressText>
             </ProgressBarContainer>
           </ProcessingContainer>
@@ -1680,8 +1680,8 @@ const EnhancedAudioSplitter = () => {
       )}
       
       {!components.length && !isProcessing && (
-        <MilitaryGradeSection>
-          <h3><BiCategoryAlt /> Military-Grade Audio Spectrum Decomposition</h3>
+        <AdvancedTechSection>
+          <h3><BiCategoryAlt /> Advanced Technology Audio Spectrum Decomposition</h3>
           <p>
             Our advanced spectrum decomposition algorithm uses cutting-edge signal processing techniques
             to separate audio into distinct component categories with unprecedented clarity.
@@ -1720,7 +1720,7 @@ const EnhancedAudioSplitter = () => {
               </div>
             </li>
           </ul>
-        </MilitaryGradeSection>
+        </AdvancedTechSection>
       )}
     </Container>
   );
