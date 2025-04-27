@@ -742,11 +742,15 @@ const HomePage = () => {
         <CTATitle>Ready to Transform Your Audio Experience?</CTATitle>
         <CTADescription>
           Access the comprehensive suite of professional audio tools in our AUDIO MASTER, 
-          explore the real-time monitoring capabilities, or dive deep with Audio Spectrum Decomposition.
+          explore the real-time monitoring capabilities, dive deep with Audio Spectrum Decomposition,
+          or try our JavaScript-based client-side audio processing with Web Audio API.
         </CTADescription>
-        <ActionButtonsContainer style={{ justifyContent: 'center', margin: 0 }}>
+        <ActionButtonsContainer style={{ justifyContent: 'center', margin: 0, gap: '1rem' }}>
           <ActionButton to="/merged-audio-processor" $primary>
             Get Started Now
+          </ActionButton>
+          <ActionButton to="/javascript-processor">
+            Try JS Audio Processing
           </ActionButton>
         </ActionButtonsContainer>
       </CTASection>

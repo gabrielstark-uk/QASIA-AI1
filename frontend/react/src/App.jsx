@@ -352,6 +352,7 @@ const App = () => {
               <Link to="/merged-audio-processor">AUDIO MASTER</Link>
               <Link to="/audio-splitter">Audio Spectrum Decomposition</Link>
               <Link to="/merged-monitoring-system">Monitoring System</Link>
+              <Link to="/javascript-processor">JS Audio Processing</Link>
               <Link to="/admin/login" style={{ opacity: 0.6 }}>Admin</Link>
             </FooterLinks>
             

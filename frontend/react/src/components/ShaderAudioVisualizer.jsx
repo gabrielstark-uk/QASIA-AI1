@@ -1,392 +1,434 @@
-import React, { useRef, useEffect, useState } from 'react';
+import React, { useRef, useEffect } from 'react';
 import styled from 'styled-components';
-import { useAudio } from './AudioEffects';
-import * as shaderUtils from '../utils/shaderUtils';
-
-const CanvasContainer = styled.div`
-  position: relative;
-  width: 100%;
-  height: ${props => props.$height || '80px'};
-  border-radius: 6px;
-  overflow: hidden;
-  background: ${props => props.$background || 'rgba(0, 0, 0, 0.2)'};
-  margin: ${props => props.$margin || '10px 0'};
-  box-shadow: ${props => props.$active ? '0 0 15px rgba(255, 51, 102, 0.3)' : 'none'};
-  transition: box-shadow 0.3s ease-in-out;
-`;
 
 const VisualizerCanvas = styled.canvas`
   width: 100%;
-  height: 100%;
+  height: ${props => props.$height || '100%'};
   display: block;
-`;
-
-const SignalIndicator = styled.div`
-  position: absolute;
-  top: ${props => props.$top || '5px'};
-  right: ${props => props.$right || '5px'};
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background-color: ${props => {
-    switch(props.$status) {
-      case 'active': return 'var(--success-color)';
-      case 'warning': return 'var(--warning-color)';
-      case 'error': return 'var(--error-color)';
-      case 'offline': return 'var(--disabled-color)';
-      default: return 'var(--primary-color)';
-    }
-  }};
-  opacity: ${props => props.$status === 'active' ? '1' : '0.6'};
-  transition: opacity 0.3s ease;
+  background: ${props => props.$background || 'rgba(20, 20, 30, 0.7)'};
+  border-radius: 8px;
 `;
 
 /**
- * GPU-accelerated Audio Visualizer using WebGL and HLSL/Cg shaders
+ * ShaderAudioVisualizer Component
+ * A hardware-accelerated audio visualization component using WebGL shaders
  */
 const ShaderAudioVisualizer = ({
-  height = '80px',
-  width = '100%',
+  height = '100%',
   active = false,
-  status = 'inactive',
+  status = 'inactive', // 'active', 'inactive', 'processing'
   signalStrength = 0.5,
-  visualizationType = 'frequency', // 'frequency', 'waveform', or 'spectrum'
+  visualizationType = 'frequency', // 'frequency', 'waveform', 'particles'
   colorScheme = {
-    baseColor: 'rgb(150, 30, 30)',
-    accentColor: 'rgb(255, 60, 60)'
+    baseColor: 'rgb(255, 51, 102)',
+    accentColor: 'rgb(255, 102, 153)'
   },
-  background = 'rgba(15, 15, 25, 0.7)',
-  margin = '10px 0',
-  onTogglePlay,
-  playSound = false,
-  soundType = 'notification'
+  background = 'rgba(20, 20, 30, 0.7)'
 }) => {
   const canvasRef = useRef(null);
-  const requestRef = useRef(null);
-  const startTimeRef = useRef(Date.now());
-  const [isPlaying, setIsPlaying] = useState(active);
-  
-  // WebGL context and associated objects
   const glRef = useRef(null);
-  const programInfoRef = useRef(null);
-  const bufferRef = useRef(null);
-  const textureRef = useRef(null);
+  const programRef = useRef(null);
+  const animationRef = useRef(null);
+  const timeRef = useRef(0);
   
-  // Audio related refs
-  const audioContextRef = useRef(null);
-  const analyserRef = useRef(null);
-  const { play, stop } = useAudio();
-  
-  // Initialize WebGL and audio context
+  // Initialize WebGL context and shaders
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
     
-    // Set canvas resolution (multiplier for better quality)
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = canvas.clientWidth * dpr;
-    canvas.height = canvas.clientHeight * dpr;
+    // Try to get WebGL context
+    const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
     
-    // Initialize WebGL
-    const gl = shaderUtils.initWebGL(canvas);
-    if (!gl) return;
+    if (!gl) {
+      console.error('WebGL not supported');
+      return;
+    }
+    
     glRef.current = gl;
     
-    // Choose the appropriate shader based on visualization type
-    let fragmentShader;
+    // Set canvas size to match display size
+    const resizeCanvas = () => {
+      const displayWidth = canvas.clientWidth;
+      const displayHeight = canvas.clientHeight;
+      
+      if (canvas.width !== displayWidth || canvas.height !== displayHeight) {
+        canvas.width = displayWidth;
+        canvas.height = displayHeight;
+        gl.viewport(0, 0, canvas.width, canvas.height);
+      }
+    };
+    
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+    
+    // Create shader program
+    const vertexShaderSource = `
+      attribute vec2 a_position;
+      varying vec2 v_texCoord;
+      
+      void main() {
+        gl_Position = vec4(a_position, 0, 1);
+        v_texCoord = a_position * 0.5 + 0.5;
+      }
+    `;
+    
+    // Different fragment shaders based on visualization type
+    let fragmentShaderSource = '';
+    
     switch (visualizationType) {
       case 'waveform':
-        fragmentShader = shaderUtils.waveformVisualizerShader;
+        fragmentShaderSource = `
+          precision mediump float;
+          varying vec2 v_texCoord;
+          uniform float u_time;
+          uniform float u_active;
+          uniform float u_signalStrength;
+          uniform vec3 u_baseColor;
+          uniform vec3 u_accentColor;
+          
+          float waveform(vec2 pos, float frequency, float amplitude, float phase) {
+            float y = sin(pos.x * frequency + phase) * amplitude;
+            float distanceToWave = abs(pos.y - y);
+            float thickness = 0.02 * (1.0 + u_signalStrength * 0.5);
+            return smoothstep(thickness, 0.0, distanceToWave) * 0.8;
+          }
+          
+          void main() {
+            vec2 pos = vec2(v_texCoord.x * 2.0 - 1.0, v_texCoord.y * 2.0 - 1.0);
+            
+            float intensity = 0.0;
+            
+            if (u_active > 0.5) {
+              float speed = 2.0 * u_signalStrength;
+              
+              // Multiple waveforms with different frequencies and phases
+              intensity += waveform(pos, 5.0, 0.3 * u_signalStrength, u_time * speed);
+              intensity += waveform(pos, 10.0, 0.2 * u_signalStrength, u_time * speed * 1.5 + 1.0);
+              intensity += waveform(pos, 15.0, 0.1 * u_signalStrength, u_time * speed * 0.7 + 2.0);
+              
+              // Add some noise for a more organic look
+              intensity += fract(sin(dot(pos, vec2(12.9898, 78.233)) + u_time) * 43758.5453) * 0.03;
+              
+              // Pulse effect
+              intensity *= 0.8 + 0.2 * sin(u_time * 3.0);
+            } else {
+              // Idle state with subtle movement
+              float idleAmplitude = 0.05 + 0.02 * sin(u_time * 0.5);
+              intensity = waveform(pos, 3.0, idleAmplitude, u_time * 0.2);
+            }
+            
+            // Edge glow
+            float edgeGlow = smoothstep(0.4, 0.5, abs(pos.x)) * 0.3 * (0.5 + 0.5 * sin(u_time));
+            intensity += edgeGlow * u_active;
+            
+            // Color mixing
+            vec3 color = mix(u_baseColor, u_accentColor, intensity);
+            
+            // Add glow
+            float glow = pow(intensity, 2.0) * 2.0;
+            color += glow * u_accentColor;
+            
+            gl_FragColor = vec4(color, intensity + 0.1);
+          }
+        `;
         break;
-      case 'spectrum':
-        fragmentShader = shaderUtils.spectrumAnalyzerShader;
+        
+      case 'particles':
+        fragmentShaderSource = `
+          precision mediump float;
+          varying vec2 v_texCoord;
+          uniform float u_time;
+          uniform float u_active;
+          uniform float u_signalStrength;
+          uniform vec3 u_baseColor;
+          uniform vec3 u_accentColor;
+          
+          float random(vec2 st) {
+            return fract(sin(dot(st.xy, vec2(12.9898, 78.233))) * 43758.5453123);
+          }
+          
+          float noise(vec2 st) {
+            vec2 i = floor(st);
+            vec2 f = fract(st);
+            
+            float a = random(i);
+            float b = random(i + vec2(1.0, 0.0));
+            float c = random(i + vec2(0.0, 1.0));
+            float d = random(i + vec2(1.0, 1.0));
+            
+            vec2 u = f * f * (3.0 - 2.0 * f);
+            return mix(a, b, u.x) + (c - a) * u.y * (1.0 - u.x) + (d - b) * u.x * u.y;
+          }
+          
+          void main() {
+            vec2 pos = vec2(v_texCoord.x * 2.0 - 1.0, v_texCoord.y * 2.0 - 1.0);
+            float intensity = 0.0;
+            
+            // Number of particles depends on signal strength
+            int numParticles = int(10.0 + u_signalStrength * 20.0 * u_active);
+            
+            for (int i = 0; i < 30; i++) {
+              if (i >= numParticles) break;
+              
+              // Particle position
+              float offset = float(i) * 0.1;
+              float speed = (0.2 + 0.1 * noise(vec2(float(i), 0.0))) * u_signalStrength;
+              float x = sin(u_time * speed + offset * 5.0);
+              float y = cos(u_time * speed * 0.7 + offset * 3.0);
+              
+              // Particle size and brightness
+              float size = 0.03 + 0.02 * u_signalStrength * (0.5 + 0.5 * sin(u_time + float(i)));
+              float brightness = 0.7 + 0.3 * sin(u_time * 2.0 + float(i));
+              
+              // Calculate distance and add to intensity
+              float distance = length(pos - vec2(x, y) * 0.5);
+              intensity += brightness * smoothstep(size, 0.0, distance) * (u_active * 0.8 + 0.2);
+            }
+            
+            // Background noise
+            float noise = noise(pos * 5.0 + u_time * 0.1) * 0.05;
+            intensity += noise;
+            
+            // Color mixing
+            vec3 color = mix(u_baseColor, u_accentColor, intensity);
+            
+            gl_FragColor = vec4(color, intensity);
+          }
+        `;
         break;
+        
       case 'frequency':
       default:
-        fragmentShader = shaderUtils.frequencyVisualizerShader;
+        fragmentShaderSource = `
+          precision mediump float;
+          varying vec2 v_texCoord;
+          uniform float u_time;
+          uniform float u_active;
+          uniform float u_signalStrength;
+          uniform vec3 u_baseColor;
+          uniform vec3 u_accentColor;
+          
+          void main() {
+            vec2 pos = vec2(v_texCoord.x * 2.0 - 1.0, v_texCoord.y * 2.0 - 1.0);
+            
+            // Create frequency bars
+            float barWidth = 0.03;
+            float spacing = 0.012;
+            int numBars = 25;
+            float totalWidth = float(numBars) * (barWidth + spacing) - spacing;
+            float startX = -totalWidth / 2.0;
+            
+            float intensity = 0.0;
+            
+            for (int i = 0; i < 30; i++) {
+              if (i >= numBars) break;
+              
+              float x = startX + float(i) * (barWidth + spacing);
+              
+              // Bar position and width check
+              if (pos.x >= x && pos.x <= x + barWidth) {
+                // Calculate height based on "frequency" (simulated)
+                float heightFactor = 0.0;
+                
+                if (u_active > 0.5) {
+                  float freq = float(i) / float(numBars - 1);
+                  float phase = u_time * (1.0 + freq * 3.0) + float(i) * 0.3;
+                  
+                  // Different frequency response patterns
+                  if (i < 5) {
+                    // Low frequencies (bass)
+                    heightFactor = 0.3 + 0.7 * abs(sin(phase * 0.5));
+                  } else if (i < 15) {
+                    // Mid frequencies
+                    heightFactor = 0.2 + 0.7 * abs(sin(phase * 0.7 + 1.0));
+                  } else {
+                    // High frequencies
+                    heightFactor = 0.1 + 0.6 * abs(sin(phase * 1.2 + 2.0));
+                  }
+                  
+                  // Apply signal strength
+                  heightFactor *= u_signalStrength;
+                  
+                  // Add some randomness
+                  heightFactor += (sin(u_time * 10.0 + float(i) * 5.0) * 0.1) * u_signalStrength;
+                } else {
+                  // Idle state with minimal movement
+                  heightFactor = 0.05 + 0.05 * abs(sin(u_time * 0.5 + float(i) * 0.2));
+                }
+                
+                // Bar height calculation
+                float height = heightFactor * 0.8; // Max height
+                float y = -height / 2.0;
+                
+                // Check if pixel is within the bar
+                if (pos.y >= y && pos.y <= y + height) {
+                  // Gradient within the bar - brighter at the top
+                  float gradientFactor = (pos.y - y) / height;
+                  intensity = 0.5 + 0.5 * gradientFactor;
+                  
+                  // Add glow around the top of the bar
+                  float topGlow = smoothstep(0.1, 0.0, abs(pos.y - (y + height)));
+                  intensity += topGlow * 0.5;
+                }
+                
+                // Add subtle glow around the bar
+                float barGlow = smoothstep(0.05, 0.0, abs(pos.x - (x + barWidth/2.0)));
+                intensity += barGlow * 0.1;
+              }
+            }
+            
+            // Add subtle background gradient
+            float backgroundGradient = 1.0 - length(pos) * 0.5;
+            intensity += backgroundGradient * 0.03;
+            
+            // Pulse effect based on time
+            float pulse = 0.05 * sin(u_time * 2.0) * u_active;
+            intensity += pulse;
+            
+            // Mix colors based on intensity
+            vec3 color = mix(u_baseColor, u_accentColor, intensity);
+            
+            gl_FragColor = vec4(color, intensity + 0.05);
+          }
+        `;
         break;
+    }
+    
+    // Create and compile shaders
+    const vertexShader = gl.createShader(gl.VERTEX_SHADER);
+    gl.shaderSource(vertexShader, vertexShaderSource);
+    gl.compileShader(vertexShader);
+    
+    if (!gl.getShaderParameter(vertexShader, gl.COMPILE_STATUS)) {
+      console.error('Vertex shader compile error:', gl.getShaderInfoLog(vertexShader));
+      return;
+    }
+    
+    const fragmentShader = gl.createShader(gl.FRAGMENT_SHADER);
+    gl.shaderSource(fragmentShader, fragmentShaderSource);
+    gl.compileShader(fragmentShader);
+    
+    if (!gl.getShaderParameter(fragmentShader, gl.COMPILE_STATUS)) {
+      console.error('Fragment shader compile error:', gl.getShaderInfoLog(fragmentShader));
+      return;
     }
     
     // Create shader program
-    const shaderProgram = shaderUtils.createShaderProgram(
-      gl, 
-      shaderUtils.vertexShaderSource, 
-      fragmentShader
-    );
+    const program = gl.createProgram();
+    gl.attachShader(program, vertexShader);
+    gl.attachShader(program, fragmentShader);
+    gl.linkProgram(program);
     
-    if (!shaderProgram) return;
-    
-    // Set up program info with attribute and uniform locations
-    programInfoRef.current = {
-      program: shaderProgram,
-      attribLocations: {
-        vertexPosition: gl.getAttribLocation(shaderProgram, 'aVertexPosition'),
-        textureCoord: gl.getAttribLocation(shaderProgram, 'aTextureCoord'),
-      },
-      uniformLocations: {
-        projectionMatrix: gl.getUniformLocation(shaderProgram, 'uProjectionMatrix'),
-        modelViewMatrix: gl.getUniformLocation(shaderProgram, 'uModelViewMatrix'),
-        time: gl.getUniformLocation(shaderProgram, 'uTime'),
-        signalStrength: gl.getUniformLocation(shaderProgram, 'uSignalStrength'),
-        amplitude: gl.getUniformLocation(shaderProgram, 'uAmplitude'),
-        intensity: gl.getUniformLocation(shaderProgram, 'uIntensity'),
-        baseColor: gl.getUniformLocation(shaderProgram, 'uBaseColor'),
-        accentColor: gl.getUniformLocation(shaderProgram, 'uAccentColor'),
-        frequencyData: gl.getUniformLocation(shaderProgram, 'uFrequencyData'),
-      },
-    };
-    
-    // Initialize buffer for quad rendering
-    bufferRef.current = shaderUtils.initQuadBuffer(gl);
-    
-    // Initialize audio context and analyzer
-    if (window.AudioContext) {
-      try {
-        audioContextRef.current = new (window.AudioContext || window.webkitAudioContext)();
-        analyserRef.current = audioContextRef.current.createAnalyser();
-        analyserRef.current.fftSize = 256;
-        
-        // Create initial frequency data and texture
-        const dataArray = new Uint8Array(analyserRef.current.frequencyBinCount);
-        for (let i = 0; i < dataArray.length; i++) {
-          dataArray[i] = active ? Math.floor(Math.random() * 128) : 0;
-        }
-        
-        textureRef.current = shaderUtils.createFrequencyDataTexture(gl, dataArray);
-      } catch (e) {
-        console.error('Audio Context initialization failed:', e);
-      }
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      console.error('Program link error:', gl.getProgramInfoLog(program));
+      return;
     }
     
-    // Reset start time for animations
-    startTimeRef.current = Date.now();
+    programRef.current = program;
     
-    // Clean up resources when component unmounts
+    // Create a buffer with a fullscreen quad
+    const positionBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([
+        -1.0, -1.0,
+         1.0, -1.0,
+        -1.0,  1.0,
+        -1.0,  1.0,
+         1.0, -1.0,
+         1.0,  1.0
+      ]),
+      gl.STATIC_DRAW
+    );
+    
+    // Start animation loop
+    timeRef.current = 0;
+    renderFrame();
+    
+    // Cleanup on unmount
     return () => {
-      if (requestRef.current) {
-        cancelAnimationFrame(requestRef.current);
-      }
-      
-      if (audioContextRef.current && audioContextRef.current.state !== 'closed') {
-        try {
-          audioContextRef.current.close();
-        } catch (e) {
-          console.error('Error closing audio context:', e);
-        }
-      }
-      
-      if (gl && programInfoRef.current && programInfoRef.current.program) {
-        gl.deleteProgram(programInfoRef.current.program);
-      }
-      
-      if (gl && bufferRef.current) {
-        gl.deleteBuffer(bufferRef.current.position);
-        gl.deleteBuffer(bufferRef.current.textureCoord);
-        gl.deleteBuffer(bufferRef.current.indices);
-      }
-      
-      if (gl && textureRef.current) {
-        gl.deleteTexture(textureRef.current);
+      window.removeEventListener('resize', resizeCanvas);
+      if (animationRef.current) {
+        cancelAnimationFrame(animationRef.current);
       }
     };
   }, [visualizationType]);
   
-  // Handle activation state changes
+  // Update on props change
   useEffect(() => {
-    setIsPlaying(active);
+    if (!glRef.current || !programRef.current) return;
     
-    if (active) {
-      // Play sound if requested
-      if (playSound) {
-        play(soundType, { volume: Math.min(signalStrength + 0.2, 1.0) });
-      }
-      startRenderLoop();
-    } else {
-      if (requestRef.current) {
-        cancelAnimationFrame(requestRef.current);
-      }
-    }
-    
-    return () => {
-      if (requestRef.current) {
-        cancelAnimationFrame(requestRef.current);
-      }
-    };
-  }, [active, playSound, signalStrength, soundType, play]);
+    // Just update the uniforms, no need to recreate shaders
+    renderFrame();
+  }, [active, status, signalStrength, colorScheme]);
   
-  // Handle click to toggle play state
-  const handleClick = () => {
-    const newPlayingState = !isPlaying;
-    setIsPlaying(newPlayingState);
+  // Render animation frame
+  const renderFrame = () => {
+    if (!glRef.current || !programRef.current) return;
     
-    if (onTogglePlay) {
-      onTogglePlay(newPlayingState);
-    }
+    const gl = glRef.current;
+    const program = programRef.current;
     
-    if (newPlayingState) {
-      play(soundType, { volume: 0.3 });
-      startRenderLoop();
+    // Use shader program
+    gl.useProgram(program);
+    
+    // Set uniforms
+    const timeLocation = gl.getUniformLocation(program, 'u_time');
+    const activeLocation = gl.getUniformLocation(program, 'u_active');
+    const signalStrengthLocation = gl.getUniformLocation(program, 'u_signalStrength');
+    const baseColorLocation = gl.getUniformLocation(program, 'u_baseColor');
+    const accentColorLocation = gl.getUniformLocation(program, 'u_accentColor');
+    
+    gl.uniform1f(timeLocation, timeRef.current);
+    gl.uniform1f(activeLocation, active ? 1.0 : 0.0);
+    gl.uniform1f(signalStrengthLocation, signalStrength);
+    
+    // Parse and set colors
+    const baseColorMatch = colorScheme.baseColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/);
+    const accentColorMatch = colorScheme.accentColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/);
+    
+    if (baseColorMatch) {
+      gl.uniform3f(
+        baseColorLocation,
+        parseInt(baseColorMatch[1]) / 255,
+        parseInt(baseColorMatch[2]) / 255,
+        parseInt(baseColorMatch[3]) / 255
+      );
     } else {
-      stop(soundType);
-      
-      if (requestRef.current) {
-        cancelAnimationFrame(requestRef.current);
-      }
+      gl.uniform3f(baseColorLocation, 0.8, 0.2, 0.3); // Fallback red
     }
+    
+    if (accentColorMatch) {
+      gl.uniform3f(
+        accentColorLocation,
+        parseInt(accentColorMatch[1]) / 255,
+        parseInt(accentColorMatch[2]) / 255,
+        parseInt(accentColorMatch[3]) / 255
+      );
+    } else {
+      gl.uniform3f(accentColorLocation, 1.0, 0.4, 0.6); // Fallback light red
+    }
+    
+    // Set position attribute
+    const positionAttributeLocation = gl.getAttribLocation(program, 'a_position');
+    gl.enableVertexAttribArray(positionAttributeLocation);
+    gl.vertexAttribPointer(positionAttributeLocation, 2, gl.FLOAT, false, 0, 0);
+    
+    // Enable blending for transparency
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    
+    // Draw fullscreen quad
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+    
+    // Increment time
+    timeRef.current += 0.01;
+    
+    // Continue animation loop
+    animationRef.current = requestAnimationFrame(renderFrame);
   };
   
-  // Main render loop for WebGL visualization
-  const startRenderLoop = () => {
-    const render = () => {
-      const gl = glRef.current;
-      const programInfo = programInfoRef.current;
-      const buffers = bufferRef.current;
-      
-      if (!gl || !programInfo || !buffers) {
-        requestRef.current = requestAnimationFrame(render);
-        return;
-      }
-      
-      // Calculate time for animations
-      const elapsedTime = (Date.now() - startTimeRef.current) / 1000;
-      
-      // Clear the canvas
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      
-      // Update frequency data texture
-      if (analyserRef.current && textureRef.current) {
-        const bufferLength = analyserRef.current.frequencyBinCount;
-        const dataArray = new Uint8Array(bufferLength);
-        
-        // Generate data based on signal strength if not playing real audio
-        if (!active || !analyserRef.current.getByteFrequencyData) {
-          for (let i = 0; i < bufferLength; i++) {
-            const normalizedIndex = i / bufferLength;
-            // Create a more interesting pattern with multiple frequencies
-            const value = Math.sin(normalizedIndex * 10 + elapsedTime * 2) 
-                        + Math.sin(normalizedIndex * 5 - elapsedTime)
-                        + Math.sin(normalizedIndex * 20 + elapsedTime * 3);
-            
-            const normalizedValue = ((value + 3) / 6) * signalStrength;
-            dataArray[i] = Math.floor(normalizedValue * 255);
-          }
-        } else {
-          analyserRef.current.getByteFrequencyData(dataArray);
-        }
-        
-        // Update texture with new data
-        shaderUtils.updateFrequencyDataTexture(gl, textureRef.current, dataArray);
-      }
-      
-      // Use shader program
-      gl.useProgram(programInfo.program);
-      
-      // Set up matrices
-      const matrices = shaderUtils.createMatrices();
-      
-      // Set uniform values
-      gl.uniformMatrix4fv(
-        programInfo.uniformLocations.projectionMatrix,
-        false,
-        matrices.projection
-      );
-      gl.uniformMatrix4fv(
-        programInfo.uniformLocations.modelViewMatrix,
-        false,
-        matrices.modelView
-      );
-      
-      // Set time uniform
-      if (programInfo.uniformLocations.time !== null) {
-        gl.uniform1f(programInfo.uniformLocations.time, elapsedTime);
-      }
-      
-      // Set signal strength or amplitude uniform
-      if (programInfo.uniformLocations.signalStrength !== null) {
-        gl.uniform1f(programInfo.uniformLocations.signalStrength, active ? signalStrength : 0.1);
-      }
-      
-      if (programInfo.uniformLocations.amplitude !== null) {
-        gl.uniform1f(programInfo.uniformLocations.amplitude, active ? signalStrength : 0.1);
-      }
-      
-      if (programInfo.uniformLocations.intensity !== null) {
-        gl.uniform1f(programInfo.uniformLocations.intensity, active ? signalStrength : 0.1);
-      }
-      
-      // Set color uniforms
-      if (programInfo.uniformLocations.baseColor !== null) {
-        const baseColorRGB = shaderUtils.cssColorToRGB(colorScheme.baseColor);
-        gl.uniform3fv(programInfo.uniformLocations.baseColor, baseColorRGB);
-      }
-      
-      if (programInfo.uniformLocations.accentColor !== null) {
-        const accentColorRGB = shaderUtils.cssColorToRGB(colorScheme.accentColor);
-        gl.uniform3fv(programInfo.uniformLocations.accentColor, accentColorRGB);
-      }
-      
-      // Bind texture
-      if (programInfo.uniformLocations.frequencyData !== null && textureRef.current) {
-        gl.activeTexture(gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D, textureRef.current);
-        gl.uniform1i(programInfo.uniformLocations.frequencyData, 0);
-      }
-      
-      // Bind vertex position buffer and set attributes
-      gl.bindBuffer(gl.ARRAY_BUFFER, buffers.position);
-      gl.vertexAttribPointer(
-        programInfo.attribLocations.vertexPosition,
-        2, // 2 components per vertex (x, y)
-        gl.FLOAT,
-        false,
-        0,
-        0
-      );
-      gl.enableVertexAttribArray(programInfo.attribLocations.vertexPosition);
-      
-      // Bind texture coordinate buffer and set attributes
-      gl.bindBuffer(gl.ARRAY_BUFFER, buffers.textureCoord);
-      gl.vertexAttribPointer(
-        programInfo.attribLocations.textureCoord,
-        2, // 2 components per texture coord (s, t)
-        gl.FLOAT,
-        false,
-        0,
-        0
-      );
-      gl.enableVertexAttribArray(programInfo.attribLocations.textureCoord);
-      
-      // Bind index buffer
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffers.indices);
-      
-      // Draw the quad
-      gl.drawElements(
-        gl.TRIANGLES,
-        buffers.vertexCount,
-        gl.UNSIGNED_SHORT,
-        0
-      );
-      
-      // Request next frame
-      requestRef.current = requestAnimationFrame(render);
-    };
-    
-    render();
-  };
-  
-  return (
-    <CanvasContainer 
-      $height={height}
-      $width={width}
-      $active={active}
-      $background={background}
-      $margin={margin}
-      onClick={handleClick}
-    >
-      <VisualizerCanvas ref={canvasRef} />
-      <SignalIndicator $status={status} />
-    </CanvasContainer>
-  );
+  return <VisualizerCanvas ref={canvasRef} $height={height} $background={background} />;
 };
 
 export default ShaderAudioVisualizer;
