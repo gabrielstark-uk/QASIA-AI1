@@ -17,6 +17,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(
 from audio_splitter import AudioSplitter, AudioComponentCategory
 from voice_detector import VoiceDetector
 from audio_processor import AudioProcessor
+from audio_converter import AudioConverter
 
 # Set up logging
 logger = logging.getLogger(__name__)
@@ -173,13 +174,32 @@ def military_grade_decomposition():
         sensitivity = float(request.form.get('sensitivity', 0.95))
         detection_mode = request.form.get('detection_mode', "enhanced")
         
-        # Save file temporarily
-        with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as temp_file:
-            file.save(temp_file.name)
-            temp_path = temp_file.name
+        # Create audio converter to support all formats
+        audio_converter = AudioConverter()
         
-        # Load audio file
-        audio, sample_rate = sf.read(temp_path)
+        # Get file extension
+        file_extension = os.path.splitext(file.filename)[1][1:].lower()
+        
+        # Check if the format is supported
+        if file_extension not in audio_converter.get_supported_formats():
+            return jsonify({"error": f"Unsupported file format: {file_extension}. Supported formats: {', '.join(audio_converter.get_supported_formats())}"}), 400
+            
+        # Convert the uploaded file to WAV format using the AudioConverter
+        with tempfile.NamedTemporaryFile(suffix=f'.{file_extension}', delete=False) as temp_input:
+            file.save(temp_input.name)
+            temp_input_path = temp_input.name
+            
+        # Convert to WAV format for processing
+        try:
+            audio, sample_rate, temp_path = audio_converter.convert_to_wav_from_path(temp_input_path)
+            # Remove the temporary input file
+            if os.path.exists(temp_input_path):
+                os.unlink(temp_input_path)
+        except Exception as e:
+            # Clean up if conversion fails
+            if os.path.exists(temp_input_path):
+                os.unlink(temp_input_path)
+            return jsonify({"error": f"Error converting audio file: {str(e)}"}), 400
         
         # Run military-grade decomposition
         logger.info(f"Running military-grade decomposition with {max_components} components, {sensitivity} sensitivity, {detection_mode} mode")
@@ -247,13 +267,32 @@ def distant_voice_isolation():
         # Ensure it's within range
         enhancement_level = max(1, min(5, enhancement_level))
         
-        # Save file temporarily
-        with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as temp_file:
-            file.save(temp_file.name)
-            temp_path = temp_file.name
+        # Create audio converter to support all formats
+        audio_converter = AudioConverter()
         
-        # Load audio file
-        audio, sample_rate = sf.read(temp_path)
+        # Get file extension
+        file_extension = os.path.splitext(file.filename)[1][1:].lower()
+        
+        # Check if the format is supported
+        if file_extension not in audio_converter.get_supported_formats():
+            return jsonify({"error": f"Unsupported file format: {file_extension}. Supported formats: {', '.join(audio_converter.get_supported_formats())}"}), 400
+            
+        # Convert the uploaded file to WAV format using the AudioConverter
+        with tempfile.NamedTemporaryFile(suffix=f'.{file_extension}', delete=False) as temp_input:
+            file.save(temp_input.name)
+            temp_input_path = temp_input.name
+            
+        # Convert to WAV format for processing
+        try:
+            audio, sample_rate, temp_path = audio_converter.convert_to_wav_from_path(temp_input_path)
+            # Remove the temporary input file
+            if os.path.exists(temp_input_path):
+                os.unlink(temp_input_path)
+        except Exception as e:
+            # Clean up if conversion fails
+            if os.path.exists(temp_input_path):
+                os.unlink(temp_input_path)
+            return jsonify({"error": f"Error converting audio file: {str(e)}"}), 400
         
         # Apply advanced distant voice isolation
         logger.info(f"Running advanced distant voice isolation with enhancement level {enhancement_level}")
