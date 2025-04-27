@@ -396,7 +396,7 @@ const FeatureIcon = styled.div`
     width: 100%;
     height: 100%;
     border-radius: 50%;
-    animation: ${pulseAnimation} 2s infinite;
+    animation: ${css`${pulseAnimation} 2s infinite`};
   }
   
   ${FeatureCard}:hover & {
@@ -451,7 +451,7 @@ const TechnologiesSection = styled.div`
   backdrop-filter: blur(10px);
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
   border: 1px solid var(--border-color);
-  animation: ${floatAnimation} 7s infinite ease-in-out;
+  animation: ${css`${floatAnimation} 7s infinite ease-in-out`};
   overflow: hidden; /* This constrains the wave animation inside */
 }
 `;
@@ -551,7 +551,7 @@ const AdvancedTechSection = styled.div`
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 25px rgba(255, 0, 51, 0.2);
   border: 1px solid rgba(255, 51, 102, 0.2);
   overflow: hidden;
-  animation: ${floatAnimation} 9s infinite ease-in-out;
+  animation: ${css`${floatAnimation} 9s infinite ease-in-out`};
   
   &::before {
     content: '';
@@ -634,7 +634,7 @@ const AdvancedFeatureItem = styled.li`
   
   &:hover .icon {
     transform: scale(1.2);
-    animation: ${pulseAnimation} 2s infinite;
+    animation: ${css`${pulseAnimation} 2s infinite`};
   }
   
   .content {
