@@ -1038,7 +1038,7 @@ const MergedAudioProcessor = () => {
           >
             <option value="basic">Basic (Statistical)</option>
             <option value="cnn">CNN (Deep Learning)</option>
-            <option value="transformer">Transformer (Military-Grade)</option>
+            <option value="transformer">Transformer (Advanced Technology)</option>
             <option value="advanced">Advanced Hybrid (Default)</option>
             <option value="ensemble">Ensemble (Most Accurate)</option>
           </select>
@@ -1413,7 +1413,7 @@ const MergedAudioProcessor = () => {
       <FeatureGrid>
         <FeatureCard>
           <h4><FaMicrophone /> Voice Detection</h4>
-          <p>Military-grade voice detection isolated human voices from background noise</p>
+          <p>Advanced voice detection technology isolated human voices from background noise</p>
         </FeatureCard>
         <FeatureCard>
           <h4><FaVolumeUp /> Noise Reduction</h4>
@@ -1562,7 +1562,7 @@ const MergedAudioProcessor = () => {
     <Container>
       <PageHeader>
         <Title>AUDIO MASTER</Title>
-        <Subtitle>Military-Grade Voice Enhancement, Audio Splitting, Transcription & Spatial Audio</Subtitle>
+        <Subtitle>Unprecedented Voice Enhancement, Audio Splitting, Transcription & Spatial Audio</Subtitle>
       </PageHeader>
       
       {/* Step Indicator */}

@@ -448,7 +448,7 @@ const AINoiseSeperator = () => {
     <Container>
       <PageHeader>
         <Title>AI Noise Separator</Title>
-        <Subtitle>Separate and control individual sound components with military-grade AI</Subtitle>
+        <Subtitle>Separate and control individual sound components with unprecedented AI technology</Subtitle>
       </PageHeader>
       
       <ContentGrid>

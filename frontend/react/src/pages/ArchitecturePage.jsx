@@ -11,7 +11,7 @@ const ArchitecturePage = () => {
       <Header>
         <HeaderTitle>Multi-Language Architecture</HeaderTitle>
         <HeaderSubtitle>
-          The foundation of our military-grade audio processing capabilities
+          The foundation of our unprecedented audio processing capabilities
         </HeaderSubtitle>
       </Header>
       

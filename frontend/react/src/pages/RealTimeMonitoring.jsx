@@ -285,7 +285,7 @@ const RealTimeMonitoring = () => {
       <Header>
         <Title>Real-Time Adaptive Voice Enhancement</Title>
         <Subtitle>
-          Military-grade voice detection with adaptive enhancement. 
+          State-of-the-art voice detection with adaptive enhancement. 
           The system continuously monitors audio and automatically optimizes 
           enhancement parameters in real-time.
         </Subtitle>

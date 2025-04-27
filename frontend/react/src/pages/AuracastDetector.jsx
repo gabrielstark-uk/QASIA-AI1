@@ -924,7 +924,7 @@ const AuracastDetector = () => {
           <FaBroadcastTower /> Advanced Auracast Monitoring System
         </Title>
         <Subtitle>
-          Military-grade detection and neutralization of audio transmitters, featuring real-time monitoring and automatic sound cannon disabling technology
+          Advanced detection and neutralization of audio transmitters, featuring real-time monitoring and automatic sound cannon disabling technology
         </Subtitle>
       </Header>
       

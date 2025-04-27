@@ -400,7 +400,7 @@ const VoiceEnhancement = () => {
     <Container>
       <PageHeader>
         <Title>Voice Enhancement</Title>
-        <Subtitle>Military-Grade Distant Voice Detection & Amplification</Subtitle>
+        <Subtitle>Unprecedented Distant Voice Detection & Amplification</Subtitle>
       </PageHeader>
       
       {/* Preset Manager */}
@@ -508,7 +508,7 @@ const VoiceEnhancement = () => {
                 >
                   <option value="basic">Basic (Statistical)</option>
                   <option value="cnn">CNN (Deep Learning)</option>
-                  <option value="transformer">Transformer (Military-Grade)</option>
+                  <option value="transformer">Transformer (Advanced Technology)</option>
                   <option value="advanced">Advanced Hybrid (Default)</option>
                   <option value="ensemble">Ensemble (Most Accurate)</option>
                 </select>

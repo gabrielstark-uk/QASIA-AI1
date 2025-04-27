@@ -1394,7 +1394,7 @@ const MergedMonitoringSystem = () => {
         <PageTitle>Advanced Monitoring System</PageTitle>
         <Subtitle>
           Comprehensive solution that combines Speaker Recognition, Auracast Detection, and Real-Time Monitoring
-          with military-grade accuracy and advanced transmitter identification capabilities.
+          with exceptional accuracy and advanced transmitter identification capabilities.
         </Subtitle>
       </Header>
       
