@@ -147,6 +147,8 @@ const Title = styled.h1`
   text-shadow: 0 5px 15px rgba(255, 45, 85, 0.5);
   font-weight: 900;
   letter-spacing: -1px;
+  text-transform: uppercase;
+  text-align: center;
   
   @media (max-width: 768px) {
     font-size: 2.8rem;
@@ -160,6 +162,8 @@ const Subtitle = styled.h2`
   font-size: 1.7rem;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
   line-height: 1.4;
+  letter-spacing: 0.2em;
+  text-align: center;
 `;
 
 const HeroDescription = styled.p`
@@ -168,6 +172,26 @@ const HeroDescription = styled.p`
   line-height: 1.7;
   margin-bottom: 2.5rem;
   max-width: 700px;
+  text-align: center;
+  margin-left: auto;
+  margin-right: auto;
+`;
+
+const FeatureList = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5rem;
+  margin: 0 auto 2rem;
+  max-width: 700px;
+  text-align: center;
+`;
+
+const FeatureTag = styled.span`
+  color: var(--primary-color);
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
 `;
 
 const ActionButtonsContainer = styled.div`
