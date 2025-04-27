@@ -352,6 +352,11 @@ const App = () => {
                   <SubscriptionConfirmation />
                 </ErrorBoundary>
               } />
+              <Route path="/payment" element={
+                <ErrorBoundary>
+                  <PaymentPage />
+                </ErrorBoundary>
+              } />
               
               {/* Admin Routes */}
               <Route path="/admin/login" element={<AdminLogin />} />
