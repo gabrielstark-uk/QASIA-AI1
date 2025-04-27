@@ -181,8 +181,8 @@ const Card = styled.div`
 const UploadZone = styled.div`
   border: 2px dashed ${props => props.$isDragActive ? '#FF3B30' : 'rgba(255, 255, 255, 0.2)'};
   border-radius: 16px;
-  padding: 2.75rem 2rem;
-  height: 270px; /* Fixed height to match other elements */
+  padding: 1.8rem;
+  min-height: 320px; /* Fixed height to match other elements */
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -190,12 +190,12 @@ const UploadZone = styled.div`
   text-align: center;
   cursor: pointer;
   transition: all 0.4s ease;
-  background: ${props => props.$isDragActive ? 'rgba(255, 59, 48, 0.08)' : 'linear-gradient(135deg, rgba(20, 20, 30, 0.7) 0%, rgba(40, 40, 60, 0.7) 100%)'};
-  margin-bottom: 2rem;
+  background: ${props => props.$isDragActive ? 'rgba(255, 59, 48, 0.08)' : 'linear-gradient(135deg, rgba(20, 20, 30, 0.8) 0%, rgba(40, 40, 60, 0.8) 100%)'};
+  margin-bottom: 1.5rem;
   position: relative;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
   animation: ${props => props.$isDragActive ? glowAnimation : floatAnimation} 5s infinite ease-in-out;
-  backdrop-filter: blur(5px);
+  backdrop-filter: blur(10px);
   
   &:hover {
     border-color: #FF3B30;
