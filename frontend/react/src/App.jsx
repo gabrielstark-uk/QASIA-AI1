@@ -18,6 +18,7 @@ import MergedAudioProcessor from './pages/MergedAudioProcessor';
 import MergedMonitoringSystem from './pages/MergedMonitoringSystem';
 import SubscriptionPlans from './pages/SubscriptionPlans';
 import SubscriptionConfirmation from './pages/SubscriptionConfirmation';
+import PaymentPage from './pages/PaymentPage';
 import TedAIAssistant from './components/TedAIAssistant';
 import JavaScriptAudioProcessor from './components/JavaScriptAudioProcessor';
 import ErrorBoundary from './components/ErrorBoundary';
