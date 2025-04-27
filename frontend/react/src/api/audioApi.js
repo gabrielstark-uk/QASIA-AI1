@@ -156,7 +156,7 @@ export const audioApi = {
       throw error;
     }
   },
-  
+
   /**
    * Get transcription file URL
    * @param {string} sessionId - The session ID
@@ -165,7 +165,7 @@ export const audioApi = {
   getTranscriptionFileUrl(sessionId, fileType) {
     return `${API_BASE_URL}/transcription/file/${sessionId}/${fileType}`;
   },
-  
+
   /**
    * Get enhanced audio with distant voices amplified
    * @param {string} sessionId - The session ID
@@ -173,7 +173,7 @@ export const audioApi = {
   getEnhancedVoicesUrl(sessionId) {
     return `${API_BASE_URL}/transcription/enhanced/${sessionId}`;
   },
-  
+
   /**
    * Generate a summary of the transcribed content
    * @param {string} sessionId - The session ID
@@ -220,7 +220,7 @@ export const audioApi = {
       return false;
     }
   },
-  
+
   /**
    * AI separate noise components
    * @param {Object} params - Separation parameters
@@ -245,7 +245,7 @@ export const audioApi = {
       throw error;
     }
   },
-  
+
   /**
    * Get noise component URL
    * @param {string} sessionId - The session ID
@@ -254,7 +254,7 @@ export const audioApi = {
   getNoiseComponentUrl(sessionId, componentId) {
     return `${API_BASE_URL}/noise-component/${sessionId}/${componentId}`;
   },
-  
+
   /**
    * Get all noise components for a file from database
    * @param {number} fileId - The file ID
@@ -262,18 +262,18 @@ export const audioApi = {
   async getNoiseComponentsFromDb(fileId) {
     try {
       const response = await fetch(`${API_BASE_URL}/db/noise-components/${fileId}`);
-      
+
       if (!response.ok) {
         throw new Error(`Failed to get noise components with status: ${response.status}`);
       }
-      
+
       return await response.json();
     } catch (error) {
       console.error('Failed to get noise components from database:', error);
       throw error;
     }
   },
-  
+
   /**
    * Update noise component volume in database
    * @param {number} componentId - The component ID
@@ -292,36 +292,36 @@ export const audioApi = {
           is_active: isActive
         }),
       });
-      
+
       if (!response.ok) {
         throw new Error(`Failed to update noise component with status: ${response.status}`);
       }
-      
+
       return await response.json();
     } catch (error) {
       console.error('Failed to update noise component:', error);
       throw error;
     }
   },
-  
+
   /**
    * Get all processed audio files from database
    */
   async getAudioFilesFromDb() {
     try {
       const response = await fetch(`${API_BASE_URL}/db/audio-files`);
-      
+
       if (!response.ok) {
         throw new Error(`Failed to get audio files with status: ${response.status}`);
       }
-      
+
       return await response.json();
     } catch (error) {
       console.error('Failed to get audio files from database:', error);
       throw error;
     }
   },
-  
+
   /**
    * Get session information
    * @param {string} sessionId - The session ID
@@ -329,18 +329,18 @@ export const audioApi = {
   async getSessionInfo(sessionId) {
     try {
       const response = await fetch(`${API_BASE_URL}/session/${sessionId}`);
-      
+
       if (!response.ok) {
         throw new Error(`Failed to get session info with status: ${response.status}`);
       }
-      
+
       return await response.json();
     } catch (error) {
       console.error('Failed to get session info:', error);
       throw error;
     }
   },
-  
+
   /**
    * Run comprehensive audio analysis
    * @param {string} sessionId - The session ID
@@ -355,18 +355,18 @@ export const audioApi = {
         },
         body: JSON.stringify(params),
       });
-      
+
       if (!response.ok) {
         throw new Error(`Comprehensive analysis failed with status: ${response.status}`);
       }
-      
+
       return await response.json();
     } catch (error) {
       console.error('Comprehensive analysis failed:', error);
       throw error;
     }
   },
-  
+
   /**
    * Get analysis file URL
    * @param {string} sessionId - The session ID
@@ -378,3 +378,30 @@ export const audioApi = {
 };
 
 export default audioApi;
+
+// Adding missing exports
+export const splitAudio = async (audioFile) => {
+  const formData = new FormData();
+  formData.append('audio_file', audioFile);
+
+  try {
+    const response = await fetch('/api/audio/split', {
+      method: 'POST',
+      body: formData
+    });
+
+    if (!response.ok) {
+      throw new Error(`Error splitting audio: ${response.statusText}`);
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error('Error splitting audio:', error);
+    throw error;
+  }
+};
+
+export const getSplitComponentUrl = (componentId) => {
+  if (!componentId) return null;
+  return `/api/audio/components/${componentId}`;
+};

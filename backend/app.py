@@ -32,6 +32,7 @@ from api.comprehensive_endpoints import comprehensive_bp
 from api.transcription_endpoints import transcription_bp
 from api.audio_endpoints import audio_bp
 from api.download_endpoints import download_bp
+from api.subscription_endpoints import subscription_bp
 
 # Import Advanced Processing API for Julia and R integration
 try:
