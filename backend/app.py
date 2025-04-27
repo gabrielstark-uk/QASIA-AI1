@@ -32,6 +32,14 @@ from api.comprehensive_endpoints import comprehensive_bp
 from api.transcription_endpoints import transcription_bp
 from api.audio_endpoints import audio_bp
 
+# Import Ted AI assistant API
+try:
+    from api.ted_api import ted_api
+    ted_api_available = True
+except ImportError:
+    ted_api_available = False
+    logger.warning("Could not import Ted AI assistant API blueprint")
+
 # Create the API folder if it doesn't exist
 import os
 if not os.path.exists(os.path.join(os.path.dirname(__file__), 'api')):
@@ -86,6 +94,14 @@ if real_time_bp_available:
         logger.info("Registered real-time monitoring blueprint")
     except ValueError as e:
         logger.warning(f"Could not register real-time blueprint: {str(e)}")
+        
+# Register the Ted AI assistant API blueprint if available
+if ted_api_available:
+    try:
+        app.register_blueprint(ted_api)
+        logger.info("Registered Ted AI assistant API blueprint")
+    except ValueError as e:
+        logger.warning(f"Could not register Ted AI assistant API blueprint: {str(e)}")
 
 # Create default admin user if none exists
 register_default_admin()
