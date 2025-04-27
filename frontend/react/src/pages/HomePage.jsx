@@ -601,11 +601,28 @@ const HomePage = () => {
       </FeaturesGrid>
       
       <TechnologiesSection>
-        <SectionTitle style={{ marginTop: '0' }}>M.L.A.</SectionTitle>
-        <div style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '1.2px', color: 'rgba(255, 255, 255, 0.7)', textAlign: 'center', marginTop: '-1.8rem', marginBottom: '0.8rem' }}>
+        <SectionTitle style={{ marginTop: '0', marginBottom: '2.5rem' }}>M.L.A.</SectionTitle>
+        <div style={{ 
+          fontSize: '0.8rem', 
+          textTransform: 'uppercase', 
+          letterSpacing: '1.2px', 
+          color: 'rgba(255, 255, 255, 0.8)', 
+          textAlign: 'center', 
+          marginTop: '-2.5rem',
+          marginBottom: '1.2rem',
+          fontWeight: '500'
+        }}>
           Multi-Language Architecture
         </div>
-        <div style={{ fontSize: '0.7rem', fontStyle: 'italic', color: 'rgba(255, 51, 102, 0.8)', textAlign: 'center', marginBottom: '1.2rem' }}>
+        <div style={{ 
+          fontSize: '0.8rem', 
+          color: 'rgba(255, 255, 255, 0.7)', 
+          textAlign: 'center', 
+          marginBottom: '1.5rem',
+          background: 'linear-gradient(90deg, rgba(255, 120, 130, 0.1), rgba(255, 120, 130, 0.2), rgba(255, 120, 130, 0.1))',
+          padding: '0.5rem',
+          borderRadius: '4px'
+        }}>
           Featuring Julia, R, and Cg/HLSL for advanced computations
         </div>
         <p style={{ color: 'rgba(255, 255, 255, 0.8)', textAlign: 'center', maxWidth: '800px', margin: '0 auto 2rem', lineHeight: '1.6' }}>
