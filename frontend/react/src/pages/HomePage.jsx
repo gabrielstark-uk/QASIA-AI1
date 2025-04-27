@@ -15,7 +15,14 @@ import {
   FaWaveSquare, 
   FaRegFileAudio, 
   FaHeadphones,
-  FaChevronDown
+  FaChevronDown,
+  FaWindows,
+  FaApple,
+  FaLinux,
+  FaDownload,
+  FaMobile,
+  FaDesktop,
+  FaLaptop
 } from 'react-icons/fa';
 
 import { 
@@ -41,6 +48,35 @@ const waveAnimation = keyframes`
   }
   100% {
     transform: translateX(100%);
+  }
+`;
+
+const goldWaveAnimation = keyframes`
+  0% {
+    transform: translateX(-100%);
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    transform: translateX(100%);
+    background-position: 0% 50%;
+  }
+`;
+
+const sparkleAnimation = keyframes`
+  0% {
+    background-position: 0% 100%;
+    opacity: 0.5;
+  }
+  50% {
+    background-position: 100% 0%;
+    opacity: 1;
+  }
+  100% {
+    background-position: 0% 100%;
+    opacity: 0.5;
   }
 `;
 
@@ -81,6 +117,7 @@ const HeroSection = styled.div`
   backdrop-filter: blur(10px);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(255, 0, 51, 0.3);
   border: 1px solid rgba(255, 51, 102, 0.3);
+  animation: ${floatAnimation} 8s infinite ease-in-out;
   
   &::before {
     content: '';
@@ -470,6 +507,148 @@ const CTADescription = styled.p`
   line-height: 1.7;
 `;
 
+// Downloadable Client section
+const DownloadSection = styled.div`
+  position: relative;
+  padding: 3rem 2rem;
+  background: linear-gradient(135deg, rgba(25, 25, 35, 0.9) 0%, rgba(45, 45, 65, 0.9) 100%);
+  border-radius: 16px;
+  margin: 4rem 0;
+  backdrop-filter: blur(15px);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 25px rgba(255, 149, 0, 0.2);
+  border: 1px solid rgba(255, 149, 0, 0.2);
+  overflow: hidden;
+  animation: ${floatAnimation} 6s infinite ease-in-out;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.15), transparent);
+    animation: ${goldWaveAnimation} 6s infinite linear;
+    z-index: 0;
+  }
+  
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, rgba(255, 215, 0, 0.1) 5%, transparent 15%, rgba(255, 215, 0, 0.05) 20%);
+    background-size: 200% 200%;
+    animation: ${sparkleAnimation} 8s infinite linear;
+    z-index: 0;
+  }
+`;
+
+const DownloadContent = styled.div`
+  position: relative;
+  z-index: 1;
+  text-align: center;
+`;
+
+const DownloadTitle = styled.h2`
+  font-size: 2.5rem;
+  margin-bottom: 1.5rem;
+  background: linear-gradient(90deg, #F5CC7F 0%, #FFC857 50%, #FFD700 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
+  font-weight: 800;
+  letter-spacing: -1px;
+  animation: ${floatAnimation} 4s infinite ease-in-out;
+`;
+
+const DownloadDescription = styled.p`
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 1.1rem;
+  max-width: 800px;
+  margin: 0 auto 2.5rem;
+  line-height: 1.7;
+`;
+
+const PlatformGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 2rem;
+  margin: 2rem 0;
+  
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+`;
+
+const PlatformCard = styled.div`
+  position: relative;
+  padding: 2rem 1.5rem;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 215, 0, 0.2);
+  transition: all 0.3s ease;
+  animation: ${floatAnimation} 5s infinite ease-in-out;
+  animation-delay: ${props => props.$delay || '0s'};
+  
+  &:hover {
+    transform: translateY(-10px);
+    background: rgba(255, 215, 0, 0.1);
+    border-color: rgba(255, 215, 0, 0.4);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 215, 0, 0.3);
+  }
+  
+  .icon {
+    font-size: 3rem;
+    color: #FFD700;
+    margin-bottom: 1.2rem;
+  }
+  
+  h3 {
+    font-size: 1.5rem;
+    color: white;
+    margin-bottom: 0.8rem;
+  }
+  
+  p {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+  }
+`;
+
+const DownloadButton = styled.a`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.5rem;
+  background: linear-gradient(90deg, #F5CC7F, #FFD700);
+  color: #222;
+  border-radius: 50px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+  
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(255, 215, 0, 0.4);
+    background: linear-gradient(90deg, #FFD700, #FFA500);
+  }
+  
+  .icon {
+    font-size: 1rem;
+  }
+`;
+
 const HomePage = () => {
   const [showScrollIndicator, setShowScrollIndicator] = useState(true);
   
@@ -737,6 +916,62 @@ const HomePage = () => {
           </AdvancedFeaturesList>
         </AdvancedTechContent>
       </AdvancedTechSection>
+      
+      {/* Desktop Download Section with Gold Wave Effects */}
+      <DownloadSection>
+        <DownloadContent>
+          <DownloadTitle>Download Audify AI for Desktop</DownloadTitle>
+          <DownloadDescription>
+            Experience the full power of Audify AI with our desktop applications. 
+            Get enhanced processing capabilities, offline support, and additional features 
+            not available in the web version.
+          </DownloadDescription>
+          
+          <PlatformGrid>
+            <PlatformCard>
+              <div className="icon">
+                <FaWindows />
+              </div>
+              <h3>Windows</h3>
+              <p>
+                Optimized for Windows 10/11 with full GPU acceleration 
+                for real-time processing and visualization
+              </p>
+              <DownloadButton href="#windows-download">
+                <FaDownload className="icon" /> Download for Windows
+              </DownloadButton>
+            </PlatformCard>
+            
+            <PlatformCard $delay="0.2s">
+              <div className="icon">
+                <FaApple />
+              </div>
+              <h3>macOS</h3>
+              <p>
+                Native Apple Silicon support with optimizations for M-series chips 
+                and enhanced Apple audio format handling
+              </p>
+              <DownloadButton href="#macos-download">
+                <FaDownload className="icon" /> Download for macOS
+              </DownloadButton>
+            </PlatformCard>
+            
+            <PlatformCard $delay="0.4s">
+              <div className="icon">
+                <FaLinux />
+              </div>
+              <h3>Linux</h3>
+              <p>
+                Compatible with major distributions including Ubuntu, Fedora, and Debian 
+                with access to advanced audio processing APIs
+              </p>
+              <DownloadButton href="#linux-download">
+                <FaDownload className="icon" /> Download for Linux
+              </DownloadButton>
+            </PlatformCard>
+          </PlatformGrid>
+        </DownloadContent>
+      </DownloadSection>
       
       <CTASection>
         <CTATitle>Ready to Transform Your Audio Experience?</CTATitle>
