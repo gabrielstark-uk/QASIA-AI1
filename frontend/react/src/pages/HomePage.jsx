@@ -118,7 +118,7 @@ const HeroSection = styled.div`
   backdrop-filter: blur(10px);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(255, 0, 51, 0.3);
   border: 1px solid rgba(255, 51, 102, 0.3);
-  animation: ${floatAnimation} 8s infinite ease-in-out;
+  animation: ${css`${floatAnimation} 8s infinite ease-in-out`};
   
   &::before {
     content: '';
@@ -128,7 +128,7 @@ const HeroSection = styled.div`
     width: 100%;
     height: 100%;
     background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.1), transparent);
-    animation: ${waveAnimation} 3s infinite linear;
+    animation: ${css`${waveAnimation} 3s infinite linear`};
   }
 `;
 
@@ -261,7 +261,7 @@ const ScrollIndicator = styled.div`
   .icon {
     font-size: 1.5rem;
     color: rgba(255, 255, 255, 0.7);
-    animation: ${floatAnimation} 2s infinite ease-in-out;
+    animation: ${css`${floatAnimation} 2s infinite ease-in-out`};
   }
   
   span {
