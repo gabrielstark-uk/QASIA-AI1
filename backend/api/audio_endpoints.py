@@ -6,9 +6,25 @@ from flask import Blueprint, request, jsonify, send_file
 import soundfile as sf
 import tempfile
 from io import BytesIO
+import json
+import time
+import sys
+
+# Add the root directory to the path so we can import our modules
+sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+
+# Import required classes from main modules
+from audio_splitter import AudioSplitter, AudioComponentCategory
+from voice_detector import VoiceDetector
+from audio_processor import AudioProcessor
 
 # Set up logging
 logger = logging.getLogger(__name__)
+
+# Create instances of required classes
+audio_splitter = AudioSplitter()
+voice_detector = VoiceDetector()
+audio_processor = AudioProcessor()
 
 # Create the audio blueprint
 audio_bp = Blueprint('audio_api', __name__)
@@ -139,6 +155,152 @@ def create_audio_file():
         
     except Exception as e:
         logger.error(f"Error creating audio file: {str(e)}")
+        return jsonify({"success": False, "error": str(e)}), 500
+
+@audio_bp.route('/api/audio/military-grade-decomposition', methods=['POST'])
+def military_grade_decomposition():
+    """Perform military-grade audio spectrum decomposition on uploaded audio."""
+    try:
+        if 'file' not in request.files:
+            return jsonify({"error": "No file part"}), 400
+        
+        file = request.files['file']
+        if file.filename == '':
+            return jsonify({"error": "No selected file"}), 400
+        
+        # Get parameters
+        max_components = int(request.form.get('max_components', 12))
+        sensitivity = float(request.form.get('sensitivity', 0.95))
+        detection_mode = request.form.get('detection_mode', "enhanced")
+        
+        # Save file temporarily
+        with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as temp_file:
+            file.save(temp_file.name)
+            temp_path = temp_file.name
+        
+        # Load audio file
+        audio, sample_rate = sf.read(temp_path)
+        
+        # Run military-grade decomposition
+        logger.info(f"Running military-grade decomposition with {max_components} components, {sensitivity} sensitivity, {detection_mode} mode")
+        result = audio_splitter.military_grade_spectrum_decomposition(
+            audio, 
+            sample_rate,
+            max_components=max_components,
+            sensitivity=sensitivity,
+            detection_mode=detection_mode
+        )
+        
+        # Create temporary directory for component files
+        temp_dir = tempfile.mkdtemp()
+        component_files = {}
+        categories = {}
+        
+        # Save each component as a separate file
+        for name, audio_data in result["components"].items():
+            component_path = os.path.join(temp_dir, f"{name}.wav")
+            sf.write(component_path, audio_data, sample_rate)
+            component_files[name] = component_path
+            
+            # Convert enum to string
+            if name in result["categories"]:
+                category_enum = result["categories"][name]
+                categories[name] = category_enum.name
+        
+        # Prepare response
+        response = {
+            "success": True,
+            "processing_time": result["metadata"]["processing_time"],
+            "component_count": result["metadata"]["component_count"],
+            "detection_mode": result["metadata"]["detection_mode"],
+            "categories": categories,
+            "components": component_files,
+            "sample_rate": sample_rate
+        }
+        
+        # Clean up the temporary input file
+        os.unlink(temp_path)
+        
+        return jsonify(response), 200
+        
+    except Exception as e:
+        logger.error(f"Error in military-grade decomposition: {str(e)}")
+        return jsonify({"success": False, "error": str(e)}), 500
+
+@audio_bp.route('/api/audio/distant-voice-isolation', methods=['POST'])
+def distant_voice_isolation():
+    """
+    Apply advanced distant voice isolation with military-grade algorithms.
+    Extracts human voices from recordings with exceptional clarity, even when
+    the voices are extremely distant or in high-noise environments.
+    """
+    try:
+        if 'file' not in request.files:
+            return jsonify({"error": "No file part"}), 400
+        
+        file = request.files['file']
+        if file.filename == '':
+            return jsonify({"error": "No selected file"}), 400
+        
+        # Get enhancement level (1-5)
+        enhancement_level = int(request.form.get('enhancement_level', 3))
+        # Ensure it's within range
+        enhancement_level = max(1, min(5, enhancement_level))
+        
+        # Save file temporarily
+        with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as temp_file:
+            file.save(temp_file.name)
+            temp_path = temp_file.name
+        
+        # Load audio file
+        audio, sample_rate = sf.read(temp_path)
+        
+        # Apply advanced distant voice isolation
+        logger.info(f"Running advanced distant voice isolation with enhancement level {enhancement_level}")
+        result = audio_splitter.advanced_distant_voice_isolation(
+            audio, 
+            sample_rate,
+            enhancement_level=enhancement_level
+        )
+        
+        # Save isolated voice to a temp file
+        isolated_voice_path = tempfile.mktemp(suffix='.wav')
+        sf.write(isolated_voice_path, result["isolated_voice"], sample_rate)
+        
+        # Prepare response
+        response = {
+            "success": True,
+            "enhancement_level": enhancement_level,
+            "algorithm_version": result["processing_metadata"]["algorithm_version"],
+            "voice_components_found": result["processing_metadata"]["voice_components_found"],
+            "isolated_voice_file": isolated_voice_path
+        }
+        
+        # Clean up the temporary input file
+        os.unlink(temp_path)
+        
+        return jsonify(response), 200
+        
+    except Exception as e:
+        logger.error(f"Error in distant voice isolation: {str(e)}")
+        return jsonify({"success": False, "error": str(e)}), 500
+
+@audio_bp.route('/api/audio/component-categories', methods=['GET'])
+def get_component_categories():
+    """
+    Get the list of available audio component categories for classification.
+    """
+    try:
+        # Convert enum to dictionary of name/value pairs
+        categories = {category.name: category.value for category in AudioComponentCategory}
+        
+        return jsonify({
+            "success": True,
+            "categories": categories
+        }), 200
+    
+    except Exception as e:
+        logger.error(f"Error getting component categories: {str(e)}")
         return jsonify({"success": False, "error": str(e)}), 500
 
 @audio_bp.route('/api/audio/generate', methods=['POST'])

@@ -1,9 +1,60 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import styled from 'styled-components';
+import styled, { keyframes } from 'styled-components';
 
 // Import Icons
-import { FaMicrophone, FaRandom, FaFileAudio, FaVolumeUp, FaCube, FaUserTag } from 'react-icons/fa';
+import { 
+  FaMicrophone, 
+  FaRandom, 
+  FaFileAudio, 
+  FaVolumeUp, 
+  FaCube, 
+  FaUserTag, 
+  FaRadiation, 
+  FaBroadcastTower, 
+  FaWaveSquare, 
+  FaRegFileAudio, 
+  FaHeadphones,
+  FaChevronDown
+} from 'react-icons/fa';
+
+import { 
+  BiSolidCategoryAlt, 
+  BiAnalyse 
+} from 'react-icons/bi';
+
+const pulseAnimation = keyframes`
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 51, 102, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 15px rgba(255, 51, 102, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 51, 102, 0);
+  }
+`;
+
+const waveAnimation = keyframes`
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+`;
+
+const floatAnimation = keyframes`
+  0% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+  100% {
+    transform: translateY(0px);
+  }
+`;
 
 const Container = styled.div`
   max-width: 1200px;
@@ -15,102 +66,241 @@ const Container = styled.div`
   }
 `;
 
-const Hero = styled.div`
+const HeroSection = styled.div`
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   text-align: center;
-  padding: 2.5rem 0;
-  background: linear-gradient(135deg, rgba(15, 15, 25, 0.8) 0%, rgba(40, 40, 50, 0.8) 100%);
-  border-radius: 16px;
-  margin-bottom: 2rem;
+  padding: 3.5rem 1.5rem;
+  background: linear-gradient(135deg, rgba(10, 10, 20, 0.9) 0%, rgba(40, 40, 60, 0.9) 100%);
+  border-radius: 24px;
+  margin-bottom: 3rem;
+  overflow: hidden;
   backdrop-filter: blur(10px);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 0, 51, 0.2);
-  border: 1px solid var(--border-color);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(255, 0, 51, 0.3);
+  border: 1px solid rgba(255, 51, 102, 0.3);
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.1), transparent);
+    animation: ${waveAnimation} 3s infinite linear;
+  }
+`;
+
+const HeroContent = styled.div`
+  position: relative;
+  z-index: 1;
+  max-width: 800px;
 `;
 
 const Title = styled.h1`
-  font-size: 2.8rem;
-  margin-bottom: 1rem;
+  font-size: 3.5rem;
+  margin-bottom: 1.5rem;
   background: linear-gradient(90deg, #FF3B30 0%, #FF2D55 50%, #FF9500 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
+  text-shadow: 0 5px 15px rgba(255, 45, 85, 0.5);
+  font-weight: 900;
+  letter-spacing: -1px;
   
   @media (max-width: 768px) {
-    font-size: 2.4rem;
+    font-size: 2.8rem;
   }
 `;
 
 const Subtitle = styled.h2`
   font-weight: 500;
   color: rgba(255, 255, 255, 0.9);
-  margin-bottom: 1.5rem;
-  font-size: 1.5rem;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-`;
-
-const Badge = styled.div`
-  display: inline-block;
-  padding: 0.5rem 1.5rem;
-  background: linear-gradient(90deg, #FF3B30, #FF9500);
-  color: white;
-  border-radius: 25px;
-  font-size: 1rem;
-  font-weight: 500;
-`;
-
-const AboutCard = styled.div`
-  background: var(--card-bg);
-  backdrop-filter: var(--blur-backdrop);
-  border-radius: 12px;
-  padding: 1.5rem;
-  border-left: 4px solid var(--primary-color);
   margin-bottom: 2rem;
-  box-shadow: var(--shadow);
-  color: var(--dark-text);
+  font-size: 1.7rem;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  line-height: 1.4;
 `;
 
-const FeatureGrid = styled.div`
+const HeroDescription = styled.p`
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 1.1rem;
+  line-height: 1.7;
+  margin-bottom: 2.5rem;
+  max-width: 700px;
+`;
+
+const ActionButtonsContainer = styled.div`
+  display: flex;
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+  
+  @media (max-width: 768px) {
+    flex-direction: column;
+    gap: 1rem;
+  }
+`;
+
+const ActionButton = styled(Link)`
+  display: inline-block;
+  padding: 1rem 2rem;
+  background: ${props => props.$primary ? 
+    'linear-gradient(90deg, #FF3B30, #FF2D55)' : 
+    'rgba(255, 255, 255, 0.1)'};
+  color: white;
+  border-radius: 50px;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border: ${props => props.$primary ? 'none' : '1px solid rgba(255, 255, 255, 0.3)'};
+  box-shadow: ${props => props.$primary ? 
+    '0 8px 20px rgba(255, 0, 51, 0.4)' : 
+    '0 8px 20px rgba(0, 0, 0, 0.2)'};
+  
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: ${props => props.$primary ? 
+      '0 12px 25px rgba(255, 0, 51, 0.5)' : 
+      '0 12px 25px rgba(0, 0, 0, 0.3)'};
+  }
+`;
+
+const ScrollIndicator = styled.div`
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  
+  .icon {
+    font-size: 1.5rem;
+    color: rgba(255, 255, 255, 0.7);
+    animation: ${floatAnimation} 2s infinite ease-in-out;
+  }
+  
+  span {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.7);
+    margin-top: 0.5rem;
+  }
+`;
+
+const SectionTitle = styled.h2`
+  text-align: center;
+  margin: 3rem 0 2rem;
+  color: var(--primary-color);
+  font-size: 2.2rem;
+  position: relative;
+  
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 3px;
+    background: linear-gradient(90deg, #FF3B30, #FF2D55);
+    border-radius: 3px;
+  }
+`;
+
+const FeaturesGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 1.25rem;
-  margin-top: 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 1.5rem;
+  margin: 2.5rem 0;
+  
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
 `;
 
 const FeatureCard = styled.div`
-  background: var(--card-bg);
-  backdrop-filter: var(--blur-backdrop);
-  border-radius: 12px;
-  padding: 1.5rem;
-  text-align: center;
-  transition: all 0.3s ease;
-  cursor: pointer;
-  border: 1px solid var(--border-color);
-  box-shadow: var(--shadow);
+  position: relative;
+  background: linear-gradient(135deg, rgba(20, 20, 30, 0.8) 0%, rgba(40, 40, 60, 0.8) 100%);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  padding: 2rem;
+  transition: all 0.4s ease;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
   
   &:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 0, 51, 0.3);
-    border-color: var(--primary-color);
+    transform: translateY(-8px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3), 0 0 20px rgba(255, 0, 51, 0.3);
+    border-color: rgba(255, 51, 102, 0.3);
   }
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #FF3B30, #FF2D55);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  
+  &:hover::before {
+    opacity: 1;
+  }
+`;
 
-  h3 {
-    color: var(--primary-color);
-    margin-bottom: 1rem;
-    font-size: 1.4rem;
+const FeatureIcon = styled.div`
+  font-size: 2.5rem;
+  color: var(--primary-color);
+  margin-bottom: 1.5rem;
+  position: relative;
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 51, 102, 0.1);
+  
+  &::after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    animation: ${pulseAnimation} 2s infinite;
   }
+`;
 
-  p {
-    color: var(--medium-text);
-    margin-bottom: 1rem;
-    font-size: 0.95rem;
-  }
+const FeatureTitle = styled.h3`
+  color: var(--primary-color);
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+`;
+
+const FeatureDescription = styled.p`
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 1.5rem;
+  font-size: 1rem;
+  line-height: 1.6;
 `;
 
 const FeatureButton = styled(Link)`
   display: inline-block;
-  padding: 0.5rem 1.2rem;
+  padding: 0.6rem 1.5rem;
   background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
   color: white;
-  border-radius: 20px;
+  border-radius: 50px;
   font-size: 0.85rem;
   font-weight: 600;
   text-decoration: none;
@@ -125,124 +315,400 @@ const FeatureButton = styled(Link)`
   }
 `;
 
+const TechnologiesSection = styled.div`
+  padding: 2rem;
+  background: linear-gradient(135deg, rgba(15, 15, 25, 0.8) 0%, rgba(40, 40, 60, 0.8) 100%);
+  border-radius: 16px;
+  margin: 3rem 0;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--border-color);
+`;
+
+const TechGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+`;
+
+const TechItem = styled.div`
+  padding: 1.2rem;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  text-align: center;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    background: rgba(255, 51, 102, 0.1);
+    transform: translateY(-5px);
+  }
+  
+  h4 {
+    color: var(--primary-color);
+    margin: 0.5rem 0;
+    font-size: 1.1rem;
+  }
+  
+  p {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.9rem;
+  }
+`;
+
+const MilitaryGradeSection = styled.div`
+  position: relative;
+  padding: 3rem 2rem;
+  background: linear-gradient(135deg, rgba(20, 20, 30, 0.9) 0%, rgba(40, 40, 60, 0.9) 100%);
+  border-radius: 16px;
+  margin: 4rem 0;
+  backdrop-filter: blur(15px);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 25px rgba(255, 0, 51, 0.2);
+  border: 1px solid rgba(255, 51, 102, 0.2);
+  overflow: hidden;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTAwIDAgTDIwMCAxMDAgTDEwMCAyMDAgTDAgMTAwIFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgyNTUsIDUxLCAxMDIsIDAuMSkiIHN0cm9rZS13aWR0aD0iMiIvPjwvc3ZnPg==');
+    opacity: 0.1;
+  }
+`;
+
+const MilitaryGradeContent = styled.div`
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+const MilitaryGradeInfo = styled.div`
+  h3 {
+    font-size: 2rem;
+    color: var(--primary-color);
+    margin-bottom: 1.5rem;
+  }
+  
+  p {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 1.05rem;
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+  }
+`;
+
+const MilitaryGradeFeatures = styled.ul`
+  list-style: none;
+  padding: 0;
+`;
+
+const MilitaryGradeFeatureItem = styled.li`
+  display: flex;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  
+  .icon {
+    font-size: 1.5rem;
+    color: var(--primary-color);
+    min-width: 30px;
+    margin-right: 1rem;
+  }
+  
+  .content {
+    h5 {
+      font-size: 1.1rem;
+      color: rgba(255, 255, 255, 0.9);
+      margin-bottom: 0.3rem;
+    }
+    
+    p {
+      font-size: 0.95rem;
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 0;
+    }
+  }
+`;
+
+const CTASection = styled.div`
+  text-align: center;
+  padding: 3rem 2rem;
+  margin: 4rem 0 2rem;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255, 59, 48, 0.15) 0%, rgba(255, 45, 85, 0.15) 100%);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 0, 51, 0.2);
+  border: 1px solid rgba(255, 51, 102, 0.2);
+`;
+
+const CTATitle = styled.h2`
+  font-size: 2.2rem;
+  color: white;
+  margin-bottom: 1.5rem;
+`;
+
+const CTADescription = styled.p`
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 1.1rem;
+  max-width: 700px;
+  margin: 0 auto 2rem;
+  line-height: 1.7;
+`;
+
 const HomePage = () => {
+  const [showScrollIndicator, setShowScrollIndicator] = useState(true);
+  
+  useEffect(() => {
+    const handleScroll = () => {
+      if (window.scrollY > 200) {
+        setShowScrollIndicator(false);
+      } else {
+        setShowScrollIndicator(true);
+      }
+    };
+    
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+  
+  const scrollToFeatures = () => {
+    const featuresSection = document.getElementById('features-section');
+    if (featuresSection) {
+      featuresSection.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+  
   return (
     <Container>
-      <Hero>
-        <Title>Audify AI</Title>
-        <Subtitle>Military-Grade Voice Detection & Enhancement</Subtitle>
-        <Badge>Professional Audio Processing</Badge>
-      </Hero>
-
-      <AboutCard>
-        <h2 style={{ marginBottom: '1rem', color: 'var(--primary-color)' }}>Multi-Language Architecture for Cross-Platform Audio Excellence</h2>
-        <p style={{ marginBottom: '1rem', lineHeight: '1.6' }}>
-          This professional-grade audio tool harnesses a comprehensive multi-language architecture 
-          with C++ DSP algorithms and proprietary audio processing techniques:
-        </p>
-        <ul style={{ marginLeft: '1.5rem', color: 'var(--dark-text)' }}>
-          <li style={{ marginBottom: '0.7rem' }}>
-            <span style={{ color: 'var(--primary-color)', fontWeight: '500' }}>Military-Grade Voice Detection</span>: Identify human voices at extreme distances with exceptional accuracy
-          </li>
-          <li style={{ marginBottom: '0.7rem' }}>
-            <span style={{ color: 'var(--primary-color)', fontWeight: '500' }}>Advanced AI Noise Separation</span>: Isolate and individually control every sound component
-          </li>
-          <li style={{ marginBottom: '0.7rem' }}>
-            <span style={{ color: 'var(--primary-color)', fontWeight: '500' }}>Dolby Atmos Spatial Audio</span>: Enhanced spatial representation with industry-leading encoding
-          </li>
-          <li style={{ marginBottom: '0.7rem' }}>
-            <span style={{ color: 'var(--primary-color)', fontWeight: '500' }}>Speaker Recognition & Identification</span>: Tag and identify different speakers with AI
-          </li>
-          <li style={{ marginBottom: '0.7rem' }}>
-            <span style={{ color: 'var(--primary-color)', fontWeight: '500' }}>Multi-Platform Compatibility</span>: Seamless operation across macOS, Windows, iOS, Android and Web
-          </li>
-          <li>
-            <span style={{ color: 'var(--primary-color)', fontWeight: '500' }}>AuraCast Technology</span>: Proprietary algorithms for detecting and analyzing audio transmitters
-          </li>
-        </ul>
-      </AboutCard>
-
-      <h2 style={{ textAlign: 'center', margin: '1.75rem 0 1.25rem', color: 'var(--primary-color)' }}>Advanced Features</h2>
+      <HeroSection>
+        <HeroContent>
+          <Title>Audify AI</Title>
+          <Subtitle>Military-Grade Audio Intelligence Platform</Subtitle>
+          <HeroDescription>
+            Advanced audio processing platform with military-grade voice detection, 
+            AI-powered component separation, spatial audio encoding, and real-time monitoring
+            capabilities for professional and intelligence applications.
+          </HeroDescription>
+          <ActionButtonsContainer>
+            <ActionButton to="/merged-audio-processor" $primary>
+              All-in-One Processor
+            </ActionButton>
+            <ActionButton to="/merged-monitoring-system">
+              Monitoring System
+            </ActionButton>
+          </ActionButtonsContainer>
+        </HeroContent>
+        
+        {showScrollIndicator && (
+          <ScrollIndicator onClick={scrollToFeatures}>
+            <FaChevronDown className="icon" />
+            <span>Explore Features</span>
+          </ScrollIndicator>
+        )}
+      </HeroSection>
       
-      <FeatureGrid>
-        <FeatureCard onClick={() => window.location.href = '/voice-enhancement'} style={{ textDecoration: 'none' }}>
-          <div style={{ fontSize: '2.2rem', color: 'var(--primary-color)', marginBottom: '1rem' }}>
+      <SectionTitle id="features-section">Core Capabilities</SectionTitle>
+      
+      <FeaturesGrid>
+        <FeatureCard>
+          <FeatureIcon>
             <FaMicrophone />
-          </div>
-          <h3>Voice Enhancement</h3>
-          <p>
-            Detect and amplify distant voices with military-grade precision, using C++ optimized DSP algorithms
-          </p>
-          <div className="button-wrapper">
-            <FeatureButton to="/voice-enhancement">Enhance Voices</FeatureButton>
-          </div>
+          </FeatureIcon>
+          <FeatureTitle>Military-Grade Voice Detection</FeatureTitle>
+          <FeatureDescription>
+            Detect and amplify distant human voices with exceptional accuracy using 
+            proprietary algorithms optimized for extreme scenarios. Capable of isolating 
+            voices through walls and in high-noise environments.
+          </FeatureDescription>
+          <FeatureButton to="/merged-audio-processor">Try Now</FeatureButton>
         </FeatureCard>
         
-        <FeatureCard onClick={() => window.location.href = '/audio-splitter'} style={{ textDecoration: 'none' }}>
-          <div style={{ fontSize: '2.2rem', color: 'var(--primary-color)', marginBottom: '1rem' }}>
-            <FaRandom />
-          </div>
-          <h3>Audio Splitter</h3>
-          <p>
-            Split audio into components: voice, background, harmonics, and individual stems with professional tools
-          </p>
-          <div className="button-wrapper">
-            <FeatureButton to="/audio-splitter">Split Audio</FeatureButton>
-          </div>
+        <FeatureCard>
+          <FeatureIcon>
+            <BiSolidCategoryAlt />
+          </FeatureIcon>
+          <FeatureTitle>AI Component Separation</FeatureTitle>
+          <FeatureDescription>
+            Automatically separate and categorize distinct sound components with 
+            advanced spectrum decomposition. Individually control each isolated sound 
+            for unprecedented audio clarity.
+          </FeatureDescription>
+          <FeatureButton to="/merged-audio-processor">Try Now</FeatureButton>
         </FeatureCard>
         
-        <FeatureCard onClick={() => window.location.href = '/transcription'} style={{ textDecoration: 'none' }}>
-          <div style={{ fontSize: '2.2rem', color: 'var(--primary-color)', marginBottom: '1rem' }}>
-            <FaFileAudio />
-          </div>
-          <h3>AI Transcription</h3>
-          <p>
-            Transcribe distant voices with high accuracy using advanced acoustic modeling and speaker identification
-          </p>
-          <div className="button-wrapper">
-            <FeatureButton to="/transcription">Transcribe Audio</FeatureButton>
-          </div>
-        </FeatureCard>
-        
-        <FeatureCard onClick={() => window.location.href = '/ai-noise-separator'} style={{ textDecoration: 'none' }}>
-          <div style={{ fontSize: '2.2rem', color: 'var(--primary-color)', marginBottom: '1rem' }}>
-            <FaVolumeUp />
-          </div>
-          <h3>AI Noise Separator</h3>
-          <p>
-            Advanced noise component isolation with individual controls for each detected sound source in the audio
-          </p>
-          <div className="button-wrapper">
-            <FeatureButton to="/ai-noise-separator">Separate Noise</FeatureButton>
-          </div>
-        </FeatureCard>
-        
-        <FeatureCard onClick={() => window.location.href = '/spatial-audio'} style={{ textDecoration: 'none' }}>
-          <div style={{ fontSize: '2.2rem', color: 'var(--primary-color)', marginBottom: '1rem' }}>
-            <FaCube />
-          </div>
-          <h3>Dolby Atmos Encoder</h3>
-          <p>
-            Create immersive spatial audio with Dolby Atmos encoding for enhanced 3D sound representation
-          </p>
-          <div className="button-wrapper">
-            <FeatureButton to="/spatial-audio">Create Spatial Audio</FeatureButton>
-          </div>
-        </FeatureCard>
-        
-        <FeatureCard onClick={() => window.location.href = '/speaker-recognition'} style={{ textDecoration: 'none' }}>
-          <div style={{ fontSize: '2.2rem', color: 'var(--primary-color)', marginBottom: '1rem' }}>
+        <FeatureCard>
+          <FeatureIcon>
             <FaUserTag />
-          </div>
-          <h3>Speaker Recognition</h3>
-          <p>
-            Identify and tag different speakers in recordings with AI-powered voice profile recognition
-          </p>
-          <div className="button-wrapper">
-            <FeatureButton to="/speaker-recognition">Identify Speakers</FeatureButton>
-          </div>
+          </FeatureIcon>
+          <FeatureTitle>Speaker Recognition & Identification</FeatureTitle>
+          <FeatureDescription>
+            Identify and tag different speakers in recordings with AI-powered 
+            voice fingerprinting. Create speaker profiles for future identification 
+            and cataloging.
+          </FeatureDescription>
+          <FeatureButton to="/merged-audio-processor">Try Now</FeatureButton>
         </FeatureCard>
-      </FeatureGrid>
+        
+        <FeatureCard>
+          <FeatureIcon>
+            <FaRadiation />
+          </FeatureIcon>
+          <FeatureTitle>AuraCast Detection Technology</FeatureTitle>
+          <FeatureDescription>
+            Proprietary algorithms for detecting and monitoring audio transmitters 
+            with precision location tracking and spectrum analysis for intelligence 
+            operations.
+          </FeatureDescription>
+          <FeatureButton to="/merged-monitoring-system">Try Now</FeatureButton>
+        </FeatureCard>
+        
+        <FeatureCard>
+          <FeatureIcon>
+            <FaCube />
+          </FeatureIcon>
+          <FeatureTitle>Dolby Atmos Spatial Audio</FeatureTitle>
+          <FeatureDescription>
+            Transform regular audio into immersive spatial representations with 
+            professional-grade Dolby Atmos encoding. Create 3D audio experiences 
+            with precise positional sound.
+          </FeatureDescription>
+          <FeatureButton to="/merged-audio-processor">Try Now</FeatureButton>
+        </FeatureCard>
+        
+        <FeatureCard>
+          <FeatureIcon>
+            <FaRegFileAudio />
+          </FeatureIcon>
+          <FeatureTitle>Enhanced Transcription</FeatureTitle>
+          <FeatureDescription>
+            Convert distant and unclear speech to text with advanced transcription 
+            algorithms. Supports multiple languages and speaker differentiation 
+            for comprehensive documentation.
+          </FeatureDescription>
+          <FeatureButton to="/merged-audio-processor">Try Now</FeatureButton>
+        </FeatureCard>
+      </FeaturesGrid>
+      
+      <TechnologiesSection>
+        <SectionTitle style={{ marginTop: '0' }}>Multi-Language Architecture</SectionTitle>
+        <p style={{ color: 'rgba(255, 255, 255, 0.8)', textAlign: 'center', maxWidth: '800px', margin: '0 auto 2rem', lineHeight: '1.6' }}>
+          Audify AI leverages a sophisticated multi-language architecture that combines the strengths of various programming languages
+          to achieve unparalleled performance in audio processing:
+        </p>
+        
+        <TechGrid>
+          <TechItem>
+            <h4>Python Backend</h4>
+            <p>Flask/Django API layer with ML integration for audio processing</p>
+          </TechItem>
+          
+          <TechItem>
+            <h4>C++ Core Processing</h4>
+            <p>SIMD-optimized DSP algorithms for performance-critical operations</p>
+          </TechItem>
+          
+          <TechItem>
+            <h4>React Frontend</h4>
+            <p>Responsive UI with real-time visualizations and waveform rendering</p>
+          </TechItem>
+          
+          <TechItem>
+            <h4>Java Foundation</h4>
+            <p>Enterprise-grade core services with cross-platform compatibility</p>
+          </TechItem>
+          
+          <TechItem>
+            <h4>Swift & Kotlin</h4>
+            <p>Native mobile applications for iOS and Android platforms</p>
+          </TechItem>
+          
+          <TechItem>
+            <h4>Electron Desktop</h4>
+            <p>Cross-platform desktop application with native performance</p>
+          </TechItem>
+        </TechGrid>
+      </TechnologiesSection>
+      
+      <MilitaryGradeSection>
+        <MilitaryGradeContent>
+          <MilitaryGradeInfo>
+            <h3>Military-Grade Audio Processing</h3>
+            <p>
+              Audify AI incorporates advanced signal processing techniques developed for 
+              intelligence and defense applications, bringing professional-grade audio 
+              enhancement capabilities to your fingertips.
+            </p>
+            <p>
+              Our proprietary algorithms can extract intelligible speech from recordings 
+              where the human ear cannot detect voices, identify subtle audio signatures, 
+              and provide unprecedented clarity in challenging environments.
+            </p>
+          </MilitaryGradeInfo>
+          
+          <MilitaryGradeFeatures>
+            <MilitaryGradeFeatureItem>
+              <div className="icon">
+                <FaWaveSquare />
+              </div>
+              <div className="content">
+                <h5>Spectrum Decomposition</h5>
+                <p>Advanced algorithm that separates audio into distinct component categories with maximum resolution</p>
+              </div>
+            </MilitaryGradeFeatureItem>
+            
+            <MilitaryGradeFeatureItem>
+              <div className="icon">
+                <BiAnalyse />
+              </div>
+              <div className="content">
+                <h5>Adaptive Noise Filtering</h5>
+                <p>Intelligent noise reduction that preserves voice characteristics even in extreme conditions</p>
+              </div>
+            </MilitaryGradeFeatureItem>
+            
+            <MilitaryGradeFeatureItem>
+              <div className="icon">
+                <FaBroadcastTower />
+              </div>
+              <div className="content">
+                <h5>Transmitter Triangulation</h5>
+                <p>Precise location detection for AuraCast transmitters with multi-point analysis</p>
+              </div>
+            </MilitaryGradeFeatureItem>
+            
+            <MilitaryGradeFeatureItem>
+              <div className="icon">
+                <FaHeadphones />
+              </div>
+              <div className="content">
+                <h5>Distant Voice Isolation</h5>
+                <p>Extract clear speech from recordings made at extreme distances with proprietary enhancement</p>
+              </div>
+            </MilitaryGradeFeatureItem>
+          </MilitaryGradeFeatures>
+        </MilitaryGradeContent>
+      </MilitaryGradeSection>
+      
+      <CTASection>
+        <CTATitle>Ready to Transform Your Audio Experience?</CTATitle>
+        <CTADescription>
+          Access the comprehensive suite of professional audio tools in our All-in-One Processor
+          or explore the real-time monitoring capabilities with the Monitoring System.
+        </CTADescription>
+        <ActionButtonsContainer style={{ justifyContent: 'center', margin: 0 }}>
+          <ActionButton to="/merged-audio-processor" $primary>
+            Get Started Now
+          </ActionButton>
+        </ActionButtonsContainer>
+      </CTASection>
     </Container>
   );
 };

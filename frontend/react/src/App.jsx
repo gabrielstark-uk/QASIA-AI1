@@ -269,7 +269,6 @@ const App = () => {
             <Nav>
               <NavLink to="/merged-audio-processor">All-in-One Processor</NavLink>
               <NavLink to="/merged-monitoring-system">Monitoring System</NavLink>
-              <NavLink to="/architecture">Architecture</NavLink>
             </Nav>
             
             <MobileMenuButton onClick={toggleMobileMenu}>
@@ -281,7 +280,6 @@ const App = () => {
             <MobileNavLink to="/" onClick={closeMobileMenu}>Home</MobileNavLink>
             <MobileNavLink to="/merged-audio-processor" onClick={closeMobileMenu}>All-in-One Processor</MobileNavLink>
             <MobileNavLink to="/merged-monitoring-system" onClick={closeMobileMenu}>Monitoring System</MobileNavLink>
-            <MobileNavLink to="/architecture" onClick={closeMobileMenu}>Architecture</MobileNavLink>
           </MobileMenu>
         </Header>
         
@@ -334,7 +332,6 @@ const App = () => {
             <FooterLinks>
               <Link to="/merged-audio-processor">All-in-One Processor</Link>
               <Link to="/merged-monitoring-system">Monitoring System</Link>
-              <Link to="/architecture">Architecture</Link>
               <Link to="/admin/login" style={{ opacity: 0.6 }}>Admin</Link>
             </FooterLinks>
             
