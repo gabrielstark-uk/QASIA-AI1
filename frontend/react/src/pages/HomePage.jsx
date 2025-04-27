@@ -356,7 +356,7 @@ const TechItem = styled.div`
   }
 `;
 
-const MilitaryGradeSection = styled.div`
+const AdvancedTechSection = styled.div`
   position: relative;
   padding: 3rem 2rem;
   background: linear-gradient(135deg, rgba(20, 20, 30, 0.9) 0%, rgba(40, 40, 60, 0.9) 100%);
@@ -379,7 +379,7 @@ const MilitaryGradeSection = styled.div`
   }
 `;
 
-const MilitaryGradeContent = styled.div`
+const AdvancedTechContent = styled.div`
   position: relative;
   z-index: 1;
   display: grid;
@@ -391,7 +391,7 @@ const MilitaryGradeContent = styled.div`
   }
 `;
 
-const MilitaryGradeInfo = styled.div`
+const AdvancedTechInfo = styled.div`
   h3 {
     font-size: 2rem;
     color: var(--primary-color);
@@ -406,12 +406,12 @@ const MilitaryGradeInfo = styled.div`
   }
 `;
 
-const MilitaryGradeFeatures = styled.ul`
+const AdvancedFeaturesList = styled.ul`
   list-style: none;
   padding: 0;
 `;
 
-const MilitaryGradeFeatureItem = styled.li`
+const AdvancedFeatureItem = styled.li`
   display: flex;
   align-items: center;
   margin-bottom: 1.5rem;
@@ -491,11 +491,11 @@ const HomePage = () => {
       <HeroSection>
         <HeroContent>
           <Title>Audify AI</Title>
-          <Subtitle>Military-Grade Audio Intelligence Platform</Subtitle>
+          <Subtitle>Cutting-Edge Audio Intelligence Platform</Subtitle>
           <HeroDescription>
-            Advanced audio processing platform with military-grade voice detection, 
+            Advanced audio processing platform with high-precision voice detection, 
             AI-powered component separation, spatial audio encoding, and real-time monitoring
-            capabilities for professional and intelligence applications.
+            capabilities for professional and specialized applications.
           </HeroDescription>
           <ActionButtonsContainer>
             <ActionButton to="/merged-audio-processor" $primary>
@@ -525,10 +525,10 @@ const HomePage = () => {
           <FeatureIcon>
             <FaMicrophone />
           </FeatureIcon>
-          <FeatureTitle>Military-Grade Voice Detection</FeatureTitle>
+          <FeatureTitle>High-Precision Voice Detection</FeatureTitle>
           <FeatureDescription>
             Detect and amplify distant human voices with exceptional accuracy using 
-            proprietary algorithms optimized for extreme scenarios. Capable of isolating 
+            proprietary algorithms optimized for challenging scenarios. Capable of isolating 
             voices through walls and in high-noise environments.
           </FeatureDescription>
           <FeatureButton to="/merged-audio-processor">Try Now</FeatureButton>
@@ -567,8 +567,8 @@ const HomePage = () => {
           <FeatureTitle>AuraCast Detection Technology</FeatureTitle>
           <FeatureDescription>
             Proprietary algorithms for detecting and monitoring audio transmitters 
-            with precision location tracking and spectrum analysis for intelligence 
-            operations.
+            with precision location tracking and advanced spectrum analysis for 
+            specialized applications.
           </FeatureDescription>
           <FeatureButton to="/merged-monitoring-system">Try Now</FeatureButton>
         </FeatureCard>
@@ -601,10 +601,13 @@ const HomePage = () => {
       </FeaturesGrid>
       
       <TechnologiesSection>
-        <SectionTitle style={{ marginTop: '0' }}>Multi-Language Architecture</SectionTitle>
+        <SectionTitle style={{ marginTop: '0' }}>M.L.A.</SectionTitle>
+        <div style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '1px', color: 'rgba(255, 255, 255, 0.6)', textAlign: 'center', marginTop: '-1.8rem', marginBottom: '1.2rem' }}>
+          Multi-Language Architecture
+        </div>
         <p style={{ color: 'rgba(255, 255, 255, 0.8)', textAlign: 'center', maxWidth: '800px', margin: '0 auto 2rem', lineHeight: '1.6' }}>
-          Audify AI leverages a sophisticated multi-language architecture that combines the strengths of various programming languages
-          to achieve unparalleled performance in audio processing:
+          Audify AI utilizes a sophisticated multi-language architecture that combines specialized programming languages
+          to deliver optimal performance across all audio processing functions:
         </p>
         
         <TechGrid>
@@ -629,8 +632,8 @@ const HomePage = () => {
           </TechItem>
           
           <TechItem>
-            <h4>Swift & Kotlin</h4>
-            <p>Native mobile applications for iOS and Android platforms</p>
+            <h4>Julia & R</h4>
+            <p>High-performance numerical computing and statistical analysis algorithms</p>
           </TechItem>
           
           <TechItem>
@@ -640,65 +643,65 @@ const HomePage = () => {
         </TechGrid>
       </TechnologiesSection>
       
-      <MilitaryGradeSection>
-        <MilitaryGradeContent>
-          <MilitaryGradeInfo>
-            <h3>Military-Grade Audio Processing</h3>
+      <AdvancedTechSection>
+        <AdvancedTechContent>
+          <AdvancedTechInfo>
+            <h3>Cutting-Edge Audio Processing Technology</h3>
             <p>
-              Audify AI incorporates advanced signal processing techniques developed for 
-              intelligence and defense applications, bringing professional-grade audio 
-              enhancement capabilities to your fingertips.
+              Audify AI incorporates sophisticated signal processing techniques developed through 
+              extensive research and innovation, delivering industry-leading audio 
+              enhancement capabilities with exceptional precision and clarity.
             </p>
             <p>
-              Our proprietary algorithms can extract intelligible speech from recordings 
-              where the human ear cannot detect voices, identify subtle audio signatures, 
-              and provide unprecedented clarity in challenging environments.
+              Our proprietary algorithms can extract intelligible speech from challenging recordings, 
+              identify and isolate subtle audio signatures, and provide unprecedented 
+              clarity even in the most complex acoustic environments.
             </p>
-          </MilitaryGradeInfo>
+          </AdvancedTechInfo>
           
-          <MilitaryGradeFeatures>
-            <MilitaryGradeFeatureItem>
+          <AdvancedFeaturesList>
+            <AdvancedFeatureItem>
               <div className="icon">
                 <FaWaveSquare />
               </div>
               <div className="content">
                 <h5>Spectrum Decomposition</h5>
-                <p>Advanced algorithm that separates audio into distinct component categories with maximum resolution</p>
+                <p>Precision algorithms that separate audio into distinct component categories with maximum resolution</p>
               </div>
-            </MilitaryGradeFeatureItem>
+            </AdvancedFeatureItem>
             
-            <MilitaryGradeFeatureItem>
+            <AdvancedFeatureItem>
               <div className="icon">
                 <BiAnalyse />
               </div>
               <div className="content">
                 <h5>Adaptive Noise Filtering</h5>
-                <p>Intelligent noise reduction that preserves voice characteristics even in extreme conditions</p>
+                <p>Dynamic noise reduction that preserves natural voice characteristics in challenging conditions</p>
               </div>
-            </MilitaryGradeFeatureItem>
+            </AdvancedFeatureItem>
             
-            <MilitaryGradeFeatureItem>
+            <AdvancedFeatureItem>
               <div className="icon">
                 <FaBroadcastTower />
               </div>
               <div className="content">
                 <h5>Transmitter Triangulation</h5>
-                <p>Precise location detection for AuraCast transmitters with multi-point analysis</p>
+                <p>High-precision location detection for AuraCast transmitters with multi-point analysis</p>
               </div>
-            </MilitaryGradeFeatureItem>
+            </AdvancedFeatureItem>
             
-            <MilitaryGradeFeatureItem>
+            <AdvancedFeatureItem>
               <div className="icon">
                 <FaHeadphones />
               </div>
               <div className="content">
                 <h5>Distant Voice Isolation</h5>
-                <p>Extract clear speech from recordings made at extreme distances with proprietary enhancement</p>
+                <p>Extract clear speech from long-range recordings with cutting-edge enhancement technology</p>
               </div>
-            </MilitaryGradeFeatureItem>
-          </MilitaryGradeFeatures>
-        </MilitaryGradeContent>
-      </MilitaryGradeSection>
+            </AdvancedFeatureItem>
+          </AdvancedFeaturesList>
+        </AdvancedTechContent>
+      </AdvancedTechSection>
       
       <CTASection>
         <CTATitle>Ready to Transform Your Audio Experience?</CTATitle>
