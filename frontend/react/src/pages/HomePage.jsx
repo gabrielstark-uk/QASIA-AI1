@@ -206,8 +206,9 @@ const FeatureTag = styled.span`
 
 const ActionButtonsContainer = styled.div`
   display: flex;
+  flex-wrap: wrap;
   gap: 1.5rem;
-  margin-bottom: 3rem;
+  margin-bottom: 2rem;
   justify-content: center;
   
   @media (max-width: 768px) {
@@ -235,6 +236,8 @@ const ActionButton = styled(Link)`
   box-shadow: ${props => props.$primary ? 
     '0 8px 20px rgba(255, 0, 51, 0.4)' : 
     '0 8px 20px rgba(0, 0, 0, 0.2)'};
+  min-width: 240px;
+  text-align: center;
   
   &:hover {
     transform: translateY(-3px);
@@ -757,21 +760,13 @@ const HomePage = () => {
             <ActionButton to="/merged-audio-processor" $primary>
               AUDIO MASTER
             </ActionButton>
-            <ActionButton to="/merged-monitoring-system">
-              Monitoring System
-            </ActionButton>
             <ActionButton to="/enhanced-audio-splitter">
-              Audio Spectrum Decomposition
+              AUDIO SPECTRUM DECOMPOSITION
+            </ActionButton>
+            <ActionButton to="/merged-monitoring-system" $primary>
+              MONITORING SYSTEM
             </ActionButton>
           </ActionButtonsContainer>
-          <FeatureList>
-            <FeatureTag>High-Precision Voice Detection</FeatureTag>
-            <FeatureTag>AI Component Separation</FeatureTag>
-            <FeatureTag>Speaker Recognition</FeatureTag>
-            <FeatureTag>Spatial Audio</FeatureTag>
-            <FeatureTag>Enhanced Transcription</FeatureTag>
-            <FeatureTag>Real-time Monitoring</FeatureTag>
-          </FeatureList>
         </HeroContent>
         
         {showScrollIndicator && (
