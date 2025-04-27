@@ -22,12 +22,19 @@ import { AnimatedAudioVisualizer, useAudio } from '../components/AudioEffects';
 const pulseAnimation = keyframes`
   0% {
     box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.7);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgba(255, 59, 48, 0.2);
+    transform: scale(1.05);
   }
   70% {
-    box-shadow: 0 0 0 10px rgba(255, 59, 48, 0);
+    box-shadow: 0 0 0 18px rgba(255, 59, 48, 0);
+    transform: scale(1.02);
   }
   100% {
     box-shadow: 0 0 0 0 rgba(255, 59, 48, 0);
+    transform: scale(1);
   }
 `;
 
@@ -56,22 +63,39 @@ const progressAnimation = keyframes`
 
 const waveAnimation = keyframes`
   0% {
-    transform: translateX(-100%);
+    transform: translateX(-100%) scaleY(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translateX(0%) scaleY(1.1);
+    opacity: 1;
   }
   100% {
-    transform: translateX(100%);
+    transform: translateX(100%) scaleY(1);
+    opacity: 0.7;
   }
 `;
 
 const floatAnimation = keyframes`
   0% {
-    transform: translateY(0px);
+    transform: translateY(0px) rotate(0deg);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+  }
+  25% {
+    transform: translateY(-6px) rotate(0.5deg);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
   }
   50% {
-    transform: translateY(-10px);
+    transform: translateY(-12px) rotate(0deg);
+    box-shadow: 0 15px 25px rgba(0, 0, 0, 0.1);
+  }
+  75% {
+    transform: translateY(-6px) rotate(-0.5deg);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
   }
   100% {
-    transform: translateY(0px);
+    transform: translateY(0px) rotate(0deg);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
   }
 `;
 
@@ -202,7 +226,7 @@ const MethodCard = styled.div`
   transition: var(--transition-medium);
   cursor: pointer;
   border: 1px solid ${props => props.$selected ? 'var(--primary-color)' : 'var(--border-light)'};
-  animation: ${fadeIn} 0.3s ease-out;
+  animation: ${props => props.$selected ? pulseAnimation : fadeIn} ${props => props.$selected ? '2.5s infinite' : '0.3s ease-out'};
   position: relative;
   overflow: hidden;
   
@@ -222,6 +246,18 @@ const MethodCard = styled.div`
       height: 3px;
       background: var(--gradient-primary);
     }
+    
+    &::before {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.08), transparent);
+      animation: ${waveAnimation} 3s infinite linear;
+      z-index: 0;
+    }
   `}
 `;
 
@@ -237,6 +273,8 @@ const MethodIcon = styled.div`
   background: ${props => props.$selected ? 'rgba(255, 59, 48, 0.1)' : 'rgba(255, 255, 255, 0.05)'};
   border-radius: 50%;
   transition: var(--transition-medium);
+  z-index: 1;
+  position: relative;
   
   ${props => props.$selected && `
     animation: ${pulseAnimation} 2s infinite;
@@ -248,6 +286,11 @@ const MethodTitle = styled.h3`
   color: ${props => props.$selected ? 'var(--primary-color)' : 'var(--dark-text)'};
   font-size: 1.3rem;
   font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 0.95rem;
+  position: relative;
+  z-index: 1;
 `;
 
 const MethodDescription = styled.p`
@@ -467,14 +510,16 @@ const ComponentCard = styled.div`
   box-shadow: var(--shadow-sm);
   transition: var(--transition-medium);
   border: 1px solid var(--border-light);
-  animation: ${fadeIn} 0.5s ease-out;
   position: relative;
   overflow: hidden;
+  animation: ${floatAnimation} 8s infinite ease-in-out;
+  transform-origin: center bottom;
   
   &:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 59, 48, 0.2);
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 0 15px 25px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 59, 48, 0.2);
     border-color: rgba(255, 59, 48, 0.3);
+    animation-play-state: paused;
   }
   
   &::before {
@@ -493,6 +538,24 @@ const ComponentCard = styled.div`
     opacity: 1;
   }
   
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.05), transparent);
+    animation: ${waveAnimation} 4s infinite linear;
+    z-index: 0;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  
+  &:hover::after {
+    opacity: 1;
+  }
+  
   h4 {
     display: flex;
     align-items: center;
@@ -500,6 +563,11 @@ const ComponentCard = styled.div`
     font-size: 1.2rem;
     margin-bottom: 1rem;
     color: var(--dark-text);
+    position: relative;
+    z-index: 1;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 0.95rem;
     
     svg {
       color: var(--primary-color);
@@ -547,10 +615,31 @@ const AudioPlayer = styled.audio`
 
 const waveMovement = keyframes`
   0% {
-    transform: translateX(0);
+    transform: translateX(0) scaleY(1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: translateX(-50px) scaleY(1.2);
+    opacity: 1;
   }
   100% {
-    transform: translateX(-100px);
+    transform: translateX(-100px) scaleY(1);
+    opacity: 0.8;
+  }
+`;
+
+const pulseWave = keyframes`
+  0% {
+    transform: scaleY(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scaleY(1.3);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 0.7;
   }
 `;
 
@@ -569,27 +658,37 @@ const WaveformVisualization = styled.div`
     left: 0;
     width: 200%;
     height: 100%;
-    background-image: url("data:image/svg+xml,%3Csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0,30 Q5,40 10,25 T20,30 T30,20 T40,30 T50,15 T60,30 T70,25 T80,30 T90,20 T100,30' stroke='rgba(255,59,48,0.5)' fill='none' stroke-width='2'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0,30 Q5,40 10,25 T20,30 T30,20 T40,30 T50,15 T60,30 T70,25 T80,30 T90,20 T100,30' stroke='rgba(255,59,48,0.6)' fill='none' stroke-width='2.5'/%3E%3C/svg%3E");
     background-repeat: repeat-x;
     background-size: 100px 100%;
-    animation: ${waveMovement} 10s linear infinite;
+    animation: ${waveMovement} 8s linear infinite;
+    transform-origin: center;
   }
   
   &::after {
     content: '';
     position: absolute;
     top: 0;
-    left: 0;
-    width: 100%;
+    left: 33%;
+    width: 200%;
     height: 100%;
-    background: radial-gradient(circle, transparent 50%, rgba(0, 0, 0, 0.2) 150%);
-    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0,30 Q10,15 20,30 T40,20 T60,30 T80,20 T100,30' stroke='rgba(255,59,48,0.4)' fill='none' stroke-width='1.8'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+    background-size: 120px 100%;
+    animation: ${waveMovement} 12s linear infinite;
     opacity: 0.7;
+    mix-blend-mode: overlay;
+    transform-origin: center;
+    filter: drop-shadow(0 0 3px rgba(255, 59, 48, 0.5));
   }
   
   ${ComponentCard}:hover & {
     &::before {
-      animation-duration: 5s;
+      animation: ${waveMovement} 5s linear infinite, ${pulseWave} 2s ease-in-out infinite;
+    }
+    
+    &::after {
+      animation: ${waveMovement} 7s linear infinite reverse, ${pulseWave} 3s ease-in-out infinite;
     }
   }
 `;
@@ -666,7 +765,7 @@ const Tab = styled.button`
 `;
 
 const MilitaryGradeSection = styled.div`
-  padding: 2rem;
+  padding: 2.5rem;
   background: linear-gradient(135deg, rgba(20, 20, 30, 0.9) 0%, rgba(40, 40, 60, 0.9) 100%);
   border-radius: var(--border-radius-lg);
   margin: 3rem 0 2rem;
@@ -674,7 +773,7 @@ const MilitaryGradeSection = styled.div`
   border: 1px solid rgba(255, 59, 48, 0.2);
   position: relative;
   overflow: hidden;
-  animation: ${floatAnimation} 5s infinite ease-in-out;
+  animation: ${floatAnimation} 8s infinite ease-in-out;
   
   &::before {
     content: '';
@@ -683,8 +782,8 @@ const MilitaryGradeSection = styled.div`
     left: 0;
     width: 100%;
     height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.1), transparent);
-    animation: ${waveAnimation} 4s infinite linear;
+    background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.12), transparent);
+    animation: ${waveAnimation} 5s infinite linear;
     z-index: 0;
   }
   
@@ -697,6 +796,7 @@ const MilitaryGradeSection = styled.div`
     height: 3px;
     background: var(--gradient-primary);
     z-index: 1;
+    animation: ${pulseAnimation} 3s infinite;
   }
   
   h3 {
@@ -708,6 +808,10 @@ const MilitaryGradeSection = styled.div`
     gap: 0.8rem;
     position: relative;
     z-index: 2;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 1.4rem;
+    text-shadow: 0 0 10px rgba(255, 59, 48, 0.5);
   }
   
   p {
@@ -733,6 +837,16 @@ const MilitaryGradeSection = styled.div`
       display: flex;
       align-items: flex-start;
       gap: 1rem;
+      animation: ${floatAnimation} 6s infinite ease-in-out;
+      animation-delay: calc(var(--item-index, 0) * 0.5s);
+      transform-origin: center bottom;
+      
+      &:nth-child(1) { --item-index: 1; }
+      &:nth-child(2) { --item-index: 2; }
+      &:nth-child(3) { --item-index: 3; }
+      &:nth-child(4) { --item-index: 4; }
+      &:nth-child(5) { --item-index: 5; }
+      &:nth-child(6) { --item-index: 6; }
       
       .icon {
         font-size: 1.3rem;
@@ -747,6 +861,9 @@ const MilitaryGradeSection = styled.div`
           font-size: 1.1rem;
           color: var(--dark-text);
           margin-bottom: 0.5rem;
+          text-transform: uppercase;
+          letter-spacing: 1px;
+          font-size: 0.9rem;
         }
         
         p {
