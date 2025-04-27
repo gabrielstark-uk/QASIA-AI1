@@ -92,7 +92,7 @@ def format_file_size(size_bytes):
         size_bytes /= 1024.0
     return f"{size_bytes:.2f} TB"
 
-@download_bp.route('/api/downloads/windows/<filename>', methods=['GET'])
+@download_bp.route('/api/downloads/win/<filename>', methods=['GET'])
 def download_windows(filename):
     """Download a Windows desktop application file."""
     return download_file(filename, 'win')
