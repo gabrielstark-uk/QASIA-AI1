@@ -1,4 +1,6 @@
-const { app, BrowserWindow, ipcMain } = require('electron');
+// Import required modules
+const electron = require('electron');
+const { app, BrowserWindow, ipcMain } = electron;
 const path = require('path');
 const { spawn } = require('child_process');
 const fs = require('fs');

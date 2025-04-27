@@ -26,7 +26,7 @@ args = "Frontend React App"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "Electron Desktop App"
+args = "Desktop Launcher"
 
 [[workflows.workflow]]
 name = "Backend API Server"
@@ -59,12 +59,12 @@ args = "cd frontend/react && npx vite --port 5000 --host"
 waitForPort = 5000
 
 [[workflows.workflow]]
-name = "Electron Desktop App"
+name = "Desktop Launcher"
 author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "cd electron && node main.js"
+args = "cd electron && node desktop-launcher.js"
 
 [[ports]]
 localPort = 5000
