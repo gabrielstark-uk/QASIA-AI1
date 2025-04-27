@@ -341,11 +341,21 @@ export const AnimatedAudioVisualizer = ({
     setBarHeights(initialHeights);
   }, [bars]);
   
-  // Update bar heights when playing
+  // Update local playing state when prop changes
   useEffect(() => {
     setIsPlaying(playing);
+  }, [playing]);
+  
+  // Separate effect for animation to avoid dependency issues
+  useEffect(() => {
+    // Clear any existing animation
+    if (animationRef.current) {
+      cancelAnimationFrame(animationRef.current);
+      animationRef.current = null;
+    }
     
-    if (playing) {
+    if (isPlaying) {
+      // Function for updating bar heights
       const updateBars = () => {
         setBarHeights(prevHeights => 
           prevHeights.map(() => {
@@ -358,22 +368,21 @@ export const AnimatedAudioVisualizer = ({
         animationRef.current = requestAnimationFrame(updateBars);
       };
       
+      // Start animation
       animationRef.current = requestAnimationFrame(updateBars);
     } else {
-      if (animationRef.current) {
-        cancelAnimationFrame(animationRef.current);
-      }
-      
       // Reset to low heights when not playing
       setBarHeights(Array.from({ length: bars }, () => Math.floor(Math.random() * 5) + 2));
     }
     
+    // Cleanup function
     return () => {
       if (animationRef.current) {
         cancelAnimationFrame(animationRef.current);
+        animationRef.current = null;
       }
     };
-  }, [playing, intensity, bars]);
+  }, [isPlaying, intensity, bars]);
   
   // Handle toggle play
   const handleTogglePlay = () => {
@@ -414,26 +423,25 @@ export const AmbientSoundPlayer = ({ autoPlay = false, volume = 0.2 }) => {
   const { play, stop, muted, toggleMute } = useAudio();
   const [isPlaying, setIsPlaying] = useState(autoPlay);
   
+  // Only run this effect when the play state or mute state changes
   useEffect(() => {
     let stopFunc;
     
     if (isPlaying && !muted) {
       stopFunc = play('ambient', { volume, loop: true });
+    } else {
+      // Make sure to stop audio if not playing or muted
+      stop('ambient');
     }
     
     return () => {
       if (stopFunc) stopFunc();
     };
-  }, [isPlaying, muted, play, volume]);
+  }, [isPlaying, muted]);
   
   const togglePlay = () => {
-    if (isPlaying) {
-      stop('ambient');
-    } else {
-      play('ambient', { volume, loop: true });
-    }
-    
-    setIsPlaying(!isPlaying);
+    // Update state first, let the effect handle the audio
+    setIsPlaying(prevState => !prevState);
   };
   
   return (

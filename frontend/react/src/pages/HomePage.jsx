@@ -499,10 +499,13 @@ const HomePage = () => {
           </HeroDescription>
           <ActionButtonsContainer>
             <ActionButton to="/merged-audio-processor" $primary>
-              All-in-One Processor
+              AUDIO MASTER
             </ActionButton>
             <ActionButton to="/merged-monitoring-system">
               Monitoring System
+            </ActionButton>
+            <ActionButton to="/enhanced-audio-splitter">
+              Audio Spectrum Decomposition
             </ActionButton>
           </ActionButtonsContainer>
         </HeroContent>
@@ -700,8 +703,8 @@ const HomePage = () => {
       <CTASection>
         <CTATitle>Ready to Transform Your Audio Experience?</CTATitle>
         <CTADescription>
-          Access the comprehensive suite of professional audio tools in our All-in-One Processor
-          or explore the real-time monitoring capabilities with the Monitoring System.
+          Access the comprehensive suite of professional audio tools in our AUDIO MASTER, 
+          explore the real-time monitoring capabilities, or dive deep with Audio Spectrum Decomposition.
         </CTADescription>
         <ActionButtonsContainer style={{ justifyContent: 'center', margin: 0 }}>
           <ActionButton to="/merged-audio-processor" $primary>
