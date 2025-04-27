@@ -883,6 +883,16 @@ const MergedMonitoringSystem = () => {
   const [recordingTime, setRecordingTime] = useState(0);
   const [isProcessing, setIsProcessing] = useState(false);
   const [processingProgress, setProcessingProgress] = useState(0);
+  
+  // Platform detection 
+  useEffect(() => {
+    // Check for Apple Silicon M-series
+    const appleSiliconDetected = isAppleSilicon();
+    
+    // Get optimal audio settings based on platform
+    const settings = getOptimalAudioSettings();
+    console.log('Optimal audio settings:', settings);
+  }, []);
   const [speakerSearchTerm, setSpeakerSearchTerm] = useState('');
   
   // AuraCast override functionality
@@ -895,6 +905,8 @@ const MergedMonitoringSystem = () => {
   const [intercomVolume, setIntercomVolume] = useState(80);
   const [activeIntercomChannel, setActiveIntercomChannel] = useState('main');
   const [intercomChannels, setIntercomChannels] = useState([]);
+  
+  // Microphone state
   const [micPermissionGranted, setMicPermissionGranted] = useState(false);
   const [micPermissionRequesting, setMicPermissionRequesting] = useState(false);
   const [availableMicrophones, setAvailableMicrophones] = useState([]);
@@ -907,58 +919,33 @@ const MergedMonitoringSystem = () => {
     try {
       setMicPermissionRequesting(true);
       
-      // Request microphone access with all capabilities
-      const stream = await navigator.mediaDevices.getUserMedia({ 
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-          // Request all microphones including wide-field
-          advanced: [
-            { echoCancellation: true },
-            { noiseSuppression: true },
-            { autoGainControl: true }
-          ]
-        }
-      });
-      
-      // Permission granted
-      setMicPermissionGranted(true);
-      
-      // Get list of available audio devices
-      const devices = await navigator.mediaDevices.enumerateDevices();
-      const mics = devices.filter(device => device.kind === 'audioinput');
+      // Using our utility function to get microphones (already requests permissions)
+      const mics = await getAudioInputDevices();
       setAvailableMicrophones(mics);
       
-      // Check for wide field microphone capabilities
-      const hasWideField = mics.some(mic => 
-        mic.label.toLowerCase().includes('wide') || 
-        mic.label.toLowerCase().includes('ambient') ||
-        mic.label.toLowerCase().includes('field') ||
-        mic.label.toLowerCase().includes('array')
-      );
+      // Permission granted if we got here
+      setMicPermissionGranted(true);
+      
+      // Check for wide field microphone capabilities using our utility
+      const hasWideField = hasWideFieldMicrophones(mics);
       setIsWideFieldMicrophone(hasWideField);
       
-      // Detect Apple Silicon M-series optimization capabilities
-      const isAppleSilicon = 
-        /Mac/.test(navigator.userAgent) && 
-        (/Apple M1/.test(navigator.userAgent) || 
-         /Apple M2/.test(navigator.userAgent) ||
-         /Apple M3/.test(navigator.userAgent));
+      // Detect Apple Silicon M-series using our utility
+      const appleSiliconDetected = isAppleSilicon();
+      setIsM1Optimized(appleSiliconDetected);
       
-      setIsM1Optimized(isAppleSilicon);
+      // Get optimal settings
+      const settings = getOptimalAudioSettings();
+      console.log('Optimal audio settings for device:', settings);
       
       // Add an alert about the detection
       setAlerts(prev => [
         { 
           type: 'info', 
-          message: `Microphone access granted. ${mics.length} microphone(s) detected.${hasWideField ? ' Wide-field microphone available.' : ''}${isAppleSilicon ? ' Apple Silicon optimization enabled.' : ''}`
+          message: `Microphone access granted. ${mics.length} microphone(s) detected.${hasWideField ? ' Wide-field microphone available.' : ''}${appleSiliconDetected ? ' Apple Silicon optimization enabled.' : ''}${settings.enableAdvancedFilters ? ' Advanced filters enabled.' : ''}`
         },
         ...prev
       ]);
-      
-      // Stop the streams to release microphone
-      stream.getTracks().forEach(track => track.stop());
       
       return true;
     } catch (error) {
