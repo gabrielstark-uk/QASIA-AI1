@@ -100,6 +100,9 @@ app.register_blueprint(audio_bp)
 # Register the download API blueprint
 app.register_blueprint(download_bp)
 
+# Register the subscription API blueprint
+app.register_blueprint(subscription_bp, url_prefix='/api/subscriptions')
+
 # Register the real-time monitoring blueprint if available
 if real_time_bp_available:
     try:
