@@ -97,8 +97,8 @@ const Container = styled.div`
 
 const PageHeader = styled.div`
   text-align: center;
-  padding: 2.5rem 2rem;
-  background: linear-gradient(135deg, rgba(10, 10, 20, 0.9) 0%, rgba(40, 40, 60, 0.9) 100%);
+  padding: 3rem 2rem 2.5rem;
+  background: linear-gradient(135deg, rgba(10, 10, 20, 0.95) 0%, rgba(30, 30, 45, 0.95) 100%);
   border-radius: var(--border-radius-lg);
   margin-bottom: 2.5rem;
   backdrop-filter: var(--blur-backdrop);
@@ -106,6 +106,7 @@ const PageHeader = styled.div`
   border: 1px solid rgba(255, 51, 102, 0.3);
   position: relative;
   overflow: hidden;
+  animation: ${floatAnimation} 5s infinite ease-in-out;
   
   &::before {
     content: '';
@@ -116,6 +117,7 @@ const PageHeader = styled.div`
     height: 100%;
     background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.1), transparent);
     animation: ${waveAnimation} 3s infinite linear;
+    z-index: 0;
   }
   
   &::after {
@@ -124,8 +126,8 @@ const PageHeader = styled.div`
     top: 0;
     left: 0;
     width: 100%;
-    height: 3px;
-    background: var(--gradient-primary);
+    height: 4px;
+    background: linear-gradient(90deg, #FF3B30, #FF2D55);
   }
 `;
 

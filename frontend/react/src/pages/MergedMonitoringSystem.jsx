@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import styled from 'styled-components';
+import styled, { keyframes, css } from 'styled-components';
 import { 
   FaUserTag, 
   FaSignal, 
@@ -29,10 +29,60 @@ import { v4 as uuidv4 } from 'uuid';
 // Register Chart.js components
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, Title, Tooltip, Legend);
 
+// Animation keyframes
+const floatAnimation = keyframes`
+  0% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+  100% {
+    transform: translateY(0px);
+  }
+`;
+
+const waveAnimation = keyframes`
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+`;
+
+const pulseAnimation = keyframes`
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.3;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+`;
+
+const glowAnimation = keyframes`
+  0% {
+    box-shadow: 0 0 10px rgba(255, 59, 48, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(255, 59, 48, 0.5);
+  }
+  100% {
+    box-shadow: 0 0 10px rgba(255, 59, 48, 0.3);
+  }
+`;
+
 const Container = styled.div`
-  max-width: 1200px;
+  max-width: 1600px;
+  width: 100%;
   margin: 0 auto;
-  padding: 2rem;
+  padding: 0 1.5rem;
   
   @media (max-width: 768px) {
     padding: 1rem;
@@ -41,13 +91,38 @@ const Container = styled.div`
 
 const Header = styled.div`
   text-align: center;
-  margin-bottom: 2rem;
-  background: linear-gradient(135deg, rgba(15, 15, 25, 0.7) 0%, rgba(40, 40, 50, 0.8) 100%);
-  padding: 2rem;
-  border-radius: 12px;
-  backdrop-filter: blur(10px);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 0, 51, 0.2);
-  border: 1px solid var(--border-color);
+  padding: 3rem 2rem 2.5rem;
+  background: linear-gradient(135deg, rgba(10, 10, 20, 0.95) 0%, rgba(30, 30, 45, 0.95) 100%);
+  border-radius: var(--border-radius-lg);
+  margin-bottom: 2.5rem;
+  backdrop-filter: var(--blur-backdrop);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(255, 0, 51, 0.3);
+  border: 1px solid rgba(255, 51, 102, 0.3);
+  position: relative;
+  overflow: hidden;
+  animation: ${floatAnimation} 5s infinite ease-in-out;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.1), transparent);
+    animation: ${waveAnimation} 3s infinite linear;
+    z-index: 0;
+  }
+  
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, #FF3B30, #FF2D55);
+  }
 `;
 
 const PageTitle = styled.h1`
@@ -84,6 +159,41 @@ const Card = styled.div`
   height: 100%;
   display: flex;
   flex-direction: column;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  
+  &:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 20px rgba(0, 0, 0, 0.2), 0 0 15px rgba(255, 0, 51, 0.2);
+    border-color: rgba(255, 51, 102, 0.5);
+  }
+  
+  &::before {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, transparent, rgba(255, 59, 48, 0.03), transparent);
+    top: 0;
+    left: 0;
+    z-index: 0;
+  }
+  
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 0;
+    background: linear-gradient(to bottom, #FF3B30, #FF2D55);
+    transition: height 0.3s ease;
+  }
+  
+  &:hover::after {
+    height: 100%;
+  }
 `;
 
 const CardHeader = styled.div`
