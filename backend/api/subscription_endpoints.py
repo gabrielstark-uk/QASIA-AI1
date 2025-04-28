@@ -259,6 +259,30 @@ def get_user_subscription(user_id):
 @subscription_bp.route('/check', methods=['GET'])
 def check_subscription():
     """Get current user subscription status"""
+    # TEMPORARY OVERRIDE: Return full Enterprise subscription regardless of user status
+    # This override is for development and testing to give access to all features
+    logger.info("SUBSCRIPTION CHECK: Temporarily overridden to return Enterprise subscription")
+    return jsonify({
+        'active': True,
+        'plan': 'enterprise',
+        'planName': 'Ultimate',
+        'status': 'active',
+        'startDate': datetime.datetime.now().strftime('%Y-%m-%d'),
+        'endDate': (datetime.datetime.now() + datetime.timedelta(days=365)).strftime('%Y-%m-%d'),
+        'message': 'Enterprise subscription active (TEMPORARY OVERRIDE)',
+        'features': [
+            'All Professional features',
+            'Dolby Atmos spatial audio encoding',
+            'Unlimited audio processing',
+            'Priority support',
+            'Batch processing',
+            'API access',
+            'All language technologies'
+        ]
+    }), 200
+    
+    """
+    # ORIGINAL CODE TEMPORARILY DISABLED
     # Get user ID from auth token
     auth_header = request.headers.get('Authorization')
     
@@ -300,6 +324,7 @@ def check_subscription():
             'status': 'none',
             'message': 'No active subscription'
         }), 200
+    """
     
     # Check if trial or subscription is valid
     now = datetime.datetime.now()

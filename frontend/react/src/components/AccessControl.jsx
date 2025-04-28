@@ -62,6 +62,7 @@ const UpgradeButton = styled(Link)`
  * Access Control Component
  * 
  * Controls access to features based on subscription level
+ * CURRENTLY DISABLED: All features are accessible regardless of subscription
  * 
  * @param {string} requiredPlan - The subscription plan level required ('basic', 'professional', 'enterprise')
  * @param {string} featureName - The name of the feature being accessed
@@ -74,6 +75,14 @@ const AccessControl = ({
   description = 'This feature requires a subscription to access.',
   children 
 }) => {
+  // TEMPORARY OVERRIDE: Always give access to all features regardless of subscription
+  // This override provides full access to all features for development and testing
+  const userHasAccess = true;
+  
+  // Always render children since subscriptions are disabled
+  return children;
+  
+  /* SUBSCRIPTION CODE TEMPORARILY DISABLED
   const { hasAccess } = useSubscription();
   
   // Check if user has access to the required plan level
@@ -121,6 +130,7 @@ const AccessControl = ({
       </UpgradeButton>
     </RestrictedContainer>
   );
+  */
 };
 
 export default AccessControl;
