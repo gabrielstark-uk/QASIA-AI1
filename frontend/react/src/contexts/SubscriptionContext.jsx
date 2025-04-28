@@ -1,10 +1,18 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import axios from 'axios';
 
 // Create Subscription Context
 const SubscriptionContext = createContext();
 
-// Load subscription from localStorage
-const loadSubscription = () => {
+// API endpoints
+const API_ENDPOINTS = {
+  CHECK_SUBSCRIPTION: '/api/subscription/check',
+  ACTIVATE: '/api/subscription/activate',
+  CANCEL: '/api/subscription/cancel',
+};
+
+// Load subscription from localStorage as a fallback
+const loadSubscriptionFromStorage = () => {
   try {
     const savedSubscription = localStorage.getItem('audify_subscription');
     
@@ -20,14 +28,18 @@ const loadSubscription = () => {
     plan: null,
     status: 'none',
     token: null,
-    expiresAt: null
+    expiresAt: null,
+    isLoading: true,
+    error: null
   };
 };
 
-// Save subscription to localStorage
+// Save subscription to localStorage as a backup
 const saveSubscription = (subscription) => {
   try {
-    localStorage.setItem('audify_subscription', JSON.stringify(subscription));
+    // Remove loading and error states before saving
+    const { isLoading, error, ...dataToSave } = subscription;
+    localStorage.setItem('audify_subscription', JSON.stringify(dataToSave));
   } catch (error) {
     console.error('Error saving subscription to localStorage:', error);
   }
@@ -35,34 +47,129 @@ const saveSubscription = (subscription) => {
 
 // Subscription Context Provider Component
 export const SubscriptionProvider = ({ children }) => {
-  // Initial state from localStorage
-  const [subscription, setSubscription] = useState(loadSubscription);
+  // Initial state from localStorage as a fallback
+  const [subscription, setSubscription] = useState(() => loadSubscriptionFromStorage());
   
-  // Update subscription
-  const updateSubscription = (newSubscription) => {
-    const updatedSubscription = {
-      ...subscription,
-      ...newSubscription,
-      isSubscribed: true
-    };
-    
-    setSubscription(updatedSubscription);
-    saveSubscription(updatedSubscription);
+  // Fetch subscription status from the server
+  const fetchSubscription = async () => {
+    try {
+      setSubscription(prev => ({ ...prev, isLoading: true, error: null }));
+      
+      const response = await axios.get(API_ENDPOINTS.CHECK_SUBSCRIPTION);
+      const subscriptionData = response.data;
+      
+      const updatedSubscription = {
+        isSubscribed: subscriptionData.active || false,
+        plan: subscriptionData.plan || null,
+        status: subscriptionData.status || 'none',
+        token: subscriptionData.token || null,
+        expiresAt: subscriptionData.expiresAt || null,
+        isLoading: false,
+        error: null
+      };
+      
+      setSubscription(updatedSubscription);
+      saveSubscription(updatedSubscription);
+      
+      return updatedSubscription;
+    } catch (error) {
+      console.error('Error fetching subscription status:', error);
+      
+      // Fall back to stored data but mark as potentially stale
+      const storedData = loadSubscriptionFromStorage();
+      const errorState = {
+        ...storedData,
+        isLoading: false,
+        error: 'Failed to verify subscription status. Using cached data.'
+      };
+      
+      setSubscription(errorState);
+      return errorState;
+    }
   };
   
-  // Cancel subscription
-  const cancelSubscription = () => {
-    const canceledSubscription = {
-      isSubscribed: false,
-      plan: null,
-      status: 'none',
-      token: null,
-      expiresAt: null
-    };
-    
-    setSubscription(canceledSubscription);
-    saveSubscription(canceledSubscription);
+  // Update subscription with server validation
+  const updateSubscription = async (newSubscriptionData) => {
+    try {
+      setSubscription(prev => ({ ...prev, isLoading: true, error: null }));
+      
+      // Call the server to update/activate the subscription
+      const response = await axios.post(API_ENDPOINTS.ACTIVATE, newSubscriptionData);
+      const confirmedData = response.data;
+      
+      const updatedSubscription = {
+        isSubscribed: confirmedData.active || true,
+        plan: confirmedData.plan || newSubscriptionData.plan,
+        status: confirmedData.status || 'active',
+        token: confirmedData.token || newSubscriptionData.token,
+        expiresAt: confirmedData.expiresAt || newSubscriptionData.expiresAt,
+        isLoading: false,
+        error: null
+      };
+      
+      setSubscription(updatedSubscription);
+      saveSubscription(updatedSubscription);
+      
+      return updatedSubscription;
+    } catch (error) {
+      console.error('Error updating subscription:', error);
+      
+      const errorState = {
+        ...subscription,
+        isLoading: false,
+        error: 'Failed to update subscription. Please try again.'
+      };
+      
+      setSubscription(errorState);
+      return errorState;
+    }
   };
+  
+  // Cancel subscription with server confirmation
+  const cancelSubscription = async () => {
+    try {
+      setSubscription(prev => ({ ...prev, isLoading: true, error: null }));
+      
+      // Call the server to cancel the subscription
+      await axios.post(API_ENDPOINTS.CANCEL);
+      
+      const canceledSubscription = {
+        isSubscribed: false,
+        plan: null,
+        status: 'canceled',
+        token: null,
+        expiresAt: null,
+        isLoading: false,
+        error: null
+      };
+      
+      setSubscription(canceledSubscription);
+      saveSubscription(canceledSubscription);
+      
+      return canceledSubscription;
+    } catch (error) {
+      console.error('Error canceling subscription:', error);
+      
+      const errorState = {
+        ...subscription,
+        isLoading: false,
+        error: 'Failed to cancel subscription. Please try again.'
+      };
+      
+      setSubscription(errorState);
+      return errorState;
+    }
+  };
+  
+  // Fetch subscription on initial load
+  useEffect(() => {
+    fetchSubscription();
+    
+    // Set up refresh interval (every 30 minutes)
+    const intervalId = setInterval(fetchSubscription, 30 * 60 * 1000);
+    
+    return () => clearInterval(intervalId);
+  }, []);
   
   // Check if the user has access to a specific feature
   const hasAccess = (featureLevel = 'basic') => {

@@ -1,14 +1,17 @@
 import axios from 'axios';
 
-const BASE_URL = '/api/auracast-blocker';
+// Using the existing auracast API endpoints
+const BASE_URL = '/api/auracast';
 
 export const auracastBlockerApi = {
   // Start blocker
   startBlocker: async (sensitivity = 0.8, enableAdaptiveShielding = true) => {
     try {
+      // Use the existing endpoint for starting detection but with blocker mode
       const response = await axios.post(`${BASE_URL}/start`, {
         sensitivity,
-        enableAdaptiveShielding
+        enable_blocker: true,
+        adaptive_shielding: enableAdaptiveShielding
       });
       return response.data;
     } catch (error) {
@@ -20,11 +23,19 @@ export const auracastBlockerApi = {
   // Stop blocker
   stopBlocker: async () => {
     try {
-      const response = await axios.post(`${BASE_URL}/stop`);
+      // Use the existing endpoint for disabling the blocker mode
+      const response = await axios.post(`${BASE_URL}/stop-blocker`);
       return response.data;
     } catch (error) {
       console.error('Error stopping blocker:', error);
-      throw error;
+      // Fallback to using the regular stop endpoint if stop-blocker doesn't exist
+      try {
+        const fallbackResponse = await axios.post(`${BASE_URL}/stop`);
+        return fallbackResponse.data;
+      } catch (fallbackError) {
+        console.error('Error with fallback stop method:', fallbackError);
+        throw error;
+      }
     }
   },
   
@@ -39,10 +50,10 @@ export const auracastBlockerApi = {
     }
   },
   
-  // Get active jammers
+  // Get active jammers - use the existing endpoint
   getActiveJammers: async () => {
     try {
-      const response = await axios.get(`${BASE_URL}/jammers`);
+      const response = await axios.get(`${BASE_URL}/active-jammers`);
       return response.data;
     } catch (error) {
       console.error('Error fetching jammers:', error);
@@ -50,10 +61,10 @@ export const auracastBlockerApi = {
     }
   },
   
-  // Disable sound cannon
+  // Disable sound cannon - use the existing endpoint
   disableSoundCannon: async (cannonId) => {
     try {
-      const response = await axios.post(`${BASE_URL}/disable-cannon/${cannonId}`);
+      const response = await axios.post(`${BASE_URL}/disable-sound-cannon/${cannonId}`);
       return response.data;
     } catch (error) {
       console.error('Error disabling sound cannon:', error);
@@ -61,7 +72,7 @@ export const auracastBlockerApi = {
     }
   },
   
-  // Block transmitter
+  // Block transmitter - use the existing endpoint
   blockTransmitter: async (transmitterId, duration = null) => {
     try {
       const response = await axios.post(`${BASE_URL}/block-transmitter/${transmitterId}`, { 
@@ -85,24 +96,27 @@ export const auracastBlockerApi = {
     }
   },
   
-  // Get blocker effectiveness
-  getEffectiveness: async () => {
+  // Get transmitters - reuse the existing endpoint
+  getTransmitters: async () => {
     try {
-      const response = await axios.get(`${BASE_URL}/effectiveness`);
+      const response = await axios.get(`${BASE_URL}/transmitters`);
       return response.data;
     } catch (error) {
-      console.error('Error fetching effectiveness:', error);
+      console.error('Error fetching transmitters:', error);
       throw error;
     }
   },
   
-  // Configure blocker settings
-  configureSettings: async (settings) => {
+  // Simulate transmitter for testing
+  simulateTransmitter: async (params = {}, isSoundCannon = false) => {
     try {
-      const response = await axios.post(`${BASE_URL}/configure`, settings);
+      const response = await axios.post(`${BASE_URL}/simulate-transmitter`, {
+        type: isSoundCannon ? 'sound_cannon' : 'auracast_standard',
+        ...params
+      });
       return response.data;
     } catch (error) {
-      console.error('Error configuring settings:', error);
+      console.error('Error simulating transmitter:', error);
       throw error;
     }
   }

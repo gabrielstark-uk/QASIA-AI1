@@ -477,7 +477,8 @@ const AuracastBlockerControl = () => {
   const fetchTransmitters = useCallback(async () => {
     setLoading(prev => ({ ...prev, transmitters: true }));
     try {
-      const fetchedTransmitters = await auracastApi.getTransmitters();
+      // Use the updated API client
+      const fetchedTransmitters = await auracastBlockerApi.getTransmitters();
       setTransmitters(fetchedTransmitters);
     } catch (error) {
       console.error('Failed to fetch transmitters:', error);
@@ -489,7 +490,8 @@ const AuracastBlockerControl = () => {
   const fetchJammers = useCallback(async () => {
     setLoading(prev => ({ ...prev, jammers: true }));
     try {
-      const fetchedJammers = await auracastApi.getActiveJammers();
+      // Use the updated API client
+      const fetchedJammers = await auracastBlockerApi.getActiveJammers();
       setJammers(fetchedJammers);
     } catch (error) {
       console.error('Failed to fetch jammers:', error);
@@ -501,8 +503,12 @@ const AuracastBlockerControl = () => {
   const handleStartDetection = async () => {
     setLoading(prev => ({ ...prev, startDetection: true }));
     try {
-      await auracastApi.startDetection(1.0, true);
+      // Use auracast API directly - this endpoint exists
+      const response = await auracastApi.startDetection(1.0, true);
       setIsDetecting(true);
+      // Start fetching right away
+      fetchTransmitters();
+      fetchJammers();
     } catch (error) {
       console.error('Failed to start detection:', error);
     } finally {
@@ -513,8 +519,10 @@ const AuracastBlockerControl = () => {
   const handleStopDetection = async () => {
     setLoading(prev => ({ ...prev, stopDetection: true }));
     try {
+      // Use auracast API directly - this endpoint exists
       await auracastApi.stopDetection();
       setIsDetecting(false);
+      setIsBlocking(false);
     } catch (error) {
       console.error('Failed to stop detection:', error);
     } finally {
@@ -549,7 +557,8 @@ const AuracastBlockerControl = () => {
   const handleDisableSoundCannon = async (cannonId) => {
     setLoading(prev => ({ ...prev, blockAction: cannonId }));
     try {
-      await auracastApi.disableSoundCannon(cannonId);
+      // Use the updated API client
+      await auracastBlockerApi.disableSoundCannon(cannonId);
       // The next fetchTransmitters and fetchJammers will update the lists
       fetchTransmitters();
       fetchJammers();
@@ -563,8 +572,10 @@ const AuracastBlockerControl = () => {
   const handleStopTransmitter = async (transmitterId) => {
     setLoading(prev => ({ ...prev, blockAction: transmitterId }));
     try {
-      await auracastApi.stopTransmitter(transmitterId);
+      // Use the updated API client
+      await auracastBlockerApi.blockTransmitter(transmitterId);
       fetchTransmitters();
+      fetchJammers();
     } catch (error) {
       console.error('Failed to stop transmitter:', error);
     } finally {
@@ -574,6 +585,7 @@ const AuracastBlockerControl = () => {
 
   const handleSimulateTransmitter = async (soundCannon = false) => {
     try {
+      // Use the original API directly since the endpoint exists
       await auracastApi.simulateTransmitter(null, soundCannon);
       fetchTransmitters();
       if (soundCannon) {
