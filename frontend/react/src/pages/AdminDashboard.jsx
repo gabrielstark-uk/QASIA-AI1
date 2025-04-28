@@ -275,6 +275,7 @@ const AdminDashboard = () => {
   useEffect(() => {
     // Check if logged in
     if (!adminApi.isAuthenticated()) {
+      console.log("Not authenticated, redirecting to login");
       navigate('/admin/login');
       return;
     }
@@ -283,7 +284,14 @@ const AdminDashboard = () => {
     loadData();
   }, [navigate]);
   
+  // Loading data with authentication check
   const loadData = async () => {
+    if (!adminApi.isAuthenticated()) {
+      console.log("Token missing, redirecting to login");
+      navigate('/admin/login');
+      return;
+    }
+    
     try {
       setLoading(true);
       setError('');
@@ -303,7 +311,8 @@ const AdminDashboard = () => {
       setError('Failed to load data. Please try again.');
       
       // If unauthorized, redirect to login
-      if (err.error === 'Authentication required' || err.error === 'Token expired') {
+      if (err.error === 'Authentication required' || err.error === 'Token expired' || err.error === 'Invalid token') {
+        console.log("Auth error, logging out:", err.error);
         adminApi.logout();
         navigate('/admin/login');
       }

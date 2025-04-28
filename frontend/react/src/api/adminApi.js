@@ -13,6 +13,19 @@ const authHeader = () => {
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
+// Create axios instance with request interceptor
+const axiosInstance = axios.create();
+axiosInstance.interceptors.request.use(
+  (config) => {
+    const token = getToken();
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
 // API service
 const adminApi = {
   // Authentication
@@ -21,6 +34,11 @@ const adminApi = {
       const response = await axios.post(`${API_URL}/login`, { username, password });
       if (response.data.token) {
         setToken(response.data.token);
+        
+        // Store user data in localStorage as well
+        if (response.data.user) {
+          localStorage.setItem('admin_user', JSON.stringify(response.data.user));
+        }
       }
       return response.data;
     } catch (error) {
@@ -30,14 +48,13 @@ const adminApi = {
   
   logout: () => {
     removeToken();
+    localStorage.removeItem('admin_user');
   },
   
   // User management
   getUsers: async () => {
     try {
-      const response = await axios.get(`${API_URL}/users`, {
-        headers: authHeader()
-      });
+      const response = await axiosInstance.get(`${API_URL}/users`);
       return response.data.users;
     } catch (error) {
       throw error.response ? error.response.data : { error: 'Network error' };
@@ -46,9 +63,7 @@ const adminApi = {
   
   getUser: async (userId) => {
     try {
-      const response = await axios.get(`${API_URL}/users/${userId}`, {
-        headers: authHeader()
-      });
+      const response = await axiosInstance.get(`${API_URL}/users/${userId}`);
       return response.data.user;
     } catch (error) {
       throw error.response ? error.response.data : { error: 'Network error' };
@@ -57,9 +72,7 @@ const adminApi = {
   
   createUser: async (userData) => {
     try {
-      const response = await axios.post(`${API_URL}/users`, userData, {
-        headers: authHeader()
-      });
+      const response = await axiosInstance.post(`${API_URL}/users`, userData);
       return response.data;
     } catch (error) {
       throw error.response ? error.response.data : { error: 'Network error' };
@@ -68,9 +81,7 @@ const adminApi = {
   
   updateUser: async (userId, userData) => {
     try {
-      const response = await axios.put(`${API_URL}/users/${userId}`, userData, {
-        headers: authHeader()
-      });
+      const response = await axiosInstance.put(`${API_URL}/users/${userId}`, userData);
       return response.data;
     } catch (error) {
       throw error.response ? error.response.data : { error: 'Network error' };
@@ -79,9 +90,7 @@ const adminApi = {
   
   deleteUser: async (userId) => {
     try {
-      const response = await axios.delete(`${API_URL}/users/${userId}`, {
-        headers: authHeader()
-      });
+      const response = await axiosInstance.delete(`${API_URL}/users/${userId}`);
       return response.data;
     } catch (error) {
       throw error.response ? error.response.data : { error: 'Network error' };
@@ -91,9 +100,7 @@ const adminApi = {
   // System statistics
   getSystemStats: async () => {
     try {
-      const response = await axios.get(`${API_URL}/stats`, {
-        headers: authHeader()
-      });
+      const response = await axiosInstance.get(`${API_URL}/stats`);
       return response.data;
     } catch (error) {
       throw error.response ? error.response.data : { error: 'Network error' };
