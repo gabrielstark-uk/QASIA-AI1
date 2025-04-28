@@ -95,6 +95,33 @@ def get_user_by_username(username):
             'last_login': row[9],
             'has_subscription': row[10]
         }
+        
+        # Get subscription info from user_subscriptions table
+        subscription_sql = text("""
+            SELECT 
+                us.plan_id, us.is_active, us.is_trial, us.end_date,
+                sp.name, sp.price, sp.currency
+            FROM user_subscriptions us
+            JOIN subscription_plans sp ON us.plan_id = sp.id
+            WHERE us.user_id = :user_id AND us.is_active = true
+            ORDER BY us.created_at DESC
+            LIMIT 1
+        """)
+        
+        subscription_result = session.execute(subscription_sql, {'user_id': user_dict['id']})
+        subscription_row = subscription_result.fetchone()
+        
+        if subscription_row:
+            user_dict['has_subscription'] = True
+            user_dict['subscription'] = {
+                'plan_id': subscription_row[0],
+                'is_active': subscription_row[1],
+                'is_trial': subscription_row[2],
+                'end_date': subscription_row[3].isoformat() if subscription_row[3] else None,
+                'plan_name': subscription_row[4],
+                'plan_price': subscription_row[5],
+                'plan_currency': subscription_row[6]
+            }
             
         return user_dict
     except Exception as e:
@@ -137,6 +164,33 @@ def get_user_by_email(email):
             'last_login': row[9],
             'has_subscription': row[10]
         }
+        
+        # Get subscription info from user_subscriptions table
+        subscription_sql = text("""
+            SELECT 
+                us.plan_id, us.is_active, us.is_trial, us.end_date,
+                sp.name, sp.price, sp.currency
+            FROM user_subscriptions us
+            JOIN subscription_plans sp ON us.plan_id = sp.id
+            WHERE us.user_id = :user_id AND us.is_active = true
+            ORDER BY us.created_at DESC
+            LIMIT 1
+        """)
+        
+        subscription_result = session.execute(subscription_sql, {'user_id': user_dict['id']})
+        subscription_row = subscription_result.fetchone()
+        
+        if subscription_row:
+            user_dict['has_subscription'] = True
+            user_dict['subscription'] = {
+                'plan_id': subscription_row[0],
+                'is_active': subscription_row[1],
+                'is_trial': subscription_row[2],
+                'end_date': subscription_row[3].isoformat() if subscription_row[3] else None,
+                'plan_name': subscription_row[4],
+                'plan_price': subscription_row[5],
+                'plan_currency': subscription_row[6]
+            }
             
         return user_dict
     except Exception as e:
@@ -179,6 +233,33 @@ def get_user_by_id(user_id):
             'last_login': row[9],
             'has_subscription': row[10]
         }
+        
+        # Get subscription info from user_subscriptions table
+        subscription_sql = text("""
+            SELECT 
+                us.plan_id, us.is_active, us.is_trial, us.end_date,
+                sp.name, sp.price, sp.currency
+            FROM user_subscriptions us
+            JOIN subscription_plans sp ON us.plan_id = sp.id
+            WHERE us.user_id = :user_id AND us.is_active = true
+            ORDER BY us.created_at DESC
+            LIMIT 1
+        """)
+        
+        subscription_result = session.execute(subscription_sql, {'user_id': user_id})
+        subscription_row = subscription_result.fetchone()
+        
+        if subscription_row:
+            user_dict['has_subscription'] = True
+            user_dict['subscription'] = {
+                'plan_id': subscription_row[0],
+                'is_active': subscription_row[1],
+                'is_trial': subscription_row[2],
+                'end_date': subscription_row[3].isoformat() if subscription_row[3] else None,
+                'plan_name': subscription_row[4],
+                'plan_price': subscription_row[5],
+                'plan_currency': subscription_row[6]
+            }
             
         return user_dict
     except Exception as e:
@@ -245,6 +326,34 @@ def get_all_users():
                 'last_login': row[9],
                 'has_subscription': row[10]
             }
+            
+            # Get subscription info from user_subscriptions table
+            subscription_sql = text("""
+                SELECT 
+                    us.plan_id, us.is_active, us.is_trial, us.end_date,
+                    sp.name, sp.price, sp.currency
+                FROM user_subscriptions us
+                JOIN subscription_plans sp ON us.plan_id = sp.id
+                WHERE us.user_id = :user_id AND us.is_active = true
+                ORDER BY us.created_at DESC
+                LIMIT 1
+            """)
+            
+            subscription_result = session.execute(subscription_sql, {'user_id': user_dict['id']})
+            subscription_row = subscription_result.fetchone()
+            
+            if subscription_row:
+                user_dict['has_subscription'] = True
+                user_dict['subscription'] = {
+                    'plan_id': subscription_row[0],
+                    'is_active': subscription_row[1],
+                    'is_trial': subscription_row[2],
+                    'end_date': subscription_row[3].isoformat() if subscription_row[3] else None,
+                    'plan_name': subscription_row[4],
+                    'plan_price': subscription_row[5],
+                    'plan_currency': subscription_row[6]
+                }
+            
             users.append(user_dict)
             
         return users
@@ -440,17 +549,25 @@ def login():
         
         token = jwt.encode(token_payload, JWT_SECRET, algorithm='HS256')
         
+        # Include subscription information if available
+        user_data = {
+            'id': user['id'],
+            'username': user['username'],
+            'email': user['email'],
+            'first_name': user['first_name'],
+            'last_name': user['last_name'],
+            'is_admin': user['is_admin'],
+            'has_subscription': user.get('has_subscription', False)
+        }
+        
+        # Add subscription details if available
+        if user.get('subscription'):
+            user_data['subscription'] = user['subscription']
+        
         return jsonify({
             'token': token,
             'expires': expiration.isoformat(),
-            'user': {
-                'id': user['id'],
-                'username': user['username'],
-                'email': user['email'],
-                'first_name': user['first_name'],
-                'last_name': user['last_name'],
-                'is_admin': user['is_admin']
-            }
+            'user': user_data
         })
         
     except Exception as e:
