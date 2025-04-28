@@ -14,6 +14,11 @@ This document outlines the complete multi-language architecture for the audio en
    - **JavaScript/React**: Web-based interfaces
    - **Swift**: Native iOS/macOS applications
    - **Kotlin**: Android applications
+   - **Hack/HHVM**: Static typing with dynamic features for high-performance web applications
+   - **Erlang**: Concurrency and fault tolerance for distributed audio processing
+   - **D**: Systems programming with C-like performance and modern safety features
+   - **Haskell**: Pure functional programming with strong static typing for audio analysis
+   - **Julia**: High-performance scientific and numerical computing for audio algorithms
 
 2. **Shared Data Models**: Consistent data structures across all platforms
    - Common model definitions for all entities
