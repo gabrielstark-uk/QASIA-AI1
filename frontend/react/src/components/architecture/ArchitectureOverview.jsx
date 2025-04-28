@@ -1,7 +1,9 @@
 import React from 'react';
 import styled from 'styled-components';
 import { FaJava, FaPython, FaReact, FaApple, FaWindows, FaAndroid } from 'react-icons/fa';
-import { SiCplusplus, SiCsharp, SiFlask, SiDjango, SiKotlin, SiSwift } from 'react-icons/si';
+import { SiCplusplus, SiFlask, SiDjango, SiKotlin, SiSwift } from 'react-icons/si';
+// Import SiCsharp separately from its direct path
+import { SiCsharp } from 'react-icons/si/index.js';
 
 const ArchitectureOverview = () => {
   return (

@@ -4,6 +4,9 @@ modules = ["python-3.11", "postgresql-16", "nodejs-20", "python3", "openjdk-17",
 channel = "stable-24_05"
 packages = ["alsa-lib", "cairo", "cargo", "ffmpeg", "ffmpeg-full", "freetype", "ghostscript", "gobject-introspection", "gtk3", "imagemagickBig", "jdk", "jq", "julia", "libiconv", "libsndfile", "libxcrypt", "maven", "pkg-config", "portaudio", "qhull", "rustc", "tcl", "tk", "xsimd"]
 
+[env]
+REPLIT_DISABLE_PACKAGE_LAYER = "1"
+
 [deployment]
 deploymentTarget = "autoscale"
 run = ["sh", "-c", "./deployment/start.sh"]

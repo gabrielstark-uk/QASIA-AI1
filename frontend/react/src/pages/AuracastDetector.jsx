@@ -4,7 +4,7 @@ import { auracastApi } from '../api/auracastApi';
 import { audioApi } from '../api/audioApi';
 import realTimeApi from '../api/realTimeApi';
 import { FaSignal, FaWifi, FaBroadcastTower, FaExclamationTriangle, FaShieldAlt, FaUpload, FaPlayCircle, FaStopCircle, FaRobot, FaCog, FaChartLine, FaWaveSquare, FaSatelliteDish, FaLock, FaUnlock } from 'react-icons/fa';
-import AuracastBlocker from '../components/AuracastBlocker';
+import AuracastBlockerControl from '../components/AuracastBlockerControl';
 
 // Animation keyframes
 const fadeIn = keyframes`
@@ -1148,7 +1148,7 @@ const AuracastDetector = () => {
           
           {activeTab === 'blocker' && (
             <div>
-              <AuracastBlocker />
+              <AuracastBlockerControl />
             </div>
           )}
         </Section>
