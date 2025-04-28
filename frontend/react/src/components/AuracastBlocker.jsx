@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import { FaShieldAlt, FaRadiation, FaLock, FaUnlock, FaPlay, FaStop, FaSatelliteDish } from 'react-icons/fa';
-import axios from 'axios';
+import { auracastBlockerApi } from '../api/auracastBlockerApi';
 
 const BlockerContainer = styled.div`
   background: var(--gradient-main);
@@ -255,8 +255,8 @@ function AuracastBlocker() {
   const fetchStatus = async () => {
     setLoading(prev => ({ ...prev, status: true }));
     try {
-      const response = await axios.get('/api/auracast/status');
-      setStatus(response.data);
+      const response = await auracastBlockerApi.getStatus();
+      setStatus(response);
       setError(null);
     } catch (err) {
       console.error('Error fetching status:', err);
@@ -269,8 +269,8 @@ function AuracastBlocker() {
   const fetchTransmitters = async () => {
     setLoading(prev => ({ ...prev, transmitters: true }));
     try {
-      const response = await axios.get('/api/auracast/transmitters');
-      setTransmitters(response.data.transmitters || []);
+      const response = await auracastBlockerApi.getTransmitters();
+      setTransmitters(response.transmitters || []);
     } catch (err) {
       console.error('Error fetching transmitters:', err);
     } finally {
@@ -281,8 +281,8 @@ function AuracastBlocker() {
   const fetchBlocks = async () => {
     setLoading(prev => ({ ...prev, blocks: true }));
     try {
-      const response = await axios.get('/api/auracast/blocks');
-      setBlocks(response.data.blocks || []);
+      const response = await auracastBlockerApi.getBlocks();
+      setBlocks(response.blocks || []);
     } catch (err) {
       console.error('Error fetching blocks:', err);
     } finally {
@@ -293,7 +293,7 @@ function AuracastBlocker() {
   const startDetection = async () => {
     setLoading(prev => ({ ...prev, startDetector: true }));
     try {
-      await axios.post('/api/auracast/start-detection');
+      await auracastBlockerApi.startDetection();
       await fetchStatus();
       await fetchTransmitters();
     } catch (err) {
@@ -307,7 +307,7 @@ function AuracastBlocker() {
   const stopDetection = async () => {
     setLoading(prev => ({ ...prev, stopDetector: true }));
     try {
-      await axios.post('/api/auracast/stop-detection');
+      await auracastBlockerApi.stopDetection();
       await fetchStatus();
     } catch (err) {
       console.error('Error stopping detection:', err);
@@ -320,7 +320,7 @@ function AuracastBlocker() {
   const startBlocker = async () => {
     setLoading(prev => ({ ...prev, startBlocker: true }));
     try {
-      await axios.post('/api/auracast/start-blocker', {
+      await auracastBlockerApi.startBlocker({
         auto_block: true,
         sensitivity: 0.7
       });
@@ -336,7 +336,7 @@ function AuracastBlocker() {
   const stopBlocker = async () => {
     setLoading(prev => ({ ...prev, stopBlocker: true }));
     try {
-      await axios.post('/api/auracast/stop-blocker');
+      await auracastBlockerApi.stopBlocker();
       await fetchStatus();
     } catch (err) {
       console.error('Error stopping blocker:', err);
@@ -348,7 +348,7 @@ function AuracastBlocker() {
   
   const blockTransmitter = async (transmitterId) => {
     try {
-      await axios.post('/api/auracast/block-transmitter', {
+      await auracastBlockerApi.blockTransmitter({
         transmitter_id: transmitterId,
         block_type: 'adaptive', // Using advanced blocking method
         duration: null // Indefinite duration
@@ -363,7 +363,7 @@ function AuracastBlocker() {
   
   const disableBlock = async (blockId) => {
     try {
-      await axios.post('/api/auracast/disable-block', { block_id: blockId });
+      await auracastBlockerApi.disableBlock(blockId);
       await fetchBlocks();
       await fetchStatus();
     } catch (err) {
@@ -376,7 +376,7 @@ function AuracastBlocker() {
     setLoading(prev => ({ ...prev, scan: true }));
     setScanInProgress(true);
     try {
-      await axios.post('/api/auracast/scan', { duration: 15 });
+      await auracastBlockerApi.scanEnvironment({ duration: 15 });
       
       // Poll for transmitters during scan
       let scanInterval = setInterval(async () => {
