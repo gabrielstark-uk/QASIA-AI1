@@ -25,6 +25,7 @@ dependencies = [
     "pyaudio>=0.2.14",
     "pydub>=0.25.1",
     "pyjwt>=2.10.1",
+    "pyotp>=2.9.0",
     "resampy>=0.4.3",
     "scipy>=1.15.2",
     "simpleaudio>=1.0.4",
