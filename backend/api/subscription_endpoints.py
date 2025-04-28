@@ -139,56 +139,116 @@ def initialize_subscription_plans():
 # Initialize plans when module is loaded
 initialize_subscription_plans()
 
-# Helper function to get subscription data from database using SQLAlchemy
+# Helper function to get subscription data from database using direct SQL
 def get_user_subscription(user_id):
     session = get_session()
     try:
-        # Query using SQLAlchemy
-        user_subscription = session.query(UserSubscription).filter(
-            UserSubscription.user_id == user_id,
-            UserSubscription.is_active == True
-        ).first()
+        from sqlalchemy import text
         
-        if not user_subscription:
-            return None
+        # First, try to get from user_subscriptions table (preferred method)
+        sql = text("""
+            SELECT 
+                us.id, us.user_id, us.plan_id, us.start_date, us.end_date, 
+                us.is_active, us.is_trial, us.trial_end_date, 
+                us.auto_renew, us.cancel_requested, us.canceled_at,
+                sp.name as plan_name, sp.price, sp.currency, sp.features
+            FROM user_subscriptions us
+            LEFT JOIN subscription_plans sp ON us.plan_id = sp.id
+            WHERE us.user_id = :user_id 
+              AND us.is_active = true
+        """)
         
-        # Convert to dictionary
-        subscription_dict = user_subscription.to_dict()
+        result = session.execute(sql, {'user_id': user_id})
+        row = result.fetchone()
         
-        # Add plan tier information
-        plan_name = None
-        if user_subscription.plan:
-            try:
-                # Try to get the plan name from the relationship
-                plan_name = user_subscription.plan.name.lower()
-            except:
-                plan_name = None
-                
-        # If we couldn't get a plan name from the relationship,
-        # try to determine it from the plan_id
-        if not plan_name:
-            if user_subscription.plan_id == 1:
-                plan_name = 'basic'
-            elif user_subscription.plan_id == 2:
-                plan_name = 'professional'
-            elif user_subscription.plan_id == 3:
-                plan_name = 'enterprise'
-            else:
-                plan_name = 'basic'  # Default to basic
-        
-        # Add plan details from our configuration
-        if plan_name in SUBSCRIPTION_PLANS:
-            subscription_dict['plan'] = plan_name
-            subscription_dict['plan_details'] = SUBSCRIPTION_PLANS[plan_name]
-        
-        # Determine status
-        is_trial = user_subscription.is_trial
-        if is_trial:
-            subscription_dict['status'] = 'trial'
-        else:
-            subscription_dict['status'] = 'active'
+        # If found in user_subscriptions, format and return
+        if row:
+            # Convert to dictionary
+            subscription_dict = {
+                'id': row[0],
+                'user_id': row[1],
+                'plan_id': row[2],
+                'start_date': row[3].isoformat() if row[3] else None,
+                'end_date': row[4].isoformat() if row[4] else None,
+                'is_active': row[5],
+                'is_trial': row[6],
+                'trial_end_date': row[7].isoformat() if row[7] else None,
+                'auto_renew': row[8],
+                'cancel_requested': row[9],
+                'canceled_at': row[10].isoformat() if row[10] else None
+            }
             
-        return subscription_dict
+            # Add plan tier information
+            plan_name = None
+            if row[11]:  # plan_name from join
+                plan_name = row[11].lower()
+            
+            # If we couldn't get a plan name from the join,
+            # try to determine it from the plan_id
+            if not plan_name:
+                if row[2] == 1:  # plan_id
+                    plan_name = 'basic'
+                elif row[2] == 2:
+                    plan_name = 'professional'
+                elif row[2] == 3:
+                    plan_name = 'enterprise'
+                else:
+                    plan_name = 'basic'  # Default to basic
+            
+            # Normalize plan name to match our configuration
+            if plan_name == 'ultimate':
+                plan_name = 'enterprise'
+                
+            # Add plan details from our configuration
+            if plan_name in SUBSCRIPTION_PLANS:
+                subscription_dict['plan'] = plan_name
+                subscription_dict['plan_details'] = SUBSCRIPTION_PLANS[plan_name]
+            
+            # Determine status
+            if row[6]:  # is_trial
+                subscription_dict['status'] = 'trial'
+            else:
+                subscription_dict['status'] = 'active'
+                
+            return subscription_dict
+            
+        # If not found in user_subscriptions, try the legacy subscriptions table
+        sql = text("""
+            SELECT 
+                id, user_id, plan, status, start_date, end_date, 
+                trial_end_date, canceled_at
+            FROM subscriptions
+            WHERE user_id = :user_id 
+              AND status IN ('active', 'trial')
+            ORDER BY created_at DESC
+            LIMIT 1
+        """)
+        
+        result = session.execute(sql, {'user_id': user_id})
+        row = result.fetchone()
+        
+        if row:
+            # Convert row to dictionary
+            subscription_dict = {
+                'id': row[0],
+                'user_id': row[1],
+                'plan': row[2],
+                'status': row[3],
+                'start_date': row[4].isoformat() if row[4] else None,
+                'end_date': row[5].isoformat() if row[5] else None,
+                'trial_end_date': row[6].isoformat() if row[6] else None,
+                'canceled_at': row[7].isoformat() if row[7] else None
+            }
+            
+            # Add plan details from our configuration
+            plan_name = row[2]  # plan from the table
+            if plan_name in SUBSCRIPTION_PLANS:
+                subscription_dict['plan_details'] = SUBSCRIPTION_PLANS[plan_name]
+                
+            return subscription_dict
+        
+        # No subscription found in either table
+        return None
     except Exception as e:
         logger.error(f"Error fetching user subscription: {str(e)}")
         return None
