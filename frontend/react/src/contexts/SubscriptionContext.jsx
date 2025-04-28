@@ -55,15 +55,39 @@ export const SubscriptionProvider = ({ children }) => {
     try {
       setSubscription(prev => ({ ...prev, isLoading: true, error: null }));
       
-      const response = await axios.get(API_ENDPOINTS.CHECK_SUBSCRIPTION);
+      // Get auth token from localStorage
+      const token = localStorage.getItem('audify_auth_token');
+      
+      // If no token, user is not logged in and thus has no subscription
+      if (!token) {
+        const noAuthState = {
+          isSubscribed: false,
+          plan: null,
+          status: 'none',
+          expiresAt: null,
+          planDetails: null,
+          isLoading: false,
+          error: null
+        };
+        
+        setSubscription(noAuthState);
+        saveSubscription(noAuthState);
+        return noAuthState;
+      }
+      
+      // Call API with auth token
+      const response = await axios.get(API_ENDPOINTS.CHECK_SUBSCRIPTION, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      
       const subscriptionData = response.data;
       
       const updatedSubscription = {
         isSubscribed: subscriptionData.active || false,
         plan: subscriptionData.plan || null,
         status: subscriptionData.status || 'none',
-        token: subscriptionData.token || null,
         expiresAt: subscriptionData.expiresAt || null,
+        planDetails: subscriptionData.plan_details || null,
         isLoading: false,
         error: null
       };
@@ -75,12 +99,17 @@ export const SubscriptionProvider = ({ children }) => {
     } catch (error) {
       console.error('Error fetching subscription status:', error);
       
+      // Log detailed error for debugging
+      if (error.response) {
+        console.error('Error response:', error.response.data);
+      }
+      
       // Fall back to stored data but mark as potentially stale
       const storedData = loadSubscriptionFromStorage();
       const errorState = {
         ...storedData,
         isLoading: false,
-        error: 'Failed to verify subscription status. Using cached data.'
+        error: error.response?.data?.message || 'Failed to verify subscription status. Using cached data.'
       };
       
       setSubscription(errorState);

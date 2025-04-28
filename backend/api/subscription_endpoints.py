@@ -304,8 +304,41 @@ def check_subscription():
     # Check if trial or subscription is valid
     now = datetime.datetime.now()
     is_trial = subscription.get('status') == 'trial'
-    trial_valid = is_trial and subscription.get('trial_end_date') and datetime.datetime.fromisoformat(subscription.get('trial_end_date')) > now
-    subscription_valid = subscription.get('status') == 'active' and subscription.get('end_date') and datetime.datetime.fromisoformat(subscription.get('end_date')) > now
+    
+    # Safely handle date conversion with error checking
+    trial_end_date = subscription.get('trial_end_date')
+    end_date = subscription.get('end_date')
+    
+    trial_valid = False
+    subscription_valid = False
+    
+    # Safely parse trial end date
+    if is_trial and trial_end_date:
+        try:
+            # Handle both string and datetime objects
+            if isinstance(trial_end_date, str):
+                trial_end_datetime = datetime.datetime.fromisoformat(trial_end_date)
+            else:
+                trial_end_datetime = trial_end_date
+                
+            trial_valid = trial_end_datetime > now
+        except (ValueError, TypeError) as e:
+            logger.error(f"Error parsing trial_end_date: {e}")
+            trial_valid = False
+    
+    # Safely parse subscription end date
+    if subscription.get('status') == 'active' and end_date:
+        try:
+            # Handle both string and datetime objects
+            if isinstance(end_date, str):
+                end_datetime = datetime.datetime.fromisoformat(end_date)
+            else:
+                end_datetime = end_date
+                
+            subscription_valid = end_datetime > now
+        except (ValueError, TypeError) as e:
+            logger.error(f"Error parsing end_date: {e}")
+            subscription_valid = False
     
     if trial_valid or subscription_valid:
         return jsonify({
@@ -332,51 +365,67 @@ def get_plans():
         initialize_subscription_plans()
         
         # Get plans from database - note we're not filtering by is_active since it might not exist
-        plans = session.query(SubscriptionPlan).all()
-        
-        # Format plans for response in a way that matches the SUBSCRIPTION_PLANS structure
         plans_response = {}
-        
-        for i, plan in enumerate(plans):
-            plan_dict = plan.to_dict()
+        try:
+            plans = session.query(SubscriptionPlan).all()
             
-            # Determine plan key based on name or position
-            plan_key = None
-            if plan.name and plan.name.lower() in ['basic', 'professional', 'ultimate', 'enterprise']:
-                plan_key = plan.name.lower()
-                if plan_key == 'ultimate':
-                    plan_key = 'enterprise'  # Normalize 'Ultimate' to 'enterprise' key
-            else:
-                # Fall back to position-based keys
-                if i == 0:
-                    plan_key = 'basic'
-                elif i == 1:
-                    plan_key = 'professional'
-                elif i == 2:
-                    plan_key = 'enterprise'
+            # Format plans for response in a way that matches the SUBSCRIPTION_PLANS structure
+            for i, plan in enumerate(plans):
+                # Manual conversion to dict since to_dict method might not exist on the model
+                plan_dict = {
+                    'id': getattr(plan, 'id', None),
+                    'name': getattr(plan, 'name', ''),
+                    'description': getattr(plan, 'description', ''),
+                    'price': getattr(plan, 'price', 0.0),
+                    'currency': getattr(plan, 'currency', 'GBP'),
+                    'duration_days': getattr(plan, 'duration_days', 30),
+                    'features': getattr(plan, 'features', ''),
+                    'trial_period_days': getattr(plan, 'trial_period_days', 3),
+                    'is_active': getattr(plan, 'is_active', True)
+                }
+                
+                # Determine plan key based on name or position
+                plan_key = None
+                if plan.name and plan.name.lower() in ['basic', 'professional', 'ultimate', 'enterprise']:
+                    plan_key = plan.name.lower()
+                    if plan_key == 'ultimate':
+                        plan_key = 'enterprise'  # Normalize 'Ultimate' to 'enterprise' key
                 else:
-                    plan_key = f'plan_{i+1}'
-            
-            # Extract features as list
-            features = []
-            if plan_dict.get('features'):
-                if isinstance(plan_dict['features'], list):
-                    features = plan_dict['features']
-                elif isinstance(plan_dict['features'], str):
-                    try:
-                        features = json.loads(plan_dict['features'])
-                    except:
-                        features = [plan_dict['features']]
-            
-            # Construct the plan response
-            plans_response[plan_key] = {
-                'name': plan_dict.get('name', ''),
-                'price': plan_dict.get('price', 0),
-                'currency': plan_dict.get('currency', 'GBP'),
-                'description': plan_dict.get('description', ''),
-                'features': features,
-                'trial_days': plan_dict.get('trial_period_days', 3)
-            }
+                    # Fall back to position-based keys
+                    if i == 0:
+                        plan_key = 'basic'
+                    elif i == 1:
+                        plan_key = 'professional'
+                    elif i == 2:
+                        plan_key = 'enterprise'
+                    else:
+                        plan_key = f'plan_{i+1}'
+                
+                # Extract features as list
+                features = []
+                if plan_dict.get('features'):
+                    if isinstance(plan_dict['features'], list):
+                        features = plan_dict['features']
+                    elif isinstance(plan_dict['features'], str):
+                        try:
+                            features = json.loads(plan_dict['features'])
+                        except:
+                            features = [plan_dict['features']]
+                
+                # Construct the plan response
+                plans_response[plan_key] = {
+                    'name': plan_dict.get('name', ''),
+                    'price': plan_dict.get('price', 0),
+                    'currency': plan_dict.get('currency', 'GBP'),
+                    'description': plan_dict.get('description', ''),
+                    'features': features,
+                    'trial_days': plan_dict.get('trial_period_days', 3)
+                }
+                
+        except Exception as e:
+            logger.error(f"Error processing subscription plans from database: {str(e)}")
+            # Fallback to hardcoded plans
+            plans_response = SUBSCRIPTION_PLANS
         
         # If no plans in database, use the hardcoded ones
         if not plans_response:
