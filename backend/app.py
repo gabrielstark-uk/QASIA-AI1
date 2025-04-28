@@ -40,6 +40,7 @@ from api.download_endpoints import download_bp
 from api.subscription_endpoints import subscription_bp
 from api.payment_endpoints import payment_bp
 from api.auracast_endpoints import auracast_bp
+from api.emotion_endpoints import emotion_bp
 
 # Import Advanced Processing API for Julia and R integration
 try:
@@ -116,6 +117,10 @@ app.register_blueprint(payment_bp)
 # Register the Auracast API blueprint
 app.register_blueprint(auracast_bp)
 logger.info("Registered Auracast API blueprint - UNPRECEDENTED TECHNOLOGY")
+
+# Register the Emotion Analysis API blueprint
+app.register_blueprint(emotion_bp)
+logger.info("Registered Emotion Analysis API blueprint - UNPRECEDENTED TECHNOLOGY")
 
 # Register the real-time monitoring blueprint if available
 if real_time_bp_available:
