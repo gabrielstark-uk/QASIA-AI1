@@ -1,522 +1,369 @@
 import React, { useState, useRef } from 'react';
-import { FaFileUpload, FaMicrophone, FaChartBar, FaStop, FaTrash, FaInfoCircle } from 'react-icons/fa';
-import { PiWaveformBold } from 'react-icons/pi';
 import styled, { keyframes } from 'styled-components';
-import axios from 'axios';
-import { useAuth } from '../contexts/AuthContext';
-import { useSubscription } from '../contexts/SubscriptionContext';
-import { API_ENDPOINTS } from '../api/apiConfig';
-import EmotionTimeline from './EmotionTimeline';
-import EmotionSummary from './EmotionSummary';
-import LoadingSpinner from './LoadingSpinner';
-import AccessControl from './AccessControl';
+import { useDropzone } from 'react-dropzone';
+import { FiUpload, FiPlay, FiPause, FiPlayCircle } from 'react-icons/fi';
 
-const EmotionAnalysisPanel = () => {
-  const [file, setFile] = useState(null);
-  const [isRecording, setIsRecording] = useState(false);
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [analysisResults, setAnalysisResults] = useState(null);
-  const [error, setError] = useState('');
-  const [uploadProgress, setUploadProgress] = useState(0);
-  const [emotionInfo, setEmotionInfo] = useState(null);
-  
-  const fileInputRef = useRef(null);
-  const { isAuthenticated, authToken } = useAuth();
-  const { hasAccess } = useSubscription();
-  
-  // Media recorder state
-  const mediaRecorderRef = useRef(null);
-  const audioChunksRef = useRef([]);
-  
-  // Get information about detectable emotions
-  const fetchEmotionInfo = async () => {
-    try {
-      const response = await axios.get(API_ENDPOINTS.EMOTION_INFO);
-      setEmotionInfo(response.data.emotions);
-    } catch (error) {
-      console.error('Error fetching emotion info:', error);
-    }
-  };
-  
-  // Fetch emotion info on component mount
-  React.useEffect(() => {
-    fetchEmotionInfo();
-  }, []);
-  
-  const handleFileChange = (e) => {
-    const selectedFile = e.target.files[0];
-    if (selectedFile) {
-      // Check file type and size
-      const validAudioTypes = ['audio/wav', 'audio/mpeg', 'audio/mp3', 'audio/m4a', 'audio/mp4', 'audio/ogg'];
-      
-      if (!validAudioTypes.includes(selectedFile.type)) {
-        setError('Please upload a valid audio file (WAV, MP3, M4A, etc.)');
-        return;
-      }
-      
-      // 100MB limit
-      if (selectedFile.size > 100 * 1024 * 1024) {
-        setError('File size exceeds 100MB limit');
-        return;
-      }
-      
-      setFile(selectedFile);
-      setError('');
-      setAnalysisResults(null);
-    }
-  };
-  
-  const handleFileUpload = () => {
-    fileInputRef.current.click();
-  };
-  
-  const handleStartRecording = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      
-      // Create and configure media recorder
-      const mediaRecorder = new MediaRecorder(stream);
-      mediaRecorderRef.current = mediaRecorder;
-      audioChunksRef.current = [];
-      
-      mediaRecorder.ondataavailable = (event) => {
-        if (event.data.size > 0) {
-          audioChunksRef.current.push(event.data);
-        }
-      };
-      
-      mediaRecorder.onstop = () => {
-        // Convert chunks to blob and create file
-        const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/wav' });
-        const audioFile = new File([audioBlob], 'recording.wav', { type: 'audio/wav' });
-        setFile(audioFile);
-        
-        // Release media stream tracks
-        stream.getTracks().forEach(track => track.stop());
-      };
-      
-      // Start recording
-      mediaRecorder.start();
-      setIsRecording(true);
-      setError('');
-      setAnalysisResults(null);
-      
-    } catch (error) {
-      console.error('Error starting recording:', error);
-      setError('Could not access microphone. Please check browser permissions.');
-    }
-  };
-  
-  const handleStopRecording = () => {
-    if (mediaRecorderRef.current && isRecording) {
-      mediaRecorderRef.current.stop();
-      setIsRecording(false);
-    }
-  };
-  
-  const handleClearFile = () => {
-    setFile(null);
-    setAnalysisResults(null);
-    setError('');
-    setUploadProgress(0);
-    
-    // Reset file input
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
-  };
-  
-  const handleAnalyze = async () => {
-    if (!file) {
-      setError('Please upload an audio file or record audio first');
-      return;
-    }
-    
-    setIsAnalyzing(true);
-    setError('');
-    setUploadProgress(0);
-    
-    try {
-      // Create form data
-      const formData = new FormData();
-      formData.append('audio', file);
-      formData.append('include_transcript', 'true');
-      
-      // Upload and analyze
-      const response = await axios.post(
-        API_ENDPOINTS.ANALYZE_EMOTION, 
-        formData,
-        {
-          headers: {
-            'Content-Type': 'multipart/form-data',
-            'Authorization': `Bearer ${authToken}`
-          },
-          onUploadProgress: (progressEvent) => {
-            const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total);
-            setUploadProgress(percentCompleted);
-          }
-        }
-      );
-      
-      if (response.data.success) {
-        setAnalysisResults(response.data.analysis);
-      } else {
-        setError('Analysis failed: ' + (response.data.message || 'Unknown error'));
-      }
-      
-    } catch (error) {
-      console.error('Error analyzing audio:', error);
-      setError('Error analyzing audio: ' + (error.response?.data?.message || error.message || 'Unknown error'));
-    } finally {
-      setIsAnalyzing(false);
-    }
-  };
-  
-  return (
-    <AccessControl requiredFeatureLevel="professional">
-      <Container>
-        <Header>
-          <Title>Emotion Analysis</Title>
-          <SubTitle>
-            Analyze emotions and sentiment in speech with UNPRECEDENTED TECHNOLOGY
-          </SubTitle>
-        </Header>
-        
-        <ControlsContainer>
-          <input 
-            type="file" 
-            ref={fileInputRef} 
-            onChange={handleFileChange} 
-            style={{ display: 'none' }} 
-            accept="audio/*"
-          />
-          
-          <ControlButton 
-            onClick={handleFileUpload} 
-            disabled={isRecording || isAnalyzing}
-          >
-            <FaFileUpload />
-            Upload Audio
-          </ControlButton>
-          
-          {!isRecording ? (
-            <ControlButton 
-              onClick={handleStartRecording} 
-              disabled={isAnalyzing || file !== null}
-            >
-              <FaMicrophone />
-              Record Audio
-            </ControlButton>
-          ) : (
-            <RecordingButton onClick={handleStopRecording}>
-              <FaStop />
-              Stop Recording
-            </RecordingButton>
-          )}
-          
-          {file && (
-            <>
-              <ControlButton onClick={handleClearFile} disabled={isAnalyzing}>
-                <FaTrash />
-                Clear
-              </ControlButton>
-              
-              <AnalyzeButton 
-                onClick={handleAnalyze} 
-                disabled={isAnalyzing || !file || !isAuthenticated}
-              >
-                <FaChartBar />
-                {isAnalyzing ? 'Analyzing...' : 'Analyze Emotions'}
-              </AnalyzeButton>
-            </>
-          )}
-        </ControlsContainer>
-        
-        {file && (
-          <FileInfo>
-            <PiWaveformBold />
-            <span>{file.name}</span>
-            <small>({(file.size / (1024 * 1024)).toFixed(2)} MB)</small>
-          </FileInfo>
-        )}
-        
-        {error && <ErrorMessage>{error}</ErrorMessage>}
-        
-        {isAnalyzing && (
-          <ProgressContainer>
-            <LoadingSpinner size={40} />
-            <ProgressLabel>
-              Analyzing audio... {uploadProgress < 100 ? `Uploading ${uploadProgress}%` : 'Processing'}
-            </ProgressLabel>
-          </ProgressContainer>
-        )}
-        
-        {analysisResults && (
-          <ResultsContainer>
-            <ResultsHeader>
-              <h3>Analysis Results</h3>
-              <InfoTooltip>
-                <FaInfoCircle />
-                <TooltipContent>
-                  Emotion analysis uses AI to detect emotions from audio characteristics and speech content. 
-                  Results show dominant emotions, sentiment over time, and confidence levels.
-                </TooltipContent>
-              </InfoTooltip>
-            </ResultsHeader>
-            
-            <EmotionSummary 
-              dominantEmotions={analysisResults.dominant_emotions}
-              averageSentiment={analysisResults.average_sentiment_score}
-              confidence={analysisResults.analysis_confidence}
-              transcript={analysisResults.transcript?.text}
-            />
-            
-            <TimelineContainer>
-              <h4>Emotion Timeline</h4>
-              <EmotionTimeline 
-                timeline={analysisResults.emotion_timeline}
-                duration={analysisResults.metadata?.duration || 0}
-              />
-            </TimelineContainer>
-            
-            <StatsGrid>
-              <StatBox>
-                <StatLabel>Analysis Duration</StatLabel>
-                <StatValue>{analysisResults.metadata?.analysis_time?.toFixed(2) || 0}s</StatValue>
-              </StatBox>
-              <StatBox>
-                <StatLabel>Audio Duration</StatLabel>
-                <StatValue>{analysisResults.metadata?.duration?.toFixed(2) || 0}s</StatValue>
-              </StatBox>
-              <StatBox>
-                <StatLabel>Segments Analyzed</StatLabel>
-                <StatValue>{analysisResults.metadata?.segments_analyzed || 0}</StatValue>
-              </StatBox>
-              <StatBox>
-                <StatLabel>Used Transcript</StatLabel>
-                <StatValue>{analysisResults.metadata?.used_transcript ? 'Yes' : 'No'}</StatValue>
-              </StatBox>
-            </StatsGrid>
-          </ResultsContainer>
-        )}
-      </Container>
-    </AccessControl>
-  );
-};
+// Animations
+const pulseAnimation = keyframes`
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 51, 102, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 15px rgba(255, 51, 102, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 51, 102, 0);
+  }
+`;
+
+const spinAnimation = keyframes`
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+`;
 
 // Styled Components
-const pulseAnimation = keyframes`
-  0% { box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.7); }
-  70% { box-shadow: 0 0 0 10px rgba(255, 59, 48, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(255, 59, 48, 0); }
-`;
-
-const Container = styled.div`
-  background: var(--panel-bg);
-  border-radius: 12px;
-  padding: 20px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  margin-bottom: 24px;
-  width: 100%;
-  max-width: 900px;
-  transition: all 0.3s ease;
-`;
-
-const Header = styled.div`
-  margin-bottom: 24px;
-  border-bottom: 1px solid var(--border-color);
-  padding-bottom: 16px;
-`;
-
-const Title = styled.h2`
-  font-size: 1.75rem;
-  font-weight: 700;
-  margin-bottom: 8px;
-  color: var(--text-color);
-`;
-
-const SubTitle = styled.p`
-  color: var(--text-secondary);
-  font-size: 0.95rem;
-  margin-bottom: 0;
-`;
-
-const ControlsContainer = styled.div`
+const PanelContainer = styled.div`
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 20px;
+  flex-direction: column;
+  gap: 1.5rem;
 `;
 
-const ControlButton = styled.button`
+const PanelHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  
+  h2 {
+    font-size: 1.5rem;
+    background: linear-gradient(90deg, #FF3366, #FF9500);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin: 0;
+  }
+`;
+
+const DropzoneContainer = styled.div`
+  border: 2px dashed ${props => props.$isDragActive ? '#FF3366' : 'rgba(255, 255, 255, 0.2)'};
+  border-radius: 10px;
+  padding: 2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: ${props => props.$isDragActive ? 'rgba(255, 51, 102, 0.1)' : 'transparent'};
+  
+  &:hover {
+    border-color: #FF3366;
+    background: rgba(255, 51, 102, 0.05);
+  }
+`;
+
+const UploadIcon = styled(FiUpload)`
+  font-size: 2.5rem;
+  color: ${props => props.$isDragActive ? '#FF3366' : 'rgba(255, 255, 255, 0.6)'};
+  margin-bottom: 1rem;
+`;
+
+const DropzoneText = styled.p`
+  color: ${props => props.$isDragActive ? '#FF3366' : 'rgba(255, 255, 255, 0.6)'};
+  font-size: 1rem;
+  margin: 0.5rem 0;
+`;
+
+const FileInfo = styled.div`
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 16px;
+  background: rgba(255, 255, 255, 0.05);
   border-radius: 8px;
-  background: var(--button-bg);
-  color: var(--button-text);
+  padding: 1rem;
+  margin-top: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  
+  svg {
+    font-size: 1.5rem;
+    color: #FF3366;
+    margin-right: 1rem;
+  }
+`;
+
+const FileDetails = styled.div`
+  flex: 1;
+  
+  p {
+    margin: 0;
+    
+    &:first-child {
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+    
+    &:last-child {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.6);
+      margin-top: 0.3rem;
+    }
+  }
+`;
+
+const AudioPlayerContainer = styled.div`
+  margin-top: 1rem;
+`;
+
+const AudioControls = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.5rem;
+`;
+
+const PlayButton = styled.button`
+  background: linear-gradient(135deg, #FF3366, #FF0033);
   border: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: white;
+  transition: all 0.3s ease;
+  animation: ${pulseAnimation} 2s infinite;
+  
+  &:hover {
+    transform: scale(1.05);
+  }
+  
+  svg {
+    font-size: 1.2rem;
+  }
+`;
+
+const ProgressContainer = styled.div`
+  flex: 1;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+`;
+
+const Progress = styled.div`
+  height: 100%;
+  background: linear-gradient(90deg, #FF3366, #FF9500);
+  width: ${props => props.$progress}%;
+  border-radius: 4px;
+  transition: width 0.1s ease;
+`;
+
+const TimeInfo = styled.div`
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.6);
+  min-width: 80px;
+  text-align: right;
+`;
+
+const AnalyzeButton = styled.button`
+  background: linear-gradient(135deg, #FF3366, #FF9500);
+  color: white;
+  border: none;
+  padding: 0.8rem 2rem;
+  border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.3s ease;
+  margin-top: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
   
   &:hover:not(:disabled) {
-    background: var(--button-hover-bg);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 15px rgba(255, 51, 102, 0.3);
   }
   
   &:disabled {
     opacity: 0.6;
     cursor: not-allowed;
   }
-  
-  svg {
-    font-size: 1.1rem;
-  }
 `;
 
-const RecordingButton = styled(ControlButton)`
-  background: var(--red);
-  color: white;
-  animation: ${pulseAnimation} 2s infinite;
-  
-  &:hover {
-    background: var(--red-hover);
-  }
+const Spinner = styled.div`
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top: 2px solid #FFFFFF;
+  border-radius: 50%;
+  animation: ${spinAnimation} 0.8s linear infinite;
 `;
 
-const AnalyzeButton = styled(ControlButton)`
-  background: var(--primary);
-  color: white;
-  
-  &:hover:not(:disabled) {
-    background: var(--primary-hover);
-  }
-`;
-
-const FileInfo = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 16px;
-  background: var(--input-bg);
+const InstructionText = styled.p`
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin-top: 1.5rem;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 1rem;
   border-radius: 8px;
-  margin-bottom: 16px;
+  border-left: 3px solid #FF3366;
+`;
+
+// Format time (seconds) to MM:SS
+const formatTime = (seconds) => {
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+};
+
+const EmotionAnalysisPanel = ({ onFileUpload, onAnalyze, analyzing, audioFile }) => {
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const audioRef = useRef(null);
   
-  svg {
-    color: var(--primary);
-    font-size: 1.2rem;
-  }
+  // File dropzone handler
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    accept: {
+      'audio/*': ['.mp3', '.wav', '.m4a', '.aac', '.flac']
+    },
+    maxFiles: 1,
+    onDrop: (acceptedFiles) => {
+      if (acceptedFiles.length > 0) {
+        onFileUpload(acceptedFiles[0]);
+        
+        // Reset audio player states
+        setIsPlaying(false);
+        setCurrentTime(0);
+        setDuration(0);
+      }
+    }
+  });
   
-  small {
-    color: var(--text-secondary);
-    margin-left: 8px;
-  }
-`;
-
-const ErrorMessage = styled.div`
-  color: var(--red);
-  padding: 12px;
-  background: rgba(255, 59, 48, 0.1);
-  border-radius: 8px;
-  margin-bottom: 16px;
-`;
-
-const ProgressContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  padding: 20px;
-  background: var(--input-bg);
-  border-radius: 8px;
-  margin-bottom: 16px;
-`;
-
-const ProgressLabel = styled.div`
-  color: var(--text-secondary);
-  font-size: 0.9rem;
-`;
-
-const ResultsContainer = styled.div`
-  background: var(--panel-secondary-bg);
-  border-radius: 10px;
-  padding: 20px;
-  margin-top: 20px;
-`;
-
-const ResultsHeader = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 16px;
+  // Handle audio player controls
+  const togglePlayback = () => {
+    if (audioRef.current) {
+      if (isPlaying) {
+        audioRef.current.pause();
+      } else {
+        audioRef.current.play();
+      }
+      setIsPlaying(!isPlaying);
+    }
+  };
   
-  h3 {
-    margin: 0;
-    font-size: 1.2rem;
-    font-weight: 600;
-  }
-`;
-
-const InfoTooltip = styled.div`
-  position: relative;
-  color: var(--text-secondary);
-  cursor: pointer;
+  // Handle audio time update
+  const handleTimeUpdate = () => {
+    if (audioRef.current) {
+      setCurrentTime(audioRef.current.currentTime);
+    }
+  };
   
-  &:hover > div {
-    display: block;
-  }
-`;
-
-const TooltipContent = styled.div`
-  display: none;
-  position: absolute;
-  top: 24px;
-  right: 0;
-  width: 250px;
-  padding: 10px;
-  background: var(--tooltip-bg);
-  border-radius: 6px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  font-size: 0.85rem;
-  color: var(--tooltip-text);
-  z-index: 100;
-`;
-
-const TimelineContainer = styled.div`
-  margin-top: 24px;
+  // Handle audio metadata loaded
+  const handleLoadedMetadata = () => {
+    if (audioRef.current) {
+      setDuration(audioRef.current.duration);
+    }
+  };
   
-  h4 {
-    margin-bottom: 12px;
-    font-size: 1rem;
-    font-weight: 600;
-  }
-`;
-
-const StatsGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 16px;
-  margin-top: 24px;
-`;
-
-const StatBox = styled.div`
-  background: var(--stat-box-bg);
-  border-radius: 8px;
-  padding: 16px;
-  text-align: center;
-`;
-
-const StatLabel = styled.div`
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-  margin-bottom: 6px;
-`;
-
-const StatValue = styled.div`
-  font-size: 1.2rem;
-  font-weight: 600;
-  color: var(--text-color);
-`;
+  // Handle audio ended
+  const handleEnded = () => {
+    setIsPlaying(false);
+    setCurrentTime(0);
+    if (audioRef.current) {
+      audioRef.current.currentTime = 0;
+    }
+  };
+  
+  // Format file size
+  const formatFileSize = (bytes) => {
+    if (bytes === 0) return '0 Bytes';
+    
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  };
+  
+  // Calculate progress percentage
+  const progressPercentage = duration > 0 ? (currentTime / duration) * 100 : 0;
+  
+  return (
+    <PanelContainer>
+      <PanelHeader>
+        <h2>Audio Emotion Analysis</h2>
+      </PanelHeader>
+      
+      {!audioFile ? (
+        <DropzoneContainer {...getRootProps()} $isDragActive={isDragActive}>
+          <input {...getInputProps()} />
+          <UploadIcon $isDragActive={isDragActive} />
+          <DropzoneText $isDragActive={isDragActive}>
+            <strong>Drag & drop</strong> an audio file here, or <strong>click</strong> to select a file
+          </DropzoneText>
+          <DropzoneText $isDragActive={isDragActive} style={{ fontSize: '0.9rem' }}>
+            Supported formats: MP3, WAV, M4A, AAC, FLAC
+          </DropzoneText>
+        </DropzoneContainer>
+      ) : (
+        <>
+          <FileInfo>
+            <FiPlayCircle />
+            <FileDetails>
+              <p>{audioFile.name}</p>
+              <p>{formatFileSize(audioFile.size)}</p>
+            </FileDetails>
+          </FileInfo>
+          
+          <AudioPlayerContainer>
+            <audio 
+              ref={audioRef}
+              src={URL.createObjectURL(audioFile)}
+              onTimeUpdate={handleTimeUpdate}
+              onLoadedMetadata={handleLoadedMetadata}
+              onEnded={handleEnded}
+            />
+            
+            <AudioControls>
+              <PlayButton onClick={togglePlayback}>
+                {isPlaying ? <FiPause /> : <FiPlay />}
+              </PlayButton>
+              
+              <ProgressContainer>
+                <Progress $progress={progressPercentage} />
+              </ProgressContainer>
+              
+              <TimeInfo>
+                {formatTime(currentTime)} / {formatTime(duration)}
+              </TimeInfo>
+            </AudioControls>
+          </AudioPlayerContainer>
+          
+          <AnalyzeButton onClick={onAnalyze} disabled={analyzing}>
+            {analyzing ? (
+              <>
+                <Spinner />
+                Analyzing...
+              </>
+            ) : (
+              'Analyze Emotions'
+            )}
+          </AnalyzeButton>
+          
+          <InstructionText>
+            Click the Analyze button to process your audio and detect emotions. For best results, use clear
+            audio with minimal background noise. The analysis works best with spoken content containing emotional expression.
+          </InstructionText>
+        </>
+      )}
+    </PanelContainer>
+  );
+};
 
 export default EmotionAnalysisPanel;

@@ -1,299 +1,275 @@
 import React from 'react';
-import styled from 'styled-components';
-import { FaSmile, FaSadTear, FaAngry, FaGrinStars, FaMeh, FaFrownOpen, FaBolt, FaUsers } from 'react-icons/fa';
+import styled, { keyframes } from 'styled-components';
 
-const EmotionSummary = ({ dominantEmotions, averageSentiment, confidence, transcript }) => {
-  // Map emotions to icons
-  const emotionIcons = {
-    happy: <FaSmile />,
-    sad: <FaSadTear />,
-    angry: <FaAngry />,
-    fearful: <FaFrownOpen />,
-    surprised: <FaGrinStars />,
-    neutral: <FaMeh />,
-    stressed: <FaBolt />,
-    confident: <FaUsers />
-  };
-  
-  // Get sentimentDescription and color based on the sentiment score
-  const getSentimentDetails = (score) => {
-    if (score >= 0.6) return { description: 'Very Positive', color: 'var(--green)' };
-    if (score >= 0.2) return { description: 'Positive', color: 'var(--green-muted)' };
-    if (score >= -0.2) return { description: 'Neutral', color: 'var(--yellow)' };
-    if (score >= -0.6) return { description: 'Negative', color: 'var(--orange)' };
-    return { description: 'Very Negative', color: 'var(--red)' };
-  };
-  
-  const sentimentDetails = getSentimentDetails(averageSentiment);
-  
-  // Format the confidence as a percentage
-  const confidencePercentage = Math.round(confidence * 100);
-  
-  return (
-    <Container>
-      <MainGrid>
-        <DominantEmotionsSection>
-          <SectionTitle>Dominant Emotions</SectionTitle>
-          <EmotionList>
-            {dominantEmotions && dominantEmotions.length > 0 ? (
-              dominantEmotions.slice(0, 3).map((emotion, index) => (
-                <EmotionItem key={index}>
-                  <EmotionIcon>
-                    {emotionIcons[emotion.emotion] || <FaMeh />}
-                  </EmotionIcon>
-                  <EmotionDetails>
-                    <EmotionName>{emotion.emotion.charAt(0).toUpperCase() + emotion.emotion.slice(1)}</EmotionName>
-                    <EmotionScore>
-                      <EmotionScoreBar style={{ width: `${emotion.score * 100}%` }} />
-                      <EmotionScoreLabel>{Math.round(emotion.score * 100)}%</EmotionScoreLabel>
-                    </EmotionScore>
-                    <EmotionDescription>{emotion.description}</EmotionDescription>
-                  </EmotionDetails>
-                </EmotionItem>
-              ))
-            ) : (
-              <NoEmotionsMessage>No dominant emotions detected</NoEmotionsMessage>
-            )}
-          </EmotionList>
-        </DominantEmotionsSection>
-        
-        <OverallMetricsSection>
-          <SectionTitle>Overall Metrics</SectionTitle>
-          
-          <MetricsGrid>
-            <MetricCard>
-              <MetricTitle>Average Sentiment</MetricTitle>
-              <MetricValueWithColor color={sentimentDetails.color}>
-                {averageSentiment.toFixed(2)}
-              </MetricValueWithColor>
-              <MetricDescription>{sentimentDetails.description}</MetricDescription>
-            </MetricCard>
-            
-            <MetricCard>
-              <MetricTitle>Analysis Confidence</MetricTitle>
-              <ConfidenceBar>
-                <ConfidenceFill confidence={confidencePercentage} />
-                <ConfidenceLabel>{confidencePercentage}%</ConfidenceLabel>
-              </ConfidenceBar>
-              <MetricDescription>
-                {confidencePercentage >= 80 ? 'High confidence' : 
-                 confidencePercentage >= 60 ? 'Good confidence' :
-                 confidencePercentage >= 40 ? 'Moderate confidence' : 'Low confidence'}
-              </MetricDescription>
-            </MetricCard>
-          </MetricsGrid>
-        </OverallMetricsSection>
-      </MainGrid>
-      
-      {transcript && (
-        <TranscriptSection>
-          <SectionTitle>Transcript</SectionTitle>
-          <TranscriptText>{transcript}</TranscriptText>
-        </TranscriptSection>
-      )}
-    </Container>
-  );
-};
-
-// Styled Components
-const Container = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+// Animations
+const fadeIn = keyframes`
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 `;
 
-const MainGrid = styled.div`
+const pulse = keyframes`
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 51, 102, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(255, 51, 102, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 51, 102, 0);
+  }
+`;
+
+// Styled Components
+const SummaryContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  animation: ${fadeIn} 0.5s ease-out;
+`;
+
+const SummaryHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  
+  h2 {
+    font-size: 1.5rem;
+    background: linear-gradient(90deg, #FF3366, #FF9500);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin: 0;
+  }
+`;
+
+const SummaryGrid = styled.div`
   display: grid;
-  grid-template-columns: 3fr 2fr;
-  gap: 24px;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
   
   @media (max-width: 768px) {
     grid-template-columns: 1fr;
   }
 `;
 
-const SectionTitle = styled.h4`
-  font-size: 1rem;
-  font-weight: 600;
-  margin-top: 0;
-  margin-bottom: 16px;
-  color: var(--text-color);
-  border-bottom: 1px solid var(--border-color);
-  padding-bottom: 8px;
+const SummaryText = styled.div`
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+  padding: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  
+  h3 {
+    margin-top: 0;
+    font-size: 1.2rem;
+    color: #FF3366;
+    margin-bottom: 1rem;
+  }
+  
+  p {
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.9);
+    margin: 0;
+  }
 `;
 
-const DominantEmotionsSection = styled.section``;
-
-const EmotionList = styled.div`
+const EmotionChartContainer = styled.div`
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+  padding: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
   display: flex;
   flex-direction: column;
-  gap: 16px;
-`;
-
-const EmotionItem = styled.div`
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  background: var(--card-bg);
-  border-radius: 8px;
-  padding: 12px;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  gap: 1rem;
   
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  h3 {
+    margin-top: 0;
+    font-size: 1.2rem;
+    color: #FF3366;
+    margin-bottom: 0.5rem;
   }
 `;
 
-const EmotionIcon = styled.div`
+const DominantEmotions = styled.div`
   display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  background: var(--primary);
-  color: #fff;
-  border-radius: 50%;
-  font-size: 1.2rem;
+  flex-direction: column;
+  gap: 1rem;
 `;
 
-const EmotionDetails = styled.div`
-  flex: 1;
+const EmotionBar = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
 `;
 
-const EmotionName = styled.div`
-  font-weight: 600;
-  margin-bottom: 6px;
+const EmotionLabel = styled.div`
+  display: flex;
+  justify-content: space-between;
+  
+  span:first-child {
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.9);
+  }
+  
+  span:last-child {
+    color: rgba(255, 255, 255, 0.7);
+  }
 `;
 
-const EmotionScore = styled.div`
-  position: relative;
+const EmotionBarOuter = styled.div`
   height: 8px;
-  background: var(--progress-bg);
+  background: rgba(255, 255, 255, 0.1);
   border-radius: 4px;
-  margin-bottom: 8px;
   overflow: hidden;
 `;
 
-const EmotionScoreBar = styled.div`
+const EmotionBarInner = styled.div`
   height: 100%;
-  background: var(--primary);
+  background: ${props => props.$color};
+  width: ${props => props.$value * 100}%;
   border-radius: 4px;
+  transition: width 1s ease;
 `;
 
-const EmotionScoreLabel = styled.span`
-  position: absolute;
-  right: 0;
-  top: -18px;
-  font-size: 0.8rem;
-  color: var(--text-secondary);
-`;
-
-const EmotionDescription = styled.div`
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-`;
-
-const NoEmotionsMessage = styled.div`
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100px;
-  background: var(--card-bg);
-  border-radius: 8px;
-  color: var(--text-secondary);
-  font-style: italic;
-`;
-
-const OverallMetricsSection = styled.section``;
-
-const MetricsGrid = styled.div`
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 16px;
-`;
-
-const MetricCard = styled.div`
-  background: var(--card-bg);
-  border-radius: 8px;
-  padding: 16px;
-`;
-
-const MetricTitle = styled.div`
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-  margin-bottom: 10px;
-`;
-
-const MetricValueWithColor = styled.div`
-  font-size: 1.8rem;
-  font-weight: 700;
-  margin-bottom: 8px;
-  color: ${props => props.color || 'var(--text-color)'};
-`;
-
-const MetricDescription = styled.div`
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-`;
-
-const ConfidenceBar = styled.div`
-  position: relative;
-  height: 12px;
-  background: var(--progress-bg);
-  border-radius: 6px;
-  margin: 10px 0;
-  overflow: hidden;
-`;
-
-const ConfidenceFill = styled.div`
-  height: 100%;
-  width: ${props => props.confidence}%;
+const ConfidenceScore = styled.div`
   background: ${props => {
-    if (props.confidence >= 80) return 'var(--green)';
-    if (props.confidence >= 60) return 'var(--green-muted)';
-    if (props.confidence >= 40) return 'var(--yellow)';
-    return 'var(--orange)';
+    if (props.$score >= 0.7) return 'rgba(0, 230, 118, 0.2)';
+    if (props.$score >= 0.4) return 'rgba(255, 193, 7, 0.2)';
+    return 'rgba(244, 67, 54, 0.2)';
   }};
-  border-radius: 6px;
-`;
-
-const ConfidenceLabel = styled.span`
-  position: absolute;
-  right: 8px;
-  top: -3px;
-  font-size: 0.8rem;
-  color: var(--text-secondary);
-`;
-
-const TranscriptSection = styled.section`
-  margin-top: 8px;
-`;
-
-const TranscriptText = styled.div`
-  background: var(--card-bg);
+  border: 1px solid ${props => {
+    if (props.$score >= 0.7) return 'rgba(0, 230, 118, 0.5)';
+    if (props.$score >= 0.4) return 'rgba(255, 193, 7, 0.5)';
+    return 'rgba(244, 67, 54, 0.5)';
+  }};
   border-radius: 8px;
-  padding: 16px;
+  padding: 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+`;
+
+const ConfidenceIndicator = styled.div`
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
   font-size: 0.9rem;
-  line-height: 1.6;
-  max-height: 200px;
-  overflow-y: auto;
-  white-space: pre-wrap;
+  background: ${props => {
+    if (props.$score >= 0.7) return 'rgba(0, 230, 118, 1)';
+    if (props.$score >= 0.4) return 'rgba(255, 193, 7, 1)';
+    return 'rgba(244, 67, 54, 1)';
+  }};
+  color: white;
+  box-shadow: 0 0 0 0 ${props => {
+    if (props.$score >= 0.7) return 'rgba(0, 230, 118, 0.4)';
+    if (props.$score >= 0.4) return 'rgba(255, 193, 7, 0.4)';
+    return 'rgba(244, 67, 54, 0.4)';
+  }};
+  animation: ${pulse} 2s infinite;
+`;
+
+const ConfidenceText = styled.div`
+  flex: 1;
   
-  /* Custom scrollbar */
-  &::-webkit-scrollbar {
-    width: 8px;
+  span {
+    font-weight: 600;
+    color: ${props => {
+      if (props.$score >= 0.7) return 'rgba(0, 230, 118, 1)';
+      if (props.$score >= 0.4) return 'rgba(255, 193, 7, 1)';
+      return 'rgba(244, 67, 54, 1)';
+    }};
   }
   
-  &::-webkit-scrollbar-track {
-    background: var(--scrollbar-track);
-    border-radius: 8px;
-  }
-  
-  &::-webkit-scrollbar-thumb {
-    background: var(--scrollbar-thumb);
-    border-radius: 8px;
+  p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.9rem;
   }
 `;
+
+// Define chart colors for emotions
+const emotionColors = {
+  happiness: 'linear-gradient(90deg, rgba(255, 193, 7, 0.8), rgba(255, 193, 7, 0.6))',
+  sadness: 'linear-gradient(90deg, rgba(3, 169, 244, 0.8), rgba(3, 169, 244, 0.6))',
+  anger: 'linear-gradient(90deg, rgba(244, 67, 54, 0.8), rgba(244, 67, 54, 0.6))',
+  fear: 'linear-gradient(90deg, rgba(156, 39, 176, 0.8), rgba(156, 39, 176, 0.6))',
+  surprise: 'linear-gradient(90deg, rgba(0, 230, 118, 0.8), rgba(0, 230, 118, 0.6))',
+  neutral: 'linear-gradient(90deg, rgba(158, 158, 158, 0.8), rgba(158, 158, 158, 0.6))',
+  disgust: 'linear-gradient(90deg, rgba(121, 85, 72, 0.8), rgba(121, 85, 72, 0.6))',
+  contempt: 'linear-gradient(90deg, rgba(96, 125, 139, 0.8), rgba(96, 125, 139, 0.6))',
+  confusion: 'linear-gradient(90deg, rgba(255, 87, 34, 0.8), rgba(255, 87, 34, 0.6))',
+};
+
+// Format confidence score
+const getConfidenceLabel = (score) => {
+  if (score >= 0.8) return 'Very High';
+  if (score >= 0.6) return 'High';
+  if (score >= 0.4) return 'Moderate';
+  if (score >= 0.2) return 'Low';
+  return 'Very Low';
+};
+
+const EmotionSummary = ({ summary, dominantEmotions, confidence }) => {
+  // Format the confidence value as a percentage
+  const confidencePercent = Math.round(confidence * 100);
+  
+  return (
+    <SummaryContainer>
+      <SummaryHeader>
+        <h2>Emotion Analysis Summary</h2>
+      </SummaryHeader>
+      
+      <SummaryGrid>
+        <SummaryText>
+          <h3>Summary</h3>
+          <p>{summary}</p>
+          
+          <ConfidenceScore $score={confidence}>
+            <ConfidenceIndicator $score={confidence}>
+              {confidencePercent}%
+            </ConfidenceIndicator>
+            <ConfidenceText $score={confidence}>
+              <span>{getConfidenceLabel(confidence)} Confidence</span>
+              <p>The AI's confidence level in the emotion analysis results</p>
+            </ConfidenceText>
+          </ConfidenceScore>
+        </SummaryText>
+        
+        <EmotionChartContainer>
+          <h3>Dominant Emotions</h3>
+          <DominantEmotions>
+            {dominantEmotions && dominantEmotions.map((emotion, index) => (
+              <EmotionBar key={index}>
+                <EmotionLabel>
+                  <span>{emotion.name.charAt(0).toUpperCase() + emotion.name.slice(1)}</span>
+                  <span>{Math.round(emotion.value * 100)}%</span>
+                </EmotionLabel>
+                <EmotionBarOuter>
+                  <EmotionBarInner
+                    $color={emotionColors[emotion.name.toLowerCase()] || emotionColors.neutral}
+                    $value={emotion.value}
+                  />
+                </EmotionBarOuter>
+              </EmotionBar>
+            ))}
+          </DominantEmotions>
+        </EmotionChartContainer>
+      </SummaryGrid>
+    </SummaryContainer>
+  );
+};
 
 export default EmotionSummary;

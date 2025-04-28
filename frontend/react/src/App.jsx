@@ -13,6 +13,7 @@ import SpeakerRecognition from './pages/SpeakerRecognition';
 import ComprehensiveAnalysis from './pages/ComprehensiveAnalysis';
 import AuracastDetector from './pages/AuracastDetector';
 import AuracastBlockerPage from './pages/AuracastBlockerPage';
+import EmotionAnalysisPage from './pages/EmotionAnalysisPage';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
 import MergedAudioProcessor from './pages/MergedAudioProcessor';
@@ -278,6 +279,7 @@ const App = () => {
               <NavLink to="/audio-splitter">Audio Spectrum Decomposition</NavLink>
               <NavLink to="/merged-monitoring-system">Monitoring System</NavLink>
               <NavLink to="/auracast-blocker" style={{ color: "#FF3B30" }}>AURACAST BLOCKER</NavLink>
+              <NavLink to="/emotion-analysis" style={{ color: "#FF9500" }}>EMOTION ANALYSIS</NavLink>
               <NavLink to="/javascript-processor">JS Audio Processing</NavLink>
               <NavLink to="/subscription-plans" style={{ color: "#FFD700" }}>Pro Plans</NavLink>
             </Nav>
@@ -293,6 +295,7 @@ const App = () => {
             <MobileNavLink to="/audio-splitter" onClick={closeMobileMenu}>Audio Spectrum Decomposition</MobileNavLink>
             <MobileNavLink to="/merged-monitoring-system" onClick={closeMobileMenu}>Monitoring System</MobileNavLink>
             <MobileNavLink to="/auracast-blocker" onClick={closeMobileMenu} style={{ color: "#FF3B30" }}>AURACAST BLOCKER</MobileNavLink>
+            <MobileNavLink to="/emotion-analysis" onClick={closeMobileMenu} style={{ color: "#FF9500" }}>EMOTION ANALYSIS</MobileNavLink>
             <MobileNavLink to="/javascript-processor" onClick={closeMobileMenu}>JS Audio Processing</MobileNavLink>
             <MobileNavLink to="/subscription-plans" onClick={closeMobileMenu} style={{ color: "#FFD700" }}>Pro Plans</MobileNavLink>
           </MobileMenu>
@@ -314,6 +317,11 @@ const App = () => {
               <Route path="/speaker-recognition" element={<SpeakerRecognition />} />
               <Route path="/auracast-detector" element={<AuracastDetector />} />
               <Route path="/auracast-blocker" element={<AuracastBlockerPage />} />
+              <Route path="/emotion-analysis" element={
+                <ErrorBoundary>
+                  <EmotionAnalysisPage />
+                </ErrorBoundary>
+              } />
               <Route path="/merged-audio-processor" element={
                 <ErrorBoundary>
                   <MergedAudioProcessor />
