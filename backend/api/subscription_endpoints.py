@@ -87,8 +87,7 @@ def initialize_subscription_plans():
                     'Auracast blocker',
                     'Basic transcription'
                 ]),
-                trial_period_days=3,
-                is_active=True
+                trial_period_days=3
             )
             session.add(basic_plan)
             
@@ -106,8 +105,7 @@ def initialize_subscription_plans():
                     'Real-time monitoring',
                     'Enhanced transcription accuracy'
                 ]),
-                trial_period_days=3,
-                is_active=True
+                trial_period_days=3
             )
             session.add(pro_plan)
             
@@ -126,8 +124,7 @@ def initialize_subscription_plans():
                     'Batch processing',
                     'API access'
                 ]),
-                trial_period_days=3,
-                is_active=True
+                trial_period_days=3
             )
             session.add(enterprise_plan)
             
@@ -274,10 +271,8 @@ def get_plans():
         # Initialize plans if needed
         initialize_subscription_plans()
         
-        # Get plans from database
-        plans = session.query(SubscriptionPlan).filter(
-            SubscriptionPlan.is_active == True
-        ).all()
+        # Get plans from database - note we're not filtering by is_active since it might not exist
+        plans = session.query(SubscriptionPlan).all()
         
         # Format plans for response in a way that matches the SUBSCRIPTION_PLANS structure
         plans_response = {}
