@@ -20,6 +20,7 @@ dependencies = [
     "matplotlib>=3.10.1",
     "moviepy>=2.1.2",
     "numpy>=2.2.5",
+    "openai-whisper>=20240930",
     "openai>=1.76.0",
     "psycopg2-binary>=2.9.10",
     "pyaudio>=0.2.14",

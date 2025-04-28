@@ -39,6 +39,7 @@ from api.audio_endpoints import audio_bp
 from api.download_endpoints import download_bp
 from api.subscription_endpoints import subscription_bp
 from api.payment_endpoints import payment_bp
+from api.auracast_endpoints import auracast_bp
 
 # Import Advanced Processing API for Julia and R integration
 try:
