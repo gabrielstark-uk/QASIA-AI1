@@ -2,7 +2,6 @@ import os
 import tempfile
 import subprocess
 import logging
-import numpy as np
 import soundfile as sf
 from pydub import AudioSegment
 
