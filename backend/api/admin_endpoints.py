@@ -26,17 +26,32 @@ def create_user(username, email, password_hash, first_name=None, last_name=None,
     """Create a new user."""
     session = get_session()
     try:
-        user = User(
-            username=username,
-            email=email,
-            password_hash=password_hash,
-            first_name=first_name,
-            last_name=last_name,
-            is_admin=is_admin
+        # Direct SQL approach to bypass ORM issues with missing columns
+        from sqlalchemy import text
+        insert_sql = text("""
+            INSERT INTO users 
+            (username, email, password_hash, first_name, last_name, is_admin, is_active, created_at, has_subscription) 
+            VALUES 
+            (:username, :email, :password_hash, :first_name, :last_name, :is_admin, true, :created_at, false)
+            RETURNING id
+        """)
+        
+        result = session.execute(
+            insert_sql, 
+            {
+                'username': username,
+                'email': email,
+                'password_hash': password_hash,
+                'first_name': first_name,
+                'last_name': last_name,
+                'is_admin': is_admin,
+                'created_at': datetime.utcnow()
+            }
         )
-        session.add(user)
+        
+        user_id = result.scalar()
         session.commit()
-        user_id = user.id
+        
         logger.info(f"Successfully created user '{username}' with ID: {user_id}")
         return user_id
     except Exception as e:
@@ -47,18 +62,39 @@ def create_user(username, email, password_hash, first_name=None, last_name=None,
         session.close()
 
 def get_user_by_username(username):
-    """Get user by username."""
+    """Get user by username using direct SQL."""
     session = get_session()
     try:
-        user = session.query(User).filter(User.username == username).first()
-        if not user:
+        from sqlalchemy import text
+        sql = text("""
+            SELECT 
+                id, username, email, password_hash, first_name, last_name, 
+                is_admin, is_active, created_at, last_login, has_subscription
+            FROM users 
+            WHERE username = :username
+        """)
+        
+        result = session.execute(sql, {'username': username})
+        row = result.fetchone()
+        
+        if not row:
             logger.warning(f"User not found: {username}")
             return None
             
-        # Ensure password_hash is properly included
-        user_dict = user.to_dict()
-        if not user_dict.get('password_hash') and user.password_hash:
-            user_dict['password_hash'] = user.password_hash
+        # Convert row to dictionary
+        user_dict = {
+            'id': row[0],
+            'username': row[1],
+            'email': row[2],
+            'password_hash': row[3],
+            'first_name': row[4],
+            'last_name': row[5],
+            'is_admin': row[6],
+            'is_active': row[7],
+            'created_at': row[8],
+            'last_login': row[9],
+            'has_subscription': row[10]
+        }
             
         return user_dict
     except Exception as e:
@@ -68,18 +104,39 @@ def get_user_by_username(username):
         session.close()
 
 def get_user_by_email(email):
-    """Get user by email."""
+    """Get user by email using direct SQL."""
     session = get_session()
     try:
-        user = session.query(User).filter(User.email == email).first()
-        if not user:
+        from sqlalchemy import text
+        sql = text("""
+            SELECT 
+                id, username, email, password_hash, first_name, last_name, 
+                is_admin, is_active, created_at, last_login, has_subscription
+            FROM users 
+            WHERE email = :email
+        """)
+        
+        result = session.execute(sql, {'email': email})
+        row = result.fetchone()
+        
+        if not row:
             logger.warning(f"User with email not found: {email}")
             return None
             
-        # Ensure password_hash is properly included
-        user_dict = user.to_dict()
-        if not user_dict.get('password_hash') and user.password_hash:
-            user_dict['password_hash'] = user.password_hash
+        # Convert row to dictionary
+        user_dict = {
+            'id': row[0],
+            'username': row[1],
+            'email': row[2],
+            'password_hash': row[3],
+            'first_name': row[4],
+            'last_name': row[5],
+            'is_admin': row[6],
+            'is_active': row[7],
+            'created_at': row[8],
+            'last_login': row[9],
+            'has_subscription': row[10]
+        }
             
         return user_dict
     except Exception as e:
@@ -89,18 +146,39 @@ def get_user_by_email(email):
         session.close()
 
 def get_user_by_id(user_id):
-    """Get user by ID."""
+    """Get user by ID using direct SQL."""
     session = get_session()
     try:
-        user = session.query(User).filter(User.id == user_id).first()
-        if not user:
+        from sqlalchemy import text
+        sql = text("""
+            SELECT 
+                id, username, email, password_hash, first_name, last_name, 
+                is_admin, is_active, created_at, last_login, has_subscription
+            FROM users 
+            WHERE id = :user_id
+        """)
+        
+        result = session.execute(sql, {'user_id': user_id})
+        row = result.fetchone()
+        
+        if not row:
             logger.warning(f"User with ID not found: {user_id}")
             return None
             
-        # Ensure password_hash is properly included
-        user_dict = user.to_dict()
-        if not user_dict.get('password_hash') and user.password_hash:
-            user_dict['password_hash'] = user.password_hash
+        # Convert row to dictionary
+        user_dict = {
+            'id': row[0],
+            'username': row[1],
+            'email': row[2],
+            'password_hash': row[3],
+            'first_name': row[4],
+            'last_name': row[5],
+            'is_admin': row[6],
+            'is_active': row[7],
+            'created_at': row[8],
+            'last_login': row[9],
+            'has_subscription': row[10]
+        }
             
         return user_dict
     except Exception as e:
@@ -110,14 +188,24 @@ def get_user_by_id(user_id):
         session.close()
 
 def update_user_login(user_id):
-    """Update user's last login time."""
+    """Update user's last login time using direct SQL."""
     session = get_session()
     try:
-        user = session.query(User).filter(User.id == user_id).first()
-        if not user:
-            return False
-            
-        user.last_login = datetime.utcnow()
+        from sqlalchemy import text
+        sql = text("""
+            UPDATE users
+            SET last_login = :last_login
+            WHERE id = :user_id
+        """)
+        
+        result = session.execute(
+            sql, 
+            {
+                'user_id': user_id,
+                'last_login': datetime.utcnow()
+            }
+        )
+        
         session.commit()
         return True
     except Exception as e:
@@ -128,20 +216,38 @@ def update_user_login(user_id):
         session.close()
 
 def get_all_users():
-    """Get all users."""
+    """Get all users using direct SQL."""
     session = get_session()
     try:
-        users = session.query(User).all()
-        result = []
+        from sqlalchemy import text
+        sql = text("""
+            SELECT 
+                id, username, email, password_hash, first_name, last_name, 
+                is_admin, is_active, created_at, last_login, has_subscription
+            FROM users
+            ORDER BY id
+        """)
         
-        for user in users:
-            user_dict = user.to_dict()
-            # Ensure password_hash is properly included
-            if not user_dict.get('password_hash') and user.password_hash:
-                user_dict['password_hash'] = user.password_hash
-            result.append(user_dict)
+        result = session.execute(sql)
+        users = []
+        
+        for row in result:
+            user_dict = {
+                'id': row[0],
+                'username': row[1],
+                'email': row[2],
+                'password_hash': row[3],
+                'first_name': row[4],
+                'last_name': row[5],
+                'is_admin': row[6],
+                'is_active': row[7],
+                'created_at': row[8],
+                'last_login': row[9],
+                'has_subscription': row[10]
+            }
+            users.append(user_dict)
             
-        return result
+        return users
     except Exception as e:
         logger.error(f"Error getting all users: {str(e)}")
         return []
@@ -150,29 +256,56 @@ def get_all_users():
 
 def update_user(user_id, username=None, email=None, password_hash=None, 
                 first_name=None, last_name=None, is_admin=None, is_active=None):
-    """Update user information."""
+    """Update user information using direct SQL."""
     session = get_session()
     try:
-        user = session.query(User).filter(User.id == user_id).first()
-        if not user:
+        # First check if user exists
+        from sqlalchemy import text
+        check_sql = text("""
+            SELECT id FROM users WHERE id = :user_id
+        """)
+        result = session.execute(check_sql, {'user_id': user_id})
+        if not result.fetchone():
             return False
             
-        # Update fields if provided
+        # Build the update SQL command dynamically based on provided fields
+        set_clauses = []
+        params = {'user_id': user_id}
+        
         if username is not None:
-            user.username = username
+            set_clauses.append("username = :username")
+            params['username'] = username
         if email is not None:
-            user.email = email
+            set_clauses.append("email = :email")
+            params['email'] = email
         if password_hash is not None:
-            user.password_hash = password_hash
+            set_clauses.append("password_hash = :password_hash")
+            params['password_hash'] = password_hash
         if first_name is not None:
-            user.first_name = first_name
+            set_clauses.append("first_name = :first_name")
+            params['first_name'] = first_name
         if last_name is not None:
-            user.last_name = last_name
+            set_clauses.append("last_name = :last_name")
+            params['last_name'] = last_name
         if is_admin is not None:
-            user.is_admin = is_admin
+            set_clauses.append("is_admin = :is_admin")
+            params['is_admin'] = is_admin
         if is_active is not None:
-            user.is_active = is_active
+            set_clauses.append("is_active = :is_active")
+            params['is_active'] = is_active
             
+        # If no fields to update, return True (no changes needed)
+        if not set_clauses:
+            return True
+            
+        # Build and execute the SQL update command
+        update_sql = text(f"""
+            UPDATE users
+            SET {', '.join(set_clauses)}
+            WHERE id = :user_id
+        """)
+        
+        session.execute(update_sql, params)
         session.commit()
         return True
     except Exception as e:
@@ -183,14 +316,24 @@ def update_user(user_id, username=None, email=None, password_hash=None,
         session.close()
 
 def delete_user(user_id):
-    """Delete a user."""
+    """Delete a user using direct SQL."""
     session = get_session()
     try:
-        user = session.query(User).filter(User.id == user_id).first()
-        if not user:
+        from sqlalchemy import text
+        # First check if user exists
+        check_sql = text("""
+            SELECT id FROM users WHERE id = :user_id
+        """)
+        result = session.execute(check_sql, {'user_id': user_id})
+        if not result.fetchone():
             return False
             
-        session.delete(user)
+        # Delete the user
+        delete_sql = text("""
+            DELETE FROM users WHERE id = :user_id
+        """)
+        
+        session.execute(delete_sql, {'user_id': user_id})
         session.commit()
         return True
     except Exception as e:
