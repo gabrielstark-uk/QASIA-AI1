@@ -3,6 +3,7 @@ import styled, { keyframes } from 'styled-components';
 import { FaShieldAlt, FaRadiation, FaTimes, FaExclamationTriangle, 
   FaWifi, FaVolumeMute, FaBan, FaLock, FaUnlock, FaSatelliteDish } from 'react-icons/fa';
 import { auracastApi } from '../api/auracastApi';
+import { auracastBlockerApi } from '../api/auracastBlockerApi';
 
 // Animations
 const pulse = keyframes`
@@ -524,14 +525,11 @@ const AuracastBlockerControl = () => {
   const handleStartBlocker = async () => {
     setLoading(prev => ({ ...prev, startBlocker: true }));
     try {
-      // This would be connected to the auracastBlockerApi.startBlocker in a real implementation
-      // For now, just simulating the action
-      setTimeout(() => {
-        setIsBlocking(true);
-        setLoading(prev => ({ ...prev, startBlocker: false }));
-      }, 1000);
+      await auracastBlockerApi.startBlocker(0.8, true);
+      setIsBlocking(true);
     } catch (error) {
       console.error('Failed to start blocker:', error);
+    } finally {
       setLoading(prev => ({ ...prev, startBlocker: false }));
     }
   };
@@ -539,14 +537,11 @@ const AuracastBlockerControl = () => {
   const handleStopBlocker = async () => {
     setLoading(prev => ({ ...prev, stopBlocker: true }));
     try {
-      // This would be connected to the auracastBlockerApi.stopBlocker in a real implementation
-      // For now, just simulating the action
-      setTimeout(() => {
-        setIsBlocking(false);
-        setLoading(prev => ({ ...prev, stopBlocker: false }));
-      }, 1000);
+      await auracastBlockerApi.stopBlocker();
+      setIsBlocking(false);
     } catch (error) {
       console.error('Failed to stop blocker:', error);
+    } finally {
       setLoading(prev => ({ ...prev, stopBlocker: false }));
     }
   };

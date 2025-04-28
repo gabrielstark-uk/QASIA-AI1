@@ -12,6 +12,7 @@ import SpatialAudio from './pages/SpatialAudio';
 import SpeakerRecognition from './pages/SpeakerRecognition';
 import ComprehensiveAnalysis from './pages/ComprehensiveAnalysis';
 import AuracastDetector from './pages/AuracastDetector';
+import AuracastBlockerPage from './pages/AuracastBlockerPage';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
 import MergedAudioProcessor from './pages/MergedAudioProcessor';
@@ -276,6 +277,7 @@ const App = () => {
               <NavLink to="/merged-audio-processor">AUDIO MASTER</NavLink>
               <NavLink to="/audio-splitter">Audio Spectrum Decomposition</NavLink>
               <NavLink to="/merged-monitoring-system">Monitoring System</NavLink>
+              <NavLink to="/auracast-blocker" style={{ color: "#FF3B30" }}>AURACAST BLOCKER</NavLink>
               <NavLink to="/javascript-processor">JS Audio Processing</NavLink>
               <NavLink to="/subscription-plans" style={{ color: "#FFD700" }}>Pro Plans</NavLink>
             </Nav>
@@ -290,6 +292,7 @@ const App = () => {
             <MobileNavLink to="/merged-audio-processor" onClick={closeMobileMenu}>AUDIO MASTER</MobileNavLink>
             <MobileNavLink to="/audio-splitter" onClick={closeMobileMenu}>Audio Spectrum Decomposition</MobileNavLink>
             <MobileNavLink to="/merged-monitoring-system" onClick={closeMobileMenu}>Monitoring System</MobileNavLink>
+            <MobileNavLink to="/auracast-blocker" onClick={closeMobileMenu} style={{ color: "#FF3B30" }}>AURACAST BLOCKER</MobileNavLink>
             <MobileNavLink to="/javascript-processor" onClick={closeMobileMenu}>JS Audio Processing</MobileNavLink>
             <MobileNavLink to="/subscription-plans" onClick={closeMobileMenu} style={{ color: "#FFD700" }}>Pro Plans</MobileNavLink>
           </MobileMenu>
@@ -310,6 +313,7 @@ const App = () => {
               <Route path="/real-time-monitoring" element={<RealTimeMonitoring />} />
               <Route path="/speaker-recognition" element={<SpeakerRecognition />} />
               <Route path="/auracast-detector" element={<AuracastDetector />} />
+              <Route path="/auracast-blocker" element={<AuracastBlockerPage />} />
               <Route path="/merged-audio-processor" element={
                 <ErrorBoundary>
                   <MergedAudioProcessor />
@@ -374,6 +378,7 @@ const App = () => {
               <Link to="/merged-audio-processor">AUDIO MASTER</Link>
               <Link to="/audio-splitter">Audio Spectrum Decomposition</Link>
               <Link to="/merged-monitoring-system">Monitoring System</Link>
+              <Link to="/auracast-blocker" style={{ color: "#FF3B30" }}>AURACAST BLOCKER</Link>
               <Link to="/javascript-processor">JS Audio Processing</Link>
               <Link to="/subscription-plans" style={{ color: "#FFD700" }}>Pro Plans</Link>
               <Link to="/admin/login" style={{ opacity: 0.6 }}>Admin</Link>
