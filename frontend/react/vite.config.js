@@ -45,7 +45,7 @@ export default defineConfig(({ command, mode }) => {
       // Proxy API requests to the Flask backend
       proxy: {
         '/api': {
-          target: isProd ? (env.VITE_API_URL || 'https://api.audify-ai.com') : 'http://localhost:5001',
+          target: isProd ? (env.VITE_API_URL || 'https://api.audify-ai.com') : 'http://127.0.0.1:5001',
           changeOrigin: true,
           secure: isProd, // Use secure in production
           ws: true,  // Support WebSockets
