@@ -2,9 +2,9 @@ import os
 import logging
 import json
 from datetime import datetime, timedelta
-from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime, Boolean, Text, LargeBinary, ForeignKey, Enum
+from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime, Boolean, Text, LargeBinary, ForeignKey, Enum, UniqueConstraint
 from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker, relationship
+from sqlalchemy.orm import sessionmaker, relationship, backref
 
 # Set up logging
 logger = logging.getLogger(__name__)
@@ -339,7 +339,7 @@ class User(Base):
     id = Column(Integer, primary_key=True)
     username = Column(String(50), unique=True, nullable=False)
     email = Column(String(100), unique=True, nullable=False)
-    password_hash = Column(String(256), nullable=False)
+    password_hash = Column(String(256), nullable=True)  # Nullable for OAuth users
     first_name = Column(String(50))
     last_name = Column(String(50))
     is_admin = Column(Boolean, default=False)
@@ -347,6 +347,25 @@ class User(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
     last_login = Column(DateTime)
     has_subscription = Column(Boolean, default=False)
+    
+    # 2FA fields
+    twofa_enabled = Column(Boolean, default=False)
+    twofa_secret = Column(String(32))  # Secret key for TOTP
+    
+    # Email verification
+    email_verified = Column(Boolean, default=False)
+    verification_token = Column(String(64))
+    verification_sent_at = Column(DateTime)
+    
+    # Password reset
+    reset_token = Column(String(64))
+    reset_token_expires_at = Column(DateTime)
+    
+    # Account lock
+    failed_login_attempts = Column(Integer, default=0)
+    locked_until = Column(DateTime)
+    
+    # OAuth providers will be defined as a backref from OAuthAccount
     
     def to_dict(self):
         return {
@@ -432,6 +451,44 @@ class UserSubscription(Base):
             "created_at": self.created_at.isoformat() if self.created_at else None,
             "updated_at": self.updated_at.isoformat() if self.updated_at else None,
             "plan": self.plan.to_dict() if self.plan else None
+        }
+
+class OAuthAccount(Base):
+    """Model for OAuth provider accounts linked to users"""
+    __tablename__ = "oauth_accounts"
+    
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    provider = Column(String(50), nullable=False)  # google, apple, github, etc.
+    provider_user_id = Column(String(255), nullable=False)  # ID from the provider
+    access_token = Column(Text)
+    refresh_token = Column(Text)
+    expires_at = Column(DateTime)
+    token_type = Column(String(50))
+    scopes = Column(Text)  # JSON array of scopes
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    # Define relationship with User
+    user = relationship("User", backref=backref("oauth_providers", cascade="all, delete-orphan"))
+    
+    # Ensure provider+provider_user_id is unique
+    __table_args__ = (
+        UniqueConstraint('provider', 'provider_user_id', name='uq_oauth_account_provider_id'),
+    )
+    
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "user_id": self.user_id,
+            "provider": self.provider,
+            "provider_user_id": self.provider_user_id,
+            "access_token": "***" if self.access_token else None,  # Don't expose the actual token
+            "token_type": self.token_type,
+            "expires_at": self.expires_at.isoformat() if self.expires_at else None,
+            "scopes": json.loads(self.scopes) if isinstance(self.scopes, str) else self.scopes,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+            "updated_at": self.updated_at.isoformat() if self.updated_at else None
         }
 
 class Transaction(Base):
