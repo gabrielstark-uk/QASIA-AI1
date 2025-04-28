@@ -405,13 +405,17 @@ const SubscriptionPlans = () => {
       const response = await createSubscription(planId);
       
       if (response.success) {
+        // Show success message and redirect
+        navigate(response.redirectUrl);
+      } else if (response.redirectUrl) {
+        // Need authentication first
         navigate(response.redirectUrl);
       } else {
         throw new Error(response.message || 'Failed to create subscription');
       }
     } catch (err) {
       console.error('Error selecting plan:', err);
-      setError('Failed to process your subscription. Please try again later.');
+      setError(err.message || 'Failed to process your subscription. Please try again later.');
     } finally {
       setProcessingPlan(null);
     }

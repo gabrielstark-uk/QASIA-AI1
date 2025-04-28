@@ -20,54 +20,26 @@ export const getSubscriptionPlans = async () => {
       throw new Error(data.message || 'Failed to fetch subscription plans');
     }
     
-    return data.plans;
+    if (!data.plans) {
+      throw new Error('Received invalid data format from server');
+    }
+    
+    // Convert plans object to array with IDs
+    const plansArray = Object.entries(data.plans).map(([id, plan]) => {
+      return {
+        id,
+        name: plan.name,
+        price: plan.price,
+        trialDays: plan.trial_days,
+        currency: plan.currency || 'GBP',
+        features: Array.isArray(plan.features) ? plan.features : []
+      };
+    });
+    
+    return plansArray;
   } catch (error) {
     console.error('Error fetching subscription plans:', error);
-    
-    // Return demo plans for demonstration purposes
-    return [
-      {
-        id: 'basic',
-        name: 'Basic Plan',
-        price: 9.99,
-        trialDays: 3,
-        currency: 'GBP',
-        features: [
-          'Voice Enhancement',
-          'Basic Transcription',
-          'Noise Reduction',
-          'Email Support'
-        ]
-      },
-      {
-        id: 'professional',
-        name: 'Professional Plan',
-        price: 19.99,
-        trialDays: 3,
-        currency: 'GBP',
-        features: [
-          'All Basic Plan Features',
-          'Advanced Transcription',
-          'Speaker Recognition',
-          'Audio Splitting',
-          'Priority Support'
-        ]
-      },
-      {
-        id: 'enterprise',
-        name: 'Enterprise Plan',
-        price: 39.99,
-        trialDays: 3,
-        currency: 'GBP',
-        features: [
-          'All Professional Plan Features',
-          'Real-time Processing',
-          'Spatial Audio Processing',
-          'Custom Integration Solutions',
-          '24/7 Dedicated Support'
-        ]
-      }
-    ];
+    throw error; // Re-throw to handle in component
   }
 };
 
@@ -79,95 +51,41 @@ export const getSubscriptionPlans = async () => {
  */
 export const getSubscriptionPlan = async (planId) => {
   try {
-    const response = await fetch(`${API_BASE_URL}/subscription/plans/${planId}`);
-    const data = await response.json();
+    // First try to get all plans
+    const allPlans = await getSubscriptionPlans();
     
-    if (!response.ok) {
-      throw new Error(data.message || 'Failed to fetch subscription plan');
+    // Find the requested plan
+    const plan = allPlans.find(p => p.id === planId);
+    
+    if (plan) {
+      return {
+        success: true,
+        plan
+      };
     }
     
-    return {
-      success: true,
-      plan: data.plan
-    };
+    // If not found in all plans, try to fetch directly (if endpoint exists)
+    try {
+      const response = await fetch(`${API_BASE_URL}/subscription/plans/${planId}`);
+      const data = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(data.message || 'Failed to fetch subscription plan');
+      }
+      
+      return {
+        success: true,
+        plan: data.plan
+      };
+    } catch (directError) {
+      console.error(`Error directly fetching plan ${planId}:`, directError);
+      // If this fails, we'll throw the original error below
+    }
+    
+    throw new Error(`Subscription plan "${planId}" not found`);
   } catch (error) {
     console.error(`Error fetching subscription plan ${planId}:`, error);
-    
-    // Return demo plan based on requested plan ID
-    let plan;
-    
-    switch (planId) {
-      case 'basic':
-        plan = {
-          id: 'basic',
-          name: 'Basic Plan',
-          price: 9.99,
-          trialDays: 3,
-          currency: 'GBP',
-          features: [
-            'Voice Enhancement',
-            'Basic Transcription',
-            'Noise Reduction',
-            'Email Support'
-          ]
-        };
-        break;
-      
-      case 'professional':
-        plan = {
-          id: 'professional',
-          name: 'Professional Plan',
-          price: 19.99,
-          trialDays: 3,
-          currency: 'GBP',
-          features: [
-            'All Basic Plan Features',
-            'Advanced Transcription',
-            'Speaker Recognition',
-            'Audio Splitting',
-            'Priority Support'
-          ]
-        };
-        break;
-      
-      case 'enterprise':
-        plan = {
-          id: 'enterprise',
-          name: 'Enterprise Plan',
-          price: 39.99,
-          trialDays: 3,
-          currency: 'GBP',
-          features: [
-            'All Professional Plan Features',
-            'Real-time Processing',
-            'Spatial Audio Processing',
-            'Custom Integration Solutions',
-            '24/7 Dedicated Support'
-          ]
-        };
-        break;
-      
-      default:
-        plan = {
-          id: 'professional',
-          name: 'Professional Plan',
-          price: 19.99,
-          trialDays: 3,
-          currency: 'GBP',
-          features: [
-            'All Basic Plan Features',
-            'Advanced Transcription',
-            'Speaker Recognition',
-            'Audio Splitting',
-            'Priority Support'
-          ]
-        };
-    }
-    
-    return {
-      success: true,
-      plan
-    };
+    throw error; // Re-throw to handle in component
   }
 };
 
@@ -179,33 +97,86 @@ export const getSubscriptionPlan = async (planId) => {
  */
 export const createSubscription = async (planId) => {
   try {
-    const response = await fetch(`${API_BASE_URL}/subscription/create`, {
+    // Get the auth token from localStorage
+    const token = localStorage.getItem('audify_auth_token');
+    
+    if (!token) {
+      // Redirect to login if no token available
+      return {
+        success: false,
+        message: 'Authentication required',
+        redirectUrl: `/login?redirect=${encodeURIComponent(`/subscription?plan=${planId}`)}`
+      };
+    }
+    
+    // Call our activate subscription endpoint (not /create)
+    const response = await fetch(`${API_BASE_URL}/subscription/activate`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
       },
-      body: JSON.stringify({ planId }),
+      body: JSON.stringify({ plan: planId }),
     });
     
     const data = await response.json();
     
     if (!response.ok) {
-      throw new Error(data.message || 'Failed to create subscription');
+      throw new Error(data.message || 'Failed to activate subscription');
     }
     
+    // Success response
     return {
-      success: true,
-      sessionId: data.sessionId,
-      redirectUrl: data.redirectUrl
+      success: data.success,
+      plan: data.plan,
+      status: data.status, 
+      active: data.active,
+      message: data.message,
+      redirectUrl: '/dashboard?subscription=active' // Redirect to dashboard upon success
     };
   } catch (error) {
     console.error('Error creating subscription:', error);
+    throw error; // Re-throw to handle in component
+  }
+};
+
+/**
+ * Cancel a subscription
+ * 
+ * @returns {Promise<object>} - Result of the cancellation
+ */
+export const cancelSubscription = async () => {
+  try {
+    // Get the auth token from localStorage
+    const token = localStorage.getItem('audify_auth_token');
     
-    // For demonstration purposes
+    if (!token) {
+      return {
+        success: false,
+        message: 'Authentication required'
+      };
+    }
+    
+    const response = await fetch(`${API_BASE_URL}/subscription/cancel`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      }
+    });
+    
+    const data = await response.json();
+    
+    if (!response.ok) {
+      throw new Error(data.message || 'Failed to cancel subscription');
+    }
+    
     return {
-      success: true,
-      sessionId: 'demo-session-id',
-      redirectUrl: `/payment?session=demo-session-id&plan=${planId}`
+      success: data.success,
+      message: data.message
     };
+  } catch (error) {
+    console.error('Error canceling subscription:', error);
+    throw error; // Re-throw to handle in component
   }
 };

@@ -93,16 +93,27 @@ export const SubscriptionProvider = ({ children }) => {
     try {
       setSubscription(prev => ({ ...prev, isLoading: true, error: null }));
       
+      // Get the auth token
+      const token = localStorage.getItem('audify_auth_token');
+      if (!token) {
+        throw new Error('Authentication required');
+      }
+      
       // Call the server to update/activate the subscription
-      const response = await axios.post(API_ENDPOINTS.ACTIVATE, newSubscriptionData);
+      const response = await axios.post(
+        API_ENDPOINTS.ACTIVATE, 
+        { plan: newSubscriptionData.plan || 'basic' },
+        { headers: { 'Authorization': `Bearer ${token}` } }
+      );
+      
       const confirmedData = response.data;
       
       const updatedSubscription = {
-        isSubscribed: confirmedData.active || true,
-        plan: confirmedData.plan || newSubscriptionData.plan,
-        status: confirmedData.status || 'active',
-        token: confirmedData.token || newSubscriptionData.token,
-        expiresAt: confirmedData.expiresAt || newSubscriptionData.expiresAt,
+        isSubscribed: confirmedData.active || false,
+        plan: confirmedData.plan || null,
+        status: confirmedData.status || 'none',
+        expiresAt: confirmedData.expiresAt || null,
+        planDetails: confirmedData.plan_details || null,
         isLoading: false,
         error: null
       };
@@ -117,7 +128,7 @@ export const SubscriptionProvider = ({ children }) => {
       const errorState = {
         ...subscription,
         isLoading: false,
-        error: 'Failed to update subscription. Please try again.'
+        error: error.response?.data?.message || 'Failed to update subscription. Please try again.'
       };
       
       setSubscription(errorState);
@@ -130,15 +141,25 @@ export const SubscriptionProvider = ({ children }) => {
     try {
       setSubscription(prev => ({ ...prev, isLoading: true, error: null }));
       
+      // Get the auth token
+      const token = localStorage.getItem('audify_auth_token');
+      if (!token) {
+        throw new Error('Authentication required');
+      }
+      
       // Call the server to cancel the subscription
-      await axios.post(API_ENDPOINTS.CANCEL);
+      const response = await axios.post(
+        API_ENDPOINTS.CANCEL,
+        {},
+        { headers: { 'Authorization': `Bearer ${token}` } }
+      );
       
       const canceledSubscription = {
         isSubscribed: false,
         plan: null,
         status: 'canceled',
-        token: null,
         expiresAt: null,
+        planDetails: null,
         isLoading: false,
         error: null
       };
@@ -153,7 +174,7 @@ export const SubscriptionProvider = ({ children }) => {
       const errorState = {
         ...subscription,
         isLoading: false,
-        error: 'Failed to cancel subscription. Please try again.'
+        error: error.response?.data?.message || 'Failed to cancel subscription. Please try again.'
       };
       
       setSubscription(errorState);

@@ -418,7 +418,7 @@ def activate_subscription():
         try:
             SECRET_KEY = os.environ.get('JWT_SECRET_KEY', 'development_secret')
             payload = jwt.decode(token, SECRET_KEY, algorithms=['HS256'])
-            user_id = payload.get('user_id')
+            user_id = payload.get('user_id') or payload.get('sub')  # Try both fields for user ID
         except jwt.InvalidTokenError:
             return jsonify({
                 'success': False,
@@ -433,10 +433,17 @@ def activate_subscription():
     
     session = get_session()
     try:
-        # Check if user exists
-        user = session.query(User).filter(User.id == user_id).first()
+        from sqlalchemy import text
         
-        if not user:
+        # Check if user exists
+        user_check_sql = text("""
+            SELECT id, has_subscription FROM users WHERE id = :user_id
+        """)
+        
+        user_result = session.execute(user_check_sql, {'user_id': user_id})
+        user_row = user_result.fetchone()
+        
+        if not user_row:
             return jsonify({
                 'success': False,
                 'message': 'User not found'
@@ -455,38 +462,125 @@ def activate_subscription():
         trial_end_date = now + datetime.timedelta(days=SUBSCRIPTION_PLANS[plan]['trial_days'])
         end_date = now + datetime.timedelta(days=30)  # Assume monthly subscription
         
-        # Check for existing subscription
-        existing_subscription = session.query(UserSubscription).filter(
-            UserSubscription.user_id == user_id,
-            UserSubscription.is_active == True
-        ).first()
+        # Check for existing subscription in user_subscriptions table
+        existing_sub_sql = text("""
+            SELECT id FROM user_subscriptions 
+            WHERE user_id = :user_id AND is_active = true
+        """)
         
-        if existing_subscription:
-            # Update existing subscription
-            existing_subscription.plan_id = plan_id
-            existing_subscription.is_trial = True
-            existing_subscription.start_date = start_date
-            existing_subscription.trial_end_date = trial_end_date
-            existing_subscription.end_date = end_date
-            existing_subscription.updated_at = now
+        existing_result = session.execute(existing_sub_sql, {'user_id': user_id})
+        existing_sub = existing_result.fetchone()
+        
+        if existing_sub:
+            # Update existing subscription in user_subscriptions table
+            update_sub_sql = text("""
+                UPDATE user_subscriptions
+                SET plan_id = :plan_id,
+                    is_trial = true,
+                    start_date = :start_date,
+                    trial_end_date = :trial_end_date,
+                    end_date = :end_date,
+                    updated_at = :now
+                WHERE id = :sub_id
+            """)
+            
+            session.execute(update_sub_sql, {
+                'plan_id': plan_id,
+                'start_date': start_date,
+                'trial_end_date': trial_end_date,
+                'end_date': end_date,
+                'now': now,
+                'sub_id': existing_sub[0]
+            })
         else:
-            # Create new subscription
-            new_subscription = UserSubscription(
-                user_id=user_id,
-                plan_id=plan_id,
-                is_active=True,
-                is_trial=True,
-                start_date=start_date,
-                end_date=end_date,
-                trial_end_date=trial_end_date,
-                auto_renew=True,
-                created_at=now,
-                updated_at=now
-            )
-            session.add(new_subscription)
+            # Create new subscription in user_subscriptions table
+            insert_sub_sql = text("""
+                INSERT INTO user_subscriptions (
+                    user_id, plan_id, is_active, is_trial, 
+                    start_date, end_date, trial_end_date, 
+                    auto_renew, created_at, updated_at
+                ) VALUES (
+                    :user_id, :plan_id, true, true,
+                    :start_date, :end_date, :trial_end_date,
+                    true, :now, :now
+                )
+            """)
+            
+            session.execute(insert_sub_sql, {
+                'user_id': user_id,
+                'plan_id': plan_id,
+                'start_date': start_date,
+                'end_date': end_date,
+                'trial_end_date': trial_end_date,
+                'now': now
+            })
             
             # Update user has_subscription field
-            user.has_subscription = True
+            update_user_sql = text("""
+                UPDATE users
+                SET has_subscription = true
+                WHERE id = :user_id
+            """)
+            
+            session.execute(update_user_sql, {'user_id': user_id})
+        
+        # Also update or create entry in the legacy subscriptions table for backward compatibility
+        check_legacy_sub_sql = text("""
+            SELECT id FROM subscriptions 
+            WHERE user_id = :user_id AND status IN ('active', 'trial')
+        """)
+        
+        legacy_result = session.execute(check_legacy_sub_sql, {'user_id': user_id})
+        legacy_sub = legacy_result.fetchone()
+        
+        if legacy_sub:
+            # Update legacy subscription
+            update_legacy_sql = text("""
+                UPDATE subscriptions
+                SET plan = :plan,
+                    status = 'trial',
+                    start_date = :start_date,
+                    trial_end_date = :trial_end_date,
+                    end_date = :end_date,
+                    updated_at = :now
+                WHERE id = :sub_id
+            """)
+            
+            session.execute(update_legacy_sql, {
+                'plan': plan,
+                'start_date': start_date,
+                'trial_end_date': trial_end_date,
+                'end_date': end_date,
+                'now': now,
+                'sub_id': legacy_sub[0]
+            })
+        else:
+            # Create new legacy subscription
+            insert_legacy_sql = text("""
+                INSERT INTO subscriptions (
+                    user_id, plan, status, 
+                    start_date, end_date, trial_end_date, 
+                    created_at, updated_at
+                ) VALUES (
+                    :user_id, :plan, 'trial',
+                    :start_date, :end_date, :trial_end_date,
+                    :now, :now
+                )
+            """)
+            
+            # Only execute if the subscriptions table exists
+            try:
+                session.execute(insert_legacy_sql, {
+                    'user_id': user_id,
+                    'plan': plan,
+                    'start_date': start_date,
+                    'end_date': end_date,
+                    'trial_end_date': trial_end_date,
+                    'now': now
+                })
+            except:
+                # If this fails (table doesn't exist), just continue
+                pass
         
         session.commit()
         
@@ -522,7 +616,7 @@ def cancel_subscription():
         try:
             SECRET_KEY = os.environ.get('JWT_SECRET_KEY', 'development_secret')
             payload = jwt.decode(token, SECRET_KEY, algorithms=['HS256'])
-            user_id = payload.get('user_id')
+            user_id = payload.get('user_id') or payload.get('sub')  # Try both fields for user ID
         except jwt.InvalidTokenError:
             return jsonify({
                 'success': False,
@@ -537,50 +631,121 @@ def cancel_subscription():
     
     session = get_session()
     try:
-        # Check if user exists
-        user = session.query(User).filter(User.id == user_id).first()
+        from sqlalchemy import text
         
-        if not user:
+        # Check if user exists
+        user_check_sql = text("""
+            SELECT id FROM users WHERE id = :user_id
+        """)
+        
+        user_result = session.execute(user_check_sql, {'user_id': user_id})
+        user_row = user_result.fetchone()
+        
+        if not user_row:
             return jsonify({
                 'success': False,
                 'message': 'User not found'
             }), 404
         
-        # Check for existing subscription
-        subscription = session.query(UserSubscription).filter(
-            UserSubscription.user_id == user_id,
-            UserSubscription.is_active == True
-        ).first()
+        # Check for existing subscription in user_subscriptions table
+        sub_sql = text("""
+            SELECT us.id, us.plan_id
+            FROM user_subscriptions us
+            WHERE us.user_id = :user_id AND us.is_active = true
+        """)
         
-        if not subscription:
+        result = session.execute(sub_sql, {'user_id': user_id})
+        subscription_row = result.fetchone()
+        
+        plan_name = 'basic'  # Default
+        success = False
+        
+        # Cancel subscription in user_subscriptions if found
+        if subscription_row:
+            # Get the plan name from plan_id
+            if subscription_row[1] == 2:
+                plan_name = 'professional'
+            elif subscription_row[1] == 3:
+                plan_name = 'enterprise'
+            
+            # Cancel subscription
+            now = datetime.datetime.now()
+            update_sql = text("""
+                UPDATE user_subscriptions
+                SET is_active = false,
+                    cancel_requested = true,
+                    canceled_at = :now,
+                    updated_at = :now
+                WHERE id = :sub_id
+            """)
+            
+            session.execute(update_sql, {
+                'now': now,
+                'sub_id': subscription_row[0]
+            })
+            
+            success = True
+        
+        # Also check legacy subscriptions table
+        legacy_sql = text("""
+            SELECT s.id, s.plan
+            FROM subscriptions s
+            WHERE s.user_id = :user_id 
+              AND s.status IN ('active', 'trial')
+        """)
+        
+        try:
+            result = session.execute(legacy_sql, {'user_id': user_id})
+            legacy_row = result.fetchone()
+            
+            # Cancel legacy subscription if found
+            if legacy_row:
+                # Get the plan name directly (it's already a string in this table)
+                if legacy_row[1]:
+                    plan_name = legacy_row[1]
+                
+                # Cancel subscription
+                now = datetime.datetime.now()
+                update_legacy_sql = text("""
+                    UPDATE subscriptions
+                    SET status = 'canceled',
+                        canceled_at = :now,
+                        updated_at = :now
+                    WHERE id = :sub_id
+                """)
+                
+                session.execute(update_legacy_sql, {
+                    'now': now,
+                    'sub_id': legacy_row[0]
+                })
+                
+                success = True
+        except:
+            # If legacy table doesn't exist, just continue
+            pass
+        
+        # Update user subscription status
+        if success:
+            update_user_sql = text("""
+                UPDATE users
+                SET has_subscription = false
+                WHERE id = :user_id
+            """)
+            
+            session.execute(update_user_sql, {'user_id': user_id})
+            
+            session.commit()
+            
+            return jsonify({
+                'success': True,
+                'message': f'Successfully canceled {SUBSCRIPTION_PLANS.get(plan_name, {}).get("name", "subscription")}'
+            }), 200
+        else:
             return jsonify({
                 'success': False,
                 'message': 'No active subscription found'
             }), 404
-        
-        # Get the plan name
-        plan_name = 'basic'  # Default
-        if subscription.plan_id == 2:
-            plan_name = 'professional'
-        elif subscription.plan_id == 3:
-            plan_name = 'enterprise'
-        
-        # Cancel subscription
-        now = datetime.datetime.now()
-        subscription.is_active = False
-        subscription.cancel_requested = True
-        subscription.canceled_at = now
-        subscription.updated_at = now
-        
-        # Update user subscription status
-        user.has_subscription = False
-        
-        session.commit()
-        
-        return jsonify({
-            'success': True,
-            'message': f'Successfully canceled {SUBSCRIPTION_PLANS.get(plan_name, {}).get("name", "subscription")}'
-        }), 200
+            
     except Exception as e:
         session.rollback()
         logger.error(f"Error canceling subscription: {str(e)}")
