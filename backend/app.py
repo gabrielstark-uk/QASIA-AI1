@@ -113,6 +113,10 @@ app.register_blueprint(subscription_bp)
 # Register the payment API blueprint
 app.register_blueprint(payment_bp)
 
+# Register the Auracast API blueprint
+app.register_blueprint(auracast_bp)
+logger.info("Registered Auracast API blueprint - UNPRECEDENTED TECHNOLOGY")
+
 # Register the real-time monitoring blueprint if available
 if real_time_bp_available:
     try:

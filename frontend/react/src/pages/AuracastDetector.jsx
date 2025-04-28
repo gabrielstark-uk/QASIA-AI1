@@ -3,7 +3,8 @@ import styled, { keyframes, css } from 'styled-components';
 import { auracastApi } from '../api/auracastApi';
 import { audioApi } from '../api/audioApi';
 import realTimeApi from '../api/realTimeApi';
-import { FaSignal, FaWifi, FaBroadcastTower, FaExclamationTriangle, FaShieldAlt, FaUpload, FaPlayCircle, FaStopCircle, FaRobot, FaCog, FaChartLine, FaWaveSquare } from 'react-icons/fa';
+import { FaSignal, FaWifi, FaBroadcastTower, FaExclamationTriangle, FaShieldAlt, FaUpload, FaPlayCircle, FaStopCircle, FaRobot, FaCog, FaChartLine, FaWaveSquare, FaSatelliteDish, FaLock, FaUnlock } from 'react-icons/fa';
+import AuracastBlocker from '../components/AuracastBlocker';
 
 // Animation keyframes
 const fadeIn = keyframes`
@@ -658,6 +659,7 @@ const AuracastDetector = () => {
   const [autoStopEnabled, setAutoStopEnabled] = useState(true);
   const [isMonitoring, setIsMonitoring] = useState(false);
   const [activeTab, setActiveTab] = useState('transmitters');
+  const [blockerTab, setBlockerTab] = useState('transmitters');
   const [stats, setStats] = useState({
     totalDetected: 0,
     soundCannonsBlocked: 0,
@@ -1009,6 +1011,12 @@ const AuracastDetector = () => {
             >
               Active Jammers
             </Tab>
+            <Tab 
+              active={activeTab === 'blocker'} 
+              onClick={() => setActiveTab('blocker')}
+            >
+              UNPRECEDENTED BLOCKER
+            </Tab>
           </Tabs>
           
           {activeTab === 'transmitters' && (
@@ -1136,6 +1144,12 @@ const AuracastDetector = () => {
                 </div>
               )}
             </>
+          )}
+          
+          {activeTab === 'blocker' && (
+            <div>
+              <AuracastBlocker />
+            </div>
           )}
         </Section>
         
