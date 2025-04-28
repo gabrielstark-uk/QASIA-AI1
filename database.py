@@ -1,6 +1,8 @@
 import os
 import logging
 import json
+import psycopg2
+from psycopg2.extras import RealDictCursor
 from datetime import datetime, timedelta
 from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime, Boolean, Text, LargeBinary, ForeignKey, Enum, UniqueConstraint
 from sqlalchemy.ext.declarative import declarative_base
@@ -8,6 +10,37 @@ from sqlalchemy.orm import sessionmaker, relationship, backref
 
 # Set up logging
 logger = logging.getLogger(__name__)
+
+# Function to get direct postgres connection for raw SQL queries
+def get_db():
+    """Get a PostgreSQL database connection with RealDictCursor.
+    
+    Returns:
+        A database connection object with RealDictCursor or None on error
+    """
+    try:
+        # Get database URL from environment variable
+        database_url = os.environ.get("DATABASE_URL")
+        
+        if not database_url:
+            logger.warning("DATABASE_URL not set. Using default PostgreSQL connection parameters")
+            return psycopg2.connect(
+                dbname="postgres",
+                user="postgres",
+                password="postgres",
+                host="localhost",
+                port="5432",
+                cursor_factory=RealDictCursor
+            )
+        
+        # Connect to database
+        conn = psycopg2.connect(database_url, cursor_factory=RealDictCursor)
+        conn.autocommit = False  # Explicitly set autocommit off to manage transactions
+        
+        return conn
+    except Exception as e:
+        logger.error(f"Database connection error: {str(e)}")
+        raise
 
 # Get database URL from environment
 DATABASE_URL = os.environ.get("DATABASE_URL")
@@ -393,24 +426,72 @@ class SubscriptionPlan(Base):
     currency = Column(String(10), default="GBP")  # Default to British Pounds
     duration_days = Column(Integer, nullable=False)
     features = Column(Text)  # JSON string of included features
-    trial_period_days = Column(Integer, default=3)  # 3-day trial period by default
+    trial_period_days = Column(Integer, default=3)  # 3-day trial period 
+    
+class Subscription(Base):
+    """Model for user subscriptions"""
+    __tablename__ = "subscriptions"
+    
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    plan = Column(String(50), nullable=False)  # 'basic', 'professional', 'enterprise'
+    status = Column(String(20), nullable=False, default='trial')  # 'trial', 'active', 'canceled', 'expired'
+    start_date = Column(DateTime, nullable=False, default=datetime.utcnow)
+    end_date = Column(DateTime, nullable=False)  # When subscription ends
+    payment_id = Column(String(100))  # External payment ID
+    last_payment_date = Column(DateTime)
+    next_payment_date = Column(DateTime)
+    trial_end_date = Column(DateTime)  # When trial period ends
+    canceled_at = Column(DateTime)  # When subscription was canceled
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    # Association with User
+    user = relationship("User", backref=backref("subscription", uselist=False))
+    
+    def to_dict(self):
+        """Convert subscription to dictionary"""
+        return {
+            "id": self.id,
+            "user_id": self.user_id,
+            "plan": self.plan,
+            "status": self.status,
+            "start_date": self.start_date.isoformat() if self.start_date else None,
+            "end_date": self.end_date.isoformat() if self.end_date else None,
+            "payment_id": self.payment_id,
+            "last_payment_date": self.last_payment_date.isoformat() if self.last_payment_date else None,
+            "next_payment_date": self.next_payment_date.isoformat() if self.next_payment_date else None,
+            "trial_end_date": self.trial_end_date.isoformat() if self.trial_end_date else None,
+            "canceled_at": self.canceled_at.isoformat() if self.canceled_at else None,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+            "updated_at": self.updated_at.isoformat() if self.updated_at else None
+        }
+
+class SubscriptionPlanDetails(Base):
+    """Model for subscription plan details"""
+    __tablename__ = "subscription_plan_details"
+    
+    id = Column(Integer, primary_key=True)
+    plan_id = Column(Integer, ForeignKey("subscription_plans.id"), nullable=False)
+    name = Column(String(100))
+    description = Column(Text)
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
+    # Define relationship
+    plan = relationship("SubscriptionPlan")
+    
     def to_dict(self):
         return {
             "id": self.id,
+            "plan_id": self.plan_id,
             "name": self.name,
             "description": self.description,
-            "price": self.price,
-            "currency": self.currency,
-            "duration_days": self.duration_days,
-            "features": json.loads(self.features) if isinstance(self.features, str) else self.features,
-            "trial_period_days": self.trial_period_days,
             "is_active": self.is_active,
             "created_at": self.created_at.isoformat() if self.created_at else None,
-            "updated_at": self.updated_at.isoformat() if self.updated_at else None
+            "updated_at": self.updated_at.isoformat() if self.updated_at else None,
+            "plan": self.plan.to_dict() if self.plan else None
         }
 
 class UserSubscription(Base):

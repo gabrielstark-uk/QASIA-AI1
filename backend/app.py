@@ -108,7 +108,7 @@ app.register_blueprint(audio_bp)
 app.register_blueprint(download_bp)
 
 # Register the subscription API blueprint
-app.register_blueprint(subscription_bp)
+app.register_blueprint(subscription_bp, url_prefix='/api/subscription')
 
 # Register the payment API blueprint
 app.register_blueprint(payment_bp)
