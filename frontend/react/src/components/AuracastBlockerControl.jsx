@@ -478,8 +478,8 @@ const AuracastBlockerControl = () => {
     setLoading(prev => ({ ...prev, transmitters: true }));
     try {
       // Use the updated API client
-      const fetchedTransmitters = await auracastBlockerApi.getTransmitters();
-      setTransmitters(fetchedTransmitters);
+      const response = await auracastBlockerApi.getTransmitters();
+      setTransmitters(response.transmitters || []);
     } catch (error) {
       console.error('Failed to fetch transmitters:', error);
     } finally {
@@ -491,8 +491,8 @@ const AuracastBlockerControl = () => {
     setLoading(prev => ({ ...prev, jammers: true }));
     try {
       // Use the updated API client
-      const fetchedJammers = await auracastBlockerApi.getActiveJammers();
-      setJammers(fetchedJammers);
+      const response = await auracastBlockerApi.getActiveJammers();
+      setJammers(response.jammers || []);
     } catch (error) {
       console.error('Failed to fetch jammers:', error);
     } finally {
