@@ -358,93 +358,97 @@ const App = () => {
         {/* Add Ted AI Assistant */}
         <TedAIAssistant />
         
-        <main>
-          <ErrorBoundary>
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/voice-enhancement" element={<VoiceEnhancement />} />
-              <Route path="/audio-splitter" element={<EnhancedAudioSplitter />} />
-              <Route path="/transcription" element={<Transcription />} />
-              <Route path="/ai-noise-separator" element={<AINoiseSeperator />} />
-              <Route path="/spatial-audio" element={<SpatialAudio />} />
-              <Route path="/real-time-monitoring" element={<RealTimeMonitoring />} />
-              <Route path="/speaker-recognition" element={<SpeakerRecognition />} />
-              <Route path="/auracast-detector" element={<AuracastDetector />} />
-              <Route path="/auracast-blocker" element={<AuracastBlockerPage />} />
-              <Route path="/audio-processing" element={
-                <ErrorBoundary>
-                  <AudioProcessingPage />
-                </ErrorBoundary>
-              } />
-              <Route path="/emotion-analysis" element={
-                <ErrorBoundary>
-                  <EmotionAnalysisPage />
-                </ErrorBoundary>
-              } />
-              <Route path="/environmental-sound-removal" element={
-                <ErrorBoundary>
-                  <EnvironmentalSoundRemovalPage />
-                </ErrorBoundary>
-              } />
-              <Route path="/audio-restoration" element={
-                <ErrorBoundary>
-                  <AudioRestorationPage />
-                </ErrorBoundary>
-              } />
-              <Route path="/merged-audio-processor" element={
-                <ErrorBoundary>
-                  <MergedAudioProcessor />
-                </ErrorBoundary>
-              } />
-              <Route path="/merged-monitoring-system" element={
-                <ErrorBoundary>
-                  <MergedMonitoringSystem />
-                </ErrorBoundary>
-              } />
-              <Route path="/architecture" element={
-                <div className="architecture-container">
+        <main style={{ width: '100%' }}>
+          <div style={{ 
+            maxWidth: "1600px", 
+            margin: "0 auto", 
+            padding: "0 1rem",
+            width: "100%",
+            boxSizing: "border-box"
+          }}>
+            <ErrorBoundary>
+              <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/voice-enhancement" element={<VoiceEnhancement />} />
+                <Route path="/audio-splitter" element={<EnhancedAudioSplitter />} />
+                <Route path="/transcription" element={<Transcription />} />
+                <Route path="/ai-noise-separator" element={<AINoiseSeperator />} />
+                <Route path="/spatial-audio" element={<SpatialAudio />} />
+                <Route path="/real-time-monitoring" element={<RealTimeMonitoring />} />
+                <Route path="/speaker-recognition" element={<SpeakerRecognition />} />
+                <Route path="/auracast-detector" element={<AuracastDetector />} />
+                <Route path="/auracast-blocker" element={<AuracastBlockerPage />} />
+                <Route path="/audio-processing" element={
+                  <ErrorBoundary>
+                    <AudioProcessingPage />
+                  </ErrorBoundary>
+                } />
+                <Route path="/emotion-analysis" element={
+                  <ErrorBoundary>
+                    <EmotionAnalysisPage />
+                  </ErrorBoundary>
+                } />
+                <Route path="/environmental-sound-removal" element={
+                  <ErrorBoundary>
+                    <EnvironmentalSoundRemovalPage />
+                  </ErrorBoundary>
+                } />
+                <Route path="/audio-restoration" element={
+                  <ErrorBoundary>
+                    <AudioRestorationPage />
+                  </ErrorBoundary>
+                } />
+                <Route path="/merged-audio-processor" element={
+                  <ErrorBoundary>
+                    <MergedAudioProcessor />
+                  </ErrorBoundary>
+                } />
+                <Route path="/merged-monitoring-system" element={
+                  <ErrorBoundary>
+                    <MergedMonitoringSystem />
+                  </ErrorBoundary>
+                } />
+                <Route path="/architecture" element={
                   <React.Suspense fallback={<div>Loading architecture details...</div>}>
                     {React.createElement(React.lazy(() => import('./pages/ArchitecturePage')))}
                   </React.Suspense>
-                </div>
-              } />
-              <Route path="/comprehensive-analysis/:sessionId" element={
-                <ErrorBoundary>
-                  <ComprehensiveAnalysis />
-                </ErrorBoundary>
-              } />
-              
-              {/* JavaScript Audio Processing */}
-              <Route path="/javascript-processor" element={
-                <ErrorBoundary>
-                  <div style={{ maxWidth: "1600px", margin: "2rem auto", padding: "0 1rem" }}>
+                } />
+                <Route path="/comprehensive-analysis/:sessionId" element={
+                  <ErrorBoundary>
+                    <ComprehensiveAnalysis />
+                  </ErrorBoundary>
+                } />
+                
+                {/* JavaScript Audio Processing */}
+                <Route path="/javascript-processor" element={
+                  <ErrorBoundary>
                     <JavaScriptAudioProcessor />
-                  </div>
-                </ErrorBoundary>
-              } />
-              
-              {/* Subscription Routes */}
-              <Route path="/subscription-plans" element={
-                <ErrorBoundary>
-                  <SubscriptionPlans />
-                </ErrorBoundary>
-              } />
-              <Route path="/subscription-confirmation" element={
-                <ErrorBoundary>
-                  <SubscriptionConfirmation />
-                </ErrorBoundary>
-              } />
-              <Route path="/payment" element={
-                <ErrorBoundary>
-                  <PaymentPage />
-                </ErrorBoundary>
-              } />
-              
-              {/* Admin Routes */}
-              <Route path="/admin/login" element={<AdminLogin />} />
-              <Route path="/admin/dashboard" element={<AdminDashboard />} />
-            </Routes>
-          </ErrorBoundary>
+                  </ErrorBoundary>
+                } />
+                
+                {/* Subscription Routes */}
+                <Route path="/subscription-plans" element={
+                  <ErrorBoundary>
+                    <SubscriptionPlans />
+                  </ErrorBoundary>
+                } />
+                <Route path="/subscription-confirmation" element={
+                  <ErrorBoundary>
+                    <SubscriptionConfirmation />
+                  </ErrorBoundary>
+                } />
+                <Route path="/payment" element={
+                  <ErrorBoundary>
+                    <PaymentPage />
+                  </ErrorBoundary>
+                } />
+                
+                {/* Admin Routes */}
+                <Route path="/admin/login" element={<AdminLogin />} />
+                <Route path="/admin/dashboard" element={<AdminDashboard />} />
+              </Routes>
+            </ErrorBoundary>
+          </div>
         </main>
         
         <Footer>

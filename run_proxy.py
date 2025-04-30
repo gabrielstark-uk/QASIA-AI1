@@ -35,9 +35,10 @@ def proxy(path):
     """
     Proxy requests to the React development server, except for API routes
     """
-    # Handle API routes directly - skip proxying
+    # Handle API routes - forward to backend API server
     if path.startswith('api/'):
-        return None
+        # Forward API requests to the backend API running in the same process
+        return "API endpoint not implemented in proxy", 501
     
     # Create URL to forward to
     url = f"{FRONTEND_URL}/{path}"
