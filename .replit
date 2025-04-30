@@ -47,12 +47,12 @@ author = "agent"
 agentRequireRestartOnSave = false
 
 [[workflows.workflow.tasks]]
-task = "packager.installForAll"
-
-[[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "cd frontend/react && npx vite --port 5000 --host"
-waitForPort = 5000
+args = "cd frontend/react && npx vite --port 3000 --host"
+
+[[ports]]
+localPort = 3000
+externalPort = 3001
 
 [[ports]]
 localPort = 5000
