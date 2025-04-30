@@ -323,12 +323,12 @@ const App = () => {
           <AppContainer className="app-container">
         <Header>
           <NavContainer>
-            <Logo to="/">
+            <Logo to="/" style={{ position: 'relative', zIndex: 100 }}>
               <img src="/logo.svg" alt="Audify AI Logo" style={{ width: '32px', height: '32px', marginRight: '8px' }} />
               Audify AI
             </Logo>
             
-            <Nav>
+            <Nav style={{ position: 'relative', zIndex: 100 }}>
               <NavLink to="/audio-processing">AUDIO PROCESSING</NavLink>
               <NavLink to="/audio-splitter">ASD</NavLink>
               <NavLink to="/environmental-sound-removal">ESR</NavLink>
@@ -337,7 +337,7 @@ const App = () => {
               <NavLink to="/auracast-blocker" style={{ color: "#FF3B30" }}>AURACAST BLOCKER</NavLink>
             </Nav>
             
-            <MobileMenuButton onClick={toggleMobileMenu}>
+            <MobileMenuButton onClick={toggleMobileMenu} style={{ position: 'relative', zIndex: 100 }}>
               {isMobileMenuOpen ? '✕' : '☰'}
             </MobileMenuButton>
           </NavContainer>
