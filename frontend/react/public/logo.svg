@@ -1,60 +1,121 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
   <defs>
+    <!-- Gradients -->
     <linearGradient id="gradient-primary" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#FF0033" />
       <stop offset="100%" stop-color="#FF3366" />
     </linearGradient>
+    
     <linearGradient id="gradient-secondary" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#FF3366" />
       <stop offset="100%" stop-color="#FF9500" />
     </linearGradient>
-    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="10" result="blur" />
+    
+    <linearGradient id="flame-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF9500" />
+      <stop offset="60%" stop-color="#FF3366" />
+      <stop offset="100%" stop-color="#FF0033" />
+      <animate attributeName="y1" values="0%;10%;0%" dur="2s" repeatCount="indefinite" />
+    </linearGradient>
+    
+    <!-- Filters -->
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="5" result="blur" />
       <feComposite in="SourceGraphic" in2="blur" operator="over" />
     </filter>
-    <clipPath id="circleClip">
-      <circle cx="256" cy="256" r="220" />
-    </clipPath>
+    
+    <!-- Sound wave animation -->
+    <path id="wave" d="M0,20 Q10,10 20,20 T40,20 T60,20 T80,20 T100,20" />
   </defs>
   
   <!-- Background Circle -->
   <circle cx="256" cy="256" r="240" fill="#101525" />
   
-  <!-- Sound Waves Background -->
-  <g clip-path="url(#circleClip)">
-    <path d="M-50,256 Q106,150 256,256 Q406,362 562,256" stroke="rgba(255, 51, 102, 0.08)" stroke-width="25" fill="none" />
-    <path d="M-50,256 Q106,200 256,256 Q406,312 562,256" stroke="rgba(255, 51, 102, 0.12)" stroke-width="20" fill="none" />
-    <path d="M-50,256 Q106,230 256,256 Q406,282 562,256" stroke="rgba(255, 51, 102, 0.16)" stroke-width="15" fill="none" />
-    <path d="M-50,256 Q106,245 256,256 Q406,267 562,256" stroke="rgba(255, 51, 102, 0.2)" stroke-width="10" fill="none" />
+  <!-- Speaker base with cleaner design -->
+  <g transform="translate(160, 120)">
+    <!-- Speaker cabinet -->
+    <rect x="0" y="0" width="200" height="280" rx="20" ry="20" fill="#222" stroke="#333" stroke-width="4" />
     
-    <!-- Bass Waves -->
-    <path d="M-50,280 Q106,360 256,280 Q406,200 562,280" stroke="rgba(255, 149, 0, 0.08)" stroke-width="25" fill="none" />
-    <path d="M-50,280 Q106,340 256,280 Q406,220 562,280" stroke="rgba(255, 149, 0, 0.12)" stroke-width="20" fill="none" />
-    <path d="M-50,280 Q106,320 256,280 Q406,240 562,280" stroke="rgba(255, 149, 0, 0.16)" stroke-width="15" fill="none" />
-    <path d="M-50,280 Q106,300 256,280 Q406,260 562,280" stroke="rgba(255, 149, 0, 0.2)" stroke-width="10" fill="none" />
+    <!-- Main cone -->
+    <circle cx="100" cy="130" r="70" fill="#333" stroke="#444" stroke-width="4" />
+    <circle cx="100" cy="130" r="60" fill="#222" stroke="#444" stroke-width="2" />
+    <circle cx="100" cy="130" r="20" fill="#111" stroke="#333" stroke-width="2" />
+    <circle cx="100" cy="130" r="15" fill="#000" />
+    
+    <!-- Tweeter -->
+    <circle cx="100" cy="50" r="25" fill="#333" stroke="#444" stroke-width="3" />
+    <circle cx="100" cy="50" r="15" fill="#222" />
+    
+    <!-- Port -->
+    <rect x="70" y="220" width="60" height="20" rx="10" ry="10" fill="#111" />
   </g>
   
-  <!-- Central Logo Element -->
+  <!-- Animated Flames with simpler design -->
   <g filter="url(#glow)">
-    <!-- Center Circle -->
-    <circle cx="256" cy="256" r="80" fill="url(#gradient-primary)" />
+    <!-- Center flame main -->
+    <path d="M 256,130 C 320,200 280,270 256,300 C 232,270 192,200 256,130" fill="url(#flame-gradient)">
+      <animate attributeName="d" 
+               dur="1.5s" 
+               values="M 256,130 C 320,200 280,270 256,300 C 232,270 192,200 256,130;
+                       M 256,140 C 330,220 260,280 256,300 C 252,280 182,220 256,140;
+                       M 256,130 C 320,200 280,270 256,300 C 232,270 192,200 256,130" 
+               repeatCount="indefinite" />
+    </path>
     
-    <!-- Sound Wave Arcs -->
-    <path d="M 256 176 A 80 80 0 0 1 336 256" stroke="url(#gradient-secondary)" stroke-width="12" fill="none" stroke-linecap="round" />
-    <path d="M 256 156 A 100 100 0 0 1 356 256" stroke="url(#gradient-secondary)" stroke-width="8" fill="none" stroke-linecap="round" stroke-opacity="0.8" />
-    <path d="M 256 136 A 120 120 0 0 1 376 256" stroke="url(#gradient-secondary)" stroke-width="5" fill="none" stroke-linecap="round" stroke-opacity="0.6" />
+    <!-- Right flame -->
+    <path d="M 300,180 C 330,220 310,250 300,270 C 290,250 270,220 300,180" fill="url(#flame-gradient)" opacity="0.9">
+      <animate attributeName="d" 
+               dur="1.7s" 
+               values="M 300,180 C 330,220 310,250 300,270 C 290,250 270,220 300,180;
+                       M 300,190 C 340,230 300,260 300,270 C 300,260 260,230 300,190;
+                       M 300,180 C 330,220 310,250 300,270 C 290,250 270,220 300,180" 
+               repeatCount="indefinite" />
+    </path>
     
-    <!-- Bottom Sound Wave Arcs -->
-    <path d="M 256 336 A 80 80 0 0 1 176 256" stroke="url(#gradient-secondary)" stroke-width="12" fill="none" stroke-linecap="round" />
-    <path d="M 256 356 A 100 100 0 0 1 156 256" stroke="url(#gradient-secondary)" stroke-width="8" fill="none" stroke-linecap="round" stroke-opacity="0.8" />
-    <path d="M 256 376 A 120 120 0 0 1 136 256" stroke="url(#gradient-secondary)" stroke-width="5" fill="none" stroke-linecap="round" stroke-opacity="0.6" />
-    
-    <!-- Stylized "A" -->
-    <path d="M 236 226 L 256 196 L 276 226 L 286 246 L 226 246 L 236 226 Z" fill="white" />
-    <path d="M 226 266 L 286 266 L 281 286 L 231 286 L 226 266 Z" fill="white" />
+    <!-- Left flame -->
+    <path d="M 212,180 C 182,220 202,250 212,270 C 222,250 242,220 212,180" fill="url(#flame-gradient)" opacity="0.9">
+      <animate attributeName="d" 
+               dur="1.6s" 
+               values="M 212,180 C 182,220 202,250 212,270 C 222,250 242,220 212,180;
+                       M 212,190 C 172,230 212,260 212,270 C 212,260 252,230 212,190;
+                       M 212,180 C 182,220 202,250 212,270 C 222,250 242,220 212,180" 
+               repeatCount="indefinite" />
+    </path>
   </g>
   
-  <!-- Outer Ring -->
-  <circle cx="256" cy="256" r="240" fill="none" stroke="url(#gradient-primary)" stroke-width="4" opacity="0.6" />
+  <!-- Animated sound waves -->
+  <g stroke="url(#gradient-secondary)" stroke-width="3" fill="none" stroke-linecap="round">
+    <!-- Right waves -->
+    <path d="M 380,150 A 150,150 0 0 0 380,350" opacity="0.2">
+      <animate attributeName="opacity" values="0.2;0.4;0.2" dur="2s" repeatCount="indefinite" />
+    </path>
+    <path d="M 400,120 A 190,190 0 0 0 400,380" opacity="0.15">
+      <animate attributeName="opacity" values="0.15;0.3;0.15" dur="2.5s" repeatCount="indefinite" />
+    </path>
+    
+    <!-- Left waves -->
+    <path d="M 132,150 A 150,150 0 0 1 132,350" opacity="0.2">
+      <animate attributeName="opacity" values="0.2;0.4;0.2" dur="2s" repeatCount="indefinite" />
+    </path>
+    <path d="M 112,120 A 190,190 0 0 1 112,380" opacity="0.15">
+      <animate attributeName="opacity" values="0.15;0.3;0.15" dur="2.5s" repeatCount="indefinite" />
+    </path>
+  </g>
+  
+  <!-- Pulsing rings around speaker -->
+  <circle cx="256" cy="256" r="170" fill="none" stroke="rgba(255, 51, 102, 0.1)" stroke-width="2">
+    <animate attributeName="r" values="170;180;170" dur="2s" repeatCount="indefinite" />
+    <animate attributeName="opacity" values="0.1;0.2;0.1" dur="2s" repeatCount="indefinite" />
+  </circle>
+  
+  <circle cx="256" cy="256" r="190" fill="none" stroke="rgba(255, 51, 102, 0.08)" stroke-width="1.5">
+    <animate attributeName="r" values="190;200;190" dur="3s" repeatCount="indefinite" />
+    <animate attributeName="opacity" values="0.08;0.16;0.08" dur="3s" repeatCount="indefinite" />
+  </circle>
+  
+  <!-- Outer ring -->
+  <circle cx="256" cy="256" r="238" fill="none" stroke="url(#gradient-primary)" stroke-width="4" opacity="0.5">
+    <animate attributeName="opacity" values="0.5;0.7;0.5" dur="3s" repeatCount="indefinite" />
+  </circle>
 </svg>
