@@ -209,3 +209,37 @@ def has_feature_access(user, feature):
     tier_features = SUBSCRIPTION_TIERS.get(user_tier, {}).get('features', [])
     
     return feature in tier_features
+
+
+def require_auth(f):
+    """Alias for login_required decorator for compatibility with external modules."""
+    return login_required(f)
+
+
+def get_subscription_tier(request):
+    """
+    Get the subscription tier of the current user from the request.
+    
+    Args:
+        request: Flask request object
+        
+    Returns:
+        str: Subscription tier ('free', 'basic', 'professional', 'ultimate')
+    """
+    # For development purposes, allow skipping subscription check
+    if os.environ.get('SKIP_SUBSCRIPTION_CHECK') == 'true':
+        logger.warning("Returning 'ultimate' tier due to SKIP_SUBSCRIPTION_CHECK=true")
+        return 'ultimate'
+        
+    # If no user info, return free tier
+    if not hasattr(request, 'user'):
+        return 'free'
+        
+    # Get user's subscription tier
+    user_tier = request.user.get('subscription_tier', 'free').lower()
+    
+    # Map 'pro' to 'professional' for compatibility
+    if user_tier == 'pro':
+        user_tier = 'professional'
+        
+    return user_tier

@@ -27,6 +27,7 @@ from auracast_detector import AuracastDetector
 from spatial_audio import SpatialAudioProcessor
 from sound_analysis import SoundAnalyzer
 from dolby_atmos_encoder import DolbyAtmosEncoder
+from audio_restoration import AudioRestoration
 
 # Import API modules
 from api.preset_endpoints import register_preset_endpoints
@@ -42,6 +43,7 @@ from api.payment_endpoints import payment_bp
 from api.auracast_endpoints import auracast_bp
 from api.emotion_endpoints import emotion_bp
 from api.environmental_sound_api import environmental_sound_api
+from api.audio_restoration_api import audio_restoration_api
 
 # Import Advanced Processing API for Julia and R integration
 try:
@@ -126,6 +128,10 @@ logger.info("Registered Emotion Analysis API blueprint - UNPRECEDENTED TECHNOLOG
 # Register the Environmental Sound API blueprint
 app.register_blueprint(environmental_sound_api)
 logger.info("Registered Environmental Sound API blueprint - UNPRECEDENTED TECHNOLOGY")
+
+# Register the Audio Restoration API blueprint
+app.register_blueprint(audio_restoration_api, url_prefix='/api/restoration')
+logger.info("Registered Audio Restoration API blueprint - unrivaled tech")
 
 # Register the real-time monitoring blueprint if available
 if real_time_bp_available:

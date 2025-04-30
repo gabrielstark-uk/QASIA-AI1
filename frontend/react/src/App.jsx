@@ -16,6 +16,7 @@ import AuracastBlockerPage from './pages/AuracastBlockerPage';
 import EmotionAnalysisPage from './pages/EmotionAnalysisPage';
 import AudioProcessingPage from './pages/AudioProcessingPage';
 import EnvironmentalSoundRemovalPage from './pages/EnvironmentalSoundRemovalPage';
+import AudioRestorationPage from './pages/AudioRestorationPage';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
 import MergedAudioProcessor from './pages/MergedAudioProcessor';
@@ -276,6 +277,7 @@ const App = () => {
               <NavLink to="/audio-processing">AUDIO PROCESSING</NavLink>
               <NavLink to="/audio-splitter">Audio Spectrum Decomposition</NavLink>
               <NavLink to="/environmental-sound-removal">Environmental Sound Removal</NavLink>
+              <NavLink to="/audio-restoration">Audio Restoration Suite</NavLink>
               <NavLink to="/merged-monitoring-system">Monitoring System</NavLink>
               <NavLink to="/auracast-blocker" style={{ color: "#FF3B30" }}>AURACAST BLOCKER</NavLink>
               <NavLink to="/subscription-plans" style={{ color: "#FFD700" }}>Pro Plans</NavLink>
@@ -291,6 +293,7 @@ const App = () => {
             <MobileNavLink to="/audio-processing" onClick={closeMobileMenu}>AUDIO PROCESSING</MobileNavLink>
             <MobileNavLink to="/audio-splitter" onClick={closeMobileMenu}>Audio Spectrum Decomposition</MobileNavLink>
             <MobileNavLink to="/environmental-sound-removal" onClick={closeMobileMenu}>Environmental Sound Removal</MobileNavLink>
+            <MobileNavLink to="/audio-restoration" onClick={closeMobileMenu}>Audio Restoration Suite</MobileNavLink>
             <MobileNavLink to="/merged-monitoring-system" onClick={closeMobileMenu}>Monitoring System</MobileNavLink>
             <MobileNavLink to="/auracast-blocker" onClick={closeMobileMenu} style={{ color: "#FF3B30" }}>AURACAST BLOCKER</MobileNavLink>
             <MobileNavLink to="/subscription-plans" onClick={closeMobileMenu} style={{ color: "#FFD700" }}>Pro Plans</MobileNavLink>
@@ -326,6 +329,11 @@ const App = () => {
               <Route path="/environmental-sound-removal" element={
                 <ErrorBoundary>
                   <EnvironmentalSoundRemovalPage />
+                </ErrorBoundary>
+              } />
+              <Route path="/audio-restoration" element={
+                <ErrorBoundary>
+                  <AudioRestorationPage />
                 </ErrorBoundary>
               } />
               <Route path="/merged-audio-processor" element={
@@ -395,6 +403,7 @@ const App = () => {
               <Link to="/audio-processing">AUDIO PROCESSING</Link>
               <Link to="/audio-splitter">Audio Spectrum Decomposition</Link>
               <Link to="/environmental-sound-removal">Environmental Sound Removal</Link>
+              <Link to="/audio-restoration">Audio Restoration Suite</Link>
               <Link to="/merged-monitoring-system">Monitoring System</Link>
               <Link to="/auracast-blocker" style={{ color: "#FF3B30" }}>AURACAST BLOCKER</Link>
               <Link to="/subscription-plans" style={{ color: "#FFD700" }}>Pro Plans</Link>
