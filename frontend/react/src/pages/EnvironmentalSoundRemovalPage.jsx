@@ -23,7 +23,7 @@ const EnvironmentalSoundRemovalPage = () => {
 
 const PageContainer = styled.div`
   padding: 2rem;
-  max-width: 1200px;
+  max-width: 1600px;
   margin: 0 auto;
   
   @media (max-width: 768px) {

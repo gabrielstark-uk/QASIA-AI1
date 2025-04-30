@@ -9,7 +9,7 @@ import WaveSurfer from 'wavesurfer.js';
 const Container = styled.div`
   display: flex;
   flex-direction: column;
-  max-width: 1200px;
+  max-width: 1600px;
   margin: 0 auto;
   padding: 20px;
   color: #fff;

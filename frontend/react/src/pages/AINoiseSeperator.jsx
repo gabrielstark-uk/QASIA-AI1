@@ -5,7 +5,7 @@ import AudioWaveform from '../components/AudioWaveform';
 import { audioApi } from '../api/audioApi';
 
 const Container = styled.div`
-  max-width: 1200px;
+  max-width: 1600px;
   margin: 0 auto;
   padding: 2rem;
   position: relative;

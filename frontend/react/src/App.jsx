@@ -48,7 +48,7 @@ const Header = styled.header`
 `;
 
 const NavContainer = styled.div`
-  max-width: 1200px;
+  max-width: 1600px;
   margin: 0 auto;
   padding: 0 2rem;
   display: flex;
@@ -201,7 +201,7 @@ const Footer = styled.footer`
 `;
 
 const FooterContent = styled.div`
-  max-width: 1200px;
+  max-width: 1600px;
   margin: 0 auto;
   padding: 0 2rem;
   display: flex;
@@ -354,7 +354,7 @@ const App = () => {
               {/* JavaScript Audio Processing */}
               <Route path="/javascript-processor" element={
                 <ErrorBoundary>
-                  <div style={{ maxWidth: "1200px", margin: "2rem auto", padding: "0 1rem" }}>
+                  <div style={{ maxWidth: "1600px", margin: "2rem auto", padding: "0 1rem" }}>
                     <JavaScriptAudioProcessor />
                   </div>
                 </ErrorBoundary>

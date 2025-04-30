@@ -11,7 +11,7 @@ import { useSubscription } from '../contexts/SubscriptionContext';
 
 // Styled Components
 const PageContainer = styled.div`
-  max-width: 1200px;
+  max-width: 1600px;
   margin: 2rem auto;
   padding: 0 1rem;
 `;

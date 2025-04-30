@@ -50,7 +50,7 @@
   --border-light: rgba(255, 255, 255, 0.1); /* Very subtle white border */
   
   /* Layout */
-  --container-max-width: 1200px;
+  --container-max-width: 1600px;
   --container-padding: 1.5rem;
   --section-spacing: 3rem;
   --element-spacing: 1.5rem;

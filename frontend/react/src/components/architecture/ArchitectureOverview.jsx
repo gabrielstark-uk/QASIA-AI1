@@ -143,7 +143,7 @@ const ArchitectureOverview = () => {
 // Styled Components
 const Container = styled.div`
   padding: 2rem;
-  max-width: 1200px;
+  max-width: 1600px;
   margin: 0 auto;
   color: #333;
 `;

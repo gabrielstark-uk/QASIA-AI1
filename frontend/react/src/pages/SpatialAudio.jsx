@@ -11,7 +11,7 @@ import AudioWaveform from '../components/AudioWaveform';
 
 const Container = styled.div`
   padding: 20px;
-  max-width: 1200px;
+  max-width: 1600px;
   margin: 0 auto;
 `;
 

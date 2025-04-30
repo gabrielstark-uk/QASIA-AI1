@@ -7,7 +7,7 @@ import { FaPlay, FaPause, FaSpinner, FaVolumeUp, FaMagic, FaFileAudio } from 're
 
 const Container = styled.div`
   padding: 2rem;
-  max-width: 1200px;
+  max-width: 1600px;
   margin: 0 auto;
   color: #f8f8f8;
 `;
