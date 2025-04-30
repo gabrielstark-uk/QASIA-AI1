@@ -16,7 +16,7 @@ import logging
 import numpy as np
 from typing import Dict, Tuple, Optional, List, Union, Any
 
-from backend.utils.platform_compatibility import (
+from backend.utils.platform_compatibility_fixed import (
     detect_platform, 
     detect_architecture,
     get_optimized_parameters,
