@@ -31,7 +31,8 @@ if backend_dir not in sys.path:
 
 # Import platform compatibility utilities
 try:
-    from utils.platform_compatibility import (
+    # Try importing the fixed version first
+    from utils.platform_compatibility_fixed import (
         detect_platform,
         detect_architecture,
         report_system_info,
@@ -45,17 +46,36 @@ try:
         ARCH_X64,
         ARCH_X86,
     )
-except ImportError as e:
-    logger.error(f"Failed to import platform compatibility module: {e}")
-    # Define fallback constants for platforms
-    PLATFORM_MACOS = "macos"
-    PLATFORM_WINDOWS = "windows"
-    PLATFORM_LINUX = "linux"
-    ARCH_APPLE_SILICON = "apple_silicon"
-    ARCH_ARM64 = "arm64"
-    ARCH_ARM = "arm"
-    ARCH_X64 = "x64"
-    ARCH_X86 = "x86"
+    logger.info("Using fixed platform compatibility module")
+except ImportError:
+    # If the fixed version is not available, try the original
+    try:
+        from utils.platform_compatibility import (
+            detect_platform,
+            detect_architecture,
+            report_system_info,
+            get_optimized_parameters,
+            PLATFORM_MACOS,
+            PLATFORM_WINDOWS,
+            PLATFORM_LINUX,
+            ARCH_APPLE_SILICON,
+            ARCH_ARM64,
+            ARCH_ARM,
+            ARCH_X64,
+            ARCH_X86,
+        )
+        logger.info("Using original platform compatibility module")
+    except ImportError as e:
+        logger.error(f"Failed to import platform compatibility module: {e}")
+        # Define fallback constants for platforms
+        PLATFORM_MACOS = "macos"
+        PLATFORM_WINDOWS = "windows"
+        PLATFORM_LINUX = "linux"
+        ARCH_APPLE_SILICON = "apple_silicon"
+        ARCH_ARM64 = "arm64"
+        ARCH_ARM = "arm"
+        ARCH_X64 = "x64"
+        ARCH_X86 = "x86"
     
     # Define fallback detection functions
     def detect_platform():
@@ -137,11 +157,21 @@ def should_use_optimized_processor():
     if arch_type in [ARCH_X64, ARCH_X86]:
         # Try to detect capabilities that would benefit from optimization
         try:
-            from utils.platform_compatibility import check_capability
-            # Use optimized if AVX is available
-            return check_capability("avx")
-        except:
+            # First try with the fixed module
+            try:
+                from utils.platform_compatibility_fixed import check_capability
+                logger.info("Using fixed module for capability check")
+                # Use optimized if AVX is available
+                return check_capability("avx")
+            except ImportError:
+                # Fall back to the original module
+                from utils.platform_compatibility import check_capability
+                logger.info("Using original module for capability check")
+                # Use optimized if AVX is available
+                return check_capability("avx")
+        except Exception as e:
             # If we can't determine, use optimized by default
+            logger.warning(f"Could not check capabilities: {e}, using optimized by default")
             return True
     
     # Default to True for all other cases
