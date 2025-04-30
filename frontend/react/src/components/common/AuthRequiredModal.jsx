@@ -1,183 +1,153 @@
 import React from 'react';
-import styled, { keyframes } from 'styled-components';
-import { useNavigate } from 'react-router-dom';
+import styled from 'styled-components';
+import { Link } from 'react-router-dom';
+import { FiUser, FiX } from 'react-icons/fi';
 
-const AuthRequiredModal = ({ isOpen, onClose, requiredPlan, featureName }) => {
-  const navigate = useNavigate();
-  
-  if (!isOpen) return null;
-  
-  const handleSubscribeClick = () => {
-    navigate('/subscription-plans');
-    onClose();
-  };
-  
-  return (
-    <ModalOverlay onClick={onClose}>
-      <ModalContent onClick={(e) => e.stopPropagation()}>
-        <ModalHeader>
-          <LockIcon>🔒</LockIcon>
-          <ModalTitle>Premium Feature</ModalTitle>
-        </ModalHeader>
-        
-        <ModalBody>
-          <FeatureName>{featureName || 'This feature'}</FeatureName>
-          <Description>
-            requires a{' '}
-            <PlanHighlight>{requiredPlan.charAt(0).toUpperCase() + requiredPlan.slice(1)}</PlanHighlight>{' '}
-            subscription or higher to access.
-          </Description>
-          
-          <BenefitsList>
-            <BenefitItem>✓ Access to all professional-grade features</BenefitItem>
-            <BenefitItem>✓ Unlimited processing time</BenefitItem>
-            <BenefitItem>✓ Advanced AI algorithms</BenefitItem>
-            <BenefitItem>✓ Priority customer support</BenefitItem>
-          </BenefitsList>
-        </ModalBody>
-        
-        <ModalFooter>
-          <ActionButton onClick={handleSubscribeClick} $primary>
-            View Plans
-          </ActionButton>
-          <ActionButton onClick={onClose}>
-            Close
-          </ActionButton>
-        </ModalFooter>
-      </ModalContent>
-    </ModalOverlay>
-  );
-};
-
-// Animations
-const fadeIn = keyframes`
-  from { opacity: 0; }
-  to { opacity: 1; }
-`;
-
-const slideIn = keyframes`
-  from { transform: translateY(-20px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
-`;
-
-// Styled Components
 const ModalOverlay = styled.div`
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.8);
-  backdrop-filter: blur(5px);
-  display: flex;
-  align-items: center;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: ${({ isOpen }) => (isOpen ? 'flex' : 'none')};
   justify-content: center;
+  align-items: center;
   z-index: 1000;
-  animation: ${fadeIn} 0.3s ease-out;
+  backdrop-filter: blur(5px);
 `;
 
 const ModalContent = styled.div`
-  background: linear-gradient(135deg, #1a1a2e, #16213e);
+  background: var(--gradient-main);
   border-radius: 12px;
+  padding: 2rem;
   width: 90%;
   max-width: 500px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-  overflow: hidden;
-  animation: ${slideIn} 0.3s ease-out;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 59, 48, 0.3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 `;
 
-const ModalHeader = styled.div`
-  background: linear-gradient(135deg, #16213e, #0f3460);
-  padding: 1.5rem;
+const CloseButton = styled.button`
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: color 0.2s;
+  
+  &:hover {
+    color: white;
+  }
+`;
+
+const Title = styled.h2`
+  color: var(--color-text-light);
+  margin-bottom: 1.5rem;
+  text-align: center;
+`;
+
+const Icon = styled.div`
+  background: linear-gradient(135deg, #FF3B30, #FF2D55);
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
-  gap: 1rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-`;
-
-const LockIcon = styled.div`
-  font-size: 2rem;
-`;
-
-const ModalTitle = styled.h2`
-  margin: 0;
-  color: #fff;
-  font-size: 1.5rem;
-  font-weight: 600;
-`;
-
-const ModalBody = styled.div`
-  padding: 1.5rem;
-`;
-
-const FeatureName = styled.h3`
-  margin: 0 0 0.5rem 0;
-  color: #FFD700;
-  font-size: 1.2rem;
-  font-weight: 600;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 5px 15px rgba(255, 59, 48, 0.3);
+  
+  svg {
+    color: white;
+    font-size: 2rem;
+  }
 `;
 
 const Description = styled.p`
-  margin: 0 0 1.5rem 0;
-  color: rgba(255, 255, 255, 0.8);
-  line-height: 1.5;
-  font-size: 1rem;
+  color: var(--color-text-light-secondary);
+  text-align: center;
+  margin-bottom: 2rem;
+  line-height: 1.6;
 `;
 
-const PlanHighlight = styled.span`
-  color: #FFD700;
-  font-weight: 600;
-`;
-
-const BenefitsList = styled.ul`
-  list-style-type: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 0.8rem;
-`;
-
-const BenefitItem = styled.li`
-  color: rgba(255, 255, 255, 0.7);
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.9rem;
-`;
-
-const ModalFooter = styled.div`
-  padding: 1.5rem;
-  display: flex;
-  justify-content: flex-end;
-  gap: 1rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-`;
-
-const ActionButton = styled.button`
-  padding: 0.7rem 1.2rem;
-  border: none;
+const Button = styled(Link)`
+  background: linear-gradient(135deg, #FF3B30, #FF2D55);
+  color: white;
+  padding: 0.8rem 2rem;
   border-radius: 6px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  
-  background: ${props => props.$primary 
-    ? 'linear-gradient(135deg, #FFD700, #FFA500)' 
-    : 'rgba(255, 255, 255, 0.1)'};
-  color: ${props => props.$primary ? '#1a1a2e' : '#fff'};
+  border: none;
+  font-weight: 500;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  text-align: center;
+  display: inline-block;
   
   &:hover {
     transform: translateY(-2px);
-    box-shadow: ${props => props.$primary 
-      ? '0 5px 15px rgba(255, 215, 0, 0.3)' 
-      : '0 5px 15px rgba(255, 255, 255, 0.1)'};
-  }
-  
-  &:active {
-    transform: translateY(1px);
+    box-shadow: 0 5px 15px rgba(255, 59, 48, 0.4);
   }
 `;
+
+const CancelButton = styled.button`
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: var(--color-text-light);
+  padding: 0.8rem 2rem;
+  border-radius: 6px;
+  margin-top: 1rem;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+`;
+
+const ButtonGroup = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+  max-width: 300px;
+`;
+
+const AuthRequiredModal = ({ isOpen, onClose }) => {
+  return (
+    <ModalOverlay isOpen={isOpen} onClick={onClose}>
+      <ModalContent onClick={(e) => e.stopPropagation()}>
+        <CloseButton onClick={onClose}>
+          <FiX />
+        </CloseButton>
+        
+        <Icon>
+          <FiUser />
+        </Icon>
+        
+        <Title>Authentication Required</Title>
+        
+        <Description>
+          Please sign in to access this feature. If you don't have an account, you can create one for free.
+        </Description>
+        
+        <ButtonGroup>
+          <Button to="/login">Sign In</Button>
+          <Button to="/register" style={{ background: 'transparent', border: '1px solid #FF3B30', color: '#FF3B30' }}>
+            Create Account
+          </Button>
+          <CancelButton onClick={onClose}>
+            Cancel
+          </CancelButton>
+        </ButtonGroup>
+      </ModalContent>
+    </ModalOverlay>
+  );
+};
 
 export default AuthRequiredModal;

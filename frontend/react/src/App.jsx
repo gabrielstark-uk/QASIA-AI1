@@ -1,6 +1,53 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import styled, { keyframes, css } from 'styled-components';
+
+// Define application version and latest features
+export const APP_VERSION = "1.5.0";
+export const LATEST_FEATURES = [
+  {
+    id: "audio-restoration",
+    title: "Audio Restoration Suite",
+    description: "Professional-grade audio restoration tools for repairing damaged recordings",
+    icon: "FaTools",
+    route: "/audio-restoration"
+  },
+  {
+    id: "spatial-remix",
+    title: "Spatial Audio Remix",
+    description: "Create immersive spatial audio remixes with advanced positioning controls",
+    icon: "FaCube",
+    route: "/spatial-remix"
+  },
+  {
+    id: "voice-clone-detection",
+    title: "Voice Cloning Detection",
+    description: "Advanced AI algorithms to detect synthetic or cloned voices in recordings",
+    icon: "FaUserShield",
+    route: "/voice-clone-detection"
+  },
+  {
+    id: "mobile-companion",
+    title: "Mobile Companion App",
+    description: "Control and monitor your audio processing from your mobile device",
+    icon: "FaMobile",
+    route: "/mobile-companion"
+  },
+  {
+    id: "hardware-integration",
+    title: "Hardware Integration",
+    description: "Connect with external audio hardware for enhanced processing capabilities",
+    icon: "FaMicrochip",
+    route: "/hardware-integration"
+  },
+  {
+    id: "audio-routing",
+    title: "Audio Routing App",
+    description: "Route audio between applications with precision control",
+    icon: "FaRoute",
+    route: "/audio-routing"
+  }
+];
 import HomePage from './pages/HomePage';
 import VoiceEnhancement from './pages/VoiceEnhancement';
 import AudioSplitter from './pages/AudioSplitter';
@@ -252,6 +299,12 @@ const Copyright = styled.div`
 `;
 
 // Main App Component
+// Import Context Providers 
+import { DarkModeProvider } from './contexts/DarkModeContext';
+import { AuthProvider } from './contexts/AuthContext';
+
+// App version and latest features are defined at the top of the file
+
 const App = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
   
@@ -265,7 +318,9 @@ const App = () => {
   
   return (
     <Router>
-      <AppContainer className="app-container">
+      <DarkModeProvider>
+        <AuthProvider>
+          <AppContainer className="app-container">
         <Header>
           <NavContainer>
             <Logo to="/">
@@ -410,10 +465,17 @@ const App = () => {
               <Link to="/admin/login" style={{ opacity: 0.6 }}>Admin</Link>
             </FooterLinks>
             
-            <Copyright>© {new Date().getFullYear()} Audify AI</Copyright>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+              <Copyright>© {new Date().getFullYear()} Audify AI</Copyright>
+              <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.5)', marginTop: '0.25rem' }}>
+                Version {APP_VERSION}
+              </div>
+            </div>
           </FooterContent>
         </Footer>
-      </AppContainer>
+          </AppContainer>
+        </AuthProvider>
+      </DarkModeProvider>
     </Router>
   );
 };

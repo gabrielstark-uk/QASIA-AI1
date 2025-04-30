@@ -3,6 +3,9 @@ import { Link } from 'react-router-dom';
 import axios from 'axios';
 import styled, { keyframes, css } from 'styled-components';
 
+// Import app version and latest features
+import { APP_VERSION, LATEST_FEATURES } from '../App';
+
 // Import Icons
 import { 
   FaMicrophone, 
