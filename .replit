@@ -49,6 +49,7 @@ agentRequireRestartOnSave = false
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "cd frontend/react && npx vite --port 3000 --host"
+waitForPort = 3000
 
 [[ports]]
 localPort = 3000

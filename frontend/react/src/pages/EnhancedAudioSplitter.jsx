@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styled, { keyframes } from 'styled-components';
 import { v4 as uuidv4 } from 'uuid';
-import * as audioApi from '../api/audioApi';
+import { audioApi } from '../api/audioApi';
 import { 
   FaWaveSquare, 
   FaFileAudio, 

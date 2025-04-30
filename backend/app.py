@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify, send_file
+from flask import Flask, request, jsonify, send_file, send_from_directory, Response
 from flask_cors import CORS
 from werkzeug.utils import secure_filename
 import os
@@ -41,6 +41,7 @@ from api.subscription_endpoints import subscription_bp
 from api.payment_endpoints import payment_bp
 from api.auracast_endpoints import auracast_bp
 from api.emotion_endpoints import emotion_bp
+from api.environmental_sound_api import environmental_sound_api
 
 # Import Advanced Processing API for Julia and R integration
 try:
@@ -122,6 +123,10 @@ logger.info("Registered Auracast API blueprint - UNPRECEDENTED TECHNOLOGY")
 app.register_blueprint(emotion_bp)
 logger.info("Registered Emotion Analysis API blueprint - UNPRECEDENTED TECHNOLOGY")
 
+# Register the Environmental Sound API blueprint
+app.register_blueprint(environmental_sound_api)
+logger.info("Registered Environmental Sound API blueprint - UNPRECEDENTED TECHNOLOGY")
+
 # Register the real-time monitoring blueprint if available
 if real_time_bp_available:
     try:
@@ -167,6 +172,31 @@ sound_analyzer = SoundAnalyzer()  # Initialize sound analyzer for transmission d
 atmos_encoder = DolbyAtmosEncoder()  # Initialize Dolby Atmos encoder
 auracast_detector = AuracastDetector()  # Initialize Auracast transmitter detector
 
+# Define the path to the React build directory
+REACT_BUILD_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'frontend/react/dist')
+
+# Serve static files from the React build directory
+@app.route('/assets/<path:filename>')
+def serve_static(filename):
+    directory = os.path.join(REACT_BUILD_DIR, 'assets')
+    if filename.endswith('.js'):
+        # Set the correct MIME type for JavaScript files
+        response = send_from_directory(directory, filename)
+        response.headers['Content-Type'] = 'application/javascript'
+        return response
+    return send_from_directory(directory, filename)
+
+# SPA route handler to redirect all non-API paths to the React app
+@app.route('/', defaults={'path': ''})
+@app.route('/<path:path>')
+def catch_all(path):
+    # Exclude API routes since they're handled by the API endpoints
+    if path.startswith('api/'):
+        return jsonify({"error": "API endpoint not found"}), 404
+    
+    # For all other routes, redirect to the React app
+    return send_from_directory(REACT_BUILD_DIR, 'index.html')
+
 # Session data storage
 # Using a more permanent solution with file-based sessions
 import pickle
@@ -188,12 +218,30 @@ except Exception as e:
     logger.error(f"Error loading sessions: {str(e)}")
     sessions = {}
 
+@app.route('/', methods=['GET'])
+def serve_frontend():
+    """Serve the frontend application"""
+    try:
+        # Check if the dist directory exists
+        frontend_dist_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'frontend/react/dist')
+        if os.path.exists(frontend_dist_path):
+            return send_from_directory(frontend_dist_path, 'index.html')
+        else:
+            # Fall back to redirecting to the Vite development server
+            return jsonify({
+                "status": "development",
+                "message": "Audify AI API is running in development mode, frontend is available at port 3000"
+            })
+    except Exception as e:
+        logger.error(f"Error serving frontend: {str(e)}")
+        return jsonify({"error": str(e)}), 500
+
 @app.route('/api/health', methods=['GET'])
 def health_check():
     """Health check endpoint"""
     return jsonify({
         "status": "ok",
-        "message": "Voice Enhancer Pro API is running"
+        "message": "Audify AI API is running"
     })
 
 @app.route('/api/formats', methods=['GET'])
@@ -2093,13 +2141,52 @@ def get_intercom_channels():
         app.logger.error(f"Error getting intercom channels: {str(e)}")
         return jsonify({"error": str(e)}), 500
 
+# Static file serving for frontend assets
+@app.route('/static/<path:filename>')
+def serve_static_assets(filename):
+    """Serve static files from the frontend build directory"""
+    try:
+        frontend_dist_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'frontend/react/dist')
+        if os.path.exists(os.path.join(frontend_dist_path, filename)):
+            return send_from_directory(frontend_dist_path, filename)
+        else:
+            logger.warning(f"Static file not found: {filename}")
+            return jsonify({"error": f"File not found: {filename}"}), 404
+    except Exception as e:
+        logger.error(f"Error serving static file {filename}: {str(e)}")
+        return jsonify({"error": str(e)}), 500
+
+# Catch-all route for client-side routing
+@app.route('/app/<path:path>')
+def catch_all_routes(path):
+    """Catch-all route to support client-side routing for React"""
+    try:
+        frontend_dist_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'frontend/react/dist')
+        if os.path.exists(frontend_dist_path):
+            return send_from_directory(frontend_dist_path, 'index.html')
+        else:
+            # Redirect to development server if not built
+            return jsonify({
+                "status": "development",
+                "message": f"Audify AI API is running in development mode, path '{path}' is available at port 3000",
+                "redirect": f"http://localhost:3000/{path}"
+            })
+    except Exception as e:
+        logger.error(f"Error in catch-all route for path {path}: {str(e)}")
+        return jsonify({"error": str(e)}), 500
+
 # Production configuration
 if __name__ == '__main__':
     # For development
-    app.run(host='0.0.0.0', port=5001, debug=True)
+    app.run(host='0.0.0.0', port=5000, debug=True)
 else:
     # For production using WSGI server (gunicorn)
     # Debug mode disabled
     app.config['DEBUG'] = False
     # Enable stricter CORS in production
-    app.config['CORS_ORIGINS'] = ['https://audify-ai.com', 'https://www.audify-ai.com']
+    app.config['CORS_ORIGINS'] = [
+        'https://audify-ai.com', 
+        'https://www.audify-ai.com', 
+        '*.replit.dev', 
+        '*.repl.co'
+    ]

@@ -1,9 +1,9 @@
 import React from 'react';
 import styled from 'styled-components';
-import { FaJava, FaPython, FaReact, FaApple, FaWindows, FaAndroid } from 'react-icons/fa';
+import { FaJava, FaPython, FaReact, FaApple, FaWindows, FaAndroid, FaCode } from 'react-icons/fa';
 import { SiCplusplus, SiFlask, SiDjango, SiKotlin, SiSwift } from 'react-icons/si';
-// Import SiCsharp separately from its direct path
-import { SiCsharp } from 'react-icons/si/index.js';
+// Use FaCode as a fallback for SiCsharp to fix build issues
+// import { SiCsharp } from 'react-icons/si/index.js';
 
 const ArchitectureOverview = () => {
   return (
@@ -27,7 +27,7 @@ const ArchitectureOverview = () => {
             </Component>
             
             <Component $type="csharp">
-              <ComponentIcon><FaWindows size={22} /><SiCsharp size={18} /></ComponentIcon>
+              <ComponentIcon><FaWindows size={22} /><FaCode size={18} /></ComponentIcon>
               <ComponentTitle>Desktop App</ComponentTitle>
               <ComponentDescription>C# WPF application for Windows</ComponentDescription>
             </Component>

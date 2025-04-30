@@ -1,110 +1,110 @@
-/**
- * API Endpoints Configuration
- * 
- * This file contains all API endpoint URLs for the Audify AI application.
- * Using a centralized configuration makes it easier to maintain and update
- * API paths throughout the application.
- */
+// API configuration for frontend
 
-// Base API URL
-const API_BASE_URL = '';  // Empty for relative URLs (same domain)
+// Base API URL - in development, this will be proxied to the backend
+// For production, this should be set to the actual backend URL
+export const API_URL = '';  // Empty string means it will use the proxy defined in vite.config.js
 
-// API Endpoints
+// API endpoints configuration
 export const API_ENDPOINTS = {
-  // Auth endpoints
-  LOGIN: `${API_BASE_URL}/api/admin/login`,
-  LOGOUT: `${API_BASE_URL}/api/admin/logout`,
-  REGISTER: `${API_BASE_URL}/api/admin/register`,
-  VERIFY_TOKEN: `${API_BASE_URL}/api/admin/verify-token`,
+  // Authentication related endpoints
+  AUTH: {
+    LOGIN: '/api/auth/login',
+    REGISTER: '/api/auth/register',
+    LOGOUT: '/api/auth/logout',
+    VERIFY: '/api/auth/verify',
+    REFRESH: '/api/auth/refresh',
+  },
   
-  // User management
-  USERS: `${API_BASE_URL}/api/admin/users`,
-  USER_DETAILS: (userId) => `${API_BASE_URL}/api/admin/users/${userId}`,
+  // Audio processing endpoints
+  AUDIO: {
+    UPLOAD: '/api/upload',
+    FORMATS: '/api/formats',
+    PREVIEW: '/api/preview',
+    ENHANCE: '/api/enhance',
+    ENHANCED: '/api/enhanced',
+    SPLIT: '/api/split',
+    SPLIT_COMPONENT: '/api/split-component',
+    TRANSCRIBE: '/api/transcribe',
+    SPATIAL: '/api/spatial',
+    SPATIAL_FORMATS: '/api/spatial/formats',
+  },
   
-  // Audio processing
-  UPLOAD: `${API_BASE_URL}/api/upload`,
-  FORMATS: `${API_BASE_URL}/api/formats`,
-  PREVIEW: (sessionId) => `${API_BASE_URL}/api/preview/${sessionId}`,
-  ENHANCE: `${API_BASE_URL}/api/enhance`,
-  DOWNLOAD: (sessionId) => `${API_BASE_URL}/api/download/${sessionId}`,
+  // Emotion analysis endpoints
+  EMOTION: {
+    ANALYZE: '/api/emotion/analyze',
+    TIMELINE: '/api/emotion/timeline',
+  },
   
-  // Integrated Audio Processing API
-  AUDIO_FORMATS: `${API_BASE_URL}/api/audio/formats`,
-  AUDIO_UPLOAD: `${API_BASE_URL}/api/audio/upload`,
-  AUDIO_PROCESS: (sessionId) => `${API_BASE_URL}/api/audio/process/${sessionId}`,
-  AUDIO_SESSION_STATUS: (sessionId) => `${API_BASE_URL}/api/audio/session/${sessionId}/status`,
-  AUDIO_HISTORY: `${API_BASE_URL}/api/audio/history`,
-  AUDIO_DELETE: (sessionId) => `${API_BASE_URL}/api/audio/session/${sessionId}`,
+  // Environmental sound removal endpoints
+  ENVIRONMENTAL: {
+    CATEGORIES: '/api/environmental-sound/categories',
+    ANALYZE: '/api/environmental-sound/analyze',
+    REMOVE: '/api/environmental-sound/remove',
+  },
   
-  // Transcription
-  TRANSCRIBE: `${API_BASE_URL}/api/transcription/transcribe`,
-  TRANSCRIPTION_FULL: `${API_BASE_URL}/api/transcription/full`,
-  
-  // Speaker management
-  SPEAKERS: `${API_BASE_URL}/api/speakers`,
-  SPEAKER_DETAILS: (speakerId) => `${API_BASE_URL}/api/speakers/${speakerId}`,
-  
-  // Environment filters
-  ENVIRONMENT_FILTERS: `${API_BASE_URL}/api/environment-filters`,
-  
-  // Comprehensive analysis
-  COMPREHENSIVE: `${API_BASE_URL}/api/comprehensive/analyze`,
-  
-  // Subscription management
-  CHECK_SUBSCRIPTION: `${API_BASE_URL}/api/subscription/check`,
-  SUBSCRIPTION_PLANS: `${API_BASE_URL}/api/subscription/plans`,
-  ACTIVATE: `${API_BASE_URL}/api/subscription/activate`,
-  CANCEL: `${API_BASE_URL}/api/subscription/cancel`,
-  
-  // Payment processing
-  PROCESS_PAYMENT: `${API_BASE_URL}/api/payment/process`,
-  PAYMENT_METHODS: `${API_BASE_URL}/api/payment/methods`,
-  PAYMENT_HISTORY: `${API_BASE_URL}/api/payment/history`,
-  
-  // Downloads and updates
-  DOWNLOADS_INFO: `${API_BASE_URL}/api/downloads/info`,
-  
-  // Auracast functionality
-  AURACAST_DETECT: `${API_BASE_URL}/api/auracast/detect`,
-  AURACAST_BLOCK: `${API_BASE_URL}/api/auracast/block`,
-  AURACAST_STATUS: `${API_BASE_URL}/api/auracast/status`,
-  
-  // Ted AI assistant
-  ASSISTANT_STATUS: `${API_BASE_URL}/api/assistant/ted/status`,
-  ASSISTANT_CHAT: `${API_BASE_URL}/api/assistant/ted/chat`,
-  
-  // New Emotion Analysis endpoints
-  ANALYZE_EMOTION: `${API_BASE_URL}/api/emotion/analyze`,
-  ANALYZE_EMOTION_STREAM: `${API_BASE_URL}/api/emotion/analyze-stream`,
-  EMOTION_INFO: `${API_BASE_URL}/api/emotion/emotions`,
-  
-  // Real-time monitoring
-  REAL_TIME_STATUS: `${API_BASE_URL}/api/real-time/status`,
-  REAL_TIME_START: `${API_BASE_URL}/api/real-time/start`,
-  REAL_TIME_STOP: `${API_BASE_URL}/api/real-time/stop`,
-  
-  // Advanced processing
-  ADVANCED_PROCESS: `${API_BASE_URL}/api/advanced/process`,
-  ADVANCED_STATUS: `${API_BASE_URL}/api/advanced/status`,
-  
-  // System health and stats
-  HEALTH: `${API_BASE_URL}/api/health`,
-  ADMIN_STATS: `${API_BASE_URL}/api/admin/stats`,
+  // Auracast related endpoints
+  AURACAST: {
+    DETECT: '/api/auracast/detect',
+    STOP: '/api/auracast/stop',
+    TRANSMITTERS: '/api/auracast/transmitters',
+    BLOCK: '/api/auracast/block',
+  }
 };
 
-// Request timeout (in milliseconds)
-export const REQUEST_TIMEOUT = 30000;
+// Function to get authentication token from cookies or localStorage
+export const getAuthToken = () => {
+  // Try to get from localStorage first
+  const token = localStorage.getItem('auth_token');
+  if (token) return token;
+  
+  // If not in localStorage, try to get from cookies
+  return getCookieValue('auth_token');
+};
 
-// Maximum file size for uploads (in bytes)
-export const MAX_UPLOAD_SIZE = 100 * 1024 * 1024;  // 100MB
+// Helper function to get a cookie value by name
+const getCookieValue = (name) => {
+  const cookies = document.cookie.split(';');
+  for (let i = 0; i < cookies.length; i++) {
+    const cookie = cookies[i].trim();
+    if (cookie.startsWith(name + '=')) {
+      return cookie.substring(name.length + 1);
+    }
+  }
+  return null;
+};
 
-// Authentication storage key
-export const AUTH_TOKEN_KEY = 'audify_auth_token';
+// Function to check if user is authenticated
+export const isAuthenticated = () => {
+  return !!getAuthToken();
+};
 
-// Subscription storage key
-export const SUBSCRIPTION_STORAGE_KEY = 'audify_subscription';
+// Function to check user's subscription tier
+export const getUserSubscriptionTier = () => {
+  const tierFromStorage = localStorage.getItem('subscription_tier');
+  
+  // Default to 'free' if not found
+  return tierFromStorage || 'free';
+};
 
-// Session storage key
-export const SESSION_STORAGE_KEY = 'audify_session';
-
-export default API_ENDPOINTS;
+// Function to check if user has access to a feature based on their subscription
+export const hasFeatureAccess = (feature) => {
+  const subscriptionTier = getUserSubscriptionTier();
+  
+  // Feature access mapping based on subscription tiers
+  const featureAccess = {
+    'free': ['basic_processing', 'voice_detection'],
+    'basic': ['basic_processing', 'voice_detection', 'voice_enhancement', 'noise_reduction'],
+    'professional': [
+      'basic_processing', 'voice_detection', 'voice_enhancement', 'noise_reduction',
+      'advanced_processing', 'audio_splitting', 'environmental_sound_removal'
+    ],
+    'ultimate': [
+      'basic_processing', 'voice_detection', 'voice_enhancement', 'noise_reduction',
+      'advanced_processing', 'audio_splitting', 'environmental_sound_removal',
+      'spatial_audio', 'dolby_atmos', 'auracast_blocking', 'real_time_processing'
+    ]
+  };
+  
+  // Check if the feature is in the user's subscription tier
+  return featureAccess[subscriptionTier]?.includes(feature) || false;
+};

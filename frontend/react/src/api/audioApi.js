@@ -1,31 +1,25 @@
 import axios from 'axios';
+import { API_URL } from './apiConfig';
 
-const BASE_URL = '/api/audio';
-
-export const audioApi = {
-  // Get supported formats
-  getFormats: async () => {
+const audioApi = {
+  // Get supported audio formats
+  getSupportedFormats: async () => {
     try {
-      const response = await axios.get(`${BASE_URL}/formats`);
-      return response.data.formats || [];
+      const response = await axios.get(`${API_URL}/api/formats`);
+      return response.data;
     } catch (error) {
-      console.error('Error fetching supported formats:', error);
-      return ['mp3', 'wav', 'm4a', 'flac', 'aac']; // Fallback formats
+      console.error('Error getting supported formats:', error);
+      throw error;
     }
   },
-  
-  // Upload audio file and create session
+
+  // Upload audio file
   uploadAudio: async (formData) => {
     try {
-      const response = await axios.post(`${BASE_URL}/upload`, formData, {
+      const response = await axios.post(`${API_URL}/api/upload`, formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
-        // Add progress tracking if needed
-        onUploadProgress: (progressEvent) => {
-          const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total);
-          console.log(`Upload progress: ${percentCompleted}%`);
-        }
       });
       return response.data;
     } catch (error) {
@@ -33,50 +27,142 @@ export const audioApi = {
       throw error;
     }
   },
-  
-  // Process audio with enhancement
-  processAudio: async (sessionId, params) => {
+
+  // Get audio preview
+  getAudioPreview: async (sessionId) => {
     try {
-      const response = await axios.post(`${BASE_URL}/process/${sessionId}`, params);
+      // Return the URL directly
+      return `${API_URL}/api/preview/${sessionId}`;
+    } catch (error) {
+      console.error('Error getting audio preview:', error);
+      throw error;
+    }
+  },
+
+  // Enhance audio with voice detection
+  enhanceAudio: async (params) => {
+    try {
+      const response = await axios.post(`${API_URL}/api/enhance`, params);
       return response.data;
     } catch (error) {
-      console.error('Error processing audio:', error);
+      console.error('Error enhancing audio:', error);
+      throw error;
+    }
+  },
+
+  // Get enhanced audio
+  getEnhancedAudio: async (sessionId) => {
+    try {
+      // Return the URL directly
+      return `${API_URL}/api/enhanced/${sessionId}`;
+    } catch (error) {
+      console.error('Error getting enhanced audio:', error);
+      throw error;
+    }
+  },
+
+  // Process spatial audio
+  processSpatialAudio: async (params) => {
+    try {
+      const response = await axios.post(`${API_URL}/api/spatial`, params);
+      return response.data;
+    } catch (error) {
+      console.error('Error processing spatial audio:', error);
+      throw error;
+    }
+  },
+
+  // Get spatial audio
+  getSpatialAudio: async (sessionId) => {
+    try {
+      // Return the URL directly
+      return `${API_URL}/api/spatial/${sessionId}`;
+    } catch (error) {
+      console.error('Error getting spatial audio:', error);
       throw error;
     }
   },
   
-  // Get audio processing session status
-  getSessionStatus: async (sessionId) => {
+  // Split audio into components
+  splitAudio: async (params) => {
     try {
-      const response = await axios.get(`${BASE_URL}/session/${sessionId}/status`);
+      const response = await axios.post(`${API_URL}/api/split`, params);
       return response.data;
     } catch (error) {
-      console.error('Error getting session status:', error);
+      console.error('Error splitting audio:', error);
       throw error;
     }
   },
   
-  // Get audio session history
-  getSessionHistory: async () => {
-    try {
-      const response = await axios.get(`${BASE_URL}/history`);
-      return response.data.sessions || [];
-    } catch (error) {
-      console.error('Error fetching session history:', error);
-      return [];
-    }
+  // Get split component URL
+  getSplitComponentUrl: (sessionId, component) => {
+    return `${API_URL}/api/split-component/${sessionId}/${component}`;
   },
-  
-  // Delete a session
-  deleteSession: async (sessionId) => {
+
+  // Analyze emotion in audio
+  analyzeEmotion: async (formData) => {
     try {
-      const response = await axios.delete(`${BASE_URL}/session/${sessionId}`);
+      const response = await axios.post(`${API_URL}/api/emotion/analyze`, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
       return response.data;
     } catch (error) {
-      console.error('Error deleting session:', error);
+      console.error('Error analyzing emotion:', error);
       throw error;
     }
-  }
+  },
+
+  // Environmental sound removal API methods
+  getEnvironmentalSoundCategories: async () => {
+    try {
+      const response = await axios.get(`${API_URL}/api/environmental-sound/categories`);
+      return response.data;
+    } catch (error) {
+      console.error('Error getting environmental sound categories:', error);
+      throw error;
+    }
+  },
+
+  analyzeEnvironmentalSounds: async (formData) => {
+    try {
+      const response = await axios.post(`${API_URL}/api/environmental-sound/analyze`, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+      return response.data;
+    } catch (error) {
+      console.error('Error analyzing environmental sounds:', error);
+      throw error;
+    }
+  },
+
+  removeEnvironmentalSounds: async (formData) => {
+    try {
+      const response = await axios.post(`${API_URL}/api/environmental-sound/remove`, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+        responseType: 'blob', // Important for handling the returned audio file
+      });
+      
+      // Create object URL for the returned blob
+      const audioBlob = new Blob([response.data], { type: 'audio/wav' });
+      const audioUrl = URL.createObjectURL(audioBlob);
+      
+      return {
+        success: true,
+        processedAudio: audioUrl
+      };
+    } catch (error) {
+      console.error('Error removing environmental sounds:', error);
+      throw error;
+    }
+  },
 };
 
+// Export both the default and named export
 export default audioApi;
+export { audioApi };
