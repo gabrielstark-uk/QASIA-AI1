@@ -675,6 +675,147 @@ const AdvancedFeatureItem = styled.li`
   }
 `;
 
+const ProPlansBanner = styled.div`
+  position: relative;
+  text-align: center;
+  padding: 2rem;
+  margin: 0 0 3rem;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.1) 0%, rgba(255, 180, 0, 0.15) 100%);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 180, 0, 0.2);
+  border: 1px solid rgba(255, 215, 0, 0.3);
+  animation: ${floatAnimation} 8s infinite ease-in-out;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.1), transparent);
+    animation: ${css`${goldWaveAnimation} 6s infinite linear`};
+    z-index: 0;
+    background-size: 200% 200%;
+  }
+`;
+
+const ProPlansTitle = styled.h2`
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #FFD700;
+  margin-bottom: 1rem;
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+`;
+
+const ProPlansDescription = styled.p`
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 1.1rem;
+  max-width: 700px;
+  margin: 0 auto 1.5rem;
+  line-height: 1.6;
+  position: relative;
+  z-index: 1;
+`;
+
+const PricingTiersContainer = styled.div`
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+  width: 100%;
+  max-width: 900px;
+  position: relative;
+  z-index: 1;
+  
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: center;
+  }
+`;
+
+const PricingTier = styled.div`
+  background: rgba(30, 30, 40, 0.8);
+  border-radius: 12px;
+  padding: 1.5rem;
+  width: 100%;
+  max-width: 280px;
+  text-align: center;
+  border: 1px solid ${props => props.$popular ? 'rgba(255, 215, 0, 0.5)' : 'rgba(255, 255, 255, 0.1)'};
+  box-shadow: ${props => props.$popular ? '0 8px 20px rgba(0, 0, 0, 0.25), 0 0 15px rgba(255, 215, 0, 0.2)' : '0 8px 20px rgba(0, 0, 0, 0.2)'};
+  position: relative;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  
+  &:hover {
+    transform: translateY(-5px);
+    box-shadow: ${props => props.$popular ? '0 12px 25px rgba(0, 0, 0, 0.3), 0 0 20px rgba(255, 215, 0, 0.3)' : '0 12px 25px rgba(0, 0, 0, 0.25)'};
+  }
+  
+  ${props => props.$popular && `
+    &::before {
+      content: 'MOST POPULAR';
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #FFD700;
+      color: #000;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.3rem 1rem;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+  `}
+`;
+
+const PricingTierName = styled.h3`
+  color: ${props => props.$popular ? '#FFD700' : 'white'};
+  font-size: 1.3rem;
+  margin-bottom: 0.5rem;
+`;
+
+const PricingTierPrice = styled.div`
+  font-size: 2rem;
+  font-weight: 700;
+  color: ${props => props.$popular ? '#FFD700' : 'rgba(255, 255, 255, 0.9)'};
+  margin-bottom: 1rem;
+  
+  span {
+    font-size: 1rem;
+    opacity: 0.7;
+  }
+`;
+
+const PricingTierFeatures = styled.ul`
+  list-style: none;
+  padding: 0;
+  margin-bottom: 1.5rem;
+  text-align: left;
+  
+  li {
+    padding: 0.4rem 0;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    
+    &::before {
+      content: '✓';
+      color: ${props => props.$popular ? '#FFD700' : 'var(--primary-color)'};
+      margin-right: 0.5rem;
+      font-weight: bold;
+    }
+  }
+`;
+
 const CTASection = styled.div`
   position: relative;
   text-align: center;
@@ -977,6 +1118,62 @@ const HomePage = () => {
           </ScrollIndicator>
         )}
       </HeroSection>
+
+      {/* Pro Plans Banner */}
+      <ProPlansBanner>
+        <ProPlansTitle>UNLOCK PREMIUM FEATURES</ProPlansTitle>
+        <ProPlansDescription>
+          Choose the plan that suits your needs and unlock the full potential of Audify AI's professional audio tools
+        </ProPlansDescription>
+        
+        <PricingTiersContainer>
+          <PricingTier>
+            <PricingTierName>Basic</PricingTierName>
+            <PricingTierPrice>£9.99 <span>/ month</span></PricingTierPrice>
+            <PricingTierFeatures>
+              <li>Voice Enhancement</li>
+              <li>Basic Audio Processing</li>
+              <li>Simple Transcription</li>
+              <li>3-Day Free Trial</li>
+            </PricingTierFeatures>
+            <ActionButton to="/subscription-plans" style={{ width: '100%' }}>
+              Get Started
+            </ActionButton>
+          </PricingTier>
+
+          <PricingTier $popular>
+            <PricingTierName $popular>Pro</PricingTierName>
+            <PricingTierPrice $popular>£19.99 <span>/ month</span></PricingTierPrice>
+            <PricingTierFeatures $popular>
+              <li>All Basic Features</li>
+              <li>Advanced Audio Processing</li>
+              <li>Spatial Audio</li>
+              <li>Speaker Recognition</li>
+              <li>AuraCast Detection</li>
+              <li>3-Day Free Trial</li>
+            </PricingTierFeatures>
+            <ActionButton to="/subscription-plans" $primary style={{ width: '100%' }}>
+              Select Pro
+            </ActionButton>
+          </PricingTier>
+
+          <PricingTier>
+            <PricingTierName>Ultimate</PricingTierName>
+            <PricingTierPrice>£29.99 <span>/ month</span></PricingTierPrice>
+            <PricingTierFeatures>
+              <li>All Pro Features</li>
+              <li>AuraCast Blocker</li>
+              <li>Audio Restoration Suite</li>
+              <li>Environmental Sound Removal</li>
+              <li>Unlimited Processing</li>
+              <li>3-Day Free Trial</li>
+            </PricingTierFeatures>
+            <ActionButton to="/subscription-plans" style={{ width: '100%' }}>
+              Go Ultimate
+            </ActionButton>
+          </PricingTier>
+        </PricingTiersContainer>
+      </ProPlansBanner>
       
       <SectionTitle id="features-section">
         <span style={{ textTransform: 'uppercase', fontSize: '0.7em', letterSpacing: '0.08em', fontWeight: '600' }}>

@@ -330,12 +330,11 @@ const App = () => {
             
             <Nav>
               <NavLink to="/audio-processing">AUDIO PROCESSING</NavLink>
-              <NavLink to="/audio-splitter">Audio Spectrum Decomposition</NavLink>
-              <NavLink to="/environmental-sound-removal">Environmental Sound Removal</NavLink>
-              <NavLink to="/audio-restoration">Audio Restoration Suite</NavLink>
-              <NavLink to="/merged-monitoring-system">Monitoring System</NavLink>
+              <NavLink to="/audio-splitter">ASD</NavLink>
+              <NavLink to="/environmental-sound-removal">ESR</NavLink>
+              <NavLink to="/audio-restoration">ARS</NavLink>
+              <NavLink to="/merged-monitoring-system">Monitoring</NavLink>
               <NavLink to="/auracast-blocker" style={{ color: "#FF3B30" }}>AURACAST BLOCKER</NavLink>
-              <NavLink to="/subscription-plans" style={{ color: "#FFD700" }}>Pro Plans</NavLink>
             </Nav>
             
             <MobileMenuButton onClick={toggleMobileMenu}>
@@ -346,10 +345,10 @@ const App = () => {
           <MobileMenu $isOpen={isMobileMenuOpen}>
             <MobileNavLink to="/" onClick={closeMobileMenu}>Home</MobileNavLink>
             <MobileNavLink to="/audio-processing" onClick={closeMobileMenu}>AUDIO PROCESSING</MobileNavLink>
-            <MobileNavLink to="/audio-splitter" onClick={closeMobileMenu}>Audio Spectrum Decomposition</MobileNavLink>
-            <MobileNavLink to="/environmental-sound-removal" onClick={closeMobileMenu}>Environmental Sound Removal</MobileNavLink>
-            <MobileNavLink to="/audio-restoration" onClick={closeMobileMenu}>Audio Restoration Suite</MobileNavLink>
-            <MobileNavLink to="/merged-monitoring-system" onClick={closeMobileMenu}>Monitoring System</MobileNavLink>
+            <MobileNavLink to="/audio-splitter" onClick={closeMobileMenu}>ASD</MobileNavLink>
+            <MobileNavLink to="/environmental-sound-removal" onClick={closeMobileMenu}>ESR</MobileNavLink>
+            <MobileNavLink to="/audio-restoration" onClick={closeMobileMenu}>ARS</MobileNavLink>
+            <MobileNavLink to="/merged-monitoring-system" onClick={closeMobileMenu}>Monitoring</MobileNavLink>
             <MobileNavLink to="/auracast-blocker" onClick={closeMobileMenu} style={{ color: "#FF3B30" }}>AURACAST BLOCKER</MobileNavLink>
             <MobileNavLink to="/subscription-plans" onClick={closeMobileMenu} style={{ color: "#FFD700" }}>Pro Plans</MobileNavLink>
           </MobileMenu>
@@ -460,10 +459,10 @@ const App = () => {
             
             <FooterLinks>
               <Link to="/audio-processing">AUDIO PROCESSING</Link>
-              <Link to="/audio-splitter">Audio Spectrum Decomposition</Link>
-              <Link to="/environmental-sound-removal">Environmental Sound Removal</Link>
-              <Link to="/audio-restoration">Audio Restoration Suite</Link>
-              <Link to="/merged-monitoring-system">Monitoring System</Link>
+              <Link to="/audio-splitter">ASD</Link>
+              <Link to="/environmental-sound-removal">ESR</Link>
+              <Link to="/audio-restoration">ARS</Link>
+              <Link to="/merged-monitoring-system">Monitoring</Link>
               <Link to="/auracast-blocker" style={{ color: "#FF3B30" }}>AURACAST BLOCKER</Link>
               <Link to="/subscription-plans" style={{ color: "#FFD700" }}>Pro Plans</Link>
               <Link to="/admin/login" style={{ opacity: 0.6 }}>Admin</Link>
