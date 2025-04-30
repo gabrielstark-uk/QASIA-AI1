@@ -28,6 +28,14 @@ export const API_ENDPOINTS = {
   ENHANCE: `${API_BASE_URL}/api/enhance`,
   DOWNLOAD: (sessionId) => `${API_BASE_URL}/api/download/${sessionId}`,
   
+  // Integrated Audio Processing API
+  AUDIO_FORMATS: `${API_BASE_URL}/api/audio/formats`,
+  AUDIO_UPLOAD: `${API_BASE_URL}/api/audio/upload`,
+  AUDIO_PROCESS: (sessionId) => `${API_BASE_URL}/api/audio/process/${sessionId}`,
+  AUDIO_SESSION_STATUS: (sessionId) => `${API_BASE_URL}/api/audio/session/${sessionId}/status`,
+  AUDIO_HISTORY: `${API_BASE_URL}/api/audio/history`,
+  AUDIO_DELETE: (sessionId) => `${API_BASE_URL}/api/audio/session/${sessionId}`,
+  
   // Transcription
   TRANSCRIBE: `${API_BASE_URL}/api/transcription/transcribe`,
   TRANSCRIPTION_FULL: `${API_BASE_URL}/api/transcription/full`,

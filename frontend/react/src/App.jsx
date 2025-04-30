@@ -14,6 +14,7 @@ import ComprehensiveAnalysis from './pages/ComprehensiveAnalysis';
 import AuracastDetector from './pages/AuracastDetector';
 import AuracastBlockerPage from './pages/AuracastBlockerPage';
 import EmotionAnalysisPage from './pages/EmotionAnalysisPage';
+import AudioProcessingPage from './pages/AudioProcessingPage';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
 import MergedAudioProcessor from './pages/MergedAudioProcessor';
@@ -275,12 +276,10 @@ const App = () => {
             </Logo>
             
             <Nav>
-              <NavLink to="/merged-audio-processor">AUDIO MASTER</NavLink>
+              <NavLink to="/audio-processing">AUDIO PROCESSING</NavLink>
               <NavLink to="/audio-splitter">Audio Spectrum Decomposition</NavLink>
               <NavLink to="/merged-monitoring-system">Monitoring System</NavLink>
               <NavLink to="/auracast-blocker" style={{ color: "#FF3B30" }}>AURACAST BLOCKER</NavLink>
-              <NavLink to="/emotion-analysis" style={{ color: "#FF9500" }}>EMOTION ANALYSIS</NavLink>
-              <NavLink to="/javascript-processor">JS Audio Processing</NavLink>
               <NavLink to="/subscription-plans" style={{ color: "#FFD700" }}>Pro Plans</NavLink>
             </Nav>
             
@@ -291,12 +290,10 @@ const App = () => {
           
           <MobileMenu $isOpen={isMobileMenuOpen}>
             <MobileNavLink to="/" onClick={closeMobileMenu}>Home</MobileNavLink>
-            <MobileNavLink to="/merged-audio-processor" onClick={closeMobileMenu}>AUDIO MASTER</MobileNavLink>
+            <MobileNavLink to="/audio-processing" onClick={closeMobileMenu}>AUDIO PROCESSING</MobileNavLink>
             <MobileNavLink to="/audio-splitter" onClick={closeMobileMenu}>Audio Spectrum Decomposition</MobileNavLink>
             <MobileNavLink to="/merged-monitoring-system" onClick={closeMobileMenu}>Monitoring System</MobileNavLink>
             <MobileNavLink to="/auracast-blocker" onClick={closeMobileMenu} style={{ color: "#FF3B30" }}>AURACAST BLOCKER</MobileNavLink>
-            <MobileNavLink to="/emotion-analysis" onClick={closeMobileMenu} style={{ color: "#FF9500" }}>EMOTION ANALYSIS</MobileNavLink>
-            <MobileNavLink to="/javascript-processor" onClick={closeMobileMenu}>JS Audio Processing</MobileNavLink>
             <MobileNavLink to="/subscription-plans" onClick={closeMobileMenu} style={{ color: "#FFD700" }}>Pro Plans</MobileNavLink>
           </MobileMenu>
         </Header>
@@ -317,6 +314,11 @@ const App = () => {
               <Route path="/speaker-recognition" element={<SpeakerRecognition />} />
               <Route path="/auracast-detector" element={<AuracastDetector />} />
               <Route path="/auracast-blocker" element={<AuracastBlockerPage />} />
+              <Route path="/audio-processing" element={
+                <ErrorBoundary>
+                  <AudioProcessingPage />
+                </ErrorBoundary>
+              } />
               <Route path="/emotion-analysis" element={
                 <ErrorBoundary>
                   <EmotionAnalysisPage />
@@ -383,11 +385,10 @@ const App = () => {
             <FooterLogo to="/">Audify AI</FooterLogo>
             
             <FooterLinks>
-              <Link to="/merged-audio-processor">AUDIO MASTER</Link>
+              <Link to="/audio-processing">AUDIO PROCESSING</Link>
               <Link to="/audio-splitter">Audio Spectrum Decomposition</Link>
               <Link to="/merged-monitoring-system">Monitoring System</Link>
               <Link to="/auracast-blocker" style={{ color: "#FF3B30" }}>AURACAST BLOCKER</Link>
-              <Link to="/javascript-processor">JS Audio Processing</Link>
               <Link to="/subscription-plans" style={{ color: "#FFD700" }}>Pro Plans</Link>
               <Link to="/admin/login" style={{ opacity: 0.6 }}>Admin</Link>
             </FooterLinks>
