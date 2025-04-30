@@ -36,12 +36,8 @@ author = "agent"
 agentRequireRestartOnSave = false
 
 [[workflows.workflow.tasks]]
-task = "packager.installForAll"
-
-[[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "cd backend && python app.py"
-waitForPort = 5001
+args = "python run_optimized.py"
 
 [[workflows.workflow]]
 name = "Frontend React App"
