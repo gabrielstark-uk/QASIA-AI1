@@ -267,11 +267,7 @@ const App = () => {
         <Header>
           <NavContainer>
             <Logo to="/">
-              <LogoIcon>
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M14 4v10M8 9h12M6 20h12a2 2 0 0 0 0-4h-4a2 2 0 0 1 0-4h8" />
-                </svg>
-              </LogoIcon>
+              <img src="/logo.svg" alt="Audify AI Logo" style={{ width: '32px', height: '32px', marginRight: '8px' }} />
               Audify AI
             </Logo>
             
@@ -382,7 +378,10 @@ const App = () => {
         
         <Footer>
           <FooterContent>
-            <FooterLogo to="/">Audify AI</FooterLogo>
+            <FooterLogo to="/">
+              <img src="/logo.svg" alt="Audify AI Logo" style={{ width: '24px', height: '24px', marginRight: '8px', verticalAlign: 'middle' }} />
+              Audify AI
+            </FooterLogo>
             
             <FooterLinks>
               <Link to="/audio-processing">AUDIO PROCESSING</Link>
