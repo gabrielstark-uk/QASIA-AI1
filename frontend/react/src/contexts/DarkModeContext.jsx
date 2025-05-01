@@ -1,70 +1,59 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useState, useContext, useEffect } from 'react';
 
-// Create Dark Mode Context
 const DarkModeContext = createContext();
 
-// Dark Mode Context Provider Component
+export const useDarkMode = () => useContext(DarkModeContext);
+
 export const DarkModeProvider = ({ children }) => {
-  // Check if user prefers dark mode from system preferences
-  const prefersDarkMode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  
-  // Check if there's a saved preference in localStorage
-  const savedMode = localStorage.getItem('darkMode');
-  
-  // Initialize state with saved preference, or system preference, or default to true
-  const [darkMode, setDarkMode] = useState(
-    savedMode !== null 
-      ? JSON.parse(savedMode) 
-      : prefersDarkMode !== null 
-        ? prefersDarkMode 
-        : true
-  );
-  
-  // Toggle dark mode
-  const toggleDarkMode = () => {
-    setDarkMode(!darkMode);
-  };
-  
-  // Set a specific mode
-  const setMode = (mode) => {
-    setDarkMode(mode);
-  };
-  
-  // Save preference to localStorage when it changes
+  // Check if user has a preference in localStorage, default to true (dark mode)
+  const [darkMode, setDarkMode] = useState(() => {
+    const savedMode = localStorage.getItem('darkMode');
+    return savedMode !== null ? JSON.parse(savedMode) : true;
+  });
+
+  // Update the theme when darkMode changes
   useEffect(() => {
+    // Save to localStorage
     localStorage.setItem('darkMode', JSON.stringify(darkMode));
     
-    // Apply the appropriate class to the body
+    // Apply theme to document
     if (darkMode) {
-      document.body.classList.add('dark-mode');
-      document.body.classList.remove('light-mode');
+      document.documentElement.classList.add('dark-theme');
+      document.documentElement.classList.remove('light-theme');
     } else {
-      document.body.classList.add('light-mode');
-      document.body.classList.remove('dark-mode');
+      document.documentElement.classList.add('light-theme');
+      document.documentElement.classList.remove('dark-theme');
     }
+    
+    // Update CSS variables for theming
+    document.documentElement.style.setProperty(
+      '--color-background', 
+      darkMode ? 'var(--color-dark-background)' : 'var(--color-light-background)'
+    );
+    document.documentElement.style.setProperty(
+      '--color-surface', 
+      darkMode ? 'var(--color-dark-surface)' : 'var(--color-light-surface)'
+    );
+    document.documentElement.style.setProperty(
+      '--color-text', 
+      darkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'
+    );
+    document.documentElement.style.setProperty(
+      '--color-border', 
+      darkMode ? 'var(--color-dark-border)' : 'var(--color-light-border)'
+    );
   }, [darkMode]);
-  
-  // Context value
-  const value = {
-    darkMode,
-    toggleDarkMode,
-    setMode
+
+  // Toggle dark mode
+  const toggleDarkMode = () => {
+    setDarkMode(prevMode => !prevMode);
   };
-  
+
   return (
-    <DarkModeContext.Provider value={value}>
+    <DarkModeContext.Provider value={{ darkMode, toggleDarkMode }}>
       {children}
     </DarkModeContext.Provider>
   );
 };
 
-// Custom hook to use the dark mode context
-export const useDarkMode = () => {
-  const context = useContext(DarkModeContext);
-  
-  if (!context) {
-    throw new Error('useDarkMode must be used within a DarkModeProvider');
-  }
-  
-  return context;
-};
+export default DarkModeContext;

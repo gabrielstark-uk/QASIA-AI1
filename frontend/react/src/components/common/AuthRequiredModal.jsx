@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import styled from 'styled-components';
-import { FiLock, FiUser, FiMail, FiKey } from 'react-icons/fi';
+import { FaGoogle, FaApple, FaLock, FaUserPlus, FaSignInAlt, FaKey } from 'react-icons/fa';
 import { useAuth } from '../../contexts/AuthContext';
+import { useDarkMode } from '../../contexts/DarkModeContext';
 
 const ModalOverlay = styled.div`
   position: fixed;
@@ -9,382 +10,370 @@ const ModalOverlay = styled.div`
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(5px);
-  z-index: 1000;
-  display: ${({ isOpen }) => (isOpen ? 'flex' : 'none')};
-  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.75);
+  display: flex;
   align-items: center;
-  padding: 1rem;
+  justify-content: center;
+  z-index: 1000;
+  backdrop-filter: blur(5px);
 `;
 
 const ModalContainer = styled.div`
-  background: rgba(20, 20, 30, 0.95);
+  background: ${({ isDarkMode }) => isDarkMode ? 'var(--gradient-main)' : 'linear-gradient(135deg, #f8f9fa, #e9ecef)'};
+  color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
   border-radius: 12px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(255, 0, 51, 0.3);
-  max-width: 500px;
-  width: 100%;
   padding: 2rem;
-  color: white;
-  border: 1px solid rgba(255, 51, 102, 0.3);
-  position: relative;
+  width: 90%;
+  max-width: 450px;
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+  border: 1px solid ${({ isDarkMode }) => isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'};
   overflow: hidden;
-  
-  &:before {
-    content: '';
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 100px;
-    height: 100px;
-    background: linear-gradient(45deg, transparent, rgba(255, 59, 48, 0.3));
-    border-radius: 0 0 0 100%;
-    z-index: -1;
-  }
+  position: relative;
 `;
 
-const ModalHeader = styled.div`
-  display: flex;
-  align-items: center;
+const GlowEffect = styled.div`
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  background: radial-gradient(circle, var(--color-primary-transparent), transparent 70%);
+  top: -75px;
+  right: -75px;
+  filter: blur(20px);
+  opacity: 0.6;
+  z-index: -1;
+`;
+
+const Title = styled.h2`
+  font-size: 1.8rem;
   margin-bottom: 1.5rem;
-  
-  svg {
-    font-size: 1.8rem;
-    color: var(--color-primary);
-    margin-right: 1rem;
-  }
+  text-align: center;
+  font-weight: 700;
+  color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
 `;
 
-const ModalTitle = styled.h2`
-  font-size: 1.5rem;
-  font-weight: 600;
-  margin: 0;
-  background: linear-gradient(90deg, #FFF, #FF3B30);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-`;
-
-const TabContainer = styled.div`
+const Tabs = styled.div`
   display: flex;
   margin-bottom: 1.5rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid ${({ isDarkMode }) => isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'};
 `;
 
 const Tab = styled.button`
-  background: transparent;
+  flex: 1;
+  padding: 0.75rem;
+  background: none;
   border: none;
-  color: ${({ active }) => (active ? 'white' : 'rgba(255, 255, 255, 0.5)')};
-  padding: 0.75rem 1rem;
+  color: ${({ active, isDarkMode }) => active ? 'var(--color-primary)' : (isDarkMode ? 'var(--color-text-light-secondary)' : 'var(--color-text-dark-secondary)')};
   font-size: 1rem;
-  font-weight: 500;
+  font-weight: ${({ active }) => active ? '700' : '400'};
   cursor: pointer;
-  position: relative;
+  transition: all 0.2s;
+  border-bottom: 2px solid ${({ active }) => active ? 'var(--color-primary)' : 'transparent'};
   
-  &:after {
-    content: '';
-    position: absolute;
-    bottom: -1px;
-    left: 0;
-    width: ${({ active }) => (active ? '100%' : '0')};
-    height: 2px;
-    background: var(--color-primary);
-    transition: width 0.3s ease;
+  &:hover {
+    color: var(--color-primary);
+  }
+  
+  svg {
+    margin-right: 0.5rem;
   }
 `;
 
 const Form = styled.form`
   display: flex;
   flex-direction: column;
-  gap: 1rem;
 `;
 
 const InputGroup = styled.div`
-  position: relative;
+  margin-bottom: 1rem;
+`;
+
+const Label = styled.label`
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+  color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light-secondary)' : 'var(--color-text-dark-secondary)'};
 `;
 
 const Input = styled.input`
   width: 100%;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 0.75rem 1rem 0.75rem 2.5rem;
+  padding: 0.75rem;
   border-radius: 8px;
-  color: white;
+  border: 1px solid ${({ isDarkMode }) => isDarkMode ? 'rgba(255, 255, 255, 0.2)' : 'rgba(0, 0, 0, 0.2)'};
+  background: ${({ isDarkMode }) => isDarkMode ? 'rgba(0, 0, 0, 0.2)' : 'rgba(255, 255, 255, 0.8)'};
+  color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
   font-size: 1rem;
-  transition: all 0.3s ease;
   
   &:focus {
     outline: none;
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 2px rgba(255, 59, 48, 0.2);
+    box-shadow: 0 0 0 2px var(--color-primary-transparent);
   }
-  
-  &::placeholder {
-    color: rgba(255, 255, 255, 0.3);
-  }
-`;
-
-const InputIcon = styled.div`
-  position: absolute;
-  top: 50%;
-  left: 0.75rem;
-  transform: translateY(-50%);
-  color: rgba(255, 255, 255, 0.5);
-  font-size: 1rem;
 `;
 
 const Button = styled.button`
-  background: var(--color-primary);
-  color: white;
-  border: none;
-  padding: 0.75rem 1rem;
+  padding: 0.75rem;
+  margin-top: 1rem;
   border-radius: 8px;
+  border: none;
+  background: linear-gradient(to right, var(--color-primary), var(--color-secondary));
+  color: white;
+  font-weight: 600;
   font-size: 1rem;
-  font-weight: 500;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.2s;
   display: flex;
-  justify-content: center;
   align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
+  justify-content: center;
   
   &:hover {
-    background: var(--color-primary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 59, 48, 0.3);
   }
   
   &:disabled {
-    background: rgba(255, 59, 48, 0.5);
+    opacity: 0.7;
     cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+  
+  svg {
+    margin-right: 0.5rem;
   }
 `;
 
-const ErrorMessage = styled.div`
-  color: #FF3B30;
-  font-size: 0.9rem;
-  margin-top: 1rem;
-  text-align: center;
+const SocialButtons = styled.div`
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.5rem;
 `;
 
-const SwitchText = styled.div`
-  text-align: center;
-  margin-top: 1rem;
+const SocialButton = styled.button`
+  flex: 1;
+  padding: 0.75rem;
+  border-radius: 8px;
+  border: 1px solid ${({ isDarkMode }) => isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'};
+  background: ${({ isDarkMode }) => isDarkMode ? 'rgba(0, 0, 0, 0.2)' : 'rgba(255, 255, 255, 0.8)'};
+  color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
+  font-weight: 600;
   font-size: 0.9rem;
-  color: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  }
+  
+  svg {
+    margin-right: 0.5rem;
+  }
+`;
+
+const Divider = styled.div`
+  display: flex;
+  align-items: center;
+  margin: 1.5rem 0;
+  
+  &::before, &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: ${({ isDarkMode }) => isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'};
+  }
   
   span {
-    color: var(--color-primary);
-    cursor: pointer;
-    
-    &:hover {
-      text-decoration: underline;
-    }
+    padding: 0 1rem;
+    color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light-secondary)' : 'var(--color-text-dark-secondary)'};
+    font-size: 0.9rem;
   }
 `;
 
-const AuthRequiredModal = ({ isOpen, onClose }) => {
-  const { login, register, error, loading } = useAuth();
+const ErrorMessage = styled.p`
+  color: var(--color-error);
+  font-size: 0.9rem;
+  margin-top: 0.5rem;
+`;
+
+const AuthRequiredModal = () => {
+  const { showAuthModal, setShowAuthModal, login, signup, googleLogin, appleLogin, twoFactorEnabled, verifyTwoFactor } = useAuth();
+  const { darkMode } = useDarkMode();
+  
   const [activeTab, setActiveTab] = useState('login');
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    password: '',
-    confirmPassword: ''
-  });
-  const [formError, setFormError] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [name, setName] = useState('');
+  const [twoFactorCode, setTwoFactorCode] = useState('');
+  const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
   
-  const handleTabChange = (tab) => {
-    setActiveTab(tab);
-    setFormError('');
+  const handleClose = () => {
+    setShowAuthModal(false);
   };
   
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
-  };
-  
-  const handleLogin = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    if (!formData.email.trim() || !formData.password.trim()) {
-      setFormError('Please enter both email and password');
-      return;
-    }
+    setError('');
+    setIsLoading(true);
     
     try {
-      const result = await login(formData.email, formData.password);
-      
-      if (result.success) {
-        onClose();
+      if (twoFactorEnabled) {
+        const result = await verifyTwoFactor(twoFactorCode);
+        if (result.error) {
+          setError(result.error);
+        }
+      } else if (activeTab === 'login') {
+        const result = await login(email, password);
+        if (result.error) {
+          setError(result.error);
+        }
+      } else {
+        const result = await signup(name, email, password);
+        if (result.error) {
+          setError(result.error);
+        }
       }
     } catch (error) {
-      setFormError(error.message || 'Login failed');
+      setError('An unexpected error occurred. Please try again.');
+    } finally {
+      setIsLoading(false);
     }
   };
   
-  const handleRegister = async (e) => {
-    e.preventDefault();
-    
-    if (!formData.name.trim() || !formData.email.trim() || !formData.password.trim()) {
-      setFormError('Please fill in all fields');
-      return;
-    }
-    
-    if (formData.password !== formData.confirmPassword) {
-      setFormError('Passwords do not match');
-      return;
-    }
-    
-    try {
-      const result = await register({
-        name: formData.name,
-        email: formData.email,
-        password: formData.password
-      });
-      
-      if (result.success) {
-        onClose();
-      }
-    } catch (error) {
-      setFormError(error.message || 'Registration failed');
-    }
+  const handleGoogleLogin = async () => {
+    setError('');
+    await googleLogin();
   };
+  
+  const handleAppleLogin = async () => {
+    setError('');
+    await appleLogin();
+  };
+  
+  if (!showAuthModal) return null;
   
   return (
-    <ModalOverlay isOpen={isOpen} onClick={onClose}>
-      <ModalContainer onClick={(e) => e.stopPropagation()}>
-        <ModalHeader>
-          <FiLock />
-          <ModalTitle>Authentication Required</ModalTitle>
-        </ModalHeader>
+    <ModalOverlay onClick={handleClose}>
+      <ModalContainer isDarkMode={darkMode} onClick={(e) => e.stopPropagation()}>
+        <GlowEffect />
         
-        <TabContainer>
-          <Tab 
-            active={activeTab === 'login'} 
-            onClick={() => handleTabChange('login')}
-          >
-            Login
-          </Tab>
-          <Tab 
-            active={activeTab === 'register'} 
-            onClick={() => handleTabChange('register')}
-          >
-            Register
-          </Tab>
-        </TabContainer>
+        <Title isDarkMode={darkMode}>
+          {twoFactorEnabled ? 'Two-Factor Authentication' : 'Authentication Required'}
+        </Title>
         
-        {activeTab === 'login' ? (
-          <Form onSubmit={handleLogin}>
+        {!twoFactorEnabled && (
+          <Tabs>
+            <Tab 
+              active={activeTab === 'login'} 
+              onClick={() => setActiveTab('login')}
+              isDarkMode={darkMode}
+            >
+              <FaSignInAlt /> Login
+            </Tab>
+            <Tab 
+              active={activeTab === 'signup'} 
+              onClick={() => setActiveTab('signup')}
+              isDarkMode={darkMode}
+            >
+              <FaUserPlus /> Sign Up
+            </Tab>
+          </Tabs>
+        )}
+        
+        <Form onSubmit={handleSubmit}>
+          {twoFactorEnabled ? (
             <InputGroup>
-              <InputIcon>
-                <FiMail />
-              </InputIcon>
-              <Input 
-                type="email" 
-                placeholder="Email" 
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
+              <Label isDarkMode={darkMode}>Authentication Code</Label>
+              <Input
+                type="text"
+                value={twoFactorCode}
+                onChange={(e) => setTwoFactorCode(e.target.value)}
+                placeholder="Enter 6-digit code"
+                required
+                isDarkMode={darkMode}
               />
             </InputGroup>
-            
-            <InputGroup>
-              <InputIcon>
-                <FiKey />
-              </InputIcon>
-              <Input 
-                type="password" 
-                placeholder="Password" 
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-              />
-            </InputGroup>
-            
-            <Button type="submit" disabled={loading}>
-              {loading ? 'Logging in...' : 'Login'}
-            </Button>
-            
-            {(formError || error) && (
-              <ErrorMessage>
-                {formError || error}
-              </ErrorMessage>
+          ) : (
+            <>
+              {activeTab === 'signup' && (
+                <InputGroup>
+                  <Label isDarkMode={darkMode}>Name</Label>
+                  <Input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Your name"
+                    required
+                    isDarkMode={darkMode}
+                  />
+                </InputGroup>
+              )}
+              
+              <InputGroup>
+                <Label isDarkMode={darkMode}>Email</Label>
+                <Input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="your@email.com"
+                  required
+                  isDarkMode={darkMode}
+                />
+              </InputGroup>
+              
+              <InputGroup>
+                <Label isDarkMode={darkMode}>Password</Label>
+                <Input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Your password"
+                  required
+                  isDarkMode={darkMode}
+                />
+              </InputGroup>
+            </>
+          )}
+          
+          {error && <ErrorMessage>{error}</ErrorMessage>}
+          
+          <Button type="submit" disabled={isLoading}>
+            {isLoading ? (
+              'Processing...'
+            ) : twoFactorEnabled ? (
+              <>
+                <FaKey /> Verify
+              </>
+            ) : activeTab === 'login' ? (
+              <>
+                <FaSignInAlt /> Login
+              </>
+            ) : (
+              <>
+                <FaUserPlus /> Sign Up
+              </>
             )}
+          </Button>
+        </Form>
+        
+        {!twoFactorEnabled && (
+          <>
+            <Divider isDarkMode={darkMode}>
+              <span>OR</span>
+            </Divider>
             
-            <SwitchText>
-              Don't have an account? <span onClick={() => handleTabChange('register')}>Register</span>
-            </SwitchText>
-          </Form>
-        ) : (
-          <Form onSubmit={handleRegister}>
-            <InputGroup>
-              <InputIcon>
-                <FiUser />
-              </InputIcon>
-              <Input 
-                type="text" 
-                placeholder="Full Name" 
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-              />
-            </InputGroup>
-            
-            <InputGroup>
-              <InputIcon>
-                <FiMail />
-              </InputIcon>
-              <Input 
-                type="email" 
-                placeholder="Email" 
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-              />
-            </InputGroup>
-            
-            <InputGroup>
-              <InputIcon>
-                <FiKey />
-              </InputIcon>
-              <Input 
-                type="password" 
-                placeholder="Password" 
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-              />
-            </InputGroup>
-            
-            <InputGroup>
-              <InputIcon>
-                <FiKey />
-              </InputIcon>
-              <Input 
-                type="password" 
-                placeholder="Confirm Password" 
-                name="confirmPassword"
-                value={formData.confirmPassword}
-                onChange={handleChange}
-              />
-            </InputGroup>
-            
-            <Button type="submit" disabled={loading}>
-              {loading ? 'Registering...' : 'Register'}
-            </Button>
-            
-            {(formError || error) && (
-              <ErrorMessage>
-                {formError || error}
-              </ErrorMessage>
-            )}
-            
-            <SwitchText>
-              Already have an account? <span onClick={() => handleTabChange('login')}>Login</span>
-            </SwitchText>
-          </Form>
+            <SocialButtons>
+              <SocialButton onClick={handleGoogleLogin} isDarkMode={darkMode}>
+                <FaGoogle /> Google
+              </SocialButton>
+              <SocialButton onClick={handleAppleLogin} isDarkMode={darkMode}>
+                <FaApple /> Apple
+              </SocialButton>
+            </SocialButtons>
+          </>
         )}
       </ModalContainer>
     </ModalOverlay>

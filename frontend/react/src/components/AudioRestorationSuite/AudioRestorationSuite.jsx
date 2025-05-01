@@ -1,274 +1,143 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import styled from 'styled-components';
-import { FiUpload, FiDownload, FiSettings, FiInfo } from 'react-icons/fi';
+import { FaMagic, FaFileAudio, FaDownload, FaPlay, FaPause, FaVolumeUp, FaWaveSquare, FaCog } from 'react-icons/fa';
 import { toast } from 'react-toastify';
-import axios from 'axios';
 import { useDarkMode } from '../../contexts/DarkModeContext';
 import { useAuth } from '../../contexts/AuthContext';
-import LoadingSpinner from '../common/LoadingSpinner';
-import AuthRequiredModal from '../common/AuthRequiredModal';
-import SubscriptionRequiredModal from '../common/SubscriptionRequiredModal';
-import Waveform from '../common/Waveform';
+import WaveSurfer from 'wavesurfer.js';
 
 const Container = styled.div`
   display: flex;
   flex-direction: column;
-  background: ${({ isDarkMode }) => isDarkMode ? 'var(--color-background-dark)' : 'var(--color-background-light)'};
-  border-radius: 12px;
-  padding: 2rem;
-  margin-bottom: 2rem;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-  max-width: 1600px;
-  width: 100%;
-`;
-
-const Header = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1.5rem;
-  border-bottom: 1px solid ${({ isDarkMode }) => isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'};
-  padding-bottom: 1rem;
-`;
-
-const Title = styled.h2`
-  font-size: 1.8rem;
-  color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
-  margin: 0;
-  display: flex;
-  align-items: center;
-
-  svg {
-    margin-right: 0.5rem;
-    color: var(--color-primary);
-  }
-`;
-
-const ContentArea = styled.div`
-  display: flex;
-  flex-direction: column;
   gap: 2rem;
-
-  @media (min-width: 992px) {
-    flex-direction: row;
-  }
-`;
-
-const Sidebar = styled.div`
-  flex: 0 0 300px;
-  background: ${({ isDarkMode }) => isDarkMode ? 'rgba(30, 30, 30, 0.6)' : 'rgba(245, 245, 245, 0.8)'};
-  border-radius: 8px;
-  padding: 1.5rem;
-  height: fit-content;
-`;
-
-const MainContent = styled.div`
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
+  padding: 1rem;
+  border-radius: 12px;
+  background: ${({ isDarkMode }) => isDarkMode ? 'rgba(0, 0, 0, 0.2)' : 'rgba(255, 255, 255, 0.8)'};
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  border: 1px solid ${({ isDarkMode }) => isDarkMode ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)'};
+  overflow: hidden;
 `;
 
 const UploadSection = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  background: ${({ isDarkMode }) => isDarkMode ? 'rgba(30, 30, 30, 0.4)' : 'rgba(245, 245, 245, 0.6)'};
-  border: 2px dashed ${({ isDarkMode }) => isDarkMode ? 'rgba(255, 255, 255, 0.2)' : 'rgba(0, 0, 0, 0.2)'};
-  border-radius: 8px;
-  padding: 3rem 1.5rem;
-  text-align: center;
-  transition: all 0.3s ease;
-  position: relative;
-  
-  &:hover {
-    border-color: var(--color-primary);
-  }
-`;
-
-const UploadIcon = styled(FiUpload)`
-  font-size: 3rem;
-  color: var(--color-primary);
-  margin-bottom: 1rem;
-`;
-
-const UploadText = styled.p`
-  color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
-  margin-bottom: 1.5rem;
-`;
-
-const UploadInput = styled.input`
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-`;
-
-const Button = styled.button`
-  background: ${({ primary }) => primary ? 'var(--color-primary)' : 'transparent'};
-  color: ${({ primary, isDarkMode }) => 
-    primary ? 'white' : isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
-  border: ${({ primary, isDarkMode }) => 
-    primary ? 'none' : `1px solid ${isDarkMode ? 'rgba(255, 255, 255, 0.2)' : 'rgba(0, 0, 0, 0.2)'}`};
-  padding: 0.8rem 1.5rem;
-  border-radius: 6px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  font-weight: 500;
-  transition: all 0.2s ease;
-  
-  &:hover {
-    background: ${({ primary }) => primary ? 'var(--color-primary-dark)' : 'rgba(255, 59, 48, 0.1)'};
-  }
-  
-  &:disabled {
-    background: ${({ primary }) => primary ? 'rgba(255, 59, 48, 0.5)' : 'transparent'};
-    cursor: not-allowed;
-  }
-`;
-
-const RestorationTitle = styled.h3`
-  color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
-  font-size: 1.2rem;
-  margin-top: 0;
-  margin-bottom: 1rem;
-`;
-
-const FileInfo = styled.div`
-  background: ${({ isDarkMode }) => isDarkMode ? 'rgba(30, 30, 30, 0.6)' : 'rgba(245, 245, 245, 0.8)'};
-  border-radius: 8px;
-  padding: 1.5rem;
-  margin-bottom: 1.5rem;
-`;
-
-const FileInfoItem = styled.div`
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 0.5rem;
-  color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
-  
-  &:last-child {
-    margin-bottom: 0;
-  }
-`;
-
-const FileInfoLabel = styled.span`
-  font-weight: bold;
-`;
-
-const FileInfoValue = styled.span`
-  color: ${({ isDarkMode }) => isDarkMode ? 'rgba(255, 255, 255, 0.7)' : 'rgba(0, 0, 0, 0.7)'};
-`;
-
-const WaveformContainer = styled.div`
-  width: 100%;
-  background: ${({ isDarkMode }) => isDarkMode ? 'rgba(30, 30, 30, 0.4)' : 'rgba(245, 245, 245, 0.6)'};
-  border-radius: 8px;
-  padding: 1.5rem;
-  height: 150px;
-`;
-
-const RestorationOptions = styled.div`
-  display: flex;
-  flex-direction: column;
   gap: 1rem;
 `;
 
-const RestorationOption = styled.div`
-  display: flex;
-  align-items: center;
-  padding: 0.75rem 1rem;
-  border-radius: 6px;
+const UploadBox = styled.div`
+  width: 100%;
+  border: 2px dashed ${({ isDarkMode }) => isDarkMode ? 'rgba(255, 255, 255, 0.2)' : 'rgba(0, 0, 0, 0.2)'};
+  border-radius: 8px;
+  padding: 3rem;
+  text-align: center;
   cursor: pointer;
-  background: ${({ selected, isDarkMode }) => 
-    selected 
-      ? isDarkMode ? 'rgba(255, 59, 48, 0.2)' : 'rgba(255, 59, 48, 0.1)' 
-      : 'transparent'};
-  color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
-  border: 1px solid ${({ selected }) => 
-    selected ? 'var(--color-primary)' : 'transparent'};
-  transition: all 0.2s ease;
+  transition: all 0.2s;
+  background: ${({ isDragActive, isDarkMode }) => 
+    isDragActive 
+      ? (isDarkMode ? 'rgba(255, 59, 48, 0.1)' : 'rgba(255, 59, 48, 0.05)')
+      : 'transparent'
+  };
   
   &:hover {
-    background: ${({ isDarkMode }) => 
-      isDarkMode ? 'rgba(255, 59, 48, 0.15)' : 'rgba(255, 59, 48, 0.05)'};
+    border-color: var(--color-primary);
+    background: ${({ isDarkMode }) => isDarkMode ? 'rgba(255, 59, 48, 0.05)' : 'rgba(255, 59, 48, 0.02)'};
   }
-`;
-
-const OptionLabel = styled.span`
-  flex: 1;
-`;
-
-const TierBadge = styled.span`
-  font-size: 0.7rem;
-  padding: 0.2rem 0.5rem;
-  border-radius: 4px;
-  background: ${({ tier }) => {
-    switch(tier.toLowerCase()) {
-      case 'basic': return 'var(--color-tier-basic)';
-      case 'pro': return 'var(--color-tier-pro)';
-      case 'professional': return 'var(--color-tier-pro)';
-      case 'ultimate': return 'var(--color-tier-ultimate)';
-      default: return 'var(--color-tier-free)';
-    }
-  }};
-  color: white;
-`;
-
-const ParameterSection = styled.div`
-  margin-top: 1.5rem;
-`;
-
-const ParameterTitle = styled.h4`
-  color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
-  font-size: 1rem;
-  margin-top: 0;
-  margin-bottom: 1rem;
-`;
-
-const ParameterControl = styled.div`
-  margin-bottom: 1rem;
   
-  &:last-child {
-    margin-bottom: 0;
+  svg {
+    font-size: 3rem;
+    color: var(--color-primary);
+    margin-bottom: 1rem;
   }
 `;
 
-const ParameterLabel = styled.label`
+const UploadText = styled.div`
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
+`;
+
+const UploadSubtext = styled.div`
+  font-size: 0.9rem;
+  color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light-secondary)' : 'var(--color-text-dark-secondary)'};
+`;
+
+const VisuallyHiddenInput = styled.input`
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+`;
+
+const ProcessingSection = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+`;
+
+const SectionTitle = styled.h3`
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+`;
+
+const ControlsPanel = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1rem;
+`;
+
+const ControlGroup = styled.div`
+  flex: 1;
+  min-width: 200px;
+  background: ${({ isDarkMode }) => isDarkMode ? 'rgba(0, 0, 0, 0.3)' : 'rgba(255, 255, 255, 0.9)'};
+  padding: 1rem;
+  border-radius: 8px;
+  border: 1px solid ${({ isDarkMode }) => isDarkMode ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)'};
+`;
+
+const ControlLabel = styled.label`
   display: block;
   margin-bottom: 0.5rem;
-  color: ${({ isDarkMode }) => isDarkMode ? 'rgba(255, 255, 255, 0.7)' : 'rgba(0, 0, 0, 0.7)'};
   font-size: 0.9rem;
+  font-weight: 500;
+  color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light-secondary)' : 'var(--color-text-dark-secondary)'};
 `;
 
-const RangeInput = styled.input`
+const RangeSlider = styled.input`
   width: 100%;
-  -webkit-appearance: none;
   height: 6px;
-  border-radius: 3px;
+  -webkit-appearance: none;
+  appearance: none;
   background: ${({ isDarkMode }) => isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'};
+  border-radius: 3px;
   outline: none;
   
   &::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
     border-radius: 50%;
     background: var(--color-primary);
     cursor: pointer;
   }
   
   &::-moz-range-thumb {
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
     border-radius: 50%;
     background: var(--color-primary);
     cursor: pointer;
@@ -276,504 +145,650 @@ const RangeInput = styled.input`
   }
 `;
 
-const RangeValues = styled.div`
-  display: flex;
-  justify-content: space-between;
+const SliderValue = styled.div`
+  margin-top: 0.3rem;
   font-size: 0.8rem;
-  color: ${({ isDarkMode }) => isDarkMode ? 'rgba(255, 255, 255, 0.5)' : 'rgba(0, 0, 0, 0.5)'};
-  margin-top: 0.25rem;
+  color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light-secondary)' : 'var(--color-text-dark-secondary)'};
+  text-align: right;
 `;
 
-const CurrentValue = styled.div`
-  text-align: center;
+const CheckboxControl = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+`;
+
+const Checkbox = styled.input`
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  border: 2px solid ${({ isDarkMode }) => isDarkMode ? 'rgba(255, 255, 255, 0.2)' : 'rgba(0, 0, 0, 0.2)'};
+  background: ${({ isDarkMode }) => isDarkMode ? 'rgba(0, 0, 0, 0.2)' : 'rgba(255, 255, 255, 0.8)'};
+  outline: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  
+  &:checked {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    
+    &::after {
+      content: '';
+      width: 10px;
+      height: 10px;
+      background: white;
+      border-radius: 2px;
+      position: absolute;
+    }
+  }
+`;
+
+const CheckboxLabel = styled.label`
   font-size: 0.9rem;
   color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
-  font-weight: bold;
-  margin-top: 0.25rem;
+  cursor: pointer;
 `;
 
-const SelectInput = styled.select`
+const WaveformContainer = styled.div`
   width: 100%;
-  padding: 0.5rem;
-  border-radius: 4px;
-  background: ${({ isDarkMode }) => isDarkMode ? 'rgba(30, 30, 30, 0.6)' : 'white'};
-  color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
-  border: 1px solid ${({ isDarkMode }) => isDarkMode ? 'rgba(255, 255, 255, 0.2)' : 'rgba(0, 0, 0, 0.2)'};
+  height: 150px;
+  background: ${({ isDarkMode }) => isDarkMode ? 'rgba(0, 0, 0, 0.3)' : 'rgba(255, 255, 255, 0.9)'};
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  border: 1px solid ${({ isDarkMode }) => isDarkMode ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)'};
+  overflow: hidden;
 `;
 
-const ActionButtons = styled.div`
+const Waveform = styled.div`
+  width: 100%;
+  height: 100%;
+`;
+
+const AudioControls = styled.div`
   display: flex;
+  align-items: center;
   gap: 1rem;
-  margin-top: 1.5rem;
+  margin-bottom: 1rem;
 `;
 
-// Map API restoration technique names to display names
-const RESTORATION_DISPLAY_MAP = {
-  noise_reduction: "Noise Reduction",
-  click_removal: "Click & Pop Removal",
-  hiss_reduction: "Hiss Reduction",
-  crackle_removal: "Crackle Removal",
-  audio_dehum: "Hum Remover",
-  bandwidth_extension: "Bandwidth Extension",
-  dynamic_range_optimization: "Dynamic Range Optimization",
-  spectral_repair: "Spectral Repair",
-  phase_correction: "Phase Correction"
-};
-
-// Default parameters for restoration techniques
-const DEFAULT_PARAMETERS = {
-  noise_reduction: {
-    strength: 0.5,
-    smoothing: 0.2
-  },
-  click_removal: {
-    threshold: 0.7,
-    window_size: 0.001
-  },
-  hiss_reduction: {
-    strength: 0.5,
-    frequency: 6000
-  },
-  crackle_removal: {
-    sensitivity: 0.6,
-    smoothing: 0.2
-  },
-  audio_dehum: {
-    frequency: 50,
-    bandwidth: 5,
-    depth: 0.8
-  },
-  bandwidth_extension: {
-    target_high: 16000,
-    strength: 0.6
-  },
-  dynamic_range_optimization: {
-    target_lufs: -14,
-    threshold: -24,
-    ratio: 2
-  },
-  spectral_repair: {
-    sensitivity: 0.7
-  },
-  phase_correction: {
-    strength: 0.8
+const ControlButton = styled.button`
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: none;
+  background: ${({ primary }) => primary ? 'var(--color-primary)' : 'rgba(255, 255, 255, 0.1)'};
+  color: ${({ primary }) => primary ? 'white' : 'var(--color-primary)'};
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  
+  &:hover {
+    transform: scale(1.05);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
   }
-};
+  
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+`;
+
+const ProcessButton = styled.button`
+  padding: 1rem 2rem;
+  border-radius: 8px;
+  border: none;
+  background: linear-gradient(to right, var(--color-primary), var(--color-secondary));
+  color: white;
+  font-weight: 600;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 300px;
+  margin: 1rem auto;
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 59, 48, 0.3);
+  }
+  
+  &:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+`;
+
+const ComparisonSection = styled.div`
+  display: ${({ visible }) => visible ? 'block' : 'none'};
+  margin-top: 2rem;
+`;
+
+const ComparisonHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+`;
+
+const ComparisonTitle = styled.h3`
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin: 0;
+  color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+`;
+
+const DownloadButton = styled.button`
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  border: none;
+  background: var(--color-success);
+  color: white;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 200, 0, 0.3);
+  }
+`;
+
+const ComparisonTabs = styled.div`
+  display: flex;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid ${({ isDarkMode }) => isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'};
+`;
+
+const ComparisonTab = styled.button`
+  padding: 0.75rem 1.5rem;
+  background: none;
+  border: none;
+  color: ${({ active, isDarkMode }) => active ? 'var(--color-primary)' : (isDarkMode ? 'var(--color-text-light-secondary)' : 'var(--color-text-dark-secondary)')};
+  font-size: 1rem;
+  font-weight: ${({ active }) => active ? '600' : '400'};
+  cursor: pointer;
+  transition: all 0.2s;
+  border-bottom: 2px solid ${({ active }) => active ? 'var(--color-primary)' : 'transparent'};
+  
+  &:hover {
+    color: var(--color-primary);
+  }
+`;
+
+const LoadingIndicator = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+`;
+
+const Spinner = styled.div`
+  border: 4px solid rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  border-top: 4px solid var(--color-primary);
+  width: 40px;
+  height: 40px;
+  animation: spin 1s linear infinite;
+  margin-bottom: 1rem;
+  
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+`;
+
+const LoadingText = styled.div`
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
+  margin-bottom: 0.5rem;
+`;
+
+const LoadingSubtext = styled.div`
+  font-size: 0.9rem;
+  color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light-secondary)' : 'var(--color-text-dark-secondary)'};
+`;
 
 const AudioRestorationSuite = () => {
   const { darkMode } = useDarkMode();
-  const { isAuthenticated, userSubscription } = useAuth();
+  const { requireAuth } = useAuth();
   
-  const [showAuthModal, setShowAuthModal] = useState(false);
-  const [showSubscriptionModal, setShowSubscriptionModal] = useState(false);
-  const [requiredTier, setRequiredTier] = useState('');
+  const [audioFile, setAudioFile] = useState(null);
+  const [processedAudio, setProcessedAudio] = useState(null);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [isDragActive, setIsDragActive] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [activeTab, setActiveTab] = useState('processed');
   
-  const [isLoading, setIsLoading] = useState(false);
-  const [techniques, setTechniques] = useState([]);
-  const [selectedTechnique, setSelectedTechnique] = useState('noise_reduction');
-  const [parameters, setParameters] = useState({});
+  // Processing parameters
+  const [noiseReduction, setNoiseReduction] = useState(70);
+  const [clickReduction, setClickReduction] = useState(50);
+  const [hissReduction, setHissReduction] = useState(60);
+  const [crackleReduction, setCrackleReduction] = useState(50);
+  const [humRemoval, setHumRemoval] = useState(80);
+  const [bandwidthExtension, setBandwidthExtension] = useState(30);
+  const [dynamicRange, setDynamicRange] = useState(50);
+  const [isSpectralRepairEnabled, setIsSpectralRepairEnabled] = useState(true);
+  const [isPhaseCorrection, setIsPhaseCorrection] = useState(true);
   
-  const [file, setFile] = useState(null);
-  const [fileName, setFileName] = useState('');
-  const [fileType, setFileType] = useState('');
-  const [fileSize, setFileSize] = useState(0);
-  const [fileDuration, setFileDuration] = useState(0);
-  const [fileUrl, setFileUrl] = useState('');
-  const [processedFileUrl, setProcessedFileUrl] = useState('');
+  const waveformRef = useRef(null);
+  const wavesurferRef = useRef(null);
+  const fileInputRef = useRef(null);
   
-  // Fetch available restoration techniques
+  // Initialize WaveSurfer when the component mounts
   useEffect(() => {
-    const fetchTechniques = async () => {
-      try {
-        const response = await axios.get('/api/restoration/techniques', {
-          headers: {
-            'Content-Type': 'application/json'
-          }
-        });
-        
-        if (response.data.status === 'success') {
-          setTechniques(response.data.techniques);
-        }
-      } catch (error) {
-        console.error('Error fetching restoration techniques:', error);
-        if (error.response && error.response.status === 401) {
-          setShowAuthModal(true);
-        } else {
-          toast.error('Failed to load restoration techniques');
-        }
+    return () => {
+      if (wavesurferRef.current) {
+        wavesurferRef.current.destroy();
       }
     };
-    
-    if (isAuthenticated) {
-      fetchTechniques();
-    }
-  }, [isAuthenticated]);
+  }, []);
   
-  // Update parameters when selected technique changes
+  // Update WaveSurfer when audio file changes
   useEffect(() => {
-    if (techniques && selectedTechnique && techniques[selectedTechnique]) {
-      // Use the default parameters from the API if available, otherwise fallback to local defaults
-      const defaultParams = DEFAULT_PARAMETERS[selectedTechnique] || {};
-      const newParams = {};
-      
-      // Initialize parameters with default values
-      if (techniques[selectedTechnique].parameters) {
-        techniques[selectedTechnique].parameters.forEach(param => {
-          newParams[param.name] = defaultParams[param.name] !== undefined 
-            ? defaultParams[param.name] 
-            : param.default;
-        });
-      }
-      
-      setParameters(newParams);
-    }
-  }, [selectedTechnique, techniques]);
-  
-  const handleFileChange = (e) => {
-    if (!isAuthenticated) {
-      setShowAuthModal(true);
-      return;
+    if (!audioFile) return;
+    
+    if (wavesurferRef.current) {
+      wavesurferRef.current.destroy();
     }
     
-    const selectedFile = e.target.files[0];
-    if (!selectedFile) return;
+    const wavesurfer = WaveSurfer.create({
+      container: waveformRef.current,
+      waveColor: darkMode ? 'rgba(255, 255, 255, 0.4)' : 'rgba(0, 0, 0, 0.4)',
+      progressColor: 'var(--color-primary)',
+      cursorColor: 'var(--color-secondary)',
+      barWidth: 2,
+      barRadius: 3,
+      cursorWidth: 1,
+      height: 80,
+      barGap: 2,
+    });
     
-    // Set file info
-    setFile(selectedFile);
-    setFileName(selectedFile.name);
-    setFileType(selectedFile.type);
-    setFileSize(selectedFile.size);
+    wavesurferRef.current = wavesurfer;
     
-    // Create URL for waveform preview
-    const fileUrl = URL.createObjectURL(selectedFile);
-    setFileUrl(fileUrl);
+    const audioUrl = URL.createObjectURL(audioFile);
+    wavesurfer.load(audioUrl);
     
-    // Reset processed file
-    setProcessedFileUrl('');
-  };
-  
-  const handleTechniqueChange = (techniqueId) => {
-    if (!isAuthenticated) {
-      setShowAuthModal(true);
-      return;
-    }
+    wavesurfer.on('ready', () => {
+      // Wavesurfer is ready
+    });
     
-    // Check if user has access to this technique based on subscription
-    const technique = techniques[techniqueId];
-    if (!technique) return;
+    wavesurfer.on('play', () => {
+      setIsPlaying(true);
+    });
     
-    const requiredTier = technique.tier.toLowerCase();
-    const userTier = userSubscription?.toLowerCase() || 'free';
+    wavesurfer.on('pause', () => {
+      setIsPlaying(false);
+    });
     
-    // Map subscription tiers to levels
-    const tierLevels = {
-      'free': 0,
-      'basic': 1,
-      'pro': 2,
-      'professional': 2,
-      'ultimate': 3
+    wavesurfer.on('finish', () => {
+      setIsPlaying(false);
+    });
+    
+    return () => {
+      URL.revokeObjectURL(audioUrl);
     };
+  }, [audioFile, darkMode]);
+  
+  // Update WaveSurfer when activeTab and processedAudio change
+  useEffect(() => {
+    if (!wavesurferRef.current || (!audioFile && !processedAudio)) return;
     
-    if (tierLevels[userTier] < tierLevels[requiredTier]) {
-      setRequiredTier(requiredTier);
-      setShowSubscriptionModal(true);
+    if (activeTab === 'original' && audioFile) {
+      const audioUrl = URL.createObjectURL(audioFile);
+      wavesurferRef.current.load(audioUrl);
+      return () => URL.revokeObjectURL(audioUrl);
+    } else if (activeTab === 'processed' && processedAudio) {
+      wavesurferRef.current.load(processedAudio);
+    }
+  }, [activeTab, processedAudio, audioFile]);
+  
+  const handleFileChange = (event) => {
+    // Check if the user is authenticated before allowing file upload
+    if (!requireAuth(() => handleFileChange(event))) {
       return;
     }
     
-    setSelectedTechnique(techniqueId);
+    const file = event.target.files[0];
+    if (file) {
+      validateAndSetAudioFile(file);
+    }
   };
   
-  const handleParameterChange = (paramName, value) => {
-    setParameters(prev => ({
-      ...prev,
-      [paramName]: value
-    }));
+  const handleDrop = (event) => {
+    event.preventDefault();
+    
+    // Check if the user is authenticated before allowing file drop
+    if (!requireAuth(() => handleDrop(event))) {
+      return;
+    }
+    
+    setIsDragActive(false);
+    
+    if (event.dataTransfer.files && event.dataTransfer.files[0]) {
+      validateAndSetAudioFile(event.dataTransfer.files[0]);
+    }
   };
   
-  const handleProcessAudio = async () => {
-    if (!isAuthenticated) {
-      setShowAuthModal(true);
+  const validateAndSetAudioFile = (file) => {
+    const validAudioTypes = ['audio/mpeg', 'audio/wav', 'audio/x-wav', 'audio/mp3', 'audio/ogg', 'audio/flac', 'audio/aac', 'audio/m4a', 'audio/mp4'];
+    
+    if (validAudioTypes.includes(file.type)) {
+      setAudioFile(file);
+      setProcessedAudio(null);
+      toast.success('Audio file loaded successfully');
+    } else {
+      toast.error('Please upload a valid audio file');
+    }
+  };
+  
+  const handleDragOver = (event) => {
+    event.preventDefault();
+    setIsDragActive(true);
+  };
+  
+  const handleDragLeave = () => {
+    setIsDragActive(false);
+  };
+  
+  const handlePlayPause = () => {
+    if (wavesurferRef.current) {
+      wavesurferRef.current.playPause();
+    }
+  };
+  
+  const handleProcess = async () => {
+    // Check if the user is authenticated before allowing processing
+    if (!requireAuth(() => handleProcess())) {
       return;
     }
     
-    if (!file) {
-      toast.warning('Please upload an audio file first');
+    if (!audioFile) {
+      toast.error('Please upload an audio file first');
       return;
     }
     
-    setIsLoading(true);
+    setIsProcessing(true);
     
     try {
       const formData = new FormData();
-      formData.append('file', file);
-      formData.append('restoration_type', selectedTechnique);
+      formData.append('audio', audioFile);
+      formData.append('noise_reduction', noiseReduction);
+      formData.append('click_reduction', clickReduction);
+      formData.append('hiss_reduction', hissReduction);
+      formData.append('crackle_reduction', crackleReduction);
+      formData.append('hum_removal', humRemoval);
+      formData.append('bandwidth_extension', bandwidthExtension);
+      formData.append('dynamic_range', dynamicRange);
+      formData.append('spectral_repair', isSpectralRepairEnabled);
+      formData.append('phase_correction', isPhaseCorrection);
       
-      // Add all parameters to the request
-      Object.keys(parameters).forEach(paramName => {
-        formData.append(paramName, parameters[paramName]);
+      const response = await fetch('/api/audio-restoration/process', {
+        method: 'POST',
+        body: formData,
       });
       
-      const response = await axios.post('/api/restoration/process', formData, {
-        responseType: 'blob',
-        headers: {
-          'Content-Type': 'multipart/form-data'
-        }
-      });
+      if (!response.ok) {
+        throw new Error('Audio processing failed');
+      }
       
-      // Create URL for the processed file
-      const processedUrl = URL.createObjectURL(response.data);
-      setProcessedFileUrl(processedUrl);
+      const blob = await response.blob();
+      setProcessedAudio(URL.createObjectURL(blob));
       
-      toast.success('Audio processed successfully');
+      setActiveTab('processed');
+      toast.success('Audio successfully restored');
     } catch (error) {
       console.error('Error processing audio:', error);
-      
-      if (error.response) {
-        if (error.response.status === 401) {
-          setShowAuthModal(true);
-        } else if (error.response.status === 403) {
-          // Try to parse the error response
-          try {
-            const reader = new FileReader();
-            reader.onload = () => {
-              const errorData = JSON.parse(reader.result);
-              setRequiredTier(errorData.required_tier?.toLowerCase() || 'pro');
-              setShowSubscriptionModal(true);
-            };
-            reader.readAsText(error.response.data);
-          } catch (e) {
-            setRequiredTier('pro');
-            setShowSubscriptionModal(true);
-          }
-        } else {
-          toast.error('Failed to process audio. Please try again.');
-        }
-      } else {
-        toast.error('Connection error. Please check your network.');
-      }
+      toast.error('Failed to process audio. Please try again.');
     } finally {
-      setIsLoading(false);
+      setIsProcessing(false);
     }
   };
   
   const handleDownload = () => {
-    if (processedFileUrl) {
-      const link = document.createElement('a');
-      link.href = processedFileUrl;
-      link.download = `restored_${fileName}`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+    if (processedAudio) {
+      const a = document.createElement('a');
+      a.href = processedAudio;
+      a.download = `restored_${audioFile.name}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
     }
-  };
-  
-  const formatFileSize = (bytes) => {
-    if (bytes === 0) return '0 Bytes';
-    const k = 1024;
-    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-  };
-  
-  const formatDuration = (seconds) => {
-    const minutes = Math.floor(seconds / 60);
-    const remainingSeconds = Math.floor(seconds % 60);
-    return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
-  };
-  
-  const renderParameterControls = () => {
-    if (!techniques || !selectedTechnique || !techniques[selectedTechnique]) {
-      return null;
-    }
-    
-    const technique = techniques[selectedTechnique];
-    
-    return (
-      <ParameterSection>
-        <ParameterTitle isDarkMode={darkMode}>Settings</ParameterTitle>
-        {technique.parameters && technique.parameters.map(param => (
-          <ParameterControl key={param.name}>
-            <ParameterLabel isDarkMode={darkMode}>{param.description}</ParameterLabel>
-            
-            {param.type === 'range' ? (
-              <>
-                <RangeInput
-                  type="range"
-                  min={param.min}
-                  max={param.max}
-                  step={(param.max - param.min) / 100}
-                  value={parameters[param.name] || param.default}
-                  onChange={(e) => handleParameterChange(param.name, parseFloat(e.target.value))}
-                  isDarkMode={darkMode}
-                />
-                <RangeValues isDarkMode={darkMode}>
-                  <span>{param.min}</span>
-                  <span>{param.max}</span>
-                </RangeValues>
-                <CurrentValue isDarkMode={darkMode}>
-                  {parameters[param.name] !== undefined ? parameters[param.name].toFixed(2) : param.default.toFixed(2)}
-                </CurrentValue>
-              </>
-            ) : param.type === 'select' ? (
-              <SelectInput
-                value={parameters[param.name] || param.default}
-                onChange={(e) => handleParameterChange(param.name, parseFloat(e.target.value))}
-                isDarkMode={darkMode}
-              >
-                {param.options.map(option => (
-                  <option key={option} value={option}>{option}</option>
-                ))}
-              </SelectInput>
-            ) : null}
-          </ParameterControl>
-        ))}
-      </ParameterSection>
-    );
   };
   
   return (
     <Container isDarkMode={darkMode}>
-      <Header isDarkMode={darkMode}>
-        <Title isDarkMode={darkMode}>
-          <FiSettings /> Audio Restoration Suite
-        </Title>
-      </Header>
-      
-      <ContentArea>
-        <Sidebar isDarkMode={darkMode}>
-          <RestorationTitle isDarkMode={darkMode}>Restoration Techniques</RestorationTitle>
-          <RestorationOptions>
-            {techniques && Object.keys(techniques).map(techniqueId => (
-              <RestorationOption
-                key={techniqueId}
+      {!audioFile ? (
+        <UploadSection>
+          <UploadBox 
+            isDarkMode={darkMode} 
+            isDragActive={isDragActive}
+            onClick={() => fileInputRef.current.click()}
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+          >
+            <FaFileAudio />
+            <UploadText isDarkMode={darkMode}>Drop your audio file here</UploadText>
+            <UploadSubtext isDarkMode={darkMode}>
+              Supports MP3, WAV, FLAC, AAC, OGG, and other audio formats
+            </UploadSubtext>
+            <VisuallyHiddenInput 
+              type="file" 
+              accept="audio/*" 
+              onChange={handleFileChange}
+              ref={fileInputRef}
+            />
+          </UploadBox>
+        </UploadSection>
+      ) : (
+        <ProcessingSection>
+          <SectionTitle isDarkMode={darkMode}>
+            <FaWaveSquare /> Audio Restoration Controls
+          </SectionTitle>
+          
+          <WaveformContainer isDarkMode={darkMode}>
+            <Waveform ref={waveformRef} />
+          </WaveformContainer>
+          
+          <AudioControls>
+            <ControlButton primary onClick={handlePlayPause}>
+              {isPlaying ? <FaPause /> : <FaPlay />}
+            </ControlButton>
+          </AudioControls>
+          
+          <ControlsPanel>
+            <ControlGroup isDarkMode={darkMode}>
+              <ControlLabel isDarkMode={darkMode}>Noise Reduction</ControlLabel>
+              <RangeSlider
+                type="range"
+                min="0"
+                max="100"
+                value={noiseReduction}
+                onChange={(e) => setNoiseReduction(parseInt(e.target.value))}
                 isDarkMode={darkMode}
-                selected={selectedTechnique === techniqueId}
-                onClick={() => handleTechniqueChange(techniqueId)}
-              >
-                <OptionLabel>{techniques[techniqueId].name}</OptionLabel>
-                <TierBadge tier={techniques[techniqueId].tier}>
-                  {techniques[techniqueId].tier}
-                </TierBadge>
-              </RestorationOption>
-            ))}
-          </RestorationOptions>
-          
-          {renderParameterControls()}
-          
-          <ActionButtons>
-            <Button
-              primary
-              isDarkMode={darkMode}
-              onClick={handleProcessAudio}
-              disabled={!file || isLoading}
-            >
-              {isLoading ? <LoadingSpinner size={16} /> : <FiSettings />} Process Audio
-            </Button>
-          </ActionButtons>
-        </Sidebar>
-        
-        <MainContent>
-          {!file ? (
-            <UploadSection isDarkMode={darkMode}>
-              <UploadIcon />
-              <UploadText isDarkMode={darkMode}>
-                Drag and drop your audio file here or click to browse
-              </UploadText>
-              <Button primary isDarkMode={darkMode}>
-                <FiUpload /> Select File
-              </Button>
-              <UploadInput
-                type="file"
-                accept="audio/*"
-                onChange={handleFileChange}
               />
-            </UploadSection>
-          ) : (
-            <>
-              <FileInfo isDarkMode={darkMode}>
-                <FileInfoItem isDarkMode={darkMode}>
-                  <FileInfoLabel>File Name:</FileInfoLabel>
-                  <FileInfoValue isDarkMode={darkMode}>{fileName}</FileInfoValue>
-                </FileInfoItem>
-                <FileInfoItem isDarkMode={darkMode}>
-                  <FileInfoLabel>File Type:</FileInfoLabel>
-                  <FileInfoValue isDarkMode={darkMode}>{fileType}</FileInfoValue>
-                </FileInfoItem>
-                <FileInfoItem isDarkMode={darkMode}>
-                  <FileInfoLabel>File Size:</FileInfoLabel>
-                  <FileInfoValue isDarkMode={darkMode}>{formatFileSize(fileSize)}</FileInfoValue>
-                </FileInfoItem>
-                {fileDuration > 0 && (
-                  <FileInfoItem isDarkMode={darkMode}>
-                    <FileInfoLabel>Duration:</FileInfoLabel>
-                    <FileInfoValue isDarkMode={darkMode}>{formatDuration(fileDuration)}</FileInfoValue>
-                  </FileInfoItem>
-                )}
-              </FileInfo>
-              
-              <WaveformContainer isDarkMode={darkMode}>
-                <Waveform
-                  audioUrl={fileUrl}
-                  height={100}
-                  waveColor={darkMode ? 'rgba(255, 59, 48, 0.6)' : 'rgba(255, 59, 48, 0.8)'}
-                  progressColor="rgba(255, 59, 48, 0.3)"
-                  backgroundColor="transparent"
-                  barWidth={2}
-                  barGap={1}
-                  onReady={(wavesurfer) => {
-                    const duration = wavesurfer.getDuration();
-                    setFileDuration(duration);
-                  }}
+              <SliderValue isDarkMode={darkMode}>{noiseReduction}%</SliderValue>
+            </ControlGroup>
+            
+            <ControlGroup isDarkMode={darkMode}>
+              <ControlLabel isDarkMode={darkMode}>Click & Pop Removal</ControlLabel>
+              <RangeSlider
+                type="range"
+                min="0"
+                max="100"
+                value={clickReduction}
+                onChange={(e) => setClickReduction(parseInt(e.target.value))}
+                isDarkMode={darkMode}
+              />
+              <SliderValue isDarkMode={darkMode}>{clickReduction}%</SliderValue>
+            </ControlGroup>
+            
+            <ControlGroup isDarkMode={darkMode}>
+              <ControlLabel isDarkMode={darkMode}>Hiss Reduction</ControlLabel>
+              <RangeSlider
+                type="range"
+                min="0"
+                max="100"
+                value={hissReduction}
+                onChange={(e) => setHissReduction(parseInt(e.target.value))}
+                isDarkMode={darkMode}
+              />
+              <SliderValue isDarkMode={darkMode}>{hissReduction}%</SliderValue>
+            </ControlGroup>
+            
+            <ControlGroup isDarkMode={darkMode}>
+              <ControlLabel isDarkMode={darkMode}>Crackle Removal</ControlLabel>
+              <RangeSlider
+                type="range"
+                min="0"
+                max="100"
+                value={crackleReduction}
+                onChange={(e) => setCrackleReduction(parseInt(e.target.value))}
+                isDarkMode={darkMode}
+              />
+              <SliderValue isDarkMode={darkMode}>{crackleReduction}%</SliderValue>
+            </ControlGroup>
+            
+            <ControlGroup isDarkMode={darkMode}>
+              <ControlLabel isDarkMode={darkMode}>Hum Removal</ControlLabel>
+              <RangeSlider
+                type="range"
+                min="0"
+                max="100"
+                value={humRemoval}
+                onChange={(e) => setHumRemoval(parseInt(e.target.value))}
+                isDarkMode={darkMode}
+              />
+              <SliderValue isDarkMode={darkMode}>{humRemoval}%</SliderValue>
+            </ControlGroup>
+            
+            <ControlGroup isDarkMode={darkMode}>
+              <ControlLabel isDarkMode={darkMode}>Bandwidth Extension</ControlLabel>
+              <RangeSlider
+                type="range"
+                min="0"
+                max="100"
+                value={bandwidthExtension}
+                onChange={(e) => setBandwidthExtension(parseInt(e.target.value))}
+                isDarkMode={darkMode}
+              />
+              <SliderValue isDarkMode={darkMode}>{bandwidthExtension}%</SliderValue>
+            </ControlGroup>
+            
+            <ControlGroup isDarkMode={darkMode}>
+              <ControlLabel isDarkMode={darkMode}>Dynamic Range Optimization</ControlLabel>
+              <RangeSlider
+                type="range"
+                min="0"
+                max="100"
+                value={dynamicRange}
+                onChange={(e) => setDynamicRange(parseInt(e.target.value))}
+                isDarkMode={darkMode}
+              />
+              <SliderValue isDarkMode={darkMode}>{dynamicRange}%</SliderValue>
+            </ControlGroup>
+            
+            <ControlGroup isDarkMode={darkMode}>
+              <ControlLabel isDarkMode={darkMode}>Advanced Options</ControlLabel>
+              <CheckboxControl>
+                <Checkbox
+                  type="checkbox"
+                  checked={isSpectralRepairEnabled}
+                  onChange={(e) => setIsSpectralRepairEnabled(e.target.checked)}
+                  id="spectral-repair"
+                  isDarkMode={darkMode}
                 />
-              </WaveformContainer>
+                <CheckboxLabel htmlFor="spectral-repair" isDarkMode={darkMode}>
+                  Spectral Repair
+                </CheckboxLabel>
+              </CheckboxControl>
               
-              {processedFileUrl && (
-                <>
-                  <RestorationTitle isDarkMode={darkMode}>Processed Audio</RestorationTitle>
-                  <WaveformContainer isDarkMode={darkMode}>
-                    <Waveform
-                      audioUrl={processedFileUrl}
-                      height={100}
-                      waveColor={darkMode ? 'rgba(52, 199, 89, 0.6)' : 'rgba(52, 199, 89, 0.8)'}
-                      progressColor="rgba(52, 199, 89, 0.3)"
-                      backgroundColor="transparent"
-                      barWidth={2}
-                      barGap={1}
-                    />
-                  </WaveformContainer>
-                  
-                  <Button primary isDarkMode={darkMode} onClick={handleDownload}>
-                    <FiDownload /> Download Processed Audio
-                  </Button>
-                </>
-              )}
-              
-              <Button isDarkMode={darkMode} onClick={() => {
-                setFile(null);
-                setFileName('');
-                setFileType('');
-                setFileSize(0);
-                setFileDuration(0);
-                setFileUrl('');
-                setProcessedFileUrl('');
-              }}>
-                <FiUpload /> Upload New File
-              </Button>
-            </>
+              <CheckboxControl>
+                <Checkbox
+                  type="checkbox"
+                  checked={isPhaseCorrection}
+                  onChange={(e) => setIsPhaseCorrection(e.target.checked)}
+                  id="phase-correction"
+                  isDarkMode={darkMode}
+                />
+                <CheckboxLabel htmlFor="phase-correction" isDarkMode={darkMode}>
+                  Phase Correction
+                </CheckboxLabel>
+              </CheckboxControl>
+            </ControlGroup>
+          </ControlsPanel>
+          
+          {isProcessing ? (
+            <LoadingIndicator>
+              <Spinner />
+              <LoadingText isDarkMode={darkMode}>Processing Audio</LoadingText>
+              <LoadingSubtext isDarkMode={darkMode}>
+                Our unrivaled tech is working to restore your audio. Please wait...
+              </LoadingSubtext>
+            </LoadingIndicator>
+          ) : (
+            <ProcessButton onClick={handleProcess} disabled={isProcessing}>
+              <FaMagic /> Restore Audio
+            </ProcessButton>
           )}
-        </MainContent>
-      </ContentArea>
-      
-      <AuthRequiredModal
-        isOpen={showAuthModal}
-        onClose={() => setShowAuthModal(false)}
-      />
-      
-      <SubscriptionRequiredModal
-        isOpen={showSubscriptionModal}
-        onClose={() => setShowSubscriptionModal(false)}
-        requiredTier={requiredTier}
-      />
+          
+          <ComparisonSection visible={processedAudio !== null}>
+            <ComparisonHeader>
+              <ComparisonTitle isDarkMode={darkMode}>
+                <FaVolumeUp /> Audio Comparison
+              </ComparisonTitle>
+              <DownloadButton onClick={handleDownload}>
+                <FaDownload /> Download Restored Audio
+              </DownloadButton>
+            </ComparisonHeader>
+            
+            <ComparisonTabs isDarkMode={darkMode}>
+              <ComparisonTab
+                active={activeTab === 'original'}
+                onClick={() => setActiveTab('original')}
+                isDarkMode={darkMode}
+              >
+                Original
+              </ComparisonTab>
+              <ComparisonTab
+                active={activeTab === 'processed'}
+                onClick={() => setActiveTab('processed')}
+                isDarkMode={darkMode}
+              >
+                Restored
+              </ComparisonTab>
+            </ComparisonTabs>
+          </ComparisonSection>
+        </ProcessingSection>
+      )}
     </Container>
   );
 };

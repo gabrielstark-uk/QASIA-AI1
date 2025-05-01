@@ -4,7 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import { audioApi } from '../api/audioApi';
 import AudioWaveform from '../components/AudioWaveform';
 import PresetManager from '../components/PresetManager';
-import { FaFileAudio, FaVolumeUp, FaCube, FaMicrophone, FaRandom, FaUserTag } from 'react-icons/fa';
+import AudioRestorationSuite from '../components/AudioRestorationSuite';
+import { FaFileAudio, FaVolumeUp, FaCube, FaMicrophone, FaRandom, FaUserTag, FaMagic } from 'react-icons/fa';
 
 // Import animations
 const floatAnimation = keyframes`
@@ -789,6 +790,11 @@ const MergedAudioProcessor = () => {
           setLoadingStep('Generating Dolby Atmos spatial audio...');
           await processSpatialAudio();
           break;
+        case 'restore':
+          setLoadingStep('Applying audio restoration with unrivaled tech...');
+          // Audio Restoration Suite handles its own processing
+          setProgress(100);
+          break;
         default:
           break;
       }
@@ -948,6 +954,10 @@ const MergedAudioProcessor = () => {
           surround_angle: surroundAngle,
           height_effect: heightEffect
         };
+      case 'restore':
+        return {
+          // Audio Restoration Suite manages its own settings
+        };
       default:
         return {};
     }
@@ -983,6 +993,9 @@ const MergedAudioProcessor = () => {
         if (settings.surround_angle !== undefined) setSurroundAngle(settings.surround_angle);
         if (settings.height_effect !== undefined) setHeightEffect(settings.height_effect);
         break;
+      case 'restore':
+        // Audio Restoration Suite manages its own presets
+        break;
       default:
         break;
     }
@@ -999,6 +1012,8 @@ const MergedAudioProcessor = () => {
         return renderTranscribeTab();
       case 'spatial':
         return renderSpatialTab();
+      case 'restore':
+        return <AudioRestorationSuite sessionId={sessionId} />;
       default:
         return null;
     }
@@ -1387,6 +1402,14 @@ const MergedAudioProcessor = () => {
         return renderTranscribeResults();
       case 'spatial':
         return renderSpatialResults();
+      case 'restore':
+        return (
+          <div>
+            <h3>Audio Restoration Results</h3>
+            <p>Your audio has been processed with our advanced restoration algorithms.</p>
+            <AudioRestorationSuite mode="results" />
+          </div>
+        );
       default:
         return null;
     }
@@ -1749,6 +1772,13 @@ const MergedAudioProcessor = () => {
                   <FaCube />
                   Spatial Audio
                 </Tab>
+                <Tab 
+                  $active={activeTab === 'restore'} 
+                  onClick={() => setActiveTab('restore')}
+                >
+                  <FaMagic />
+                  Audio Restoration
+                </Tab>
               </TabsContainer>
               
               <TabContent $active={activeTab === 'enhance'}>
@@ -1765,6 +1795,10 @@ const MergedAudioProcessor = () => {
               
               <TabContent $active={activeTab === 'spatial'}>
                 {renderSpatialTab()}
+              </TabContent>
+              
+              <TabContent $active={activeTab === 'restore'}>
+                <AudioRestorationSuite />
               </TabContent>
               
               <div style={{ textAlign: 'center', marginTop: '2rem' }}>
@@ -1808,6 +1842,13 @@ const MergedAudioProcessor = () => {
                 >
                   <FaCube />
                   Spatial
+                </Tab>
+                <Tab 
+                  $active={activeTab === 'restore'} 
+                  onClick={() => setActiveTab('restore')}
+                >
+                  <FaMagic />
+                  Restoration
                 </Tab>
               </TabsContainer>
               

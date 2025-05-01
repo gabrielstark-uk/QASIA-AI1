@@ -1,221 +1,292 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import axios from 'axios';
+import React, { createContext, useState, useContext, useEffect } from 'react';
+import { toast } from 'react-toastify';
 
-// Create Auth Context
 const AuthContext = createContext();
 
-// Auth Context Provider Component
+export const useAuth = () => useContext(AuthContext);
+
 export const AuthProvider = ({ children }) => {
-  // Auth state
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [user, setUser] = useState(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [userSubscription, setUserSubscription] = useState('free');
-  
-  // Initialize auth state from localStorage
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [authModalCallback, setAuthModalCallback] = useState(null);
+  const [redirectPath, setRedirectPath] = useState(null);
+  const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
+  const [twoFactorVerified, setTwoFactorVerified] = useState(false);
+
+  // Check if user is already logged in on mount
   useEffect(() => {
-    const checkAuth = async () => {
+    const checkAuthStatus = async () => {
       try {
-        // Check if we have a token in localStorage
-        const token = localStorage.getItem('authToken');
+        const response = await fetch('/api/auth/status');
+        const data = await response.json();
         
-        if (!token) {
-          setLoading(false);
-          return;
-        }
-        
-        // Validate token with the backend
-        const response = await axios.get('/api/auth/validate', {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        });
-        
-        if (response.data.valid) {
+        if (data.isAuthenticated) {
+          setUser(data.user);
           setIsAuthenticated(true);
-          setUser(response.data.user);
-          setUserSubscription(response.data.user?.subscription || 'free');
-        } else {
-          // Token is invalid, clear localStorage
-          localStorage.removeItem('authToken');
-          localStorage.removeItem('user');
-          setIsAuthenticated(false);
-          setUser(null);
-          setUserSubscription('free');
+          setTwoFactorEnabled(data.user.twoFactorEnabled || false);
+          setTwoFactorVerified(data.user.twoFactorVerified || false);
         }
       } catch (error) {
-        console.error('Auth validation error:', error);
-        setError('Failed to validate authentication');
-        setIsAuthenticated(false);
-        setUser(null);
-        setUserSubscription('free');
+        console.error('Failed to check authentication status:', error);
       } finally {
         setLoading(false);
       }
     };
     
-    checkAuth();
+    checkAuthStatus();
   }, []);
-  
-  // Login
+
   const login = async (email, password) => {
     try {
-      setLoading(true);
-      setError(null);
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, password }),
+      });
       
-      // For demo purposes, we'll just simulate a successful login for admin
-      if (email === 'admin@example.com' && password === 'admin123') {
-        const user = {
-          id: 1,
-          email: 'admin@example.com',
-          name: 'Admin User',
-          role: 'admin',
-          subscription: 'ultimate'
-        };
+      const data = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(data.message || 'Login failed');
+      }
+      
+      setUser(data.user);
+      setIsAuthenticated(true);
+      setTwoFactorEnabled(data.user.twoFactorEnabled || false);
+      
+      if (data.user.twoFactorEnabled) {
+        setTwoFactorVerified(false);
+        return { requireTwoFactor: true };
+      } else {
+        setTwoFactorVerified(true);
+        toast.success('Successfully logged in!');
         
-        // In a real app, we would get a token from the backend
-        const token = 'demo_token_123';
+        if (authModalCallback) {
+          authModalCallback();
+          setAuthModalCallback(null);
+        }
         
-        // Store token and user in localStorage
-        localStorage.setItem('authToken', token);
-        localStorage.setItem('user', JSON.stringify(user));
+        setShowAuthModal(false);
         
-        setIsAuthenticated(true);
-        setUser(user);
-        setUserSubscription(user.subscription);
+        if (redirectPath) {
+          window.location.href = redirectPath;
+          setRedirectPath(null);
+        }
         
         return { success: true };
       }
-      
-      // For regular users, make an API call
-      const response = await axios.post('/api/auth/login', { email, password });
-      
-      // Store token and user in localStorage
-      localStorage.setItem('authToken', response.data.token);
-      localStorage.setItem('user', JSON.stringify(response.data.user));
-      
-      setIsAuthenticated(true);
-      setUser(response.data.user);
-      setUserSubscription(response.data.user?.subscription || 'free');
-      
-      return { success: true };
     } catch (error) {
-      console.error('Login error:', error);
-      setError(error.response?.data?.message || 'Login failed');
-      return { success: false, error: error.response?.data?.message || 'Login failed' };
-    } finally {
-      setLoading(false);
+      toast.error(error.message || 'Login failed');
+      return { error: error.message };
     }
   };
   
-  // Register
-  const register = async (userData) => {
+  const verifyTwoFactor = async (code) => {
     try {
-      setLoading(true);
-      setError(null);
-      
-      const response = await axios.post('/api/auth/register', userData);
-      
-      // Auto-login after successful registration
-      localStorage.setItem('authToken', response.data.token);
-      localStorage.setItem('user', JSON.stringify(response.data.user));
-      
-      setIsAuthenticated(true);
-      setUser(response.data.user);
-      setUserSubscription(response.data.user?.subscription || 'free');
-      
-      return { success: true };
-    } catch (error) {
-      console.error('Registration error:', error);
-      setError(error.response?.data?.message || 'Registration failed');
-      return { success: false, error: error.response?.data?.message || 'Registration failed' };
-    } finally {
-      setLoading(false);
-    }
-  };
-  
-  // Logout
-  const logout = () => {
-    localStorage.removeItem('authToken');
-    localStorage.removeItem('user');
-    
-    setIsAuthenticated(false);
-    setUser(null);
-    setUserSubscription('free');
-  };
-  
-  // Update user profile
-  const updateProfile = async (profileData) => {
-    try {
-      setLoading(true);
-      setError(null);
-      
-      const token = localStorage.getItem('authToken');
-      
-      if (!token) {
-        throw new Error('No authentication token found');
-      }
-      
-      const response = await axios.put('/api/auth/profile', profileData, {
+      const response = await fetch('/api/auth/verify-2fa', {
+        method: 'POST',
         headers: {
-          Authorization: `Bearer ${token}`
-        }
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ code, userId: user.id }),
       });
       
-      // Update user in localStorage and state
-      localStorage.setItem('user', JSON.stringify(response.data.user));
+      const data = await response.json();
       
-      setUser(response.data.user);
+      if (!response.ok) {
+        throw new Error(data.message || 'Two-factor verification failed');
+      }
+      
+      setTwoFactorVerified(true);
+      toast.success('Two-factor authentication verified!');
+      
+      if (authModalCallback) {
+        authModalCallback();
+        setAuthModalCallback(null);
+      }
+      
+      setShowAuthModal(false);
+      
+      if (redirectPath) {
+        window.location.href = redirectPath;
+        setRedirectPath(null);
+      }
       
       return { success: true };
     } catch (error) {
-      console.error('Profile update error:', error);
-      setError(error.response?.data?.message || 'Failed to update profile');
-      return { success: false, error: error.response?.data?.message || 'Failed to update profile' };
-    } finally {
-      setLoading(false);
+      toast.error(error.message || 'Two-factor verification failed');
+      return { error: error.message };
     }
   };
-  
-  // Update subscription
-  const updateSubscription = (newSubscription) => {
-    if (user) {
-      const updatedUser = { ...user, subscription: newSubscription };
-      localStorage.setItem('user', JSON.stringify(updatedUser));
-      setUser(updatedUser);
-      setUserSubscription(newSubscription);
+
+  const signup = async (name, email, password) => {
+    try {
+      const response = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ name, email, password }),
+      });
+      
+      const data = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(data.message || 'Registration failed');
+      }
+      
+      setUser(data.user);
+      setIsAuthenticated(true);
+      toast.success('Account created successfully!');
+      
+      if (authModalCallback) {
+        authModalCallback();
+        setAuthModalCallback(null);
+      }
+      
+      setShowAuthModal(false);
+      
+      if (redirectPath) {
+        window.location.href = redirectPath;
+        setRedirectPath(null);
+      }
+      
+      return { success: true };
+    } catch (error) {
+      toast.error(error.message || 'Registration failed');
+      return { error: error.message };
     }
   };
-  
-  // Context value
+
+  const logout = async () => {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+      setUser(null);
+      setIsAuthenticated(false);
+      setTwoFactorEnabled(false);
+      setTwoFactorVerified(false);
+      toast.info('You have been logged out');
+    } catch (error) {
+      console.error('Logout failed:', error);
+      toast.error('Logout failed');
+    }
+  };
+
+  const googleLogin = async () => {
+    try {
+      window.location.href = '/api/auth/google';
+      return { success: true };
+    } catch (error) {
+      toast.error('Google login failed');
+      return { error: error.message };
+    }
+  };
+
+  const appleLogin = async () => {
+    try {
+      window.location.href = '/api/auth/apple';
+      return { success: true };
+    } catch (error) {
+      toast.error('Apple login failed');
+      return { error: error.message };
+    }
+  };
+
+  const enableTwoFactor = async () => {
+    try {
+      const response = await fetch('/api/auth/enable-2fa', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+      
+      const data = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(data.message || 'Failed to enable two-factor authentication');
+      }
+      
+      setTwoFactorEnabled(true);
+      toast.success('Two-factor authentication enabled!');
+      return { 
+        success: true,
+        qrCode: data.qrCode,
+        secret: data.secret
+      };
+    } catch (error) {
+      toast.error(error.message || 'Failed to enable two-factor authentication');
+      return { error: error.message };
+    }
+  };
+
+  const disableTwoFactor = async (code) => {
+    try {
+      const response = await fetch('/api/auth/disable-2fa', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ code }),
+      });
+      
+      const data = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(data.message || 'Failed to disable two-factor authentication');
+      }
+      
+      setTwoFactorEnabled(false);
+      toast.success('Two-factor authentication disabled!');
+      return { success: true };
+    } catch (error) {
+      toast.error(error.message || 'Failed to disable two-factor authentication');
+      return { error: error.message };
+    }
+  };
+
+  // This function will be called by any feature that requires authentication
+  const requireAuth = (callback = null, redirect = null) => {
+    if (isAuthenticated) {
+      if (twoFactorEnabled && !twoFactorVerified) {
+        setShowAuthModal(true);
+        setAuthModalCallback(callback);
+        setRedirectPath(redirect);
+        return false;
+      }
+      return true;
+    }
+    
+    setShowAuthModal(true);
+    setAuthModalCallback(callback);
+    setRedirectPath(redirect);
+    return false;
+  };
+
   const value = {
-    isAuthenticated,
     user,
+    isAuthenticated,
     loading,
-    error,
-    userSubscription,
+    showAuthModal,
+    setShowAuthModal,
+    twoFactorEnabled,
+    twoFactorVerified,
     login,
-    register,
+    signup,
     logout,
-    updateProfile,
-    updateSubscription
+    googleLogin,
+    appleLogin,
+    verifyTwoFactor,
+    enableTwoFactor,
+    disableTwoFactor,
+    requireAuth,
   };
-  
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
-// Custom hook to use the auth context
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  
-  return context;
-};
+export default AuthContext;
