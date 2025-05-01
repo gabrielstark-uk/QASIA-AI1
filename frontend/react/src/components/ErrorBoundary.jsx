@@ -50,9 +50,9 @@ const ErrorActions = styled.div`
 `;
 
 const Button = styled.button`
-  background: ${props => props.$secondary ? 'transparent' : 'linear-gradient(90deg, var(--primary-color), var(--accent-color))'};
-  color: ${props => props.$secondary ? 'var(--primary-color)' : 'white'};
-  border: ${props => props.$secondary ? '1px solid var(--primary-color)' : 'none'};
+  background: ${props => props.secondary ? 'transparent' : 'linear-gradient(90deg, var(--primary-color), var(--accent-color))'};
+  color: ${props => props.secondary ? 'var(--primary-color)' : 'white'};
+  border: ${props => props.secondary ? '1px solid var(--primary-color)' : 'none'};
   padding: 0.6rem 1.25rem;
   border-radius: 50px;
   cursor: pointer;
@@ -80,7 +80,7 @@ const ErrorDetails = styled.div`
   text-align: left;
   max-width: 100%;
   overflow-x: auto;
-  display: ${props => props.$show ? 'block' : 'none'};
+  display: ${props => props.show ? 'block' : 'none'};
 `;
 
 class ErrorBoundary extends React.Component {
@@ -143,13 +143,13 @@ class ErrorBoundary extends React.Component {
           
           <ErrorActions>
             <Button onClick={this.resetError}>Try Again</Button>
-            <Button $secondary onClick={this.toggleDetails}>
+            <Button secondary onClick={this.toggleDetails}>
               {this.state.showDetails ? 'Hide Details' : 'Show Details'}
             </Button>
-            <Button $secondary as={Link} to="/">Go to Home</Button>
+            <Button secondary as={Link} to="/">Go to Home</Button>
           </ErrorActions>
           
-          <ErrorDetails $show={this.state.showDetails}>
+          <ErrorDetails show={this.state.showDetails}>
             <p><strong>Error:</strong> {this.state.error && this.state.error.toString()}</p>
             <p><strong>Stack:</strong> {this.state.errorInfo && this.state.errorInfo.componentStack}</p>
           </ErrorDetails>

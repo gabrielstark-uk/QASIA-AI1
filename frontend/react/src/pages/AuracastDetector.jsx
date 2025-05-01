@@ -132,7 +132,7 @@ const ControlPanel = styled.div`
 `;
 
 const Button = styled.button`
-  background-color: ${props => props.$secondary ? '#2d2d2d' : '#e00'};
+  background-color: ${props => props.secondary ? '#2d2d2d' : '#e00'};
   color: white;
   border: none;
   border-radius: 10px;
@@ -144,12 +144,12 @@ const Button = styled.button`
   display: flex;
   align-items: center;
   gap: 10px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, ${props => props.$secondary ? '0.1' : '0.15'});
+  box-shadow: 0 2px 10px rgba(0, 0, 0, ${props => props.secondary ? '0.1' : '0.15'});
 
   &:hover {
-    background-color: ${props => props.$secondary ? '#222' : '#c00'};
+    background-color: ${props => props.secondary ? '#222' : '#c00'};
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, ${props => props.$secondary ? '0.15' : '0.2'});
+    box-shadow: 0 4px 12px rgba(0, 0, 0, ${props => props.secondary ? '0.15' : '0.2'});
   }
 
   &:active {
@@ -949,7 +949,7 @@ const AuracastDetector = () => {
             
             <ButtonGroup>
               <Button 
-                $secondary 
+                secondary 
                 onClick={() => handleSimulateTransmitter(false)} 
                 disabled={isSimulating}
               >

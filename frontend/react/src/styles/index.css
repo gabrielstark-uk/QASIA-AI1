@@ -60,11 +60,6 @@
 html {
   font-size: 16px;
   scroll-behavior: smooth;
-  /* Enable proper zoom scaling */
-  overflow-y: auto;
-  text-size-adjust: 100%;
-  -webkit-text-size-adjust: 100%;
-  -ms-text-size-adjust: 100%;
 }
 
 * {
@@ -99,7 +94,7 @@ html {
 
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  line-height: 1.5; /* Slightly reduced line height for compactness */
+  line-height: 1.6;
   color: var(--dark-text);
   background: var(--gradient-main);
   background-attachment: fixed;
@@ -109,12 +104,6 @@ body {
   -moz-osx-font-smoothing: grayscale;
   position: relative;
   overflow-x: hidden;
-  /* Better zoom scaling support */
-  zoom: reset;
-  -ms-content-zooming: none;
-  -ms-zoom: reset;
-  font-feature-settings: "kern" 1;
-  font-kerning: normal;
 }
 
 body::before {

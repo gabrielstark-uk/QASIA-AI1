@@ -29,9 +29,9 @@ const ButtonGroup = styled.div`
 `;
 
 const Button = styled.button`
-  background: ${props => props.$secondary ? 'transparent' : 'linear-gradient(90deg, #FF3B30, #FF9500)'};
-  color: ${props => props.$secondary ? '#FF3B30' : 'white'};
-  border: ${props => props.$secondary ? '1px solid #FF3B30' : 'none'};
+  background: ${props => props.secondary ? 'transparent' : 'linear-gradient(90deg, #FF3B30, #FF9500)'};
+  color: ${props => props.secondary ? '#FF3B30' : 'white'};
+  border: ${props => props.secondary ? '1px solid #FF3B30' : 'none'};
   border-radius: 50px;
   padding: 0.5rem 1rem;
   font-size: 0.9rem;
@@ -373,14 +373,14 @@ const SpeakerManager = ({ onSpeakerSelect, selectedSpeakerId }) => {
           + Create Speaker Profile
         </Button>
         <Button 
-          $secondary 
+          secondary 
           onClick={openEditModal} 
           disabled={!selectedSpeaker}
         >
           Edit
         </Button>
         <Button 
-          $secondary 
+          secondary 
           onClick={() => setIsDeleteModalOpen(true)} 
           disabled={!selectedSpeaker}
         >
@@ -463,7 +463,7 @@ const SpeakerManager = ({ onSpeakerSelect, selectedSpeakerId }) => {
             
             <ModalActions>
               <Button 
-                $secondary 
+                secondary 
                 onClick={() => {
                   setIsCreateModalOpen(false);
                   setNewSpeakerName('');
@@ -511,7 +511,7 @@ const SpeakerManager = ({ onSpeakerSelect, selectedSpeakerId }) => {
             
             <ModalActions>
               <Button 
-                $secondary 
+                secondary 
                 onClick={() => {
                   setIsEditModalOpen(false);
                   setError('');
@@ -543,7 +543,7 @@ const SpeakerManager = ({ onSpeakerSelect, selectedSpeakerId }) => {
             
             <ModalActions>
               <Button 
-                $secondary 
+                secondary 
                 onClick={() => {
                   setIsDeleteModalOpen(false);
                   setError('');

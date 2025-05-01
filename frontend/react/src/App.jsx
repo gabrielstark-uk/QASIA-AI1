@@ -1,53 +1,6 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import styled, { keyframes, css } from 'styled-components';
-
-// Define application version and latest features
-export const APP_VERSION = "1.5.0";
-export const LATEST_FEATURES = [
-  {
-    id: "audio-restoration",
-    title: "Audio Restoration Suite",
-    description: "Professional-grade audio restoration tools for repairing damaged recordings",
-    icon: "FaTools",
-    route: "/audio-restoration"
-  },
-  {
-    id: "spatial-remix",
-    title: "Spatial Audio Remix",
-    description: "Create immersive spatial audio remixes with advanced positioning controls",
-    icon: "FaCube",
-    route: "/spatial-remix"
-  },
-  {
-    id: "voice-clone-detection",
-    title: "Voice Cloning Detection",
-    description: "Advanced AI algorithms to detect synthetic or cloned voices in recordings",
-    icon: "FaUserShield",
-    route: "/voice-clone-detection"
-  },
-  {
-    id: "mobile-companion",
-    title: "Mobile Companion App",
-    description: "Control and monitor your audio processing from your mobile device",
-    icon: "FaMobile",
-    route: "/mobile-companion"
-  },
-  {
-    id: "hardware-integration",
-    title: "Hardware Integration",
-    description: "Connect with external audio hardware for enhanced processing capabilities",
-    icon: "FaMicrochip",
-    route: "/hardware-integration"
-  },
-  {
-    id: "audio-routing",
-    title: "Audio Routing App",
-    description: "Route audio between applications with precision control",
-    icon: "FaRoute",
-    route: "/audio-routing"
-  }
-];
 import HomePage from './pages/HomePage';
 import VoiceEnhancement from './pages/VoiceEnhancement';
 import AudioSplitter from './pages/AudioSplitter';
@@ -299,12 +252,6 @@ const Copyright = styled.div`
 `;
 
 // Main App Component
-// Import Context Providers 
-import { DarkModeProvider } from './contexts/DarkModeContext';
-import { AuthProvider } from './contexts/AuthContext';
-
-// App version and latest features are defined at the top of the file
-
 const App = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
   
@@ -318,26 +265,25 @@ const App = () => {
   
   return (
     <Router>
-      <DarkModeProvider>
-        <AuthProvider>
-          <AppContainer className="app-container">
+      <AppContainer className="app-container">
         <Header>
           <NavContainer>
-            <Logo to="/" style={{ position: 'relative', zIndex: 100 }}>
+            <Logo to="/">
               <img src="/logo.svg" alt="Audify AI Logo" style={{ width: '32px', height: '32px', marginRight: '8px' }} />
               Audify AI
             </Logo>
             
-            <Nav style={{ position: 'relative', zIndex: 100 }}>
+            <Nav>
               <NavLink to="/audio-processing">AUDIO PROCESSING</NavLink>
-              <NavLink to="/audio-splitter">ASD</NavLink>
-              <NavLink to="/environmental-sound-removal">ESR</NavLink>
-              <NavLink to="/audio-restoration">ARS</NavLink>
-              <NavLink to="/merged-monitoring-system">Monitoring</NavLink>
+              <NavLink to="/audio-splitter">Audio Spectrum Decomposition</NavLink>
+              <NavLink to="/environmental-sound-removal">Environmental Sound Removal</NavLink>
+              <NavLink to="/audio-restoration">Audio Restoration Suite</NavLink>
+              <NavLink to="/merged-monitoring-system">Monitoring System</NavLink>
               <NavLink to="/auracast-blocker" style={{ color: "#FF3B30" }}>AURACAST BLOCKER</NavLink>
+              <NavLink to="/subscription-plans" style={{ color: "#FFD700" }}>Pro Plans</NavLink>
             </Nav>
             
-            <MobileMenuButton onClick={toggleMobileMenu} style={{ position: 'relative', zIndex: 100 }}>
+            <MobileMenuButton onClick={toggleMobileMenu}>
               {isMobileMenuOpen ? '✕' : '☰'}
             </MobileMenuButton>
           </NavContainer>
@@ -345,10 +291,10 @@ const App = () => {
           <MobileMenu $isOpen={isMobileMenuOpen}>
             <MobileNavLink to="/" onClick={closeMobileMenu}>Home</MobileNavLink>
             <MobileNavLink to="/audio-processing" onClick={closeMobileMenu}>AUDIO PROCESSING</MobileNavLink>
-            <MobileNavLink to="/audio-splitter" onClick={closeMobileMenu}>ASD</MobileNavLink>
-            <MobileNavLink to="/environmental-sound-removal" onClick={closeMobileMenu}>ESR</MobileNavLink>
-            <MobileNavLink to="/audio-restoration" onClick={closeMobileMenu}>ARS</MobileNavLink>
-            <MobileNavLink to="/merged-monitoring-system" onClick={closeMobileMenu}>Monitoring</MobileNavLink>
+            <MobileNavLink to="/audio-splitter" onClick={closeMobileMenu}>Audio Spectrum Decomposition</MobileNavLink>
+            <MobileNavLink to="/environmental-sound-removal" onClick={closeMobileMenu}>Environmental Sound Removal</MobileNavLink>
+            <MobileNavLink to="/audio-restoration" onClick={closeMobileMenu}>Audio Restoration Suite</MobileNavLink>
+            <MobileNavLink to="/merged-monitoring-system" onClick={closeMobileMenu}>Monitoring System</MobileNavLink>
             <MobileNavLink to="/auracast-blocker" onClick={closeMobileMenu} style={{ color: "#FF3B30" }}>AURACAST BLOCKER</MobileNavLink>
             <MobileNavLink to="/subscription-plans" onClick={closeMobileMenu} style={{ color: "#FFD700" }}>Pro Plans</MobileNavLink>
           </MobileMenu>
@@ -357,97 +303,93 @@ const App = () => {
         {/* Add Ted AI Assistant */}
         <TedAIAssistant />
         
-        <main style={{ width: '100%' }}>
-          <div style={{ 
-            maxWidth: "1600px", 
-            margin: "0 auto", 
-            padding: "0 1rem",
-            width: "100%",
-            boxSizing: "border-box"
-          }}>
-            <ErrorBoundary>
-              <Routes>
-                <Route path="/" element={<HomePage />} />
-                <Route path="/voice-enhancement" element={<VoiceEnhancement />} />
-                <Route path="/audio-splitter" element={<EnhancedAudioSplitter />} />
-                <Route path="/transcription" element={<Transcription />} />
-                <Route path="/ai-noise-separator" element={<AINoiseSeperator />} />
-                <Route path="/spatial-audio" element={<SpatialAudio />} />
-                <Route path="/real-time-monitoring" element={<RealTimeMonitoring />} />
-                <Route path="/speaker-recognition" element={<SpeakerRecognition />} />
-                <Route path="/auracast-detector" element={<AuracastDetector />} />
-                <Route path="/auracast-blocker" element={<AuracastBlockerPage />} />
-                <Route path="/audio-processing" element={
-                  <ErrorBoundary>
-                    <AudioProcessingPage />
-                  </ErrorBoundary>
-                } />
-                <Route path="/emotion-analysis" element={
-                  <ErrorBoundary>
-                    <EmotionAnalysisPage />
-                  </ErrorBoundary>
-                } />
-                <Route path="/environmental-sound-removal" element={
-                  <ErrorBoundary>
-                    <EnvironmentalSoundRemovalPage />
-                  </ErrorBoundary>
-                } />
-                <Route path="/audio-restoration" element={
-                  <ErrorBoundary>
-                    <AudioRestorationPage />
-                  </ErrorBoundary>
-                } />
-                <Route path="/merged-audio-processor" element={
-                  <ErrorBoundary>
-                    <MergedAudioProcessor />
-                  </ErrorBoundary>
-                } />
-                <Route path="/merged-monitoring-system" element={
-                  <ErrorBoundary>
-                    <MergedMonitoringSystem />
-                  </ErrorBoundary>
-                } />
-                <Route path="/architecture" element={
+        <main>
+          <ErrorBoundary>
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/voice-enhancement" element={<VoiceEnhancement />} />
+              <Route path="/audio-splitter" element={<EnhancedAudioSplitter />} />
+              <Route path="/transcription" element={<Transcription />} />
+              <Route path="/ai-noise-separator" element={<AINoiseSeperator />} />
+              <Route path="/spatial-audio" element={<SpatialAudio />} />
+              <Route path="/real-time-monitoring" element={<RealTimeMonitoring />} />
+              <Route path="/speaker-recognition" element={<SpeakerRecognition />} />
+              <Route path="/auracast-detector" element={<AuracastDetector />} />
+              <Route path="/auracast-blocker" element={<AuracastBlockerPage />} />
+              <Route path="/audio-processing" element={
+                <ErrorBoundary>
+                  <AudioProcessingPage />
+                </ErrorBoundary>
+              } />
+              <Route path="/emotion-analysis" element={
+                <ErrorBoundary>
+                  <EmotionAnalysisPage />
+                </ErrorBoundary>
+              } />
+              <Route path="/environmental-sound-removal" element={
+                <ErrorBoundary>
+                  <EnvironmentalSoundRemovalPage />
+                </ErrorBoundary>
+              } />
+              <Route path="/audio-restoration" element={
+                <ErrorBoundary>
+                  <AudioRestorationPage />
+                </ErrorBoundary>
+              } />
+              <Route path="/merged-audio-processor" element={
+                <ErrorBoundary>
+                  <MergedAudioProcessor />
+                </ErrorBoundary>
+              } />
+              <Route path="/merged-monitoring-system" element={
+                <ErrorBoundary>
+                  <MergedMonitoringSystem />
+                </ErrorBoundary>
+              } />
+              <Route path="/architecture" element={
+                <div className="architecture-container">
                   <React.Suspense fallback={<div>Loading architecture details...</div>}>
                     {React.createElement(React.lazy(() => import('./pages/ArchitecturePage')))}
                   </React.Suspense>
-                } />
-                <Route path="/comprehensive-analysis/:sessionId" element={
-                  <ErrorBoundary>
-                    <ComprehensiveAnalysis />
-                  </ErrorBoundary>
-                } />
-                
-                {/* JavaScript Audio Processing */}
-                <Route path="/javascript-processor" element={
-                  <ErrorBoundary>
+                </div>
+              } />
+              <Route path="/comprehensive-analysis/:sessionId" element={
+                <ErrorBoundary>
+                  <ComprehensiveAnalysis />
+                </ErrorBoundary>
+              } />
+              
+              {/* JavaScript Audio Processing */}
+              <Route path="/javascript-processor" element={
+                <ErrorBoundary>
+                  <div style={{ maxWidth: "1600px", margin: "2rem auto", padding: "0 1rem" }}>
                     <JavaScriptAudioProcessor />
-                  </ErrorBoundary>
-                } />
-                
-                {/* Subscription Routes */}
-                <Route path="/subscription-plans" element={
-                  <ErrorBoundary>
-                    <SubscriptionPlans />
-                  </ErrorBoundary>
-                } />
-                <Route path="/subscription-confirmation" element={
-                  <ErrorBoundary>
-                    <SubscriptionConfirmation />
-                  </ErrorBoundary>
-                } />
-                <Route path="/payment" element={
-                  <ErrorBoundary>
-                    <PaymentPage />
-                  </ErrorBoundary>
-                } />
-                
-                {/* Admin Routes */}
-                <Route path="/admin/login" element={<AdminLogin />} />
-                <Route path="/admin/dashboard" element={<AdminDashboard />} />
-              </Routes>
-            </ErrorBoundary>
-          </div>
+                  </div>
+                </ErrorBoundary>
+              } />
+              
+              {/* Subscription Routes */}
+              <Route path="/subscription-plans" element={
+                <ErrorBoundary>
+                  <SubscriptionPlans />
+                </ErrorBoundary>
+              } />
+              <Route path="/subscription-confirmation" element={
+                <ErrorBoundary>
+                  <SubscriptionConfirmation />
+                </ErrorBoundary>
+              } />
+              <Route path="/payment" element={
+                <ErrorBoundary>
+                  <PaymentPage />
+                </ErrorBoundary>
+              } />
+              
+              {/* Admin Routes */}
+              <Route path="/admin/login" element={<AdminLogin />} />
+              <Route path="/admin/dashboard" element={<AdminDashboard />} />
+            </Routes>
+          </ErrorBoundary>
         </main>
         
         <Footer>
@@ -459,26 +401,19 @@ const App = () => {
             
             <FooterLinks>
               <Link to="/audio-processing">AUDIO PROCESSING</Link>
-              <Link to="/audio-splitter">ASD</Link>
-              <Link to="/environmental-sound-removal">ESR</Link>
-              <Link to="/audio-restoration">ARS</Link>
-              <Link to="/merged-monitoring-system">Monitoring</Link>
+              <Link to="/audio-splitter">Audio Spectrum Decomposition</Link>
+              <Link to="/environmental-sound-removal">Environmental Sound Removal</Link>
+              <Link to="/audio-restoration">Audio Restoration Suite</Link>
+              <Link to="/merged-monitoring-system">Monitoring System</Link>
               <Link to="/auracast-blocker" style={{ color: "#FF3B30" }}>AURACAST BLOCKER</Link>
               <Link to="/subscription-plans" style={{ color: "#FFD700" }}>Pro Plans</Link>
               <Link to="/admin/login" style={{ opacity: 0.6 }}>Admin</Link>
             </FooterLinks>
             
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
-              <Copyright>© {new Date().getFullYear()} Audify AI</Copyright>
-              <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.5)', marginTop: '0.25rem' }}>
-                Version {APP_VERSION}
-              </div>
-            </div>
+            <Copyright>© {new Date().getFullYear()} Audify AI</Copyright>
           </FooterContent>
         </Footer>
-          </AppContainer>
-        </AuthProvider>
-      </DarkModeProvider>
+      </AppContainer>
     </Router>
   );
 };

@@ -3,9 +3,6 @@ import { Link } from 'react-router-dom';
 import axios from 'axios';
 import styled, { keyframes, css } from 'styled-components';
 
-// Import app version and latest features
-import { APP_VERSION, LATEST_FEATURES } from '../App';
-
 // Import Icons
 import { 
   FaMicrophone, 
@@ -253,31 +250,24 @@ const ActionButton = styled(Link)`
 
 const ScrollIndicator = styled.div`
   position: absolute;
-  bottom: 30px;
+  bottom: 20px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
   cursor: pointer;
-  z-index: 10;
-  background: rgba(0, 0, 0, 0.5);
-  padding: 10px 15px;
-  border-radius: 20px;
-  backdrop-filter: blur(5px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
   
   .icon {
     font-size: 1.5rem;
-    color: rgba(255, 255, 255, 0.9);
+    color: rgba(255, 255, 255, 0.7);
     animation: ${css`${floatAnimation} 2s infinite ease-in-out`};
   }
   
   span {
     font-size: 0.8rem;
-    color: rgba(255, 255, 255, 0.9);
+    color: rgba(255, 255, 255, 0.7);
     margin-top: 0.5rem;
-    font-weight: 500;
   }
 `;
 
@@ -308,16 +298,33 @@ const SectionTitle = styled.h2`
   }
 `;
 
-const ProfessionalToolsSection = styled.div`
+const FeaturesGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 1.5rem;
+  margin: 2.5rem 0;
+  
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+const FeatureCard = styled.div`
   position: relative;
-  margin: 2.5rem 0 4rem;
-  padding: 2.5rem 2rem;
-  background: linear-gradient(135deg, rgba(15, 15, 25, 0.7) 0%, rgba(30, 30, 45, 0.7) 100%);
-  border-radius: 24px;
+  background: var(--gradient-card);
+  backdrop-filter: var(--blur-backdrop);
+  border-radius: 16px;
+  padding: 2rem;
+  transition: var(--transition-medium);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-sm);
   overflow: hidden;
-  backdrop-filter: blur(10px);
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3), 0 0 20px rgba(255, 0, 51, 0.15);
-  border: 1px solid rgba(255, 51, 102, 0.2);
+  
+  &:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 0, 51, 0.25);
+    border-color: rgba(255, 51, 102, 0.5);
+  }
   
   &::before {
     content: '';
@@ -326,8 +333,7 @@ const ProfessionalToolsSection = styled.div`
     left: 0;
     width: 100%;
     height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.08), transparent);
-    animation: ${css`${waveAnimation} 6s infinite linear`};
+    background: linear-gradient(45deg, transparent, rgba(255, 59, 48, 0.03), transparent);
     z-index: 0;
   }
   
@@ -336,92 +342,38 @@ const ProfessionalToolsSection = styled.div`
     position: absolute;
     top: 0;
     left: 0;
-    width: 100%;
+    width: 4px;
+    height: 0;
+    background: linear-gradient(to bottom, #FF3B30, #FF2D55);
+    transition: height 0.3s ease;
+  }
+  
+  &:hover::after {
     height: 100%;
-    background: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTUwIDAgTDMwMCAxNTAgTDE1MCAzMDAgTDAgMTUwIFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgyNTUsIDUxLCAxMDIsIDAuMDgpIiBzdHJva2Utd2lkdGg9IjEiLz48L3N2Zz4=');
-    background-size: 150px 150px;
-    opacity: 0.5;
-    z-index: 0;
   }
-`;
 
-const ToolsContainer = styled.div`
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 2.5rem;
-`;
-
-const ToolsRow = styled.div`
-  display: flex;
-  gap: 2rem;
-  flex-wrap: wrap;
-  justify-content: center;
-  
-  @media (max-width: 768px) {
-    flex-direction: column;
-  }
-`;
-
-const ToolCard = styled.div`
-  flex: 1;
-  min-width: 280px;
-  max-width: 450px;
-  background: rgba(20, 20, 30, 0.5);
-  backdrop-filter: blur(10px);
-  border-radius: 16px;
-  overflow: hidden;
-  position: relative;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  transition: all 0.4s ease;
-  
-  &:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(255, 0, 51, 0.3);
-    border-color: rgba(255, 51, 102, 0.3);
+  &:nth-child(odd) {
+    animation-delay: 0.2s;
   }
   
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 4px;
-    background: linear-gradient(90deg, #FF3B30, #FF2D55);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.4s ease;
-  }
-  
-  &:hover::before {
-    transform: scaleX(1);
+  &:nth-child(even) {
+    animation-delay: 0.4s;
   }
 `;
 
-const ToolHeader = styled.div`
-  padding: 1.5rem;
-  display: flex;
-  align-items: center;
-  gap: 1.2rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-`;
-
-const ToolIconWrapper = styled.div`
-  font-size: 2rem;
+const FeatureIcon = styled.div`
+  font-size: 2.5rem;
   color: var(--primary-color);
+  margin-bottom: 1.5rem;
   position: relative;
-  width: 56px;
-  height: 56px;
-  min-width: 56px;
+  width: 64px;
+  height: 64px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
   background: rgba(255, 51, 102, 0.15);
-  transition: all 0.3s ease;
+  transition: var(--transition-medium);
   filter: drop-shadow(0 0 8px rgba(255, 51, 102, 0.3));
   
   &::before {
@@ -429,12 +381,12 @@ const ToolIconWrapper = styled.div`
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    padding: 2px;
+    padding: 3px;
     background: linear-gradient(135deg, #FF3B30, #FF2D55, transparent);
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
-    opacity: 0.7;
+    opacity: 0.6;
     transition: opacity 0.3s ease;
   }
   
@@ -444,12 +396,12 @@ const ToolIconWrapper = styled.div`
     width: 100%;
     height: 100%;
     border-radius: 50%;
-    animation: ${css`${pulseAnimation} 2.5s infinite`};
+    animation: ${css`${pulseAnimation} 2s infinite`};
   }
   
-  ${ToolCard}:hover & {
+  ${FeatureCard}:hover & {
     transform: scale(1.1);
-    background: rgba(255, 51, 102, 0.25);
+    background: rgba(255, 51, 102, 0.2);
     
     &::before {
       opacity: 1;
@@ -457,33 +409,20 @@ const ToolIconWrapper = styled.div`
   }
 `;
 
-const ToolInfo = styled.div`
-  flex: 1;
-  
-  h3 {
-    color: var(--primary-color);
-    margin-bottom: 0.5rem;
-    font-size: 1.4rem;
-    transition: color 0.3s ease;
-  }
-  
-  ${ToolCard}:hover & h3 {
-    color: #FF2D55;
-  }
+const FeatureTitle = styled.h3`
+  color: var(--primary-color);
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
 `;
 
-const ToolContent = styled.div`
-  padding: 1.5rem;
-  
-  p {
-    color: rgba(255, 255, 255, 0.8);
-    margin-bottom: 1.8rem;
-    font-size: 0.95rem;
-    line-height: 1.6;
-  }
+const FeatureDescription = styled.p`
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 1.5rem;
+  font-size: 1rem;
+  line-height: 1.6;
 `;
 
-const ToolButton = styled(Link)`
+const FeatureButton = styled(Link)`
   display: inline-block;
   padding: 0.6rem 1.5rem;
   background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
@@ -500,7 +439,6 @@ const ToolButton = styled(Link)`
   &:hover {
     transform: translateY(-2px);
     box-shadow: 0 6px 15px rgba(255, 0, 51, 0.4);
-    background: linear-gradient(90deg, #FF2D55, #FF3B30);
   }
 `;
 
@@ -734,147 +672,6 @@ const AdvancedFeatureItem = styled.li`
   }
 `;
 
-const ProPlansBanner = styled.div`
-  position: relative;
-  text-align: center;
-  padding: 2rem;
-  margin: 0 0 3rem;
-  border-radius: 16px;
-  background: linear-gradient(135deg, rgba(255, 215, 0, 0.1) 0%, rgba(255, 180, 0, 0.15) 100%);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 180, 0, 0.2);
-  border: 1px solid rgba(255, 215, 0, 0.3);
-  animation: ${css`${floatAnimation} 8s infinite ease-in-out`};
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.1), transparent);
-    animation: ${css`${goldWaveAnimation} 6s infinite linear`};
-    z-index: 0;
-    background-size: 200% 200%;
-  }
-`;
-
-const ProPlansTitle = styled.h2`
-  font-size: 1.8rem;
-  font-weight: 700;
-  color: #FFD700;
-  margin-bottom: 1rem;
-  position: relative;
-  z-index: 1;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-`;
-
-const ProPlansDescription = styled.p`
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 1.1rem;
-  max-width: 700px;
-  margin: 0 auto 1.5rem;
-  line-height: 1.6;
-  position: relative;
-  z-index: 1;
-`;
-
-const PricingTiersContainer = styled.div`
-  display: flex;
-  justify-content: center;
-  gap: 1.5rem;
-  margin-bottom: 1.5rem;
-  width: 100%;
-  max-width: 900px;
-  position: relative;
-  z-index: 1;
-  
-  @media (max-width: 768px) {
-    flex-direction: column;
-    align-items: center;
-  }
-`;
-
-const PricingTier = styled.div`
-  background: rgba(30, 30, 40, 0.8);
-  border-radius: 12px;
-  padding: 1.5rem;
-  width: 100%;
-  max-width: 280px;
-  text-align: center;
-  border: 1px solid ${props => props.$popular ? 'rgba(255, 215, 0, 0.5)' : 'rgba(255, 255, 255, 0.1)'};
-  box-shadow: ${props => props.$popular ? '0 8px 20px rgba(0, 0, 0, 0.25), 0 0 15px rgba(255, 215, 0, 0.2)' : '0 8px 20px rgba(0, 0, 0, 0.2)'};
-  position: relative;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-  
-  &:hover {
-    transform: translateY(-5px);
-    box-shadow: ${props => props.$popular ? '0 12px 25px rgba(0, 0, 0, 0.3), 0 0 20px rgba(255, 215, 0, 0.3)' : '0 12px 25px rgba(0, 0, 0, 0.25)'};
-  }
-  
-  ${props => props.$popular && `
-    &::before {
-      content: 'MOST POPULAR';
-      position: absolute;
-      top: -12px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #FFD700;
-      color: #000;
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 0.3rem 1rem;
-      border-radius: 20px;
-      white-space: nowrap;
-    }
-  `}
-`;
-
-const PricingTierName = styled.h3`
-  color: ${props => props.$popular ? '#FFD700' : 'white'};
-  font-size: 1.3rem;
-  margin-bottom: 0.5rem;
-`;
-
-const PricingTierPrice = styled.div`
-  font-size: 2rem;
-  font-weight: 700;
-  color: ${props => props.$popular ? '#FFD700' : 'rgba(255, 255, 255, 0.9)'};
-  margin-bottom: 1rem;
-  
-  span {
-    font-size: 1rem;
-    opacity: 0.7;
-  }
-`;
-
-const PricingTierFeatures = styled.ul`
-  list-style: none;
-  padding: 0;
-  margin-bottom: 1.5rem;
-  text-align: left;
-  
-  li {
-    padding: 0.4rem 0;
-    color: rgba(255, 255, 255, 0.8);
-    font-size: 0.9rem;
-    display: flex;
-    align-items: center;
-    
-    &::before {
-      content: '✓';
-      color: ${props => props.$popular ? '#FFD700' : 'var(--primary-color)'};
-      margin-right: 0.5rem;
-      font-weight: bold;
-    }
-  }
-`;
-
 const CTASection = styled.div`
   position: relative;
   text-align: center;
@@ -885,7 +682,7 @@ const CTASection = styled.div`
   backdrop-filter: blur(10px);
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 0, 51, 0.2);
   border: 1px solid rgba(255, 51, 102, 0.2);
-  animation: ${css`${floatAnimation} 10s infinite ease-in-out`};
+  animation: ${floatAnimation} 10s infinite ease-in-out;
   overflow: hidden;
   
   &::before {
@@ -930,7 +727,7 @@ const DownloadSection = styled.div`
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 25px rgba(255, 149, 0, 0.2);
   border: 1px solid rgba(255, 149, 0, 0.2);
   overflow: hidden;
-  animation: ${css`${floatAnimation} 6s infinite ease-in-out`};
+  animation: ${floatAnimation} 6s infinite ease-in-out;
   
   &::before {
     content: '';
@@ -1003,7 +800,7 @@ const PlatformCard = styled.div`
   border-radius: 16px;
   border: 1px solid rgba(255, 215, 0, 0.2);
   transition: all 0.3s ease;
-  animation: ${css`${floatAnimation} 5s infinite ease-in-out`};
+  animation: ${floatAnimation} 5s infinite ease-in-out;
   animation-delay: ${props => props.$delay || '0s'};
   
   &:hover {
@@ -1038,10 +835,10 @@ const DownloadButton = styled.a`
   justify-content: center;
   gap: 0.5rem;
   padding: 0.8rem 1.5rem;
-  background: ${props => props.$disabled ? 
+  background: ${props => props.disabled ? 
     'linear-gradient(90deg, #888, #666)' : 
     'linear-gradient(90deg, #F5CC7F, #FFD700)'};
-  color: ${props => props.$disabled ? '#DDD' : '#222'};
+  color: ${props => props.disabled ? '#DDD' : '#222'};
   border-radius: 50px;
   font-size: 0.9rem;
   font-weight: 600;
@@ -1049,18 +846,18 @@ const DownloadButton = styled.a`
   transition: all 0.3s ease;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  box-shadow: ${props => props.$disabled ? 
+  box-shadow: ${props => props.disabled ? 
     '0 4px 10px rgba(100, 100, 100, 0.2)' : 
     '0 4px 15px rgba(255, 215, 0, 0.3)'};
-  cursor: ${props => props.$disabled ? 'not-allowed' : 'pointer'};
-  opacity: ${props => props.$disabled ? 0.7 : 1};
+  cursor: ${props => props.disabled ? 'not-allowed' : 'pointer'};
+  opacity: ${props => props.disabled ? 0.7 : 1};
   
   &:hover {
-    transform: ${props => props.$disabled ? 'none' : 'translateY(-3px)'};
-    box-shadow: ${props => props.$disabled ? 
+    transform: ${props => props.disabled ? 'none' : 'translateY(-3px)'};
+    box-shadow: ${props => props.disabled ? 
       '0 4px 10px rgba(100, 100, 100, 0.2)' : 
       '0 6px 20px rgba(255, 215, 0, 0.4)'};
-    background: ${props => props.$disabled ? 
+    background: ${props => props.disabled ? 
       'linear-gradient(90deg, #888, #666)' : 
       'linear-gradient(90deg, #FFD700, #FFA500)'};
   }
@@ -1178,386 +975,241 @@ const HomePage = () => {
         )}
       </HeroSection>
       
-      {/* Unified Technology and Professional Tools Section */}
-      <div id="features-section" style={{ marginTop: '3rem' }}>
-        <ProfessionalToolsSection>
-          {/* MLA Section with gold wave */}
+      <SectionTitle id="features-section">
+        <span style={{ textTransform: 'uppercase', fontSize: '0.7em', letterSpacing: '0.08em', fontWeight: '600' }}>
+          Professional Audio Tools
+        </span>
+      </SectionTitle>
+      
+      <FeaturesGrid>
+        <FeatureCard>
+          <FeatureIcon>
+            <FaMicrophone />
+          </FeatureIcon>
+          <FeatureTitle>High-Precision Voice Detection</FeatureTitle>
+          <FeatureDescription>
+            Detect and amplify distant human voices with exceptional accuracy using 
+            proprietary algorithms optimized for challenging scenarios. Capable of isolating 
+            voices through walls and in high-noise environments.
+          </FeatureDescription>
+          <FeatureButton to="/merged-audio-processor">Try Now</FeatureButton>
+        </FeatureCard>
+        
+        <FeatureCard>
+          <FeatureIcon>
+            <BiSolidCategoryAlt />
+          </FeatureIcon>
+          <FeatureTitle>AI Component Separation</FeatureTitle>
+          <FeatureDescription>
+            Automatically separate and categorize distinct sound components with 
+            advanced spectrum decomposition. Individually control each isolated sound 
+            for unprecedented audio clarity.
+          </FeatureDescription>
+          <FeatureButton to="/merged-audio-processor">Try Now</FeatureButton>
+        </FeatureCard>
+        
+        <FeatureCard>
+          <FeatureIcon>
+            <FaUserTag />
+          </FeatureIcon>
+          <FeatureTitle>Speaker Recognition & Identification</FeatureTitle>
+          <FeatureDescription>
+            Identify and tag different speakers in recordings with AI-powered 
+            voice fingerprinting. Create speaker profiles for future identification 
+            and cataloging.
+          </FeatureDescription>
+          <FeatureButton to="/merged-audio-processor">Try Now</FeatureButton>
+        </FeatureCard>
+        
+        <FeatureCard>
+          <FeatureIcon>
+            <FaRadiation />
+          </FeatureIcon>
+          <FeatureTitle>AuraCast Detection Technology</FeatureTitle>
+          <FeatureDescription>
+            Proprietary algorithms for detecting and monitoring audio transmitters 
+            with precision location tracking and advanced spectrum analysis for 
+            specialized applications.
+          </FeatureDescription>
+          <FeatureButton to="/merged-monitoring-system">Try Now</FeatureButton>
+        </FeatureCard>
+        
+        <FeatureCard>
+          <FeatureIcon>
+            <FaCube />
+          </FeatureIcon>
+          <FeatureTitle>Dolby Atmos Spatial Audio</FeatureTitle>
+          <FeatureDescription>
+            Transform regular audio into immersive spatial representations with 
+            professional-grade Dolby Atmos encoding. Create 3D audio experiences 
+            with precise positional sound.
+          </FeatureDescription>
+          <FeatureButton to="/merged-audio-processor">Try Now</FeatureButton>
+        </FeatureCard>
+        
+        <FeatureCard>
+          <FeatureIcon>
+            <FaRegFileAudio />
+          </FeatureIcon>
+          <FeatureTitle>Enhanced Transcription</FeatureTitle>
+          <FeatureDescription>
+            Convert distant and unclear speech to text with advanced transcription 
+            algorithms. Supports multiple languages and speaker differentiation 
+            for comprehensive documentation.
+          </FeatureDescription>
+          <FeatureButton to="/merged-audio-processor">Try Now</FeatureButton>
+        </FeatureCard>
+      </FeaturesGrid>
+      
+      <TechnologiesSection>
+        <div style={{ 
+          position: 'relative', 
+          overflow: 'hidden', 
+          marginBottom: '2rem',
+          borderRadius: '12px',
+          background: 'linear-gradient(135deg, rgba(20, 20, 30, 0.6) 0%, rgba(40, 40, 60, 0.6) 100%)',
+          padding: '1.5rem 1rem 0.5rem',
+          boxShadow: '0 8px 20px rgba(0, 0, 0, 0.2)'
+        }}>
+          <div style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: '100%',
+            height: '100%',
+            background: 'linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.08), transparent)',
+            zIndex: 0
+          }}></div>
+          <SectionTitle id="mla-title" style={{ marginTop: '0', marginBottom: '1.8rem', position: 'relative', zIndex: 1 }}>
+            <span style={{ letterSpacing: '0.3em' }}>M L A</span>
+          </SectionTitle>
           <div style={{ 
-            position: 'relative', 
-            overflow: 'hidden', 
-            marginBottom: '2.5rem',
-            borderRadius: '16px',
-            background: 'linear-gradient(135deg, rgba(20, 20, 30, 0.7) 0%, rgba(40, 40, 60, 0.7) 100%)',
-            padding: '2.5rem 1.5rem 2rem',
-            boxShadow: '0 12px 25px rgba(0, 0, 0, 0.3)',
-            border: '1px solid rgba(255, 215, 0, 0.3)'
-          }}>
-            <div style={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              width: '100%',
-              height: '100%',
-              background: 'linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.15), transparent)',
-              zIndex: 0,
-              animation: `${css`${goldWaveAnimation} 8s infinite linear`}`,
-              backgroundSize: '200% 200%'
-            }}></div>
-            
-            <div style={{ position: 'relative', zIndex: 1, textAlign: 'center' }}>
-              <h2 style={{ 
-                fontSize: '2.5rem', 
-                letterSpacing: '0.3em', 
-                marginBottom: '0.8rem',
-                background: 'linear-gradient(90deg, #E6C87A 0%, #FFD700 30%, #FFF2CC 50%, #FFD700 70%, #E6C87A 100%)',
-                WebkitBackgroundClip: 'text',
-                backgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                filter: 'drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3))'
-              }}>M L A</h2>
-              
-              <div style={{ 
-                fontSize: '1.1rem', 
-                textTransform: 'uppercase', 
-                letterSpacing: '1.5px', 
-                color: 'rgba(255, 255, 255, 0.95)', 
-                textAlign: 'center', 
-                marginBottom: '1.5rem',
-                fontWeight: '600',
-                textShadow: '0 1px 2px rgba(0, 0, 0, 0.5)'
-              }}>
-                Multi-Language Architecture
-              </div>
-              
-              <p style={{ 
-                color: 'rgba(255, 255, 255, 0.9)', 
-                maxWidth: '800px', 
-                margin: '0 auto 1.5rem', 
-                lineHeight: '1.6',
-                fontSize: '1.05rem'
-              }}>
-                Audify AI incorporates cutting-edge audio processing technology through our sophisticated 
-                multi-language architecture, combining specialized programming languages to deliver 
-                unparalleled performance across all professional-grade audio tools.
-              </p>
-            </div>
-            
-            <TechGrid style={{ marginTop: '2rem' }}>
-              <TechItem>
-                <h4>Python Backend</h4>
-                <p>Flask/Django API layer with ML integration for audio processing</p>
-              </TechItem>
-              
-              <TechItem>
-                <h4>C++ Core Processing</h4>
-                <p>SIMD-optimized DSP algorithms for performance-critical operations</p>
-              </TechItem>
-              
-              <TechItem>
-                <h4>JavaScript</h4>
-                <p>Client-side audio processing with Web Audio API and real-time capabilities</p>
-              </TechItem>
-              
-              <TechItem>
-                <h4>Java Foundation</h4>
-                <p>Enterprise-grade core services with cross-platform compatibility</p>
-              </TechItem>
-              
-              <TechItem>
-                <h4>Julia</h4>
-                <p>High-performance numerical computing and mathematical audio algorithms</p>
-              </TechItem>
-              
-              <TechItem>
-                <h4>R</h4>
-                <p>Advanced statistical analysis and data visualization for audio patterns</p>
-              </TechItem>
-              
-              <TechItem>
-                <h4>MATLAB</h4>
-                <p>Advanced signal processing and algorithm prototyping for audio enhancement</p>
-              </TechItem>
-              
-              <TechItem>
-                <h4>Chuck & Faust</h4>
-                <p>Real-time audio synthesis and digital signal processing for sound manipulation</p>
-              </TechItem>
-              
-              <TechItem>
-                <h4>Kotlin</h4>
-                <p>Modern mobile application development with enhanced audio capabilities</p>
-              </TechItem>
-
-              <TechItem>
-                <h4>Swift</h4>
-                <p>High-performance iOS & macOS native audio applications with CoreAudio</p>
-              </TechItem>
-              
-              <TechItem>
-                <h4>Rust</h4>
-                <p>Memory-safe, high-performance systems programming for audio processing</p>
-              </TechItem>
-              
-              <TechItem>
-                <h4>Go</h4>
-                <p>Concurrent backend services for scalable audio processing operations</p>
-              </TechItem>
-
-              <TechItem>
-                <h4>Erlang</h4>
-                <p>Fault-tolerant distributed systems for reliable audio processing clusters</p>
-              </TechItem>
-              
-              <TechItem>
-                <h4>D</h4>
-                <p>Systems programming with high-level abstractions for efficient audio algorithms</p>
-              </TechItem>
-              
-              <TechItem>
-                <h4>Haskell</h4>
-                <p>Functional programming for advanced audio pattern detection and analysis</p>
-              </TechItem>
-              
-              <TechItem>
-                <h4>Hack/HHVM</h4>
-                <p>Highly optimized server-side processing for web-based audio applications</p>
-              </TechItem>
-
-              <TechItem>
-                <h4>Cg/HLSL Shaders</h4>
-                <p>GPU-accelerated audio visualization and real-time frequency analysis</p>
-              </TechItem>
-              
-              <TechItem>
-                <h4>Electron Desktop</h4>
-                <p>Cross-platform desktop application with native performance</p>
-              </TechItem>
-            </TechGrid>
-          </div>
-          
-          <h2 style={{ 
-            fontSize: '2.2rem', 
-            color: 'var(--primary-color)', 
+            fontSize: '0.8rem', 
+            textTransform: 'uppercase', 
+            letterSpacing: '1.2px', 
+            color: 'rgba(255, 255, 255, 0.8)', 
             textAlign: 'center', 
-            margin: '2rem 0',
+            marginTop: '-1.5rem',
+            marginBottom: '1rem',
+            fontWeight: '500',
             position: 'relative',
             zIndex: 1
           }}>
-            Professional Audio Tools
-          </h2>
+            Multi-Language Architecture
+          </div>
+        </div>
+        <p style={{ color: 'rgba(255, 255, 255, 0.8)', textAlign: 'center', maxWidth: '800px', margin: '0 auto 2rem', lineHeight: '1.6' }}>
+          Audify AI utilizes a sophisticated multi-language architecture that combines specialized programming languages
+          to deliver unparalleled performance across all audio processing functions:
+        </p>
+        
+        <TechGrid>
+          <TechItem>
+            <h4>Python Backend</h4>
+            <p>Flask/Django API layer with ML integration for audio processing</p>
+          </TechItem>
           
-          <ToolsContainer>
-            <ToolsRow>
-              <ToolCard>
-                <ToolHeader>
-                  <ToolIconWrapper>
-                    <FaMicrophone />
-                  </ToolIconWrapper>
-                  <ToolInfo>
-                    <h3>High-Precision Voice Detection</h3>
-                  </ToolInfo>
-                </ToolHeader>
-                <ToolContent>
-                  <p>
-                    Detect and amplify distant human voices with exceptional accuracy using 
-                    proprietary algorithms optimized for challenging scenarios. Capable of isolating 
-                    voices through walls and in high-noise environments.
-                  </p>
-                  <ToolButton to="/merged-audio-processor">Try Now</ToolButton>
-                </ToolContent>
-              </ToolCard>
-              
-              <ToolCard>
-                <ToolHeader>
-                  <ToolIconWrapper>
-                    <BiSolidCategoryAlt />
-                  </ToolIconWrapper>
-                  <ToolInfo>
-                    <h3>AI Component Separation</h3>
-                  </ToolInfo>
-                </ToolHeader>
-                <ToolContent>
-                  <p>
-                    Automatically separate and categorize distinct sound components with 
-                    advanced spectrum decomposition. Individually control each isolated sound 
-                    for unprecedented audio clarity.
-                  </p>
-                  <ToolButton to="/merged-audio-processor">Try Now</ToolButton>
-                </ToolContent>
-              </ToolCard>
-            </ToolsRow>
+          <TechItem>
+            <h4>C++ Core Processing</h4>
+            <p>SIMD-optimized DSP algorithms for performance-critical operations</p>
+          </TechItem>
+          
+          <TechItem>
+            <h4>JavaScript</h4>
+            <p>Client-side audio processing with Web Audio API and real-time capabilities</p>
+          </TechItem>
+          
+          <TechItem>
+            <h4>Java Foundation</h4>
+            <p>Enterprise-grade core services with cross-platform compatibility</p>
+          </TechItem>
+          
+          <TechItem>
+            <h4>Julia & R</h4>
+            <p>High-performance numerical computing and statistical analysis algorithms</p>
+          </TechItem>
+          
+          <TechItem>
+            <h4>Cg/HLSL Shaders</h4>
+            <p>GPU-accelerated audio visualization and real-time frequency analysis</p>
+          </TechItem>
+          
+          <TechItem>
+            <h4>MATLAB</h4>
+            <p>Advanced signal processing and algorithm prototyping for audio enhancement</p>
+          </TechItem>
+          
+          <TechItem>
+            <h4>Chuck & Faust</h4>
+            <p>Real-time audio synthesis and digital signal processing for sound manipulation</p>
+          </TechItem>
+          
+          <TechItem>
+            <h4>Electron Desktop</h4>
+            <p>Cross-platform desktop application with native performance</p>
+          </TechItem>
+        </TechGrid>
+      </TechnologiesSection>
+      
+      <AdvancedTechSection>
+        <AdvancedTechContent>
+          <AdvancedTechInfo>
+            <h3>Cutting-Edge Audio Processing Technology</h3>
+            <p>
+              Audify AI incorporates sophisticated signal processing techniques developed through 
+              extensive research and innovation, delivering industry-leading audio 
+              enhancement capabilities with exceptional precision and clarity.
+            </p>
+            <p>
+              Our proprietary algorithms can extract intelligible speech from challenging recordings, 
+              identify and isolate subtle audio signatures, and provide unprecedented 
+              clarity even in the most complex acoustic environments.
+            </p>
+          </AdvancedTechInfo>
+          
+          <AdvancedFeaturesList>
+            <AdvancedFeatureItem>
+              <div className="icon">
+                <FaWaveSquare />
+              </div>
+              <div className="content">
+                <h5>Spectrum Decomposition</h5>
+                <p>Precision algorithms that separate audio into distinct component categories with maximum resolution</p>
+              </div>
+            </AdvancedFeatureItem>
             
-            <ToolsRow>
-              <ToolCard>
-                <ToolHeader>
-                  <ToolIconWrapper>
-                    <FaUserTag />
-                  </ToolIconWrapper>
-                  <ToolInfo>
-                    <h3>Speaker Recognition & Identification</h3>
-                  </ToolInfo>
-                </ToolHeader>
-                <ToolContent>
-                  <p>
-                    Identify and tag different speakers in recordings with AI-powered 
-                    voice fingerprinting. Create speaker profiles for future identification 
-                    and cataloging.
-                  </p>
-                  <ToolButton to="/merged-audio-processor">Try Now</ToolButton>
-                </ToolContent>
-              </ToolCard>
-              
-              <ToolCard>
-                <ToolHeader>
-                  <ToolIconWrapper>
-                    <FaRadiation />
-                  </ToolIconWrapper>
-                  <ToolInfo>
-                    <h3>AuraCast Detection Technology</h3>
-                  </ToolInfo>
-                </ToolHeader>
-                <ToolContent>
-                  <p>
-                    Proprietary algorithms for detecting and monitoring audio transmitters 
-                    with precision location tracking and advanced spectrum analysis for 
-                    specialized applications.
-                  </p>
-                  <ToolButton to="/merged-monitoring-system">Try Now</ToolButton>
-                </ToolContent>
-              </ToolCard>
-            </ToolsRow>
+            <AdvancedFeatureItem>
+              <div className="icon">
+                <BiAnalyse />
+              </div>
+              <div className="content">
+                <h5>Adaptive Noise Filtering</h5>
+                <p>Dynamic noise reduction that preserves natural voice characteristics in challenging conditions</p>
+              </div>
+            </AdvancedFeatureItem>
             
-            <ToolsRow>
-              <ToolCard>
-                <ToolHeader>
-                  <ToolIconWrapper>
-                    <FaCube />
-                  </ToolIconWrapper>
-                  <ToolInfo>
-                    <h3>Dolby Atmos Spatial Audio</h3>
-                  </ToolInfo>
-                </ToolHeader>
-                <ToolContent>
-                  <p>
-                    Transform regular audio into immersive spatial representations with 
-                    professional-grade Dolby Atmos encoding. Create 3D audio experiences 
-                    with precise positional sound.
-                  </p>
-                  <ToolButton to="/merged-audio-processor">Try Now</ToolButton>
-                </ToolContent>
-              </ToolCard>
-              
-              <ToolCard>
-                <ToolHeader>
-                  <ToolIconWrapper>
-                    <FaRegFileAudio />
-                  </ToolIconWrapper>
-                  <ToolInfo>
-                    <h3>Enhanced Transcription</h3>
-                  </ToolInfo>
-                </ToolHeader>
-                <ToolContent>
-                  <p>
-                    Convert distant and unclear speech to text with advanced transcription 
-                    algorithms. Supports multiple languages and speaker differentiation 
-                    for comprehensive documentation.
-                  </p>
-                  <ToolButton to="/merged-audio-processor">Try Now</ToolButton>
-                </ToolContent>
-              </ToolCard>
-            </ToolsRow>
+            <AdvancedFeatureItem>
+              <div className="icon">
+                <FaBroadcastTower />
+              </div>
+              <div className="content">
+                <h5>Transmitter Triangulation</h5>
+                <p>High-precision location detection for AuraCast transmitters with multi-point analysis</p>
+              </div>
+            </AdvancedFeatureItem>
             
-            <h3 style={{ 
-              fontSize: '1.8rem', 
-              color: 'var(--primary-color)', 
-              margin: '3rem 0 1.5rem',
-              textAlign: 'center',
-              position: 'relative',
-              zIndex: 1
-            }}>Advanced Processing Capabilities</h3>
-            
-            <ToolsRow>
-              <ToolCard>
-                <ToolHeader>
-                  <ToolIconWrapper>
-                    <FaWaveSquare />
-                  </ToolIconWrapper>
-                  <ToolInfo>
-                    <h3>Spectrum Decomposition</h3>
-                  </ToolInfo>
-                </ToolHeader>
-                <ToolContent>
-                  <p>
-                    Precision algorithms that separate audio into distinct component 
-                    categories with maximum resolution. Our state-of-the-art technology 
-                    allows for unprecedented control over individual sound elements.
-                  </p>
-                  <ToolButton to="/audio-splitter">Try Now</ToolButton>
-                </ToolContent>
-              </ToolCard>
-              
-              <ToolCard>
-                <ToolHeader>
-                  <ToolIconWrapper>
-                    <BiAnalyse />
-                  </ToolIconWrapper>
-                  <ToolInfo>
-                    <h3>Adaptive Noise Filtering</h3>
-                  </ToolInfo>
-                </ToolHeader>
-                <ToolContent>
-                  <p>
-                    Dynamic noise reduction that preserves natural voice characteristics 
-                    in challenging conditions. Our adaptive algorithms automatically adjust 
-                    based on environmental conditions and audio quality.
-                  </p>
-                  <ToolButton to="/environmental-sound-removal">Try Now</ToolButton>
-                </ToolContent>
-              </ToolCard>
-            </ToolsRow>
-            
-            <ToolsRow>
-              <ToolCard>
-                <ToolHeader>
-                  <ToolIconWrapper>
-                    <FaBroadcastTower />
-                  </ToolIconWrapper>
-                  <ToolInfo>
-                    <h3>Transmitter Triangulation</h3>
-                  </ToolInfo>
-                </ToolHeader>
-                <ToolContent>
-                  <p>
-                    High-precision location detection for AuraCast transmitters with multi-point 
-                    analysis. Identify the exact position of audio sources with advanced 
-                    spatial algorithm processing.
-                  </p>
-                  <ToolButton to="/auracast-detector">Try Now</ToolButton>
-                </ToolContent>
-              </ToolCard>
-              
-              <ToolCard>
-                <ToolHeader>
-                  <ToolIconWrapper>
-                    <FaHeadphones />
-                  </ToolIconWrapper>
-                  <ToolInfo>
-                    <h3>Distant Voice Isolation</h3>
-                  </ToolInfo>
-                </ToolHeader>
-                <ToolContent>
-                  <p>
-                    Extract clear speech from long-range recordings with cutting-edge enhancement 
-                    technology. Specialized algorithms target and amplify distant voices while 
-                    preserving natural sound quality.
-                  </p>
-                  <ToolButton to="/audio-processing">Try Now</ToolButton>
-                </ToolContent>
-              </ToolCard>
-            </ToolsRow>
-          </ToolsContainer>
-        </ProfessionalToolsSection>
-      </div>
+            <AdvancedFeatureItem>
+              <div className="icon">
+                <FaHeadphones />
+              </div>
+              <div className="content">
+                <h5>Distant Voice Isolation</h5>
+                <p>Extract clear speech from long-range recordings with cutting-edge enhancement technology</p>
+              </div>
+            </AdvancedFeatureItem>
+          </AdvancedFeaturesList>
+        </AdvancedTechContent>
+      </AdvancedTechSection>
       
       {/* Desktop Download Section with Gold Wave Effects */}
       <DownloadSection>
@@ -1580,7 +1232,7 @@ const HomePage = () => {
                 for real-time processing and visualization
               </p>
               {isLoading ? (
-                <DownloadButton href="#" $disabled>
+                <DownloadButton href="#" disabled>
                   <FaDownload className="icon" /> Loading...
                 </DownloadButton>
               ) : isDownloadAvailable('windows') ? (
@@ -1588,7 +1240,7 @@ const HomePage = () => {
                   <FaDownload className="icon" /> Download for Windows
                 </DownloadButton>
               ) : (
-                <DownloadButton href="#" $disabled title={getBuildMessage('windows')}>
+                <DownloadButton href="#" disabled title={getBuildMessage('windows')}>
                   <FaDownload className="icon" /> Coming Soon
                 </DownloadButton>
               )}
@@ -1604,7 +1256,7 @@ const HomePage = () => {
                 and enhanced Apple audio format handling
               </p>
               {isLoading ? (
-                <DownloadButton href="#" $disabled>
+                <DownloadButton href="#" disabled>
                   <FaDownload className="icon" /> Loading...
                 </DownloadButton>
               ) : isDownloadAvailable('mac') ? (
@@ -1612,7 +1264,7 @@ const HomePage = () => {
                   <FaDownload className="icon" /> Download for macOS
                 </DownloadButton>
               ) : (
-                <DownloadButton href="#" $disabled title={getBuildMessage('mac')}>
+                <DownloadButton href="#" disabled title={getBuildMessage('mac')}>
                   <FaDownload className="icon" /> Coming Soon
                 </DownloadButton>
               )}
@@ -1628,7 +1280,7 @@ const HomePage = () => {
                 with access to advanced audio processing APIs
               </p>
               {isLoading ? (
-                <DownloadButton href="#" $disabled>
+                <DownloadButton href="#" disabled>
                   <FaDownload className="icon" /> Loading...
                 </DownloadButton>
               ) : isDownloadAvailable('linux') ? (
@@ -1636,7 +1288,7 @@ const HomePage = () => {
                   <FaDownload className="icon" /> Download for Linux
                 </DownloadButton>
               ) : (
-                <DownloadButton href="#" $disabled title={getBuildMessage('linux')}>
+                <DownloadButton href="#" disabled title={getBuildMessage('linux')}>
                   <FaDownload className="icon" /> Coming Soon
                 </DownloadButton>
               )}
@@ -1645,62 +1297,6 @@ const HomePage = () => {
         </DownloadContent>
       </DownloadSection>
       
-      {/* Pro Plans Banner at the bottom */}
-      <ProPlansBanner style={{ margin: '3rem 0' }}>
-        <ProPlansTitle>UNLOCK PREMIUM FEATURES</ProPlansTitle>
-        <ProPlansDescription>
-          Choose the plan that suits your needs and unlock the full potential of Audify AI's professional audio tools
-        </ProPlansDescription>
-        
-        <PricingTiersContainer>
-          <PricingTier>
-            <PricingTierName>Basic</PricingTierName>
-            <PricingTierPrice>£9.99 <span>/ month</span></PricingTierPrice>
-            <PricingTierFeatures>
-              <li>Voice Enhancement</li>
-              <li>Basic Audio Processing</li>
-              <li>Simple Transcription</li>
-              <li>3-Day Free Trial</li>
-            </PricingTierFeatures>
-            <ActionButton to="/subscription-plans" style={{ width: '100%' }}>
-              Get Started
-            </ActionButton>
-          </PricingTier>
-
-          <PricingTier $popular>
-            <PricingTierName $popular>Pro</PricingTierName>
-            <PricingTierPrice $popular>£19.99 <span>/ month</span></PricingTierPrice>
-            <PricingTierFeatures $popular>
-              <li>All Basic Features</li>
-              <li>Advanced Audio Processing</li>
-              <li>Spatial Audio</li>
-              <li>Speaker Recognition</li>
-              <li>AuraCast Detection</li>
-              <li>3-Day Free Trial</li>
-            </PricingTierFeatures>
-            <ActionButton to="/subscription-plans" $primary style={{ width: '100%' }}>
-              Select Pro
-            </ActionButton>
-          </PricingTier>
-
-          <PricingTier>
-            <PricingTierName>Ultimate</PricingTierName>
-            <PricingTierPrice>£29.99 <span>/ month</span></PricingTierPrice>
-            <PricingTierFeatures>
-              <li>All Pro Features</li>
-              <li>AuraCast Blocker</li>
-              <li>Audio Restoration Suite</li>
-              <li>Environmental Sound Removal</li>
-              <li>Unlimited Processing</li>
-              <li>3-Day Free Trial</li>
-            </PricingTierFeatures>
-            <ActionButton to="/subscription-plans" style={{ width: '100%' }}>
-              Go Ultimate
-            </ActionButton>
-          </PricingTier>
-        </PricingTiersContainer>
-      </ProPlansBanner>
-
       <CTASection>
         <CTATitle>Ready to Transform Your Audio Experience?</CTATitle>
         <CTADescription>

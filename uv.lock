@@ -1756,13 +1756,11 @@ dependencies = [
     { name = "numpy" },
     { name = "openai" },
     { name = "openai-whisper" },
-    { name = "pandas" },
     { name = "psycopg2-binary" },
     { name = "pyaudio" },
     { name = "pydub" },
     { name = "pyjwt" },
     { name = "pyotp" },
-    { name = "requests" },
     { name = "resampy" },
     { name = "scipy" },
     { name = "simpleaudio" },
@@ -1770,11 +1768,9 @@ dependencies = [
     { name = "soundfile" },
     { name = "sqlalchemy" },
     { name = "streamlit" },
-    { name = "stripe" },
     { name = "torch", version = "2.7.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux'" },
     { name = "torch", version = "2.7.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform == 'linux'" },
     { name = "werkzeug" },
-    { name = "whisper" },
 ]
 
 [package.metadata]
@@ -1797,13 +1793,11 @@ requires-dist = [
     { name = "numpy", specifier = ">=2.2.5" },
     { name = "openai", specifier = ">=1.76.0" },
     { name = "openai-whisper", specifier = ">=20240930" },
-    { name = "pandas", specifier = ">=2.2.3" },
     { name = "psycopg2-binary", specifier = ">=2.9.10" },
     { name = "pyaudio", specifier = ">=0.2.14" },
     { name = "pydub", specifier = ">=0.25.1" },
     { name = "pyjwt", specifier = ">=2.10.1" },
     { name = "pyotp", specifier = ">=2.9.0" },
-    { name = "requests", specifier = ">=2.32.3" },
     { name = "resampy", specifier = ">=0.4.3" },
     { name = "scipy", specifier = ">=1.15.2" },
     { name = "simpleaudio", specifier = ">=1.0.4" },
@@ -1811,11 +1805,9 @@ requires-dist = [
     { name = "soundfile", specifier = ">=0.13.1" },
     { name = "sqlalchemy", specifier = ">=2.0.40" },
     { name = "streamlit", specifier = ">=1.44.1" },
-    { name = "stripe", specifier = ">=12.1.0" },
     { name = "torch", marker = "sys_platform != 'linux'", specifier = ">=2.7.0" },
     { name = "torch", marker = "sys_platform == 'linux'", specifier = ">=2.7.0", index = "https://download.pytorch.org/whl/cpu" },
     { name = "werkzeug", specifier = ">=3.1.3" },
-    { name = "whisper", specifier = ">=1.1.10" },
 ]
 
 [[package]]
@@ -2204,19 +2196,6 @@ wheels = [
 ]
 
 [[package]]
-name = "stripe"
-version = "12.1.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "requests" },
-    { name = "typing-extensions" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/62/c4/4cbc0d81f44d0fd2a991b393597266347082a820df432c9f61df6cb0f80d/stripe-12.1.0.tar.gz", hash = "sha256:4a4b8516952cf5095e982257f0d47c45c1d2bbf7743e2cb12d6685f55da8b8d4", size = 1379855 }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/cd/4f/1efeebb7fdc8f1317821006f5830a56e9f030ffbf9369856a0ced16ee252/stripe-12.1.0-py2.py3-none-any.whl", hash = "sha256:1a3c9c0647c46da152efbd3b49f3494a32472b222857758e43df99759e790f29", size = 1622491 },
-]
-
-[[package]]
 name = "sympy"
 version = "1.13.3"
 source = { registry = "https://pypi.org/simple" }
@@ -2455,12 +2434,3 @@ sdist = { url = "https://files.pythonhosted.org/packages/9f/69/83029f1f6300c5fb2
 wheels = [
     { url = "https://files.pythonhosted.org/packages/52/24/ab44c871b0f07f491e5d2ad12c9bd7358e527510618cb1b803a88e986db1/werkzeug-3.1.3-py3-none-any.whl", hash = "sha256:54b78bf3716d19a65be4fceccc0d1d7b89e608834989dfae50ea87564639213e", size = 224498 },
 ]
-
-[[package]]
-name = "whisper"
-version = "1.1.10"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "six" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/b4/c3/913cdd13ef3d882fa483981378a08cd0f018fd8dd95b6bf006b9bf1cfbc9/whisper-1.1.10.tar.gz", hash = "sha256:435b4fb843c4c752719bdf0511a652d5be710e9bb35ad9ebe3b133268ee31c44", size = 42835 }

@@ -79,7 +79,7 @@ const FormatText = styled.p`
 `;
 
 const Button = styled.button`
-  background-color: ${props => props.$secondary ? '#333' : '#ff3b30'};
+  background-color: ${props => props.secondary ? '#333' : '#ff3b30'};
   color: white;
   border: none;
   padding: 12px 24px;
@@ -94,7 +94,7 @@ const Button = styled.button`
   margin: ${props => props.margin || '0'};
   
   &:hover {
-    background-color: ${props => props.$secondary ? '#444' : '#e52b20'};
+    background-color: ${props => props.secondary ? '#444' : '#e52b20'};
     transform: translateY(-2px);
     box-shadow: 0 5px 15px rgba(255, 59, 48, 0.2);
   }
@@ -738,7 +738,7 @@ function Transcription() {
             
             {enhancedVoicesUrl && (
               <ButtonGroup>
-                <Button $secondary onClick={playOriginalAudio} margin="0 10px">
+                <Button secondary onClick={playOriginalAudio} margin="0 10px">
                   <FiVolume2 size={18} />
                   Original Audio
                 </Button>

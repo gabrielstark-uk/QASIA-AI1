@@ -372,9 +372,6 @@ def main():
     # Get the optimized application
     flask_app = get_application()
     
-    # Make sure we're serving the frontend correctly
-    setup_frontend_routes(flask_app)
-    
     # Run the application
     host = os.environ.get('HOST', '0.0.0.0')
     port = int(os.environ.get('PORT', 5000))
