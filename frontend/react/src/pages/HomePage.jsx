@@ -251,7 +251,7 @@ const ActionButton = styled(Link)`
 
 const ScrollIndicator = styled.div`
   position: absolute;
-  bottom: 10px;
+  bottom: 5px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -259,17 +259,29 @@ const ScrollIndicator = styled.div`
   align-items: center;
   cursor: pointer;
   z-index: 20;
+  background-color: rgba(0, 0, 0, 0.4);
+  padding: 8px 15px;
+  border-radius: 20px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   
   .icon {
     font-size: 1.5rem;
     color: rgba(255, 255, 255, 0.7);
     animation: ${css`${floatAnimation} 2s infinite ease-in-out`};
+    margin-bottom: 3px;
   }
   
   span {
     font-size: 0.8rem;
     color: rgba(255, 255, 255, 0.7);
     margin-top: 0.5rem;
+    white-space: nowrap;
+  }
+
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.6);
+    transform: translateX(-50%) translateY(-2px);
   }
 `;
 
@@ -1041,7 +1053,7 @@ const HomePage = () => {
             Advanced audio processing platform with professional-grade capabilities for
             audio enhancement, analysis, and transformation.
           </HeroDescription>
-          <div style={{ marginBottom: '4rem', width: '100%', maxWidth: '800px', margin: '0 auto' }}>
+          <div style={{ marginBottom: '4.5rem', width: '100%', maxWidth: '800px', margin: '0 auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
               <ActionButton to="/merged-audio-processor" $primary style={{ width: '280px' }}>
                 AUDIO MASTER
@@ -1051,8 +1063,8 @@ const HomePage = () => {
               </ActionButton>
             </div>
             <div style={{ display: 'flex', justifyContent: 'center' }}>
-              <ActionButton to="/audio-splitter" style={{ width: '380px' }}>
-                A S D
+              <ActionButton to="/enhanced-audio-splitter" style={{ width: '380px' }}>
+                AUDIO SPECTRUM DECOMPOSITION
               </ActionButton>
             </div>
           </div>
