@@ -13,7 +13,6 @@ run = ["sh", "-c", "./deployment/start.sh"]
 build = ["sh", "-c", "chmod +x ./build-and-deploy.sh && ./build-and-deploy.sh"]
 
 [workflows]
-runButton = "Project"
 
 [[workflows.workflow]]
 name = "Project"
@@ -54,6 +53,10 @@ waitForPort = 3000
 [[ports]]
 localPort = 3000
 externalPort = 3001
+
+[[ports]]
+localPort = 3001
+externalPort = 3002
 
 [[ports]]
 localPort = 5000

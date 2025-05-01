@@ -1,59 +1,59 @@
 import React from 'react';
 import styled from 'styled-components';
-
-const PageHeader = ({ title, description, icon }) => {
-  return (
-    <HeaderContainer>
-      {icon && <IconWrapper>{icon}</IconWrapper>}
-      <div>
-        <Title>{title}</Title>
-        {description && <Description>{description}</Description>}
-      </div>
-    </HeaderContainer>
-  );
-};
+import { useDarkMode } from '../../contexts/DarkModeContext';
 
 const HeaderContainer = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
   margin-bottom: 2rem;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-`;
-
-const IconWrapper = styled.div`
-  font-size: 2.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255, 255, 255, 0.1);
-  width: 64px;
-  height: 64px;
-  border-radius: 12px;
-  
-  @media (max-width: 576px) {
-    display: none;
-  }
 `;
 
 const Title = styled.h1`
-  font-size: 1.8rem;
+  font-size: 2.5rem;
   font-weight: 700;
   margin: 0 0 0.5rem 0;
-  color: var(--light-text);
-  background: linear-gradient(90deg, #FFFFFF, #CCCCCC);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
+  display: flex;
+  align-items: center;
+  
+  svg {
+    margin-right: 0.75rem;
+    color: var(--color-primary);
+  }
+  
+  @media (max-width: 768px) {
+    font-size: 2rem;
+  }
 `;
 
-const Description = styled.p`
-  font-size: 1rem;
-  color: var(--text-secondary);
+const Subtitle = styled.p`
+  font-size: 1.2rem;
+  color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light-secondary)' : 'var(--color-text-dark-secondary)'};
   margin: 0;
-  max-width: 800px;
-  line-height: 1.5;
+  
+  @media (max-width: 768px) {
+    font-size: 1rem;
+  }
 `;
+
+const Divider = styled.div`
+  height: 3px;
+  width: 100px;
+  background: linear-gradient(90deg, var(--color-primary), transparent);
+  margin-top: 1rem;
+`;
+
+const PageHeader = ({ title, subtitle, icon }) => {
+  const { darkMode } = useDarkMode();
+  
+  return (
+    <HeaderContainer>
+      <Title isDarkMode={darkMode}>
+        {icon && icon}
+        {title}
+      </Title>
+      {subtitle && <Subtitle isDarkMode={darkMode}>{subtitle}</Subtitle>}
+      <Divider />
+    </HeaderContainer>
+  );
+};
 
 export default PageHeader;
