@@ -39,6 +39,7 @@ dependencies = [
     "pandas>=2.2.3",
     "requests>=2.32.3",
     "whisper>=1.1.10",
+    "stripe>=12.1.0",
 ]
 
 [[tool.uv.index]]

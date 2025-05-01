@@ -16,6 +16,9 @@ import logging
 import requests
 from flask import Flask, Response, request, jsonify, redirect
 
+# Import API blueprints
+from backend.api.stripe_api import stripe_bp
+
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
@@ -25,6 +28,9 @@ logger = logging.getLogger(__name__)
 
 # Define the proxy app
 app = Flask(__name__)
+
+# Register API blueprints
+app.register_blueprint(stripe_bp, url_prefix='/api/stripe')
 
 # Frontend development server URL
 FRONTEND_URL = "http://localhost:3000"
@@ -36,7 +42,8 @@ def proxy(path):
     Proxy requests to the React development server, except for API routes
     """
     # Handle API routes - forward to backend API server
-    if path.startswith('api/'):
+    # Note: '/api/stripe' routes are already handled by the stripe_bp blueprint
+    if path.startswith('api/') and not path.startswith('api/stripe'):
         # Forward API requests to the backend API running in the same process
         return "API endpoint not implemented in proxy", 501
     

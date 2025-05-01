@@ -744,7 +744,7 @@ const ProPlansBanner = styled.div`
   backdrop-filter: blur(10px);
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 180, 0, 0.2);
   border: 1px solid rgba(255, 215, 0, 0.3);
-  animation: ${floatAnimation} 8s infinite ease-in-out;
+  animation: ${css`${floatAnimation} 8s infinite ease-in-out`};
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -885,7 +885,7 @@ const CTASection = styled.div`
   backdrop-filter: blur(10px);
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 0, 51, 0.2);
   border: 1px solid rgba(255, 51, 102, 0.2);
-  animation: ${floatAnimation} 10s infinite ease-in-out;
+  animation: ${css`${floatAnimation} 10s infinite ease-in-out`};
   overflow: hidden;
   
   &::before {
@@ -930,7 +930,7 @@ const DownloadSection = styled.div`
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 25px rgba(255, 149, 0, 0.2);
   border: 1px solid rgba(255, 149, 0, 0.2);
   overflow: hidden;
-  animation: ${floatAnimation} 6s infinite ease-in-out;
+  animation: ${css`${floatAnimation} 6s infinite ease-in-out`};
   
   &::before {
     content: '';
@@ -1003,7 +1003,7 @@ const PlatformCard = styled.div`
   border-radius: 16px;
   border: 1px solid rgba(255, 215, 0, 0.2);
   transition: all 0.3s ease;
-  animation: ${floatAnimation} 5s infinite ease-in-out;
+  animation: ${css`${floatAnimation} 5s infinite ease-in-out`};
   animation-delay: ${props => props.$delay || '0s'};
   
   &:hover {
@@ -1200,7 +1200,7 @@ const HomePage = () => {
               height: '100%',
               background: 'linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.15), transparent)',
               zIndex: 0,
-              animation: `${goldWaveAnimation} 8s infinite linear`,
+              animation: `${css`${goldWaveAnimation} 8s infinite linear`}`,
               backgroundSize: '200% 200%'
             }}></div>
             
