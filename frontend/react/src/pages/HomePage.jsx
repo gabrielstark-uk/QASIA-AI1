@@ -686,6 +686,287 @@ const AdvancedFeatureItem = styled.li`
   }
 `;
 
+// Unified Feature Section Components
+const UnifiedFeatureSection = styled.div`
+  padding: 3rem 1.5rem;
+  margin: 4rem 0;
+  background: linear-gradient(135deg, rgba(15, 15, 25, 0.9) 0%, rgba(40, 40, 60, 0.9) 100%);
+  border-radius: 24px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 25px rgba(255, 0, 51, 0.15);
+  border: 1px solid rgba(255, 51, 102, 0.15);
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.08), transparent);
+    animation: ${css`${waveAnimation} 4s infinite linear`};
+    z-index: 0;
+  }
+`;
+
+const UnifiedFeatureHeader = styled.div`
+  text-align: center;
+  margin-bottom: 3rem;
+  position: relative;
+  z-index: 1;
+`;
+
+const UnifiedFeatureTitle = styled.h2`
+  font-size: 2.5rem;
+  background: linear-gradient(90deg, #FF3B30 0%, #FF2D55 50%, #FF9500 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 1rem;
+  font-weight: 800;
+  
+  @media (max-width: 768px) {
+    font-size: 2rem;
+  }
+`;
+
+const UnifiedFeatureSubtitle = styled.h3`
+  font-size: 1.4rem;
+  color: #FF9500;
+  margin-bottom: 1.2rem;
+  font-weight: 600;
+  
+  @media (max-width: 768px) {
+    font-size: 1.2rem;
+  }
+`;
+
+const UnifiedFeatureDescription = styled.p`
+  font-size: 1.1rem;
+  color: rgba(255, 255, 255, 0.85);
+  max-width: 800px;
+  margin: 0 auto;
+  line-height: 1.7;
+`;
+
+const UnifiedFeatureGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 2rem;
+  position: relative;
+  z-index: 1;
+  
+  @media (max-width: 992px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+const UnifiedFeatureCard = styled.div`
+  background: rgba(30, 30, 40, 0.6);
+  border-radius: 16px;
+  padding: 1.8rem;
+  transition: all 0.3s ease;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  backdrop-filter: blur(10px);
+  position: relative;
+  overflow: hidden;
+  
+  &:hover {
+    transform: translateY(-8px);
+    background: rgba(40, 40, 60, 0.8);
+    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 0, 51, 0.2);
+    border-color: rgba(255, 51, 102, 0.2);
+  }
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3px;
+    height: 0;
+    background: linear-gradient(to bottom, #FF3B30, #FF2D55);
+    transition: height 0.4s ease;
+  }
+  
+  &:hover::before {
+    height: 100%;
+  }
+`;
+
+const UnifiedFeatureContent = styled.div`
+  display: flex;
+  gap: 1.5rem;
+  margin-bottom: auto;
+  flex: 1;
+`;
+
+const UnifiedFeatureIcon = styled.div`
+  font-size: 2rem;
+  color: #FF3B30;
+  min-width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 59, 48, 0.08);
+  border-radius: 10px;
+  transition: all 0.3s ease;
+  
+  ${UnifiedFeatureCard}:hover & {
+    background: rgba(255, 59, 48, 0.15);
+    transform: scale(1.1);
+  }
+`;
+
+const UnifiedFeatureCardTitle = styled.h4`
+  font-size: 1.3rem;
+  color: white;
+  margin-bottom: 0.7rem;
+  font-weight: 600;
+`;
+
+const UnifiedFeatureCardDescription = styled.p`
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 1.2rem;
+  line-height: 1.5;
+`;
+
+const UnifiedTechTags = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+`;
+
+const TechTag = styled.span`
+  display: inline-block;
+  font-size: 0.75rem;
+  padding: 0.2rem 0.6rem;
+  background: rgba(255, 51, 102, 0.1);
+  color: rgba(255, 255, 255, 0.9);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 51, 102, 0.2);
+  transition: all 0.3s ease;
+  
+  ${UnifiedFeatureCard}:hover & {
+    background: rgba(255, 51, 102, 0.2);
+    transform: translateY(-2px);
+  }
+`;
+
+const UnifiedFeatureCardButton = styled(Link)`
+  align-self: flex-start;
+  margin-top: auto;
+  display: inline-block;
+  padding: 0.6rem 1.2rem;
+  background: linear-gradient(90deg, #FF3B30, #FF2D55);
+  color: white;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  text-align: center;
+  
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(255, 0, 51, 0.3);
+  }
+`;
+
+// MLA special card
+const UnifiedMLACard = styled(UnifiedFeatureCard)`
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, rgba(30, 30, 50, 0.8) 0%, rgba(50, 50, 80, 0.8) 100%);
+  border: 1px solid rgba(255, 149, 0, 0.2);
+  
+  &:hover {
+    background: linear-gradient(135deg, rgba(40, 40, 60, 0.8) 0%, rgba(60, 60, 90, 0.8) 100%);
+    border-color: rgba(255, 149, 0, 0.4);
+  }
+  
+  &::before {
+    background: linear-gradient(to bottom, #FF9500, #FFD700);
+  }
+`;
+
+const UnifiedMLAContent = styled.div`
+  width: 100%;
+`;
+
+const UnifiedMLABadge = styled.span`
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  background: linear-gradient(90deg, #FFD700, #FF9500);
+  color: #111;
+  font-weight: 700;
+  font-size: 0.9rem;
+  border-radius: 50px;
+  margin-bottom: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+`;
+
+const UnifiedMLATitle = styled.h4`
+  font-size: 1.8rem;
+  color: #FFD700;
+  margin-bottom: 1rem;
+`;
+
+const UnifiedMLADescription = styled.p`
+  font-size: 1.1rem;
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 2rem;
+  max-width: 800px;
+  line-height: 1.6;
+`;
+
+const UnifiedMLAGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr 1fr;
+  }
+  
+  @media (max-width: 576px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+const UnifiedMLAItem = styled.div`
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 12px;
+  padding: 1.2rem;
+  border: 1px solid rgba(255, 215, 0, 0.1);
+  transition: all 0.3s ease;
+  
+  &:hover {
+    transform: translateY(-5px);
+    background: rgba(255, 215, 0, 0.08);
+    border-color: rgba(255, 215, 0, 0.3);
+  }
+`;
+
+const UnifiedMLAItemTitle = styled.h5`
+  font-size: 1.1rem;
+  color: #FFD700;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+`;
+
+const UnifiedMLAItemDescription = styled.p`
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.8);
+`;
+
 // Pro Plans Banner components
 const ProPlansBanner = styled.div`
   position: relative;
@@ -1078,241 +1359,229 @@ const HomePage = () => {
         )}
       </HeroSection>
       
-      <SectionTitle id="features-section">
-        <span style={{ textTransform: 'uppercase', fontSize: '0.7em', letterSpacing: '0.08em', fontWeight: '600' }}>
-          Professional Audio Tools
-        </span>
-      </SectionTitle>
-      
-      <FeaturesGrid>
-        <FeatureCard>
-          <FeatureIcon>
-            <FaMicrophone />
-          </FeatureIcon>
-          <FeatureTitle>High-Precision Voice Detection</FeatureTitle>
-          <FeatureDescription>
-            Detect and amplify distant human voices with exceptional accuracy using 
-            proprietary algorithms optimized for challenging scenarios. Capable of isolating 
-            voices through walls and in high-noise environments.
-          </FeatureDescription>
-          <FeatureButton to="/merged-audio-processor">Try Now</FeatureButton>
-        </FeatureCard>
+      {/* Unified Technology & Features Section */}
+      <UnifiedFeatureSection id="features-section">
+        <UnifiedFeatureHeader>
+          <UnifiedFeatureTitle>
+            Audify AI Technology Suite
+          </UnifiedFeatureTitle>
+          <UnifiedFeatureSubtitle>
+            Powerful audio processing built on our Multi-Language Architecture
+          </UnifiedFeatureSubtitle>
+          <UnifiedFeatureDescription>
+            Our proprietary technology combines cutting-edge algorithms with a sophisticated multi-language 
+            architecture to deliver unrivaled precision across all audio processing tasks.
+          </UnifiedFeatureDescription>
+        </UnifiedFeatureHeader>
         
-        <FeatureCard>
-          <FeatureIcon>
-            <BiSolidCategoryAlt />
-          </FeatureIcon>
-          <FeatureTitle>AI Component Separation</FeatureTitle>
-          <FeatureDescription>
-            Automatically separate and categorize distinct sound components with 
-            advanced spectrum decomposition. Individually control each isolated sound 
-            for unprecedented audio clarity.
-          </FeatureDescription>
-          <FeatureButton to="/merged-audio-processor">Try Now</FeatureButton>
-        </FeatureCard>
-        
-        <FeatureCard>
-          <FeatureIcon>
-            <FaUserTag />
-          </FeatureIcon>
-          <FeatureTitle>Speaker Recognition & Identification</FeatureTitle>
-          <FeatureDescription>
-            Identify and tag different speakers in recordings with AI-powered 
-            voice fingerprinting. Create speaker profiles for future identification 
-            and cataloging.
-          </FeatureDescription>
-          <FeatureButton to="/merged-audio-processor">Try Now</FeatureButton>
-        </FeatureCard>
-        
-        <FeatureCard>
-          <FeatureIcon>
-            <FaRadiation />
-          </FeatureIcon>
-          <FeatureTitle>AuraCast Detection Technology</FeatureTitle>
-          <FeatureDescription>
-            Proprietary algorithms for detecting and monitoring audio transmitters 
-            with precision location tracking and advanced spectrum analysis for 
-            specialized applications.
-          </FeatureDescription>
-          <FeatureButton to="/merged-monitoring-system">Try Now</FeatureButton>
-        </FeatureCard>
-        
-        <FeatureCard>
-          <FeatureIcon>
-            <FaCube />
-          </FeatureIcon>
-          <FeatureTitle>Dolby Atmos Spatial Audio</FeatureTitle>
-          <FeatureDescription>
-            Transform regular audio into immersive spatial representations with 
-            professional-grade Dolby Atmos encoding. Create 3D audio experiences 
-            with precise positional sound.
-          </FeatureDescription>
-          <FeatureButton to="/merged-audio-processor">Try Now</FeatureButton>
-        </FeatureCard>
-        
-        <FeatureCard>
-          <FeatureIcon>
-            <FaRegFileAudio />
-          </FeatureIcon>
-          <FeatureTitle>Enhanced Transcription</FeatureTitle>
-          <FeatureDescription>
-            Convert distant and unclear speech to text with advanced transcription 
-            algorithms. Supports multiple languages and speaker differentiation 
-            for comprehensive documentation.
-          </FeatureDescription>
-          <FeatureButton to="/merged-audio-processor">Try Now</FeatureButton>
-        </FeatureCard>
-      </FeaturesGrid>
-      
-      <TechnologiesSection>
-        <div style={{ 
-          position: 'relative', 
-          overflow: 'hidden', 
-          marginBottom: '2rem',
-          borderRadius: '12px',
-          background: 'linear-gradient(135deg, rgba(20, 20, 30, 0.6) 0%, rgba(40, 40, 60, 0.6) 100%)',
-          padding: '1.5rem 1rem 0.5rem',
-          boxShadow: '0 8px 20px rgba(0, 0, 0, 0.2)'
-        }}>
-          <div style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            width: '100%',
-            height: '100%',
-            background: 'linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.08), transparent)',
-            zIndex: 0
-          }}></div>
-          <SectionTitle id="mla-title" style={{ marginTop: '0', marginBottom: '1.8rem', position: 'relative', zIndex: 1 }}>
-            <span style={{ letterSpacing: '0.3em' }}>M L A</span>
-          </SectionTitle>
-          <div style={{ 
-            fontSize: '0.8rem', 
-            textTransform: 'uppercase', 
-            letterSpacing: '1.2px', 
-            color: 'rgba(255, 255, 255, 0.8)', 
-            textAlign: 'center', 
-            marginTop: '-1.5rem',
-            marginBottom: '1rem',
-            fontWeight: '500',
-            position: 'relative',
-            zIndex: 1
-          }}>
-            Multi-Language Architecture
-          </div>
-        </div>
-        <p style={{ color: 'rgba(255, 255, 255, 0.8)', textAlign: 'center', maxWidth: '800px', margin: '0 auto 2rem', lineHeight: '1.6' }}>
-          Audify AI utilizes a sophisticated multi-language architecture that combines specialized programming languages
-          to deliver unparalleled performance across all audio processing functions:
-        </p>
-        
-        <TechGrid>
-          <TechItem>
-            <h4>Python Backend</h4>
-            <p>Flask/Django API layer with ML integration for audio processing</p>
-          </TechItem>
-          
-          <TechItem>
-            <h4>C++ Core Processing</h4>
-            <p>SIMD-optimized DSP algorithms for performance-critical operations</p>
-          </TechItem>
-          
-          <TechItem>
-            <h4>JavaScript</h4>
-            <p>Client-side audio processing with Web Audio API and real-time capabilities</p>
-          </TechItem>
-          
-          <TechItem>
-            <h4>Java Foundation</h4>
-            <p>Enterprise-grade core services with cross-platform compatibility</p>
-          </TechItem>
-          
-          <TechItem>
-            <h4>Julia & R</h4>
-            <p>High-performance numerical computing and statistical analysis algorithms</p>
-          </TechItem>
-          
-          <TechItem>
-            <h4>Cg/HLSL Shaders</h4>
-            <p>GPU-accelerated audio visualization and real-time frequency analysis</p>
-          </TechItem>
-          
-          <TechItem>
-            <h4>MATLAB</h4>
-            <p>Advanced signal processing and algorithm prototyping for audio enhancement</p>
-          </TechItem>
-          
-          <TechItem>
-            <h4>Chuck & Faust</h4>
-            <p>Real-time audio synthesis and digital signal processing for sound manipulation</p>
-          </TechItem>
-          
-          <TechItem>
-            <h4>Electron Desktop</h4>
-            <p>Cross-platform desktop application with native performance</p>
-          </TechItem>
-        </TechGrid>
-      </TechnologiesSection>
-      
-      <AdvancedTechSection>
-        <AdvancedTechContent>
-          <AdvancedTechInfo>
-            <h3>Cutting-Edge Audio Processing Technology</h3>
-            <p>
-              Audify AI incorporates sophisticated signal processing techniques developed through 
-              extensive research and innovation, delivering industry-leading audio 
-              enhancement capabilities with exceptional precision and clarity.
-            </p>
-            <p>
-              Our proprietary algorithms can extract intelligible speech from challenging recordings, 
-              identify and isolate subtle audio signatures, and provide unprecedented 
-              clarity even in the most complex acoustic environments.
-            </p>
-          </AdvancedTechInfo>
-          
-          <AdvancedFeaturesList>
-            <AdvancedFeatureItem>
-              <div className="icon">
-                <FaWaveSquare />
+        <UnifiedFeatureGrid>
+          {/* Feature 1 */}
+          <UnifiedFeatureCard>
+            <UnifiedFeatureContent>
+              <UnifiedFeatureIcon>
+                <FaMicrophone />
+              </UnifiedFeatureIcon>
+              <div>
+                <UnifiedFeatureCardTitle>High-Precision Voice Detection</UnifiedFeatureCardTitle>
+                <UnifiedFeatureCardDescription>
+                  Detect and amplify distant human voices with exceptional accuracy in challenging environments.
+                </UnifiedFeatureCardDescription>
+                <UnifiedTechTags>
+                  <TechTag>Python ML</TechTag>
+                  <TechTag>C++ DSP</TechTag>
+                  <TechTag>Julia</TechTag>
+                </UnifiedTechTags>
               </div>
-              <div className="content">
-                <h5>Spectrum Decomposition</h5>
-                <p>Precision algorithms that separate audio into distinct component categories with maximum resolution</p>
+            </UnifiedFeatureContent>
+            <UnifiedFeatureCardButton to="/merged-audio-processor">Try Now</UnifiedFeatureCardButton>
+          </UnifiedFeatureCard>
+          
+          {/* Feature 2 */}
+          <UnifiedFeatureCard>
+            <UnifiedFeatureContent>
+              <UnifiedFeatureIcon>
+                <BiSolidCategoryAlt />
+              </UnifiedFeatureIcon>
+              <div>
+                <UnifiedFeatureCardTitle>Spectrum Decomposition</UnifiedFeatureCardTitle>
+                <UnifiedFeatureCardDescription>
+                  Separate audio into distinct component categories with AI-powered source separation technology.
+                </UnifiedFeatureCardDescription>
+                <UnifiedTechTags>
+                  <TechTag>MATLAB</TechTag>
+                  <TechTag>Python</TechTag>
+                  <TechTag>C++ SIMD</TechTag>
+                </UnifiedTechTags>
               </div>
-            </AdvancedFeatureItem>
-            
-            <AdvancedFeatureItem>
-              <div className="icon">
+            </UnifiedFeatureContent>
+            <UnifiedFeatureCardButton to="/enhanced-audio-splitter">Try Now</UnifiedFeatureCardButton>
+          </UnifiedFeatureCard>
+          
+          {/* Feature 3 */}
+          <UnifiedFeatureCard>
+            <UnifiedFeatureContent>
+              <UnifiedFeatureIcon>
+                <FaUserTag />
+              </UnifiedFeatureIcon>
+              <div>
+                <UnifiedFeatureCardTitle>Speaker Recognition</UnifiedFeatureCardTitle>
+                <UnifiedFeatureCardDescription>
+                  Identify and tag different speakers with AI voice fingerprinting and customizable profiles.
+                </UnifiedFeatureCardDescription>
+                <UnifiedTechTags>
+                  <TechTag>Python ML</TechTag>
+                  <TechTag>JavaScript</TechTag>
+                  <TechTag>R Analytics</TechTag>
+                </UnifiedTechTags>
+              </div>
+            </UnifiedFeatureContent>
+            <UnifiedFeatureCardButton to="/merged-audio-processor">Try Now</UnifiedFeatureCardButton>
+          </UnifiedFeatureCard>
+          
+          {/* Feature 4 */}
+          <UnifiedFeatureCard>
+            <UnifiedFeatureContent>
+              <UnifiedFeatureIcon>
+                <FaRadiation />
+              </UnifiedFeatureIcon>
+              <div>
+                <UnifiedFeatureCardTitle>AuraCast Detection & Blocking</UnifiedFeatureCardTitle>
+                <UnifiedFeatureCardDescription>
+                  Proprietary algorithms for detecting, triangulating, and blocking audio transmitters.
+                </UnifiedFeatureCardDescription>
+                <UnifiedTechTags>
+                  <TechTag>C++</TechTag>
+                  <TechTag>Python</TechTag>
+                  <TechTag>Haskell</TechTag>
+                </UnifiedTechTags>
+              </div>
+            </UnifiedFeatureContent>
+            <UnifiedFeatureCardButton to="/merged-monitoring-system">Try Now</UnifiedFeatureCardButton>
+          </UnifiedFeatureCard>
+          
+          {/* Feature 5 */}
+          <UnifiedFeatureCard>
+            <UnifiedFeatureContent>
+              <UnifiedFeatureIcon>
+                <FaCube />
+              </UnifiedFeatureIcon>
+              <div>
+                <UnifiedFeatureCardTitle>Spatial Audio Processing</UnifiedFeatureCardTitle>
+                <UnifiedFeatureCardDescription>
+                  Transform audio into immersive 3D representations with Dolby Atmos encoding.
+                </UnifiedFeatureCardDescription>
+                <UnifiedTechTags>
+                  <TechTag>C++ AVX2</TechTag>
+                  <TechTag>HLSL</TechTag>
+                  <TechTag>Faust</TechTag>
+                </UnifiedTechTags>
+              </div>
+            </UnifiedFeatureContent>
+            <UnifiedFeatureCardButton to="/merged-audio-processor">Try Now</UnifiedFeatureCardButton>
+          </UnifiedFeatureCard>
+          
+          {/* Feature 6 */}
+          <UnifiedFeatureCard>
+            <UnifiedFeatureContent>
+              <UnifiedFeatureIcon>
+                <FaRegFileAudio />
+              </UnifiedFeatureIcon>
+              <div>
+                <UnifiedFeatureCardTitle>Advanced Transcription</UnifiedFeatureCardTitle>
+                <UnifiedFeatureCardDescription>
+                  Convert audio to text with multi-language support and speaker differentiation.
+                </UnifiedFeatureCardDescription>
+                <UnifiedTechTags>
+                  <TechTag>Python</TechTag>
+                  <TechTag>Whisper ML</TechTag>
+                  <TechTag>Julia</TechTag>
+                </UnifiedTechTags>
+              </div>
+            </UnifiedFeatureContent>
+            <UnifiedFeatureCardButton to="/merged-audio-processor">Try Now</UnifiedFeatureCardButton>
+          </UnifiedFeatureCard>
+
+          {/* Feature 7 */}
+          <UnifiedFeatureCard>
+            <UnifiedFeatureContent>
+              <UnifiedFeatureIcon>
                 <BiAnalyse />
+              </UnifiedFeatureIcon>
+              <div>
+                <UnifiedFeatureCardTitle>Adaptive Noise Filtering</UnifiedFeatureCardTitle>
+                <UnifiedFeatureCardDescription>
+                  Dynamic noise reduction that preserves natural voice characteristics in challenging conditions.
+                </UnifiedFeatureCardDescription>
+                <UnifiedTechTags>
+                  <TechTag>DSP</TechTag>
+                  <TechTag>C++</TechTag>
+                  <TechTag>Python ML</TechTag>
+                </UnifiedTechTags>
               </div>
-              <div className="content">
-                <h5>Adaptive Noise Filtering</h5>
-                <p>Dynamic noise reduction that preserves natural voice characteristics in challenging conditions</p>
+            </UnifiedFeatureContent>
+            <UnifiedFeatureCardButton to="/merged-audio-processor">Try Now</UnifiedFeatureCardButton>
+          </UnifiedFeatureCard>
+
+          {/* Feature 8 */}
+          <UnifiedFeatureCard>
+            <UnifiedFeatureContent>
+              <UnifiedFeatureIcon>
+                <FaWaveSquare />
+              </UnifiedFeatureIcon>
+              <div>
+                <UnifiedFeatureCardTitle>Audio Restoration Suite</UnifiedFeatureCardTitle>
+                <UnifiedFeatureCardDescription>
+                  Repair and enhance damaged recordings with AI-powered restoration algorithms.
+                </UnifiedFeatureCardDescription>
+                <UnifiedTechTags>
+                  <TechTag>Python</TechTag>
+                  <TechTag>MATLAB</TechTag>
+                  <TechTag>C++</TechTag>
+                </UnifiedTechTags>
               </div>
-            </AdvancedFeatureItem>
-            
-            <AdvancedFeatureItem>
-              <div className="icon">
-                <FaBroadcastTower />
-              </div>
-              <div className="content">
-                <h5>Transmitter Triangulation</h5>
-                <p>High-precision location detection for AuraCast transmitters with multi-point analysis</p>
-              </div>
-            </AdvancedFeatureItem>
-            
-            <AdvancedFeatureItem>
-              <div className="icon">
-                <FaHeadphones />
-              </div>
-              <div className="content">
-                <h5>Distant Voice Isolation</h5>
-                <p>Extract clear speech from long-range recordings with cutting-edge enhancement technology</p>
-              </div>
-            </AdvancedFeatureItem>
-          </AdvancedFeaturesList>
-        </AdvancedTechContent>
-      </AdvancedTechSection>
+            </UnifiedFeatureContent>
+            <UnifiedFeatureCardButton to="/audio-restoration">Try Now</UnifiedFeatureCardButton>
+          </UnifiedFeatureCard>
+
+          {/* Feature 9 - Advanced MLA Showcase */}
+          <UnifiedMLACard>
+            <UnifiedMLAContent>
+              <UnifiedMLABadge>Multi-Language Architecture</UnifiedMLABadge>
+              <UnifiedMLATitle>Technology Stack</UnifiedMLATitle>
+              <UnifiedMLADescription>
+                Audify AI combines specialized programming languages to deliver unparalleled performance across all audio processing functions:
+              </UnifiedMLADescription>
+              
+              <UnifiedMLAGrid>
+                <UnifiedMLAItem>
+                  <UnifiedMLAItemTitle>Python + PyTorch</UnifiedMLAItemTitle>
+                  <UnifiedMLAItemDescription>Machine learning & API layer</UnifiedMLAItemDescription>
+                </UnifiedMLAItem>
+                <UnifiedMLAItem>
+                  <UnifiedMLAItemTitle>C++ & SIMD</UnifiedMLAItemTitle>
+                  <UnifiedMLAItemDescription>Performance-critical DSP operations</UnifiedMLAItemDescription>
+                </UnifiedMLAItem>
+                <UnifiedMLAItem>
+                  <UnifiedMLAItemTitle>JavaScript</UnifiedMLAItemTitle>
+                  <UnifiedMLAItemDescription>Web Audio API & React UI</UnifiedMLAItemDescription>
+                </UnifiedMLAItem>
+                <UnifiedMLAItem>
+                  <UnifiedMLAItemTitle>Julia & R</UnifiedMLAItemTitle>
+                  <UnifiedMLAItemDescription>Scientific computing & statistics</UnifiedMLAItemDescription>
+                </UnifiedMLAItem>
+                <UnifiedMLAItem>
+                  <UnifiedMLAItemTitle>HLSL & GPU</UnifiedMLAItemTitle>
+                  <UnifiedMLAItemDescription>Real-time audio visualization</UnifiedMLAItemDescription>
+                </UnifiedMLAItem>
+                <UnifiedMLAItem>
+                  <UnifiedMLAItemTitle>Electron & Java</UnifiedMLAItemTitle>
+                  <UnifiedMLAItemDescription>Cross-platform desktop app</UnifiedMLAItemDescription>
+                </UnifiedMLAItem>
+              </UnifiedMLAGrid>
+            </UnifiedMLAContent>
+          </UnifiedMLACard>
+        </UnifiedFeatureGrid>
+      </UnifiedFeatureSection>
       
       {/* Desktop Download Section with Gold Wave Effects */}
       <DownloadSection>
