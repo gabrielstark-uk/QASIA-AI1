@@ -1038,10 +1038,10 @@ const DownloadButton = styled.a`
   justify-content: center;
   gap: 0.5rem;
   padding: 0.8rem 1.5rem;
-  background: ${props => props.disabled ? 
+  background: ${props => props.$disabled ? 
     'linear-gradient(90deg, #888, #666)' : 
     'linear-gradient(90deg, #F5CC7F, #FFD700)'};
-  color: ${props => props.disabled ? '#DDD' : '#222'};
+  color: ${props => props.$disabled ? '#DDD' : '#222'};
   border-radius: 50px;
   font-size: 0.9rem;
   font-weight: 600;
@@ -1049,18 +1049,18 @@ const DownloadButton = styled.a`
   transition: all 0.3s ease;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  box-shadow: ${props => props.disabled ? 
+  box-shadow: ${props => props.$disabled ? 
     '0 4px 10px rgba(100, 100, 100, 0.2)' : 
     '0 4px 15px rgba(255, 215, 0, 0.3)'};
-  cursor: ${props => props.disabled ? 'not-allowed' : 'pointer'};
-  opacity: ${props => props.disabled ? 0.7 : 1};
+  cursor: ${props => props.$disabled ? 'not-allowed' : 'pointer'};
+  opacity: ${props => props.$disabled ? 0.7 : 1};
   
   &:hover {
-    transform: ${props => props.disabled ? 'none' : 'translateY(-3px)'};
-    box-shadow: ${props => props.disabled ? 
+    transform: ${props => props.$disabled ? 'none' : 'translateY(-3px)'};
+    box-shadow: ${props => props.$disabled ? 
       '0 4px 10px rgba(100, 100, 100, 0.2)' : 
       '0 6px 20px rgba(255, 215, 0, 0.4)'};
-    background: ${props => props.disabled ? 
+    background: ${props => props.$disabled ? 
       'linear-gradient(90deg, #888, #666)' : 
       'linear-gradient(90deg, #FFD700, #FFA500)'};
   }
@@ -1580,7 +1580,7 @@ const HomePage = () => {
                 for real-time processing and visualization
               </p>
               {isLoading ? (
-                <DownloadButton href="#" disabled>
+                <DownloadButton href="#" $disabled>
                   <FaDownload className="icon" /> Loading...
                 </DownloadButton>
               ) : isDownloadAvailable('windows') ? (
@@ -1588,7 +1588,7 @@ const HomePage = () => {
                   <FaDownload className="icon" /> Download for Windows
                 </DownloadButton>
               ) : (
-                <DownloadButton href="#" disabled title={getBuildMessage('windows')}>
+                <DownloadButton href="#" $disabled title={getBuildMessage('windows')}>
                   <FaDownload className="icon" /> Coming Soon
                 </DownloadButton>
               )}
@@ -1604,7 +1604,7 @@ const HomePage = () => {
                 and enhanced Apple audio format handling
               </p>
               {isLoading ? (
-                <DownloadButton href="#" disabled>
+                <DownloadButton href="#" $disabled>
                   <FaDownload className="icon" /> Loading...
                 </DownloadButton>
               ) : isDownloadAvailable('mac') ? (
@@ -1612,7 +1612,7 @@ const HomePage = () => {
                   <FaDownload className="icon" /> Download for macOS
                 </DownloadButton>
               ) : (
-                <DownloadButton href="#" disabled title={getBuildMessage('mac')}>
+                <DownloadButton href="#" $disabled title={getBuildMessage('mac')}>
                   <FaDownload className="icon" /> Coming Soon
                 </DownloadButton>
               )}
@@ -1628,7 +1628,7 @@ const HomePage = () => {
                 with access to advanced audio processing APIs
               </p>
               {isLoading ? (
-                <DownloadButton href="#" disabled>
+                <DownloadButton href="#" $disabled>
                   <FaDownload className="icon" /> Loading...
                 </DownloadButton>
               ) : isDownloadAvailable('linux') ? (
@@ -1636,7 +1636,7 @@ const HomePage = () => {
                   <FaDownload className="icon" /> Download for Linux
                 </DownloadButton>
               ) : (
-                <DownloadButton href="#" disabled title={getBuildMessage('linux')}>
+                <DownloadButton href="#" $disabled title={getBuildMessage('linux')}>
                   <FaDownload className="icon" /> Coming Soon
                 </DownloadButton>
               )}
