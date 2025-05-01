@@ -2,7 +2,7 @@ modules = ["python-3.11", "postgresql-16", "nodejs-20", "python3", "openjdk-17",
 
 [nix]
 channel = "stable-24_05"
-packages = ["alsa-lib", "cairo", "cargo", "ffmpeg", "ffmpeg-full", "freetype", "ghostscript", "gobject-introspection", "gtk3", "imagemagickBig", "jdk", "jq", "julia", "libiconv", "libsndfile", "libxcrypt", "maven", "pkg-config", "portaudio", "qhull", "rustc", "tcl", "tk", "xsimd"]
+packages = ["alsa-lib", "cairo", "cargo", "ffmpeg", "ffmpeg-full", "freetype", "ghostscript", "glibcLocales", "gobject-introspection", "gtk3", "imagemagickBig", "jdk", "jq", "julia", "libiconv", "libsndfile", "libxcrypt", "maven", "pkg-config", "portaudio", "qhull", "rustc", "tcl", "tk", "xsimd"]
 
 [env]
 REPLIT_DISABLE_PACKAGE_LAYER = "1"
