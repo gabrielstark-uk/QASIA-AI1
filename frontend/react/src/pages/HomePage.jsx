@@ -23,7 +23,8 @@ import {
   FaDownload,
   FaMobile,
   FaDesktop,
-  FaLaptop
+  FaLaptop,
+  FaChevronRight
 } from 'react-icons/fa';
 
 import { 
@@ -250,13 +251,14 @@ const ActionButton = styled(Link)`
 
 const ScrollIndicator = styled.div`
   position: absolute;
-  bottom: 20px;
+  bottom: 10px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
   cursor: pointer;
+  z-index: 20;
   
   .icon {
     font-size: 1.5rem;
@@ -672,6 +674,95 @@ const AdvancedFeatureItem = styled.li`
   }
 `;
 
+// Pro Plans Banner components
+const ProPlansBanner = styled.div`
+  position: relative;
+  text-align: center;
+  padding: 2.5rem 2rem;
+  margin: 3rem 0;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.15) 0%, rgba(255, 165, 0, 0.15) 100%);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 215, 0, 0.25);
+  border: 1px solid rgba(255, 215, 0, 0.3);
+  animation: ${floatAnimation} 8s infinite ease-in-out;
+  overflow: hidden;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.1), transparent);
+    animation: ${css`${goldWaveAnimation} 5s infinite linear`};
+    z-index: 0;
+  }
+`;
+
+const ProPlansContent = styled.div`
+  position: relative;
+  z-index: 1;
+  max-width: 800px;
+  margin: 0 auto;
+`;
+
+const ProPlansBadge = styled.div`
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  background: linear-gradient(90deg, #FFD700, #FFA500);
+  color: #111;
+  border-radius: 50px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  box-shadow: 0 4px 10px rgba(255, 215, 0, 0.3);
+`;
+
+const ProPlansTitle = styled.h2`
+  font-size: 2.2rem;
+  color: #FFD700;
+  margin-bottom: 1rem;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+`;
+
+const ProPlansDescription = styled.p`
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 1.1rem;
+  max-width: 600px;
+  margin: 0 auto 1.5rem;
+  line-height: 1.6;
+`;
+
+const ProPlansButton = styled(Link)`
+  display: inline-flex;
+  align-items: center;
+  padding: 0.8rem 1.8rem;
+  background: linear-gradient(90deg, #FFD700, #FFA500);
+  color: #111;
+  border-radius: 50px;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 10px rgba(255, 215, 0, 0.3);
+  
+  .icon {
+    margin-right: 0.5rem;
+    font-size: 0.9rem;
+  }
+  
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(255, 215, 0, 0.4);
+  }
+`;
+
 const CTASection = styled.div`
   position: relative;
   text-align: center;
@@ -950,7 +1041,7 @@ const HomePage = () => {
             Advanced audio processing platform with professional-grade capabilities for
             audio enhancement, analysis, and transformation.
           </HeroDescription>
-          <div style={{ marginBottom: '2rem', width: '100%', maxWidth: '800px', margin: '0 auto' }}>
+          <div style={{ marginBottom: '4rem', width: '100%', maxWidth: '800px', margin: '0 auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
               <ActionButton to="/merged-audio-processor" $primary style={{ width: '280px' }}>
                 AUDIO MASTER
@@ -960,8 +1051,8 @@ const HomePage = () => {
               </ActionButton>
             </div>
             <div style={{ display: 'flex', justifyContent: 'center' }}>
-              <ActionButton to="/enhanced-audio-splitter" style={{ width: '380px' }}>
-                AUDIO SPECTRUM DECOMPOSITION
+              <ActionButton to="/audio-splitter" style={{ width: '380px' }}>
+                A S D
               </ActionButton>
             </div>
           </div>
@@ -1296,6 +1387,21 @@ const HomePage = () => {
           </PlatformGrid>
         </DownloadContent>
       </DownloadSection>
+      
+      {/* Pro Plans Banner Section */}
+      <ProPlansBanner>
+        <ProPlansContent>
+          <ProPlansBadge>Premium Access</ProPlansBadge>
+          <ProPlansTitle>Upgrade to Audify AI Pro Plans</ProPlansTitle>
+          <ProPlansDescription>
+            Unlock the full power of Audify AI with our premium subscription plans.
+            Enhanced capabilities, priority processing, and exclusive features.
+          </ProPlansDescription>
+          <ProPlansButton to="/subscription-plans">
+            <FaChevronRight className="icon" /> Explore Pro Plans
+          </ProPlansButton>
+        </ProPlansContent>
+      </ProPlansBanner>
       
       <CTASection>
         <CTATitle>Ready to Transform Your Audio Experience?</CTATitle>

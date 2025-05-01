@@ -76,23 +76,49 @@ export default defineConfig(({ command, mode }) => {
     },
     build: {
       outDir: 'dist',
-      sourcemap: !isProd, // Only generate sourcemaps in development
+      sourcemap: false, // Disable sourcemaps in all builds to reduce size
       emptyOutDir: true,
       // Production optimizations
-      minify: isProd ? 'terser' : false,
-      terserOptions: isProd ? {
+      minify: 'terser', // Always use terser for minification
+      target: 'es2018', // Target older browsers for better compatibility
+      cssMinify: true, // Ensure CSS is minified
+      reportCompressedSize: false, // Skip reporting compressed size for faster builds
+      chunkSizeWarningLimit: 1000, // Increase warning limit to avoid noise
+      
+      // Advanced terser options to maximize compression
+      terserOptions: {
         compress: {
-          drop_console: true, // Remove console.logs in production
-          drop_debugger: true
+          drop_console: isProd, // Remove console.logs in production
+          drop_debugger: isProd,
+          pure_funcs: isProd ? ['console.log', 'console.debug', 'console.info'] : [],
+          passes: 2, // Multiple compression passes
+          ecma: 2018,
+          unsafe: true, // Allow unsafe optimizations
+          keep_fargs: false // Remove unused function arguments
+        },
+        mangle: {
+          properties: false // Don't mangle property names to avoid breaking code
+        },
+        format: {
+          comments: false // Remove comments
         }
-      } : undefined,
+      },
+      
+      // Optimize rollup options for smaller bundles
       rollupOptions: {
         output: {
           manualChunks: {
-            'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+            'react-vendor': ['react', 'react-dom'],
+            'router-vendor': ['react-router-dom'],
             'ui-vendor': ['styled-components'],
-            'icons-vendor': ['react-icons/bs', 'react-icons/fa', 'react-icons/fi']
-          }
+            'icons-bs': ['react-icons/bs'],
+            'icons-fa': ['react-icons/fa'],
+            'icons-fi': ['react-icons/fi'],
+            'chart': ['chart.js', 'react-chartjs-2']
+          },
+          entryFileNames: 'assets/[name]-[hash].js',
+          chunkFileNames: 'assets/[name]-[hash].js',
+          assetFileNames: 'assets/[name]-[hash].[ext]'
         }
       }
     },
