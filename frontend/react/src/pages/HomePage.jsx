@@ -111,7 +111,7 @@ const HeroSection = styled.div`
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 3.5rem 1.5rem;
+  padding: 3.5rem 1.5rem 6.5rem; /* Increased bottom padding */
   background: linear-gradient(135deg, rgba(10, 10, 20, 0.9) 0%, rgba(40, 40, 60, 0.9) 100%);
   border-radius: 24px;
   margin-bottom: 3rem;
@@ -1053,7 +1053,7 @@ const HomePage = () => {
             Advanced audio processing platform with professional-grade capabilities for
             audio enhancement, analysis, and transformation.
           </HeroDescription>
-          <div style={{ marginBottom: '4.5rem', width: '100%', maxWidth: '800px', margin: '0 auto' }}>
+          <div style={{ marginBottom: '7rem', width: '100%', maxWidth: '800px', margin: '0 auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
               <ActionButton to="/merged-audio-processor" $primary style={{ width: '280px' }}>
                 AUDIO MASTER
