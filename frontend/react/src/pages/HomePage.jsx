@@ -32,6 +32,8 @@ import {
   BiAnalyse 
 } from 'react-icons/bi';
 
+import VoiceControlWidget from '../components/VoiceControlWidget';
+
 const pulseAnimation = keyframes`
   0% {
     box-shadow: 0 0 0 0 rgba(255, 51, 102, 0.7);
@@ -1581,6 +1583,10 @@ const HomePage = () => {
             </UnifiedMLAContent>
           </UnifiedMLACard>
         </UnifiedFeatureGrid>
+
+        {/* Voice Control Widget Section */}
+        <VoiceControlWidget />
+        
       </UnifiedFeatureSection>
       
       {/* Desktop Download Section with Gold Wave Effects */}
