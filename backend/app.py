@@ -169,6 +169,14 @@ try:
 except Exception as e:
     logger.warning(f"Could not register Counter-Dazzler Protection API blueprint: {str(e)}")
 
+# Register Universal Neutralization System
+try:
+    from universal_neutralization_system import register_blueprint as register_universal_neutralization_blueprint
+    register_universal_neutralization_blueprint(app)
+    logger.info("Registered Universal Neutralization System - Enhanced protection for all threat types active")
+except Exception as e:
+    logger.warning(f"Could not register Universal Neutralization System: {str(e)}")
+
 # Create default admin user if none exists
 register_default_admin()
 

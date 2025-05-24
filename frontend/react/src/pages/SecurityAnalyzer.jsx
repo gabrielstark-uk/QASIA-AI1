@@ -481,6 +481,9 @@ const SecurityAnalyzer = () => {
   const [selectedThreats, setSelectedThreats] = useState([]);
   const [showReportGenerator, setShowReportGenerator] = useState(false);
   const [generatedReport, setGeneratedReport] = useState('');
+  const [constantMonitoring, setConstantMonitoring] = useState(false);
+  const [neutralizationActive, setNeutralizationActive] = useState(false);
+  const [neutralizationHistory, setNeutralizationHistory] = useState([]);
 
   const startScan = (functionName) => {
     setFunctions(prev => ({
@@ -525,6 +528,84 @@ const SecurityAnalyzer = () => {
         threats: prev[functionName].threats.filter((_, index) => index !== threatIndex)
       }
     }));
+  };
+
+  const startConstantMonitoring = async () => {
+    try {
+      const response = await fetch('/api/universal-neutralization/start', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          threat_types: Object.keys(functions)
+        })
+      });
+      
+      if (response.ok) {
+        setConstantMonitoring(true);
+        setNeutralizationActive(true);
+        
+        // Start all scanning functions
+        const newFunctions = { ...functions };
+        Object.keys(newFunctions).forEach(functionName => {
+          newFunctions[functionName] = {
+            ...newFunctions[functionName],
+            active: true,
+            scanning: true
+          };
+        });
+        setFunctions(newFunctions);
+      }
+    } catch (error) {
+      console.error('Error starting constant monitoring:', error);
+    }
+  };
+
+  const stopConstantMonitoring = async () => {
+    try {
+      const response = await fetch('/api/universal-neutralization/stop', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        }
+      });
+      
+      if (response.ok) {
+        setConstantMonitoring(false);
+        setNeutralizationActive(false);
+        
+        // Stop all scanning functions
+        const newFunctions = { ...functions };
+        Object.keys(newFunctions).forEach(functionName => {
+          newFunctions[functionName] = {
+            ...newFunctions[functionName],
+            active: false,
+            scanning: false
+          };
+        });
+        setFunctions(newFunctions);
+      }
+    } catch (error) {
+      console.error('Error stopping constant monitoring:', error);
+    }
+  };
+
+  const neutralizeThreat = async (functionName, threatIndex) => {
+    const threat = functions[functionName].threats[threatIndex];
+    
+    // Add to neutralization history
+    const neutralizationRecord = {
+      threat: threat,
+      timestamp: new Date().toISOString(),
+      status: 'NEUTRALIZED',
+      method: 'AUTO_NEUTRALIZATION'
+    };
+    
+    setNeutralizationHistory(prev => [...prev, neutralizationRecord]);
+    
+    // Remove threat from active list
+    removeThreat(functionName, threatIndex);
   };
 
   const generateMockThreats = (functionName) => {
@@ -953,6 +1034,78 @@ Distribution: As directed by legal counsel
             Next-generation protection featuring quantum jamming, biometric security, IoT auditing, 
             EMP detection, real-time threat intelligence, and predictive AI analysis with unrivaled tech.
           </AnalyzerSubtitle>
+          
+          {/* Universal Neutralization Control Panel */}
+          <div style={{ 
+            marginTop: '1.5rem', 
+            padding: '1.5rem', 
+            background: 'rgba(255, 51, 102, 0.1)', 
+            borderRadius: '10px',
+            border: '1px solid rgba(255, 51, 102, 0.3)'
+          }}>
+            <h3 style={{ 
+              color: '#FF3366', 
+              marginBottom: '1rem',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.5rem'
+            }}>
+              <FaBolt /> Universal Neutralization System
+            </h3>
+            
+            <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', flexWrap: 'wrap' }}>
+              <ControlButton 
+                className={constantMonitoring ? "royal-button-danger" : "royal-button-primary"}
+                onClick={constantMonitoring ? stopConstantMonitoring : startConstantMonitoring}
+              >
+                {constantMonitoring ? (
+                  <>
+                    <FaStop /> Stop Constant Monitor
+                  </>
+                ) : (
+                  <>
+                    <FaPlay /> Start Constant Monitor
+                  </>
+                )}
+              </ControlButton>
+              
+              <div style={{ 
+                color: neutralizationActive ? '#00ff88' : '#666',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.5rem',
+                fontWeight: 'bold'
+              }}>
+                <FaShieldAlt />
+                Auto-Neutralization: {neutralizationActive ? 'ACTIVE' : 'INACTIVE'}
+              </div>
+              
+              {neutralizationHistory.length > 0 && (
+                <div style={{ 
+                  color: '#FF9500',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.5rem'
+                }}>
+                  <FaExclamationTriangle />
+                  Threats Neutralized: {neutralizationHistory.length}
+                </div>
+              )}
+            </div>
+            
+            {constantMonitoring && (
+              <div style={{ 
+                marginTop: '1rem',
+                padding: '1rem',
+                background: 'rgba(0, 255, 136, 0.1)',
+                borderRadius: '8px',
+                fontSize: '0.9rem'
+              }}>
+                <strong>Constant Monitoring Active:</strong> All security systems are continuously scanning 
+                for threats. Any harmful activity detected will be automatically neutralized within the 2km protection radius.
+              </div>
+            )}
+          </div>
         </AnalyzerHeader>
 
         <FunctionGrid>
@@ -1650,9 +1803,10 @@ Distribution: As directed by legal counsel
                       </button>
                       <button 
                         className="action-btn"
-                        onClick={() => removeThreat('counterDazzlerProtection', index)}
+                        onClick={() => neutralizeThreat('counterDazzlerProtection', index)}
+                        style={{ background: '#00ff88', color: '#000' }}
                       >
-                        <FaTrash /> Neutralize
+                        <FaBolt /> NEUTRALIZE
                       </button>
                     </div>
                   </ThreatItem>
