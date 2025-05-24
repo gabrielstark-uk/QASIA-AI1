@@ -13,3 +13,4 @@ soundfile
 streamlit
 torch
 whisper
+reportlab

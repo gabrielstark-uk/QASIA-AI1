@@ -45,6 +45,7 @@ from api.emotion_endpoints import emotion_bp
 from api.environmental_sound_api import environmental_sound_api
 from api.audio_restoration_api import audio_restoration_api
 from api.voice_journal_api import register_voice_journal_api
+from api.legal_protection_api import register_legal_protection_api
 
 # Import Advanced Processing API for Julia and R integration
 try:
@@ -137,6 +138,10 @@ logger.info("Registered Audio Restoration API blueprint - unrivaled tech")
 # Register the Voice Journal API
 register_voice_journal_api(app)
 logger.info("Registered Voice Journal API - unrivaled tech voice features")
+
+# Register the Legal Protection API
+register_legal_protection_api(app)
+logger.info("Registered Legal Protection API - secure police communication system")
 
 # Register the real-time monitoring blueprint if available
 if real_time_bp_available:

@@ -29,6 +29,7 @@ import TedAIAssistant from './components/TedAIAssistant';
 import JavaScriptAudioProcessor from './components/JavaScriptAudioProcessor';
 import ErrorBoundary from './components/ErrorBoundary';
 import VoiceControlCenter from './pages/VoiceControlCenter';
+import LegalProtectionCenter from './pages/LegalProtectionCenter';
 import './styles/index.css';
 
 // Styled Components
@@ -346,6 +347,11 @@ const App = () => {
               <Route path="/voice-control" element={
                 <ErrorBoundary>
                   <VoiceControlCenter />
+                </ErrorBoundary>
+              } />
+              <Route path="/legal-protection" element={
+                <ErrorBoundary>
+                  <LegalProtectionCenter />
                 </ErrorBoundary>
               } />
               <Route path="/merged-audio-processor" element={
