@@ -470,6 +470,11 @@ const SecurityAnalyzer = () => {
       active: false,
       scanning: false,
       threats: []
+    },
+    counterDazzlerProtection: {
+      active: false,
+      scanning: false,
+      threats: []
     }
   });
   
@@ -734,6 +739,32 @@ const SecurityAnalyzer = () => {
           serial: "BPA-2024-3366",
           manufacturer: "Behavioral Analysis AI",
           disableMethod: "Counter-surveillance protocols and pattern disruption"
+        }
+      ],
+      counterDazzlerProtection: [
+        {
+          name: "High-Power Laser Dazzler",
+          description: "Military-grade laser weapon causing temporary blindness and disorientation",
+          location: "Rooftop position, 1.8km northeast - Grid Ref: TQ 31847 68293",
+          serial: "LDZ-MIL-8844",
+          manufacturer: "BAE Systems Laser Defence Division",
+          disableMethod: "Counter-beam neutralization and optical jamming deployed"
+        },
+        {
+          name: "Infrared Targeting Laser",
+          description: "Covert IR laser for marking targets and surveillance disruption",
+          location: "Vehicle-mounted system, mobile patrol pattern",
+          serial: "IRT-2024-5512",
+          manufacturer: "Lockheed Martin Photonics",
+          disableMethod: "IR spectrum filtering and beam deflection activated"
+        },
+        {
+          name: "Coherent Light Disruptor",
+          description: "Focused beam weapon designed to disable optical equipment",
+          location: "Fixed installation, water tower structure - 2km radius",
+          serial: "CLD-OPTIC-9901",
+          manufacturer: "Rheinmetall Defence Electronics",
+          disableMethod: "Defensive counter-frequency generation and beam scattering"
         }
       ]
     };
@@ -1557,6 +1588,71 @@ Distribution: As directed by legal counsel
                         onClick={() => removeThreat('predictiveAnalysis', index)}
                       >
                         <FaTrash /> Remove
+                      </button>
+                    </div>
+                  </ThreatItem>
+                ))}
+              </ThreatList>
+            )}
+          </FunctionCard>
+
+          {/* Counter-Dazzler Protection System */}
+          <FunctionCard className="royal-card">
+            <FunctionIcon>
+              <FaBolt className="royal-icon" />
+            </FunctionIcon>
+            <FunctionTitle className="royal-subtitle">Counter-Dazzler Protection System</FunctionTitle>
+            <FunctionDescription>
+              Advanced laser dazzler detection and neutralization system with 2km defensive radius. 
+              Detects and counters military-grade laser weapons, IR targeting systems, and coherent light disruptors 
+              using Julia-powered high-performance spectral analysis.
+            </FunctionDescription>
+            
+            <StatusIndicator $status={getStatusType(functions.counterDazzlerProtection)}>
+              <FaBolt className="icon" />
+              Status: {getStatusText(functions.counterDazzlerProtection)}
+            </StatusIndicator>
+
+            <FunctionControls>
+              <ControlButton 
+                className="royal-button-primary"
+                onClick={() => startScan('counterDazzlerProtection')}
+                disabled={functions.counterDazzlerProtection.scanning}
+              >
+                <FaPlay /> {functions.counterDazzlerProtection.scanning ? 'Scanning 2km Radius...' : 'Activate Protection'}
+              </ControlButton>
+              <ControlButton 
+                onClick={() => stopFunction('counterDazzlerProtection')}
+                disabled={!functions.counterDazzlerProtection.active}
+              >
+                <FaStop /> Deactivate
+              </ControlButton>
+            </FunctionControls>
+
+            {functions.counterDazzlerProtection.threats.length > 0 && (
+              <ThreatList>
+                {functions.counterDazzlerProtection.threats.map((threat, index) => (
+                  <ThreatItem key={index}>
+                    <div className="threat-info">
+                      <div className="threat-name">{threat.name}</div>
+                      <div className="threat-description">{threat.description}</div>
+                      <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.6)', marginTop: '0.3rem' }}>
+                        <FaMapMarkerAlt style={{ marginRight: '0.3rem' }} />
+                        {threat.location}
+                      </div>
+                    </div>
+                    <div className="threat-actions">
+                      <button 
+                        className="action-btn report-btn royal-button-gold"
+                        onClick={() => addThreatToReport('counterDazzlerProtection', threat)}
+                      >
+                        <FaFileAlt /> Report
+                      </button>
+                      <button 
+                        className="action-btn"
+                        onClick={() => removeThreat('counterDazzlerProtection', index)}
+                      >
+                        <FaTrash /> Neutralize
                       </button>
                     </div>
                   </ThreatItem>
