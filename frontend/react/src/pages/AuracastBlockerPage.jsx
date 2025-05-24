@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import styled, { keyframes } from 'styled-components';
+import styled, { keyframes, css } from 'styled-components';
 import AuracastBlockerControl from '../components/AuracastBlockerControl';
 import PageContainer from '../components/PageContainer';
 import PageHeader from '../components/PageHeader';
@@ -197,7 +197,7 @@ const StatusIndicator = styled.div`
   margin-bottom: 0.5rem;
   
   .icon {
-    animation: ${props => props.$status === 'blocking' ? css`${quantumPulse} 2s infinite` : 'none'};
+    animation: ${props => props.$status === 'blocking' ? `${quantumPulse} 2s infinite` : 'none'};
   }
 `;
 
