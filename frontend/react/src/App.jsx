@@ -17,6 +17,7 @@ import EmotionAnalysisPage from './pages/EmotionAnalysisPage';
 import AudioProcessingPage from './pages/AudioProcessingPage';
 import EnvironmentalSoundRemovalPage from './pages/EnvironmentalSoundRemovalPage';
 import AudioRestorationPage from './pages/AudioRestorationPage';
+import SecurityAnalyzer from './pages/SecurityAnalyzer';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
 import MergedAudioProcessor from './pages/MergedAudioProcessor';
@@ -279,6 +280,7 @@ const App = () => {
               <NavLink to="/audio-splitter">A S D</NavLink>
               <NavLink to="/environmental-sound-removal">E S R</NavLink>
               <NavLink to="/merged-monitoring-system">Monitoring System</NavLink>
+              <NavLink to="/security-analyzer" style={{ color: "#FF9500" }}>SECURITY ANALYZER</NavLink>
               <NavLink to="/auracast-blocker" style={{ color: "#FF3B30" }}>AURACAST BLOCKER</NavLink>
             </Nav>
             
@@ -294,6 +296,7 @@ const App = () => {
             <MobileNavLink to="/audio-splitter" onClick={closeMobileMenu}>A S D</MobileNavLink>
             <MobileNavLink to="/environmental-sound-removal" onClick={closeMobileMenu}>E S R</MobileNavLink>
             <MobileNavLink to="/merged-monitoring-system" onClick={closeMobileMenu}>Monitoring System</MobileNavLink>
+            <MobileNavLink to="/security-analyzer" onClick={closeMobileMenu} style={{ color: "#FF9500" }}>SECURITY ANALYZER</MobileNavLink>
             <MobileNavLink to="/auracast-blocker" onClick={closeMobileMenu} style={{ color: "#FF3B30" }}>AURACAST BLOCKER</MobileNavLink>
           </MobileMenu>
         </Header>
@@ -332,6 +335,11 @@ const App = () => {
               <Route path="/audio-restoration" element={
                 <ErrorBoundary>
                   <AudioRestorationPage />
+                </ErrorBoundary>
+              } />
+              <Route path="/security-analyzer" element={
+                <ErrorBoundary>
+                  <SecurityAnalyzer />
                 </ErrorBoundary>
               } />
               <Route path="/merged-audio-processor" element={
