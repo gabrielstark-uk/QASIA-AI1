@@ -161,6 +161,14 @@ if ted_api_available:
     except ValueError as e:
         logger.warning(f"Could not register Ted AI assistant API blueprint: {str(e)}")
 
+# Register Counter-Dazzler Protection System
+try:
+    from counter_dazzler_bridge import register_blueprint as register_counter_dazzler_blueprint
+    register_counter_dazzler_blueprint(app)
+    logger.info("Registered Counter-Dazzler Protection API blueprint - 2km defense radius active")
+except Exception as e:
+    logger.warning(f"Could not register Counter-Dazzler Protection API blueprint: {str(e)}")
+
 # Create default admin user if none exists
 register_default_admin()
 

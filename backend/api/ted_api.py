@@ -185,3 +185,8 @@ def get_status():
             'Feature guidance'
         ]
     })
+
+def register_blueprint(app):
+    """Register the Ted API blueprint with the Flask app."""
+    app.register_blueprint(ted_api)
+    logger.info("Ted API blueprint registered successfully")
