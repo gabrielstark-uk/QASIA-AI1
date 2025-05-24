@@ -70,7 +70,7 @@ const BlockerPageContainer = styled(PageContainer)`
     width: 100%;
     height: 100%;
     background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
-    animation: ${royalWave} 6s infinite linear;
+    animation: ${css`${royalWave} 6s infinite linear`};
     z-index: 0;
   }
 `;
@@ -154,7 +154,7 @@ const DefenseIcon = styled.div`
   justify-content: center;
   background: rgba(59, 130, 246, 0.1);
   border-radius: 12px;
-  animation: ${quantumPulse} 3s infinite;
+  animation: ${css`${quantumPulse} 3s infinite`};
   filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.5));
   
   &:hover {
