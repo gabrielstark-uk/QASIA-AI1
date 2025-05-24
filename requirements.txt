@@ -1,0 +1,15 @@
+
+psycopg2-binary>=2.9.5
+SQLAlchemy>=1.4.46
+pandas>=1.5.3
+
+librosa
+matplotlib
+numpy
+pydub
+requests
+scipy
+soundfile
+streamlit
+torch
+whisper

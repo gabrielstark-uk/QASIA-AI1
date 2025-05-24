@@ -54,17 +54,30 @@ if DATABASE_URL and ('postgresql' in DATABASE_URL or 'postgres' in DATABASE_URL)
         else:
             DATABASE_URL += '?sslmode=require'
     
-    # Create engine with connection pooling and ping interval
+    # Use connection pooler for better performance if available
+    pooled_url = DATABASE_URL
+    if '.us-east-2' in DATABASE_URL:
+        pooled_url = DATABASE_URL.replace('.us-east-2', '-pooler.us-east-2')
+    
+    # Create engine with optimized connection pooling
     engine = create_engine(
-        DATABASE_URL, 
-        pool_size=5, 
-        max_overflow=10,
-        pool_recycle=3600,  # Recycle connections after an hour
-        pool_pre_ping=True  # Check connection validity before using
+        pooled_url, 
+        pool_size=10, 
+        max_overflow=20,
+        pool_recycle=1800,  # Recycle connections after 30 minutes
+        pool_pre_ping=True,  # Check connection validity before using
+        pool_timeout=30,     # Timeout for getting connection from pool
+        connect_args={
+            'connect_timeout': 10,  # Connection timeout in seconds
+            'application_name': 'AudifyAI' # Identify application in database logs
+        }
     )
+    
+    logger.info(f"Initialized PostgreSQL database connection pool")
 else:
     # Fallback for other database types
     engine = create_engine(DATABASE_URL or 'sqlite:///audio_enhancer.db')
+    logger.warning("Using SQLite database - not recommended for production")
 
 # Create base class
 Base = declarative_base()

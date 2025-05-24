@@ -98,6 +98,7 @@ def twofa_verify(user_id, twofa_code):
 @auth_bp.route('/register', methods=['POST'])
 def register():
     """Register a new user."""
+    db_session = None
     try:
         data = request.get_json()
         username = data.get('username')
@@ -153,10 +154,11 @@ def register():
             verification_sent_at=datetime.utcnow()
         )
         
+        logger.info(f"Creating new user: {username} ({email})")
         db_session.add(new_user)
         db_session.commit()
         user_id = new_user.id
-        db_session.close()
+        logger.info(f"User created successfully with ID: {user_id}")
         
         # TODO: Send verification email
         
@@ -173,17 +175,24 @@ def register():
                 'first_name': first_name,
                 'last_name': last_name,
                 'email_verified': False,
-                'twofa_enabled': False
+                'twofa_enabled': False,
+                'has_subscription': False
             },
             'success': True
         }), 201
         
     except Exception as e:
+        if db_session:
+            db_session.rollback()
         logger.error(f"Error registering user: {str(e)}")
         return jsonify({
             'message': 'Registration failed due to an internal error!',
+            'error': str(e),
             'success': False
         }), 500
+    finally:
+        if db_session:
+            db_session.close()
 
 @auth_bp.route('/login', methods=['POST'])
 def login():

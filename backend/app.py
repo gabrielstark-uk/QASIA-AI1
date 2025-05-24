@@ -140,7 +140,7 @@ if real_time_bp_available:
         logger.info("Registered real-time monitoring blueprint")
     except ValueError as e:
         logger.warning(f"Could not register real-time blueprint: {str(e)}")
-        
+
 # Register the Advanced Processing API blueprint if available
 if advanced_processing_available:
     try:
@@ -199,7 +199,7 @@ def catch_all(path):
     # Exclude API routes since they're handled by the API endpoints
     if path.startswith('api/'):
         return jsonify({"error": "API endpoint not found"}), 404
-    
+
     # For all other routes, redirect to the React app
     return send_from_directory(REACT_BUILD_DIR, 'index.html')
 
@@ -263,43 +263,43 @@ def upload_file():
     """Upload and convert audio file"""
     if 'file' not in request.files:
         return jsonify({"error": "No file part"}), 400
-    
+
     file = request.files['file']
     if file.filename == '':
         return jsonify({"error": "No selected file"}), 400
-    
+
     try:
         # Log file details
         logger.info(f"Received file: {file.filename}")
-        
+
         # Generate session ID
         session_id = str(uuid.uuid4())
         session_dir = os.path.join(TEMP_DIR, session_id)
         os.makedirs(session_dir, exist_ok=True)
-        
+
         # Save original file
         original_filename = secure_filename(file.filename) if file.filename else "uploaded_file.wav"
         original_path = os.path.join(session_dir, original_filename)
         file.save(original_path)
-        
+
         logger.info(f"Saved file to {original_path}")
-        
+
         # Get file extension
         file_extension = ""
         if "." in original_filename:
             file_extension = original_filename.rsplit('.', 1)[1].lower()
-        
+
         # Check if format is supported
         if file_extension not in audio_converter.get_supported_formats():
             return jsonify({"error": f"Unsupported file format: {file_extension}. Supported formats are: {', '.join(audio_converter.get_supported_formats())}"}), 400
-        
+
         # Convert the file using our converter
         audio, sr, temp_path = audio_converter.convert_to_wav_from_path(original_path)
         logger.info(f"Successfully converted file to WAV: {temp_path}, sr={sr}, shape={audio.shape}")
-        
+
         # Calculate duration
         duration = len(audio) / sr
-        
+
         # Save to database
         file_id = None
         try:
@@ -314,7 +314,7 @@ def upload_file():
         except Exception as db_error:
             logger.error(f"Database error: {str(db_error)}")
             # Continue even if database saving fails
-            
+
         # Save session data
         sessions[session_id] = {
             "original_file": original_path,
@@ -323,11 +323,11 @@ def upload_file():
             "duration": duration,
             "processed": False
         }
-        
+
         # Add file_id to session if available
         if file_id:
             sessions[session_id]["file_id"] = file_id
-        
+
         # Save sessions to disk
         try:
             with open(SESSIONS_FILE, 'wb') as f:
@@ -335,9 +335,9 @@ def upload_file():
             logger.info(f"Saved {len(sessions)} sessions to disk")
         except Exception as e:
             logger.error(f"Error saving sessions: {str(e)}")
-        
+
         logger.info(f"File uploaded and converted: {original_filename}, Session ID: {session_id}")
-        
+
         return jsonify({
             "session_id": session_id,
             "filename": original_filename,
@@ -345,7 +345,7 @@ def upload_file():
             "sample_rate": sr,
             "file_id": file_id
         })
-    
+
     except Exception as e:
         logger.error(f"Upload error: {str(e)}")
         return jsonify({"error": str(e)}), 500
@@ -355,15 +355,15 @@ def get_preview(session_id):
     """Get audio preview (5 seconds)"""
     if session_id not in sessions:
         return jsonify({"error": "Session not found"}), 404
-    
+
     try:
         # Get session data
         session = sessions[session_id]
         converted_file = session["converted_file"]
-        
+
         # Return the file
         return send_file(converted_file, download_name="preview.wav", as_attachment=True)
-    
+
     except Exception as e:
         logger.error(f"Preview error: {str(e)}")
         return jsonify({"error": str(e)}), 500
@@ -373,13 +373,13 @@ def enhance_audio():
     """Enhance audio with voice detection and processing"""
     data = request.json
     session_id = data.get('session_id')
-    
+
     logger.info(f"Enhance request for session: {session_id}")
     logger.info(f"Available sessions: {list(sessions.keys())}")
-    
+
     if session_id not in sessions:
         return jsonify({"error": "Session not found"}), 404
-    
+
     try:
         # Get parameters
         voice_threshold = float(data.get('voice_threshold', 0.5))
@@ -387,69 +387,69 @@ def enhance_audio():
         noise_reduction = float(data.get('noise_reduction', 0.7))
         distant_focus = float(data.get('distant_focus', 0.7))
         model_type = data.get('model_type', 'advanced')  # Get model type (basic, cnn, transformer, advanced, ensemble)
-        
+
         # Get session data
         session = sessions[session_id]
         converted_file = session["converted_file"]
         sr = session["sample_rate"]
         file_id = session.get("file_id")
-        
+
         # Process audio in smaller chunks if it's a large file
         # Determine chunk size based on file duration
         max_chunk_duration = 20  # seconds - reduced to improve memory usage
-            
+
         # Get file info
         file_info = sf.info(converted_file)
         total_duration = file_info.duration
         total_frames = file_info.frames
         channels = file_info.channels
-        
+
         logger.info(f"File info: {total_duration:.2f} seconds, {total_frames} frames, {channels} channels")
-        
+
         enhanced_path = os.path.join(TEMP_DIR, session_id, "enhanced.wav")
-        
+
         # Create directory if it doesn't exist
         os.makedirs(os.path.dirname(enhanced_path), exist_ok=True)
-        
+
         if total_duration > max_chunk_duration:
             # Process in chunks for larger files
             logger.info(f"Processing large file ({total_duration:.2f} seconds) in chunks of {max_chunk_duration} seconds")
-            
+
             chunk_frames = int(max_chunk_duration * sr)
             num_chunks = int(np.ceil(total_frames / chunk_frames))
-            
+
             # Initialize voice mask array
             voice_mask_full = []
-            
+
             # Track successful chunks for adaptive error handling
             successful_chunks = 0
-            
+
             # Open writer for enhanced file
             with sf.SoundFile(enhanced_path, 'w', samplerate=sr, channels=channels) as enhanced_file:
-                
+
                 for chunk_idx in range(num_chunks):
                     start_frame = chunk_idx * chunk_frames
                     end_frame = min((chunk_idx + 1) * chunk_frames, total_frames)
-                    
+
                     try:
                         # Read chunk
                         chunk_audio, chunk_sr = sf.read(converted_file, start=start_frame, stop=end_frame)
-                        
+
                         # Detect voice in chunk
                         logger.info(f"Processing chunk {chunk_idx+1}/{num_chunks} (frames {start_frame}-{end_frame})")
-                        
+
                         # Detect voice segments with military-grade precision
                         chunk_voice_mask = voice_detector.detect_voice(
                             chunk_audio, chunk_sr, 
                             threshold=voice_threshold, 
                             model_type=model_type
                         )
-                        
+
                         # Check for NaN values in audio
                         if np.isnan(chunk_audio).any() or np.isinf(chunk_audio).any():
                             logger.warning(f"Found NaN/Inf values in chunk {chunk_idx+1}. Fixing...")
                             chunk_audio = np.nan_to_num(chunk_audio)
-                        
+
                         # Enhance audio chunk
                         enhanced_chunk = audio_processor.process_audio(
                             chunk_audio, 
@@ -457,36 +457,36 @@ def enhance_audio():
                             amplification_factor=amplification_factor,
                             noise_reduction=noise_reduction
                         )
-                        
+
                         # Write enhanced chunk
                         enhanced_file.write(enhanced_chunk)
-                        
+
                         # Add to full voice mask
                         voice_mask_full.extend(chunk_voice_mask.tolist())
-                        
+
                         # Increment successful chunk counter
                         successful_chunks += 1
-                        
+
                     except Exception as chunk_error:
                         logger.error(f"Error processing chunk {chunk_idx+1}: {str(chunk_error)}")
-                        
+
                         # If error involves memory, reduce chunk size for next iterations
                         if "memory" in str(chunk_error).lower():
                             logger.warning("Memory issue detected, reducing chunk size for remaining chunks")
                             chunk_frames = int(chunk_frames * 0.7)  # Reduce by 30%
-                        
+
                         # Fall back to directly copying the original chunk if enhancement fails
                         try:
                             logger.info(f"Copying original audio for chunk {chunk_idx+1} as fallback")
                             orig_chunk, _ = sf.read(converted_file, start=start_frame, stop=end_frame)
                             enhanced_file.write(orig_chunk)
-                            
+
                             # Add placeholder mask values (assuming no voice detected)
                             placeholder_mask = np.zeros(len(orig_chunk) // 512 + 1, dtype=bool)
                             voice_mask_full.extend(placeholder_mask.tolist())
                         except Exception as fallback_error:
                             logger.error(f"Error in fallback for chunk {chunk_idx+1}: {str(fallback_error)}")
-            
+
             # Check if any chunks were processed successfully
             if successful_chunks == 0:
                 logger.error("No chunks were successfully processed. Using basic processing on entire file.")
@@ -501,29 +501,29 @@ def enhance_audio():
             # Process the entire file at once for smaller files
             # Load audio
             audio, sr = sf.read(converted_file)
-            
+
             # Detect voice segments with military-grade precision
             logger.info(f"Detecting voice with threshold: {voice_threshold}, model: {model_type}")
             voice_mask = voice_detector.detect_voice(audio, sr, threshold=voice_threshold, model_type=model_type)
-            
+
             # Enhance audio with professional-grade processing
             logger.info(f"Processing audio with amp factor: {amplification_factor}, noise reduction: {noise_reduction}")
             enhanced_audio = audio_processor.process_audio(audio, voice_mask, 
                                                          amplification_factor=amplification_factor,
                                                          noise_reduction=noise_reduction)
-            
+
             # Save enhanced audio
             sf.write(enhanced_path, enhanced_audio, sr)
-        
+
         # Update session data
         sessions[session_id]["enhanced_file"] = enhanced_path
         sessions[session_id]["processed"] = True
         sessions[session_id]["voice_mask"] = voice_mask.tolist() if isinstance(voice_mask, np.ndarray) else voice_mask
-        
+
         # Save to database if file_id is available
         if file_id:
             from database import save_processed_audio, save_voice_segments
-            
+
             # Save processing parameters
             processed_id = save_processed_audio(
                 original_file_id=file_id,
@@ -533,16 +533,16 @@ def enhance_audio():
                 distant_focus=distant_focus,
                 model_type=model_type
             )
-            
+
             # Extract and save voice segments
             voice_segments = []
             is_voice = False
             start_time = 0
             segment_count = 0
-            
+
             for i, is_voice_frame in enumerate(voice_mask):
                 frame_time = i * 512 / sr  # Convert frame to time
-                
+
                 if is_voice_frame and not is_voice:
                     # Voice segment start
                     is_voice = True
@@ -551,7 +551,7 @@ def enhance_audio():
                     # Voice segment end
                     is_voice = False
                     segment_count += 1
-                    
+
                     # Create segment data
                     segment = {
                         'segment': segment_count,
@@ -561,11 +561,11 @@ def enhance_audio():
                         'confidence': "95%"   # Placeholder, should be calculated
                     }
                     voice_segments.append(segment)
-            
+
             # Save voice segments if any were found
             if voice_segments:
                 save_voice_segments(file_id, voice_segments)
-        
+
         # Save sessions to disk
         try:
             with open(SESSIONS_FILE, 'wb') as f:
@@ -573,12 +573,12 @@ def enhance_audio():
             logger.info(f"Saved {len(sessions)} sessions to disk after enhancement")
         except Exception as e:
             logger.error(f"Error saving sessions after enhancement: {str(e)}")
-        
+
         return jsonify({
             "session_id": session_id,
             "message": "Audio enhanced successfully"
         })
-    
+
     except Exception as e:
         logger.error(f"Enhancement error: {str(e)}")
         return jsonify({"error": str(e)}), 500
@@ -588,18 +588,18 @@ def get_enhanced(session_id):
     """Get enhanced audio file"""
     if session_id not in sessions:
         return jsonify({"error": "Session not found"}), 404
-    
+
     if not sessions[session_id].get("processed", False):
         return jsonify({"error": "Audio not yet processed"}), 400
-    
+
     try:
         # Get session data
         session = sessions[session_id]
         enhanced_file = session["enhanced_file"]
-        
+
         # Return the file
         return send_file(enhanced_file, download_name="enhanced.wav", as_attachment=True)
-    
+
     except Exception as e:
         logger.error(f"Get enhanced error: {str(e)}")
         return jsonify({"error": str(e)}), 500
@@ -609,11 +609,11 @@ def get_session_info(session_id):
     """Get session information"""
     if session_id not in sessions:
         return jsonify({"error": "Session not found"}), 404
-    
+
     try:
         # Return session data without any sensitive information
         session = sessions[session_id].copy()
-        
+
         # Only return necessary paths and information
         safe_session = {
             "session_id": session_id,
@@ -623,9 +623,9 @@ def get_session_info(session_id):
             "processed": session.get("processed", False),
             "file_id": session.get("file_id")
         }
-        
+
         return jsonify(safe_session)
-    
+
     except Exception as e:
         logger.error(f"Get session error: {str(e)}")
         return jsonify({"error": str(e)}), 500
@@ -636,136 +636,136 @@ def split_audio():
     data = request.json
     session_id = data.get('session_id')
     split_method = data.get('method', 'voice_background')
-    
+
     if session_id not in sessions:
         return jsonify({"error": "Session not found"}), 404
-    
+
     try:
         # Get session data
         session = sessions[session_id]
         converted_file = session["converted_file"]
         sr = session["sample_rate"]
-        
+
         # Load audio
         audio, sr = sf.read(converted_file)
-        
+
         # Create directory for split components
         split_dir = os.path.join(TEMP_DIR, session_id, "split")
         os.makedirs(split_dir, exist_ok=True)
-        
+
         components = {}
-        
+
         if split_method == 'stereo':
             # Split stereo to mono
             if audio.ndim == 2 and audio.shape[1] == 2:
                 left, right, _ = audio_splitter.split_stereo_to_mono(audio, sr)
-                
+
                 # Save components
                 left_path = os.path.join(split_dir, "left.wav")
                 right_path = os.path.join(split_dir, "right.wav")
-                
+
                 sf.write(left_path, left, sr)
                 sf.write(right_path, right, sr)
-                
+
                 components = {
                     "left": left_path,
                     "right": right_path
                 }
             else:
                 return jsonify({"error": "Audio is not stereo"}), 400
-                
+
         elif split_method == 'frequency':
             # Split by frequency bands
             bands = audio_splitter.split_by_frequency_bands(audio, sr)
             band_names = ['low', 'mid', 'high']
-            
+
             # Save components
             for i, band in enumerate(bands):
                 band_path = os.path.join(split_dir, f"{band_names[i]}.wav")
                 sf.write(band_path, band, sr)
                 components[band_names[i]] = band_path
-                
+
         elif split_method == 'voice_background':
             # Get voice mask or detect it if not available
             voice_mask = np.array(session.get("voice_mask", []))
             if len(voice_mask) == 0:
                 # Use the default advanced model
                 voice_mask = voice_detector.detect_voice(audio, sr, model_type='advanced')
-            
+
             # Split voice from background
             voice, background, _ = audio_splitter.split_voice_from_background(audio, sr, voice_mask)
-            
+
             # Save components
             voice_path = os.path.join(split_dir, "voice.wav")
             background_path = os.path.join(split_dir, "background.wav")
-            
+
             sf.write(voice_path, voice, sr)
             sf.write(background_path, background, sr)
-            
+
             components = {
                 "voice": voice_path,
                 "background": background_path
             }
-            
+
         elif split_method == 'stems':
             # Split to stems (simplified version)
             voice_mask = np.array(session.get("voice_mask", []))
             if len(voice_mask) == 0:
                 # Use the default advanced model
                 voice_mask = voice_detector.detect_voice(audio, sr, model_type='advanced')
-                
+
             stems = audio_splitter.split_audio_to_stems(audio, sr, voice_mask)
-            
+
             # Save components
             for stem_name, stem_audio in stems.items():
                 stem_path = os.path.join(split_dir, f"{stem_name}.wav")
                 sf.write(stem_path, stem_audio, sr)
                 components[stem_name] = stem_path
-        
+
         elif split_method == 'ai_noise':
             # Use AI to separate noise components
             sensitivity = data.get('sensitivity', 0.7)  # Add sensitivity parameter
             num_components = min(max(2, data.get('num_components', 3)), 5)  # Limit between 2-5 components
-            
+
             noise_components = audio_splitter.ai_separate_noise_components(audio, sr, 
                                                                           num_components=num_components,
                                                                           sensitivity=sensitivity)
-            
+
             # Save components
             for comp_name, comp_audio in noise_components.items():
                 comp_path = os.path.join(split_dir, f"{comp_name}.wav")
                 sf.write(comp_path, comp_audio, sr)
                 components[comp_name] = comp_path
-                
+
         elif split_method == 'harmonic_percussive':
             # Harmonic-percussive source separation
             margin = data.get('margin', 1.0)
             power = data.get('power', 2.0)
-            
+
             harmonic, percussive, _ = audio_splitter.harmonic_percussive_separation(audio, sr, 
                                                                                    margin=margin,
                                                                                    power=power)
-            
+
             # Save components
             harmonic_path = os.path.join(split_dir, "harmonic.wav")
             percussive_path = os.path.join(split_dir, "percussive.wav")
-            
+
             sf.write(harmonic_path, harmonic, sr)
             sf.write(percussive_path, percussive, sr)
-            
+
             components = {
                 "harmonic": harmonic_path,
                 "percussive": percussive_path
             }
-            
+
         elif split_method == 'beat_detection':
             # Beat detection and beat-aligned segmentation
             tempo_min = max(40, data.get('tempo_min', 60))
             tempo_max = min(240, data.get('tempo_max', 180))
-            
+
             beat_data = audio_splitter.detect_and_split_by_beats(audio, sr, 
                                                                tempo_range=(tempo_min, tempo_max))
-            
+
             # Save the first few beat segments as examples
             max_segments = min(8, len(beat_data.get('segments', [])))
             for i in range(max_segments):
@@ -773,41 +773,41 @@ def split_audio():
                 segment_path = os.path.join(split_dir, f"beat_{i+1}.wav")
                 sf.write(segment_path, segment['audio'], sr)
                 components[f"beat_{i+1}"] = segment_path
-            
+
             # Add beat metadata
             session['beat_data'] = {
                 'tempo': float(beat_data['tempo']),
                 'num_beats': len(beat_data['beat_times']),
                 'beat_times': [float(t) for t in beat_data['beat_times'][:20]]  # Limit to first 20 beats
             }
-            
+
         elif split_method == 'vocal_isolation':
             # Vocal isolation
             margin = data.get('margin', 3.0)
-            
+
             vocals, accompaniment, _ = audio_splitter.isolate_vocals(audio, sr, margin=margin)
-            
+
             # Save components
             vocals_path = os.path.join(split_dir, "vocals.wav")
             accompaniment_path = os.path.join(split_dir, "accompaniment.wav")
-            
+
             sf.write(vocals_path, vocals, sr)
             sf.write(accompaniment_path, accompaniment, sr)
-            
+
             components = {
                 "vocals": vocals_path,
                 "accompaniment": accompaniment_path
             }
-            
+
         elif split_method == 'audio_events':
             # Audio event detection
             threshold = min(max(0.1, data.get('threshold', 0.5)), 0.9)
             min_duration = min(max(0.05, data.get('min_duration', 0.1)), 0.5)
-            
+
             events = audio_splitter.detect_audio_events(audio, sr, 
                                                       threshold=threshold,
                                                       min_duration=min_duration)
-            
+
             # Save the events (limit to 10 for practical purposes)
             max_events = min(10, len(events))
             for i in range(max_events):
@@ -816,7 +816,7 @@ def split_audio():
                     event_path = os.path.join(split_dir, f"event_{i+1}.wav")
                     sf.write(event_path, event['audio'], sr)
                     components[f"event_{i+1}"] = event_path
-            
+
             # Add event metadata
             session['audio_events'] = {
                 'total_events': len(events),
@@ -824,11 +824,11 @@ def split_audio():
                 'event_times': [{'start': float(e['start_time']), 'end': float(e['end_time']), 
                                 'energy': float(e['energy'])} for e in events[:max_events]]
             }
-            
+
         elif split_method == 'equalize':
             # Apply frequency equalization
             eq_bands = data.get('eq_bands', None)
-            
+
             # Validate EQ bands
             if eq_bands:
                 # Convert string keys to integers
@@ -840,31 +840,31 @@ def split_audio():
                         validated_bands[freq] = max(-15, min(15, float(gain)))
                     except (ValueError, TypeError):
                         pass
-                
+
                 eq_bands = validated_bands if validated_bands else None
-            
+
             equalized_audio, _ = audio_splitter.apply_frequency_equalization(audio, sr, eq_bands=eq_bands)
-            
+
             # Save equalized component
             equalized_path = os.path.join(split_dir, "equalized.wav")
             sf.write(equalized_path, equalized_audio, sr)
-            
+
             components = {
                 "equalized": equalized_path
             }
-            
+
             # Add EQ metadata
             if eq_bands:
                 session['eq_settings'] = {
                     'bands': {str(freq): gain for freq, gain in eq_bands.items()}
                 }
-                
+
         elif split_method == 'silent_sections':
             # Get parameters
             min_silence_len = int(data.get('min_silence_len', 1000))
             silence_thresh = int(data.get('silence_thresh', -40))  # Convert to int to match the expected parameter type
             keep_silence = int(data.get('keep_silence', 500))
-            
+
             # Split by silent sections
             segments = audio_splitter.split_by_silent_sections(
                 audio, sr, 
@@ -872,7 +872,7 @@ def split_audio():
                 silence_thresh=silence_thresh,
                 keep_silence=keep_silence
             )
-            
+
             # Save segments
             for i, segment in enumerate(segments):
                 segment_audio = segment.get('audio', None)
@@ -883,19 +883,19 @@ def split_audio():
                     segment.pop('audio')
                     segment['file'] = segment_path
                     components[f"segment_{i+1}"] = segment_path
-            
+
             # Store segment metadata in session
             sessions[session_id]["silent_segments"] = segments
-            
+
         elif split_method == 'speaker_turn':
             # Get parameters
             min_segment_duration = float(data.get('min_segment_duration', 1.0))
             threshold = float(data.get('threshold', 0.7))
-            
+
             # We need a speaker recognizer for this method
             from speaker_recognizer import SpeakerRecognizer
             speaker_recognizer = SpeakerRecognizer()
-            
+
             # Split by speaker turns
             speaker_segments = audio_splitter.split_by_speaker_turn(
                 audio, sr, 
@@ -904,34 +904,34 @@ def split_audio():
                 min_segment_duration=min_segment_duration,
                 threshold=threshold
             )
-            
+
             # Create directory for speaker segments
             speakers_dir = os.path.join(split_dir, "speakers")
             os.makedirs(speakers_dir, exist_ok=True)
-            
+
             # Extract segments to files
             segment_files = audio_splitter.extract_segments_to_files(
                 speaker_segments, sr, output_dir=speakers_dir
             )
-            
+
             # Create components mapping
             for i, file_path in enumerate(segment_files):
                 file_name = os.path.basename(file_path)
                 components[f"speaker_{i+1}"] = file_path
-            
+
             # Store segment metadata in session (without audio data)
             for segment in speaker_segments:
                 if 'audio' in segment:
                     segment.pop('audio')
-                    
+
             sessions[session_id]["speaker_segments"] = speaker_segments
-        
+
         # Update session data
         if "split_components" not in sessions[session_id]:
             sessions[session_id]["split_components"] = {}
-        
+
         sessions[session_id]["split_components"][split_method] = components
-        
+
         # Save sessions to disk
         try:
             with open(SESSIONS_FILE, 'wb') as f:
@@ -939,13 +939,13 @@ def split_audio():
             logger.info(f"Saved {len(sessions)} sessions to disk after split")
         except Exception as e:
             logger.error(f"Error saving sessions after split: {str(e)}")
-        
+
         return jsonify({
             "session_id": session_id,
             "method": split_method,
             "components": list(components.keys())
         })
-    
+
     except Exception as e:
         logger.error(f"Split error: {str(e)}")
         return jsonify({"error": str(e)}), 500
@@ -955,28 +955,28 @@ def get_split_component(session_id, component):
     """Get a specific split component"""
     if session_id not in sessions:
         return jsonify({"error": "Session not found"}), 404
-    
+
     try:
         # Get session data
         session = sessions[session_id]
-        
+
         # Check if any split components exist
         if "split_components" not in session:
             return jsonify({"error": "No split components available"}), 400
-        
+
         # Find the component in any of the split methods
         component_path = None
         for method, components in session["split_components"].items():
             if component in components:
                 component_path = components[component]
                 break
-        
+
         if not component_path:
             return jsonify({"error": f"Component '{component}' not found"}), 404
-        
+
         # Return the file
         return send_file(component_path, download_name=f"{component}.wav", as_attachment=True)
-    
+
     except Exception as e:
         logger.error(f"Get split component error: {str(e)}")
         return jsonify({"error": str(e)}), 500
@@ -986,61 +986,61 @@ def transcribe_audio():
     """Transcribe audio file"""
     data = request.json
     session_id = data.get('session_id')
-    
+
     if session_id not in sessions:
         return jsonify({"error": "Session not found"}), 404
-    
+
     try:
         # Get session data
         session = sessions[session_id]
         file_path = session.get("enhanced_file") if session.get("processed", False) else session["converted_file"]
         sr = session["sample_rate"]
-        
+
         # Load audio
         audio, sr = sf.read(file_path)
-        
+
         # Get transcription options from request
         analyze_sentiment = data.get('analyze_sentiment', False)
         extract_keywords = data.get('extract_keywords', False)
         improve_alignment = data.get('improve_alignment', False)
         max_keywords = int(data.get('max_keywords', 5))
-        
+
         # Transcribe audio
         transcript = audio_transcriber.transcribe_audio(audio, sr)
-        
+
         # Improve alignment if requested
         if improve_alignment:
             transcript = audio_transcriber.align_transcript_with_audio(transcript, audio, sr)
-        
+
         # Analyze sentiment if requested
         # Helper function to calculate overall sentiment
         def _calculate_overall_sentiment(segments_with_sentiment):
             if not segments_with_sentiment:
                 return {"score": 0.0, "category": "neutral"}
-                
+
             # Calculate weighted average of segment sentiment scores
             total_score = 0.0
             total_duration = 0.0
-            
+
             for segment in segments_with_sentiment:
                 if "sentiment" not in segment:
                     continue
-                    
+
                 # Get segment duration
                 start_time = float(segment["start_time"].replace("s", ""))
                 end_time = float(segment["end_time"].replace("s", ""))
                 duration = end_time - start_time
-                
+
                 # Add weighted score
                 total_score += segment["sentiment"]["score"] * duration
                 total_duration += duration
-                
+
             # Calculate average
             if total_duration > 0:
                 avg_score = total_score / total_duration
             else:
                 avg_score = 0.0
-                
+
             # Determine category
             if avg_score > 0.3:
                 category = "positive"
@@ -1048,12 +1048,12 @@ def transcribe_audio():
                 category = "negative"
             else:
                 category = "neutral"
-                
+
             return {
                 "score": avg_score,
                 "category": category
             }
-        
+
         sentiment_analysis = None
         if analyze_sentiment:
             transcript_with_sentiment = audio_transcriber.analyze_transcript_sentiment(transcript)
@@ -1061,26 +1061,26 @@ def transcribe_audio():
                 "segments": transcript_with_sentiment,
                 "overall": _calculate_overall_sentiment(transcript_with_sentiment)
             }
-        
+
         # Extract keywords if requested
         keywords = None
         if extract_keywords:
             keywords = audio_transcriber.extract_keywords(transcript, max_keywords=max_keywords)
-        
+
         # Save transcript and additional analyses to session data
         sessions[session_id]["transcript"] = transcript
         if sentiment_analysis:
             sessions[session_id]["sentiment_analysis"] = sentiment_analysis
         if keywords:
             sessions[session_id]["keywords"] = keywords
-        
+
         # Save transcript to files
         transcript_dir = os.path.join(TEMP_DIR, session_id, "transcript")
         os.makedirs(transcript_dir, exist_ok=True)
         transcript_file_path = os.path.join(transcript_dir, "transcript")
         transcript_files = audio_transcriber.save_transcript_to_file(transcript, transcript_file_path)
         sessions[session_id]["transcript_files"] = transcript_files
-        
+
         # Save sessions to disk
         try:
             with open(SESSIONS_FILE, 'wb') as f:
@@ -1088,7 +1088,7 @@ def transcribe_audio():
             logger.info(f"Saved {len(sessions)} sessions to disk after transcription")
         except Exception as e:
             logger.error(f"Error saving sessions after transcription: {str(e)}")
-        
+
         # Format transcript for response
         formatted_transcript = []
         for segment in transcript:
@@ -1099,28 +1099,28 @@ def transcribe_audio():
                 "confidence": segment.get("confidence", "0.0%"),
                 "is_distant": segment.get("is_distant", False)
             }
-            
+
             # Add alignment confidence if available
             if "alignment_confidence" in segment:
                 formatted_segment["alignment_confidence"] = segment["alignment_confidence"]
-                
+
             formatted_transcript.append(formatted_segment)
-        
+
         # Prepare response
         response = {
             "session_id": session_id,
             "transcript": formatted_transcript,
             "full_text": audio_transcriber.get_transcript_text(transcript)
         }
-        
+
         # Add sentiment analysis if available
         if sentiment_analysis:
             response["sentiment_analysis"] = sentiment_analysis
-            
+
         # Add keywords if available
         if keywords:
             response["keywords"] = keywords
-            
+
         # Add file paths
         if "transcript_files" in sessions[session_id]:
             response["files"] = {
@@ -1128,9 +1128,9 @@ def transcribe_audio():
                 "json": os.path.basename(sessions[session_id]["transcript_files"]["json"]),
                 "srt": os.path.basename(sessions[session_id]["transcript_files"]["srt"])
             }
-            
+
         return jsonify(response)
-    
+
     except Exception as e:
         import traceback
         error_details = traceback.format_exc()
@@ -1143,38 +1143,38 @@ def separate_noise():
     data = request.json
     session_id = data.get('session_id')
     num_components = int(data.get('num_components', 3))
-    
+
     if session_id not in sessions:
         return jsonify({"error": "Session not found"}), 404
-    
+
     try:
         # Get session data
         session = sessions[session_id]
         converted_file = session["converted_file"]
         sr = session["sample_rate"]
         file_id = session.get("file_id")
-        
+
         # Load audio
         audio, sr = sf.read(converted_file)
-        
+
         # Create directory for noise components
         noise_dir = os.path.join(TEMP_DIR, session_id, "noise")
         os.makedirs(noise_dir, exist_ok=True)
-        
+
         # Separate noise components
         noise_components = audio_splitter.ai_separate_noise_components(audio, sr, num_components=num_components)
-        
+
         # Save components
         component_paths = {}
-        
+
         # Save to database if file_id is available
         from database import save_noise_component
-        
+
         for i, (comp_name, comp_audio) in enumerate(noise_components.items()):
             comp_path = os.path.join(noise_dir, f"{comp_name}.wav")
             sf.write(comp_path, comp_audio, sr)
             component_paths[comp_name] = comp_path
-            
+
             # Save to database if file_id exists
             if file_id:
                 # Save the component to the database
@@ -1185,10 +1185,10 @@ def separate_noise():
                     is_active=True,
                     file_path=comp_path
                 )
-        
+
         # Update session data
         sessions[session_id]["noise_components"] = component_paths
-        
+
         # Save sessions to disk
         try:
             with open(SESSIONS_FILE, 'wb') as f:
@@ -1196,12 +1196,12 @@ def separate_noise():
             logger.info(f"Saved {len(sessions)} sessions to disk after noise separation")
         except Exception as e:
             logger.error(f"Error saving sessions after noise separation: {str(e)}")
-        
+
         return jsonify({
             "session_id": session_id,
             "components": list(component_paths.keys())
         })
-    
+
     except Exception as e:
         logger.error(f"Noise separation error: {str(e)}")
         return jsonify({"error": str(e)}), 500
@@ -1211,24 +1211,24 @@ def get_noise_component(session_id, component_id):
     """Get a specific noise component"""
     if session_id not in sessions:
         return jsonify({"error": "Session not found"}), 404
-    
+
     try:
         # Get session data
         session = sessions[session_id]
-        
+
         # Check if noise components exist
         if "noise_components" not in session:
             return jsonify({"error": "No noise components available"}), 400
-        
+
         # Get the specific component
         if component_id not in session["noise_components"]:
             return jsonify({"error": f"Component {component_id} not found"}), 404
-        
+
         component_path = session["noise_components"][component_id]
-        
+
         # Return the file
         return send_file(component_path, download_name=f"noise_{component_id}.wav", as_attachment=True)
-    
+
     except Exception as e:
         logger.error(f"Get noise component error: {str(e)}")
         return jsonify({"error": str(e)}), 500
@@ -1238,10 +1238,10 @@ def apply_spatial_audio():
     """Apply spatial audio processing with Dolby Atmos-like encoding"""
     data = request.json
     session_id = data.get('session_id')
-    
+
     if session_id not in sessions:
         return jsonify({"error": "Session not found"}), 404
-    
+
     try:
         # Get parameters
         output_format = data.get('output_format', 'stereo')  # stereo, surround, surround_7_1, atmos_7_1_4, binaural
@@ -1250,25 +1250,25 @@ def apply_spatial_audio():
         distance = float(data.get('distance', 1.0))    # 0.1 to 10.0
         room_size = float(data.get('room_size', 0.5))  # 0.0 to 1.0
         reverb_amount = float(data.get('reverb_amount', 0.2))  # 0.0 to 1.0
-        
+
         # Choose source file (enhanced if available, otherwise original)
         session = sessions[session_id]
         source_file = session.get("enhanced_file") if session.get("processed", False) else session["converted_file"]
         sr = session["sample_rate"]
         file_id = session.get("file_id")
-        
+
         # Load audio
         audio, sr = sf.read(source_file)
-        
+
         # Create directory for spatial audio outputs
         spatial_dir = os.path.join(TEMP_DIR, session_id, "spatial")
         os.makedirs(spatial_dir, exist_ok=True)
-        
+
         # Apply spatial processing
         if output_format == 'binaural':
             # For binaural processing, we need to apply Atmos encoding and then convert to binaural
             logger.info(f"Applying Atmos-to-binaural processing with azimuth={azimuth}, elevation={elevation}")
-            
+
             # First create multichannel Atmos format
             atmos_audio, atmos_sr, _ = spatial_processor.apply_spatial_encoding(
                 audio, sr, output_channels='atmos_7_1_4',
@@ -1276,7 +1276,7 @@ def apply_spatial_audio():
                 distance=distance, room_size=room_size,
                 reverb_amount=reverb_amount
             )
-            
+
             # Then convert to binaural for headphone playback
             spatial_audio = spatial_processor.create_binaural_output(atmos_audio, 'atmos_7_1_4')
             output_path = os.path.join(spatial_dir, "binaural.wav")
@@ -1290,16 +1290,16 @@ def apply_spatial_audio():
                 reverb_amount=reverb_amount
             )
             output_path = os.path.join(spatial_dir, f"{output_format}.wav")
-        
+
         # Save the spatially processed audio
         sf.write(output_path, spatial_audio, sr)
-        
+
         # Update session data
         if "spatial_audio" not in sessions[session_id]:
             sessions[session_id]["spatial_audio"] = {}
-        
+
         sessions[session_id]["spatial_audio"][output_format] = output_path
-        
+
         # Save to database if file_id is available
         if file_id:
             from database import save_spatial_audio
@@ -1313,37 +1313,37 @@ def apply_spatial_audio():
                 reverb_amount=reverb_amount,
                 file_path=output_path
             )
-        
+
         return jsonify({
             "session_id": session_id,
             "output_format": output_format,
             "message": "Spatial audio processing complete"
         })
-    
+
     except Exception as e:
         logger.error(f"Spatial audio processing error: {str(e)}")
         return jsonify({"error": str(e)}), 500
-        
+
 @app.route('/api/spatial-audio/<session_id>/<format>', methods=['GET'])
 def get_spatial_audio(session_id, format):
     """Get spatially processed audio file"""
     if session_id not in sessions:
         return jsonify({"error": "Session not found"}), 404
-    
+
     try:
         # Get session data
         session = sessions[session_id]
-        
+
         # Check if spatial audio files exist
         if "spatial_audio" not in session or format not in session["spatial_audio"]:
             return jsonify({"error": f"Spatial audio in {format} format not found. Process the audio first."}), 404
-        
+
         # Get the file path
         spatial_file = session["spatial_audio"][format]
-        
+
         # Return the file
         return send_file(spatial_file, download_name=f"spatial_{format}.wav", as_attachment=True)
-    
+
     except Exception as e:
         logger.error(f"Get spatial audio error: {str(e)}")
         return jsonify({"error": str(e)}), 500
@@ -1358,7 +1358,7 @@ def get_spatial_formats():
         "atmos_7_1_4": "7.1.4 Dolby Atmos",
         "binaural": "Binaural for headphones"
     }
-    
+
     return jsonify({
         "formats": formats
     })
@@ -1368,7 +1368,7 @@ def process_all_spatial_formats(session_id):
     """Process audio in all supported spatial formats"""
     if session_id not in sessions:
         return jsonify({"error": "Session not found"}), 404
-    
+
     try:
         # Get parameters from request or use defaults
         elevation = float(request.json.get('elevation', 0.0))
@@ -1376,27 +1376,27 @@ def process_all_spatial_formats(session_id):
         distance = float(request.json.get('distance', 1.0))
         room_size = float(request.json.get('room_size', 0.5))
         reverb_amount = float(request.json.get('reverb_amount', 0.2))
-        
+
         # Choose source file (enhanced if available, otherwise original)
         session = sessions[session_id]
         source_file = session.get("enhanced_file") if session.get("processed", False) else session["converted_file"]
         sr = session["sample_rate"]
         file_id = session.get("file_id")
-        
+
         # Load audio
         audio, sr = sf.read(source_file)
-        
+
         # Create directory for spatial audio outputs
         spatial_dir = os.path.join(TEMP_DIR, session_id, "spatial")
         os.makedirs(spatial_dir, exist_ok=True)
-        
+
         # List of formats to process
         formats = ['stereo', 'binaural', 'surround', 'surround_7_1', 'atmos_7_1_4']
-        
+
         # Import database functions if needed
         if file_id:
             from database import save_spatial_audio
-            
+
         # Process each format
         results = {}
         for format in formats:
@@ -1418,18 +1418,18 @@ def process_all_spatial_formats(session_id):
                         distance=distance, room_size=room_size,
                         reverb_amount=reverb_amount
                     )
-                
+
                 # Save the file
                 output_path = os.path.join(spatial_dir, f"{format}.wav")
                 sf.write(output_path, spatial_audio, sr)
-                
+
                 # Store in session data
                 if "spatial_audio" not in sessions[session_id]:
                     sessions[session_id]["spatial_audio"] = {}
-                
+
                 sessions[session_id]["spatial_audio"][format] = output_path
                 results[format] = "success"
-                
+
                 # Save to database if file_id is available
                 if file_id:
                     save_spatial_audio(
@@ -1442,17 +1442,17 @@ def process_all_spatial_formats(session_id):
                         reverb_amount=reverb_amount,
                         file_path=output_path
                     )
-                
+
             except Exception as e:
                 logger.error(f"Error processing {format} format: {str(e)}")
                 results[format] = f"error: {str(e)}"
-        
+
         return jsonify({
             "session_id": session_id,
             "results": results,
             "message": "Spatial audio processing complete for all formats"
         })
-    
+
     except Exception as e:
         logger.error(f"Batch spatial processing error: {str(e)}")
         return jsonify({"error": str(e)}), 500
@@ -1462,7 +1462,7 @@ def cleanup_session(session_id):
     """Clean up session files"""
     if session_id not in sessions:
         return jsonify({"error": "Session not found"}), 404
-    
+
     try:
         # Delete session files
         session_dir = os.path.join(TEMP_DIR, session_id)
@@ -1472,15 +1472,15 @@ def cleanup_session(session_id):
             for dir in dirs:
                 os.rmdir(os.path.join(root, dir))
         os.rmdir(session_dir)
-        
+
         # Remove session data
         del sessions[session_id]
-        
+
         return jsonify({
             "success": True,
             "message": f"Session {session_id} cleaned up"
         })
-    
+
     except Exception as e:
         logger.error(f"Cleanup error: {str(e)}")
         return jsonify({"error": str(e)}), 500
@@ -1521,7 +1521,7 @@ def update_noise_component(component_id):
         data = request.json
         volume = data.get('volume', 1.0)
         is_active = data.get('is_active', True)
-        
+
         # Validate parameters
         try:
             component_id = int(component_id)
@@ -1532,11 +1532,11 @@ def update_noise_component(component_id):
                 volume = 2
         except ValueError:
             return jsonify({"error": "Invalid parameter values"}), 400
-        
+
         # Import inside function to avoid circular imports
         from database import update_noise_component_volume
         success = update_noise_component_volume(component_id, volume, is_active)
-        
+
         if success:
             logger.info(f"Updated noise component {component_id}: volume={volume}, is_active={is_active}")
             return jsonify({
@@ -1548,7 +1548,7 @@ def update_noise_component(component_id):
         else:
             logger.error(f"Component {component_id} not found")
             return jsonify({"error": "Component not found"}), 404
-            
+
     except Exception as e:
         logger.error(f"Update noise component error: {str(e)}")
         return jsonify({"error": str(e)}), 500
@@ -1574,15 +1574,15 @@ def start_auracast_detection():
     try:
         data = request.json or {}
         detection_interval = float(data.get('detection_interval', 1.0))
-        
+
         # Start detection
         auracast_detector.start_detection(detection_interval=detection_interval)
-        
+
         return jsonify({
             "status": "started",
             "message": "Auracast transmitter detection started"
         })
-    
+
     except Exception as e:
         logger.error(f"Error starting Auracast detection: {str(e)}")
         return jsonify({"error": str(e)}), 500
@@ -1592,12 +1592,12 @@ def stop_auracast_detection():
     """Stop Auracast transmitter detection"""
     try:
         auracast_detector.stop_detection()
-        
+
         return jsonify({
             "status": "stopped",
             "message": "Auracast transmitter detection stopped"
         })
-    
+
     except Exception as e:
         logger.error(f"Error stopping Auracast detection: {str(e)}")
         return jsonify({"error": str(e)}), 500
@@ -1607,11 +1607,11 @@ def get_auracast_transmitters():
     """Get detected Auracast transmitters"""
     try:
         transmitters = auracast_detector.get_detected_transmitters()
-        
+
         return jsonify({
             "transmitters": transmitters
         })
-    
+
     except Exception as e:
         logger.error(f"Error getting Auracast transmitters: {str(e)}")
         return jsonify({"error": str(e)}), 500
@@ -1621,7 +1621,7 @@ def stop_auracast_transmitter(transmitter_id):
     """Stop an Auracast transmitter"""
     try:
         success = auracast_detector.stop_transmitter(transmitter_id)
-        
+
         if success:
             return jsonify({
                 "status": "stopped",
@@ -1632,7 +1632,7 @@ def stop_auracast_transmitter(transmitter_id):
                 "status": "error",
                 "message": f"Failed to stop Auracast transmitter {transmitter_id}"
             }), 400
-    
+
     except Exception as e:
         logger.error(f"Error stopping Auracast transmitter: {str(e)}")
         return jsonify({"error": str(e)}), 500
@@ -1643,18 +1643,18 @@ def simulate_auracast_transmitter():
     try:
         data = request.json or {}
         band_name = data.get('band_name')  # Optional
-        
+
         transmitter = auracast_detector.simulate_transmitter(band_name=band_name)
-        
+
         return jsonify({
             "status": "simulated",
             "transmitter": transmitter
         })
-    
+
     except Exception as e:
         logger.error(f"Error simulating Auracast transmitter: {str(e)}")
         return jsonify({"error": str(e)}), 500
-        
+
 @app.route('/api/auracast/simulate-sound-cannon', methods=['POST'])
 def simulate_sound_cannon():
     """Simulate a sound cannon for testing"""
@@ -1663,14 +1663,14 @@ def simulate_sound_cannon():
         import time
         import numpy as np
         import random
-        
+
         # Generate random ID and frequency
         cannon_id = f"sound_cannon_sim_{int(time.time() % 10000):04d}"
-        
+
         # Choose a sound cannon type
         cannon_types = ["lrad_1", "sonic_cannon_1", "ultrasonic"]
         cannon_type = random.choice(cannon_types)
-        
+
         # Generate a realistic frequency
         if cannon_type == "lrad_1":
             freq = 2000 + np.random.rand() * 3000
@@ -1678,7 +1678,7 @@ def simulate_sound_cannon():
             freq = 1000 + np.random.rand() * 2000
         else:  # ultrasonic
             freq = 18000 + np.random.rand() * 2000
-            
+
         # Create cannon object
         cannon = {
             "id": cannon_id,
@@ -1696,17 +1696,17 @@ def simulate_sound_cannon():
                 "primary_frequency": float(freq)
             }
         }
-        
+
         # Add to detector's list
         auracast_detector.detected_transmitters.append(cannon)
-        
+
         logger.info(f"Simulated sound cannon created: {cannon['name']} (ID: {cannon_id})")
-        
+
         return jsonify({
             "status": "simulated",
             "sound_cannon": cannon
         })
-        
+
     except Exception as e:
         logger.error(f"Error simulating sound cannon: {str(e)}")
         return jsonify({"error": str(e)}), 500
@@ -1716,29 +1716,29 @@ def detect_auracast_from_file(session_id):
     """Detect Auracast transmitters from an uploaded audio file"""
     if session_id not in sessions:
         return jsonify({"error": "Session not found"}), 404
-    
+
     try:
         session = sessions[session_id]
         converted_file = session["converted_file"]
-        
+
         # Detect transmitters in the file
         transmitters = auracast_detector.detect_from_file(converted_file)
-        
+
         # Update session with detected transmitters
         session["auracast_transmitters"] = transmitters
         sessions[session_id] = session
-        
+
         # Save sessions to disk
         try:
             with open(SESSIONS_FILE, 'wb') as f:
                 pickle.dump(sessions, f)
         except Exception as e:
             logger.error(f"Error saving sessions: {str(e)}")
-        
+
         return jsonify({
             "transmitters": transmitters
         })
-    
+
     except Exception as e:
         logger.error(f"Error detecting Auracast from file: {str(e)}")
         return jsonify({"error": str(e)}), 500
@@ -1748,7 +1748,7 @@ def disable_sound_cannon(cannon_id):
     """Disable a detected sound cannon"""
     try:
         success = auracast_detector.disable_sound_cannon(cannon_id)
-        
+
         if success:
             return jsonify({
                 "status": "disabled",
@@ -1759,7 +1759,7 @@ def disable_sound_cannon(cannon_id):
                 "status": "error",
                 "message": f"Failed to disable sound cannon {cannon_id}"
             }), 400
-    
+
     except Exception as e:
         logger.error(f"Error disabling sound cannon: {str(e)}")
         return jsonify({
@@ -1773,7 +1773,7 @@ def get_active_jammers():
     try:
         import time  # Import time module
         jammers = auracast_detector.get_active_jammers()
-        
+
         # Convert to list for JSON response
         jammer_list = []
         for jammer_id, jammer_info in jammers.items():
@@ -1789,12 +1789,12 @@ def get_active_jammers():
                 "duration": time.time() - jammer_info["started_at"]
             }
             jammer_list.append(jammer_data)
-            
+
         return jsonify({
             "status": "success",
             "jammers": jammer_list
         })
-    
+
     except Exception as e:
         logger.error(f"Error getting active jammers: {str(e)}")
         return jsonify({
@@ -1809,7 +1809,7 @@ def get_active_jammers():
 def get_speakers():
     """Get all speaker profiles"""
     from speaker_recognizer import SpeakerRecognizer
-    
+
     try:
         # Get speaker profiles from the speaker recognizer
         speaker_recognizer = SpeakerRecognizer()
@@ -1823,7 +1823,7 @@ def get_speakers():
                     'audioSamples': profile.get('sample_count', 1),
                     'lastDetected': profile.get('last_detected', 'Unknown')
                 })
-        
+
         # If no speakers are found, return a minimal set for UI testing
         if not speaker_profiles:
             # Return just 2 speakers for testing UI
@@ -1836,7 +1836,7 @@ def get_speakers():
                     'lastDetected': 'Initial setup'
                 }
             ]
-            
+
         return jsonify(speaker_profiles)
     except Exception as e:
         logger.error(f"Error getting speaker profiles: {str(e)}")
@@ -1846,12 +1846,12 @@ def get_speakers():
 def get_transmitters():
     """Get all detected transmitters"""
     from auracast_detector import AuracastDetector
-    
+
     try:
         # Get transmitters from the auracast detector
         auracast_detector = AuracastDetector()
         transmitters = []
-        
+
         if hasattr(auracast_detector, 'detected_transmitters'):
             transmitter_dict = auracast_detector.detected_transmitters
             if isinstance(transmitter_dict, dict):
@@ -1866,7 +1866,7 @@ def get_transmitters():
                         'batteryLevel': transmitter.get('battery_level', '78%'),
                         'distance': transmitter.get('distance', '~120m')
                     })
-        
+
         # If no transmitters are found, return a minimal set for UI testing
         if not transmitters:
             # Return default transmitters with location and intercom data for testing UI
@@ -1923,7 +1923,7 @@ def get_transmitters():
                     'distance': '~210m'
                 }
             ]
-            
+
         return jsonify(transmitters)
     except Exception as e:
         logger.error(f"Error getting transmitters: {str(e)}")
@@ -1933,18 +1933,18 @@ def get_transmitters():
 def get_signal_data():
     """Get signal data for charting"""
     from datetime import datetime, timedelta
-    
+
     try:
         # Generate time labels for the last hour (11 points at 5-minute intervals)
         labels = []
         now = datetime.now()
-        
+
         # Start from the current time (rounded down to nearest 5 minutes)
         for i in range(10, -1, -1):
             # Simply subtract minutes from current time to avoid hour underflow
             time_point = now - timedelta(minutes=i * 5)
             labels.append(time_point.strftime("%H:%M"))
-        
+
         # Get real signal data if available, otherwise create empty dataset
         signal_data = {
             'labels': labels,
@@ -1967,7 +1967,7 @@ def get_signal_data():
                 }
             ]
         }
-        
+
         return jsonify(signal_data)
     except Exception as e:
         logger.error(f"Error getting signal data: {str(e)}")
@@ -1977,12 +1977,12 @@ def get_signal_data():
 def get_transmitter_strength():
     """Get transmitter strength data for charting"""
     from auracast_detector import AuracastDetector
-    
+
     try:
         # Get transmitters from the auracast detector
         auracast_detector = AuracastDetector()
         transmitters = []
-        
+
         if hasattr(auracast_detector, 'detected_transmitters'):
             transmitter_dict = auracast_detector.detected_transmitters
             if isinstance(transmitter_dict, dict):
@@ -1992,7 +1992,7 @@ def get_transmitter_strength():
                         'name': transmitter.get('name', f'Transmitter {id}'),
                         'strength': transmitter.get('signal_strength', 0.8)
                     })
-        
+
         # If no transmitters are found, use our real transmitter data from the main endpoint
         if not transmitters:
             try:
@@ -2051,7 +2051,7 @@ def get_transmitter_strength():
                         'distance': '~210m'
                     }
                 ]
-                
+
                 if len(full_transmitters) > 0:
                     transmitters = [
                         {'id': t['id'], 'name': t['name'], 'strength': t['signalStrength']} 
@@ -2071,15 +2071,15 @@ def get_transmitter_strength():
                     {'id': 2, 'name': 'Secure Field Transmitter', 'strength': 0.92},
                     {'id': 3, 'name': 'Field Operations Unit', 'strength': 0.77}
                 ]
-            
+
         # Create chart data
         labels = [t['name'] for t in transmitters]
         data = [t['strength'] for t in transmitters]
-        
+
         # Create colors based on strength (red for stronger signals)
         backgroundColor = []
         borderColor = []
-        
+
         for strength in data:
             if strength > 0.8:
                 backgroundColor.append('rgba(255, 59, 48, 0.8)')
@@ -2090,7 +2090,7 @@ def get_transmitter_strength():
             else:
                 backgroundColor.append('rgba(255, 45, 85, 0.8)')
                 borderColor.append('rgba(255, 45, 85, 1)')
-        
+
         chart_data = {
             'labels': labels,
             'datasets': [
@@ -2103,7 +2103,7 @@ def get_transmitter_strength():
                 }
             ]
         }
-        
+
         return jsonify(chart_data)
     except Exception as e:
         logger.error(f"Error getting transmitter strength data: {str(e)}")
@@ -2141,7 +2141,7 @@ def get_intercom_channels():
                 "active": False
             }
         ]
-        
+
         return jsonify(channels)
     except Exception as e:
         app.logger.error(f"Error getting intercom channels: {str(e)}")
