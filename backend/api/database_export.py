@@ -3,10 +3,12 @@ import os
 import json
 import logging
 import datetime
-from flask import Blueprint, jsonify, send_file
+from flask import Blueprint, jsonify, send_file, request, make_response
 import database
 from tempfile import NamedTemporaryFile
 import pandas as pd
+from functools import wraps
+from backend.api.auth_endpoints import token_required, admin_required
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -21,8 +23,17 @@ class DateTimeEncoder(json.JSONEncoder):
             return obj.isoformat()
         return super().default(obj)
 
+def admin_only(f):
+    @wraps(f)
+    @token_required
+    @admin_required
+    def decorated_function(current_user, *args, **kwargs):
+        return f(current_user, *args, **kwargs)
+    return decorated_function
+
 @database_export_bp.route('/api/database/export', methods=['GET'])
-def export_database():
+@admin_only
+def export_database(current_user):
     """Export database to JSON format."""
     try:
         export_data = {}
@@ -31,45 +42,69 @@ def export_database():
         conn = database.get_db()
         cursor = conn.cursor()
         
-        # Export users
-        cursor.execute("SELECT * FROM users")
-        users = cursor.fetchall()
-        export_data['users'] = users
+        # Get format parameter
+        export_format = request.args.get('format', 'json')
+        tables = request.args.get('tables', None)
         
-        # Export subscriptions
-        cursor.execute("SELECT * FROM user_subscriptions")
-        subscriptions = cursor.fetchall()
-        export_data['user_subscriptions'] = subscriptions
+        if tables:
+            table_list = tables.split(',')
+        else:
+            # Get all tables from the database
+            cursor.execute("SELECT table_name FROM information_schema.tables WHERE table_schema='public'")
+            table_list = [table['table_name'] for table in cursor.fetchall()]
         
-        # Export subscription plans
-        cursor.execute("SELECT * FROM subscription_plans")
-        plans = cursor.fetchall()
-        export_data['subscription_plans'] = plans
+        # Export each table
+        for table in table_list:
+            try:
+                cursor.execute(f"SELECT * FROM {table}")
+                rows = cursor.fetchall()
+                export_data[table] = rows
+                logger.info(f"Exported {len(rows)} rows from table {table}")
+            except Exception as table_error:
+                logger.error(f"Error exporting table {table}: {str(table_error)}")
+                export_data[f"{table}_error"] = str(table_error)
         
-        # Export transactions
-        cursor.execute("SELECT * FROM transactions")
-        transactions = cursor.fetchall()
-        export_data['transactions'] = transactions
-        
-        # Create a temporary file to store the JSON
-        with NamedTemporaryFile(delete=False, suffix='.json') as temp_file:
-            json.dump(export_data, temp_file, cls=DateTimeEncoder, indent=2)
-            temp_file_path = temp_file.name
-        
-        # Send the file for download
-        timestamp = datetime.datetime.now().strftime("%Y%m%d%H%M%S")
-        response = send_file(
-            temp_file_path,
-            as_attachment=True,
-            download_name=f"database_export_{timestamp}.json",
-            mimetype='application/json'
-        )
+        # Create appropriate file based on format
+        if export_format == 'csv':
+            # Create a zip file containing CSV files for each table
+            import zipfile
+            with NamedTemporaryFile(delete=False, suffix='.zip') as temp_zip:
+                with zipfile.ZipFile(temp_zip.name, 'w') as zf:
+                    for table, rows in export_data.items():
+                        if rows and not table.endswith('_error'):
+                            df = pd.DataFrame(rows)
+                            with NamedTemporaryFile(suffix='.csv', mode='w', delete=False) as temp_csv:
+                                df.to_csv(temp_csv.name, index=False)
+                                zf.write(temp_csv.name, f"{table}.csv")
+                                os.unlink(temp_csv.name)
+                temp_file_path = temp_zip.name
+                timestamp = datetime.datetime.now().strftime("%Y%m%d%H%M%S")
+                response = make_response(send_file(
+                    temp_file_path,
+                    as_attachment=True,
+                    download_name=f"database_export_{timestamp}.zip",
+                    mimetype='application/zip'
+                ))
+        else:  # JSON format
+            # Create a temporary file to store the JSON
+            with NamedTemporaryFile(delete=False, suffix='.json') as temp_file:
+                json.dump(export_data, temp_file, cls=DateTimeEncoder, indent=2)
+                temp_file_path = temp_file.name
+            
+            # Send the file for download
+            timestamp = datetime.datetime.now().strftime("%Y%m%d%H%M%S")
+            response = make_response(send_file(
+                temp_file_path,
+                as_attachment=True,
+                download_name=f"database_export_{timestamp}.json",
+                mimetype='application/json'
+            ))
         
         # Clean up the file after sending
         @response.call_on_close
         def cleanup():
             if os.path.exists(temp_file_path):
-                os.remove(temp_file_path)
+                os.unlink(temp_file_path)
         
         return response
         
@@ -77,64 +112,196 @@ def export_database():
         logger.error(f"Error exporting database: {str(e)}")
         return jsonify({"success": False, "error": str(e)}), 500
 
-@database_export_bp.route('/api/database/export/csv', methods=['GET'])
-def export_database_csv():
-    """Export database tables to CSV format."""
+@database_export_bp.route('/api/database/tables', methods=['GET'])
+@admin_only
+def get_tables(current_user):
+    """Get all tables in the database."""
     try:
-        # Get database connection
         conn = database.get_db()
+        cursor = conn.cursor()
         
-        # Create a temporary directory to store the CSV files
-        import tempfile
-        import zipfile
-        import shutil
+        # Get all tables from the database
+        cursor.execute("SELECT table_name FROM information_schema.tables WHERE table_schema='public'")
+        tables = [table['table_name'] for table in cursor.fetchall()]
         
-        temp_dir = tempfile.mkdtemp()
-        zip_path = os.path.join(temp_dir, 'database_export.zip')
-        
-        with zipfile.ZipFile(zip_path, 'w') as zipf:
-            # Export users
-            df_users = pd.read_sql("SELECT * FROM users", conn)
-            users_path = os.path.join(temp_dir, 'users.csv')
-            df_users.to_csv(users_path, index=False)
-            zipf.write(users_path, 'users.csv')
-            
-            # Export subscriptions
-            df_subs = pd.read_sql("SELECT * FROM user_subscriptions", conn)
-            subs_path = os.path.join(temp_dir, 'user_subscriptions.csv')
-            df_subs.to_csv(subs_path, index=False)
-            zipf.write(subs_path, 'user_subscriptions.csv')
-            
-            # Export subscription plans
-            df_plans = pd.read_sql("SELECT * FROM subscription_plans", conn)
-            plans_path = os.path.join(temp_dir, 'subscription_plans.csv')
-            df_plans.to_csv(plans_path, index=False)
-            zipf.write(plans_path, 'subscription_plans.csv')
-            
-            # Export transactions
-            df_trans = pd.read_sql("SELECT * FROM transactions", conn)
-            trans_path = os.path.join(temp_dir, 'transactions.csv')
-            df_trans.to_csv(trans_path, index=False)
-            zipf.write(trans_path, 'transactions.csv')
-        
-        # Send the zip file for download
-        timestamp = datetime.datetime.now().strftime("%Y%m%d%H%M%S")
-        response = send_file(
-            zip_path,
-            as_attachment=True,
-            download_name=f"database_export_{timestamp}.zip",
-            mimetype='application/zip'
-        )
-        
-        # Clean up after sending
-        @response.call_on_close
-        def cleanup():
-            shutil.rmtree(temp_dir, ignore_errors=True)
-        
-        return response
-        
+        return jsonify({"success": True, "tables": tables})
     except Exception as e:
-        logger.error(f"Error exporting database to CSV: {str(e)}")
+        logger.error(f"Error getting tables: {str(e)}")
+        return jsonify({"success": False, "error": str(e)}), 500
+
+@database_export_bp.route('/api/database/table/<table_name>', methods=['GET'])
+@admin_only
+def get_table_data(current_user, table_name):
+    """Get data from a specific table."""
+    try:
+        conn = database.get_db()
+        cursor = conn.cursor()
+        
+        # Get pagination parameters
+        page = int(request.args.get('page', 1))
+        limit = min(int(request.args.get('limit', 100)), 1000)  # Cap at 1000 rows
+        offset = (page - 1) * limit
+        
+        # Get total rows
+        cursor.execute(f"SELECT COUNT(*) FROM {table_name}")
+        total_rows = cursor.fetchone()['count']
+        
+        # Get data with pagination
+        cursor.execute(f"SELECT * FROM {table_name} LIMIT {limit} OFFSET {offset}")
+        rows = cursor.fetchall()
+        
+        # Get column information
+        cursor.execute(f"""
+            SELECT column_name, data_type, character_maximum_length 
+            FROM information_schema.columns 
+            WHERE table_name = '{table_name}'
+            ORDER BY ordinal_position
+        """)
+        columns = cursor.fetchall()
+        
+        return jsonify({
+            "success": True, 
+            "table_name": table_name,
+            "rows": rows,
+            "columns": columns,
+            "pagination": {
+                "page": page,
+                "limit": limit,
+                "total_rows": total_rows,
+                "total_pages": (total_rows + limit - 1) // limit
+            }
+        })
+    except Exception as e:
+        logger.error(f"Error getting table data: {str(e)}")
+        return jsonify({"success": False, "error": str(e)}), 500
+
+@database_export_bp.route('/api/database/execute', methods=['POST'])
+@admin_only
+def execute_query(current_user):
+    """Execute a custom SQL query (admin only)."""
+    try:
+        data = request.json
+        query = data.get('query')
+        
+        if not query:
+            return jsonify({"success": False, "error": "Query is required"}), 400
+        
+        # Only allow SELECT queries for safety
+        if not query.strip().lower().startswith('select'):
+            return jsonify({
+                "success": False, 
+                "error": "Only SELECT queries are allowed through this endpoint for safety"
+            }), 403
+        
+        conn = database.get_db()
+        cursor = conn.cursor()
+        
+        cursor.execute(query)
+        rows = cursor.fetchall()
+        
+        return jsonify({"success": True, "results": rows})
+    except Exception as e:
+        logger.error(f"Error executing query: {str(e)}")
+        return jsonify({"success": False, "error": str(e)}), 500
+
+@database_export_bp.route('/api/database/schema', methods=['GET'])
+@admin_only
+def get_database_schema(current_user):
+    """Get the database schema."""
+    try:
+        conn = database.get_db()
+        cursor = conn.cursor()
+        
+        # Get all tables
+        cursor.execute("""
+            SELECT 
+                t.table_name,
+                obj_description(pgc.oid) as table_description
+            FROM 
+                information_schema.tables t
+            JOIN 
+                pg_class pgc ON t.table_name = pgc.relname
+            WHERE 
+                t.table_schema='public' 
+                AND t.table_type='BASE TABLE'
+            ORDER BY 
+                t.table_name
+        """)
+        tables = cursor.fetchall()
+        
+        schema = []
+        
+        for table in tables:
+            table_name = table['table_name']
+            
+            # Get columns for this table
+            cursor.execute(f"""
+                SELECT 
+                    column_name, 
+                    data_type, 
+                    character_maximum_length,
+                    column_default,
+                    is_nullable,
+                    col_description(
+                        (SELECT oid FROM pg_class WHERE relname = '{table_name}'),
+                        ordinal_position
+                    ) as column_description
+                FROM 
+                    information_schema.columns 
+                WHERE 
+                    table_name = '{table_name}'
+                ORDER BY 
+                    ordinal_position
+            """)
+            columns = cursor.fetchall()
+            
+            # Get primary keys
+            cursor.execute(f"""
+                SELECT 
+                    a.attname as column_name
+                FROM 
+                    pg_index i
+                JOIN 
+                    pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = ANY(i.indkey)
+                WHERE 
+                    i.indrelid = '{table_name}'::regclass
+                    AND i.indisprimary
+            """)
+            primary_keys = [pk['column_name'] for pk in cursor.fetchall()]
+            
+            # Get foreign keys
+            cursor.execute(f"""
+                SELECT
+                    kcu.column_name,
+                    ccu.table_name AS foreign_table_name,
+                    ccu.column_name AS foreign_column_name
+                FROM
+                    information_schema.table_constraints AS tc
+                JOIN
+                    information_schema.key_column_usage AS kcu
+                    ON tc.constraint_name = kcu.constraint_name
+                    AND tc.table_schema = kcu.table_schema
+                JOIN
+                    information_schema.constraint_column_usage AS ccu
+                    ON ccu.constraint_name = tc.constraint_name
+                    AND ccu.table_schema = tc.table_schema
+                WHERE
+                    tc.constraint_type = 'FOREIGN KEY'
+                    AND tc.table_name = '{table_name}'
+            """)
+            foreign_keys = cursor.fetchall()
+            
+            schema.append({
+                "table_name": table_name,
+                "description": table['table_description'],
+                "columns": columns,
+                "primary_keys": primary_keys,
+                "foreign_keys": foreign_keys
+            })
+        
+        return jsonify({"success": True, "schema": schema})
+    except Exception as e:
+        logger.error(f"Error getting database schema: {str(e)}")
         return jsonify({"success": False, "error": str(e)}), 500
 
 def register_blueprint(app):

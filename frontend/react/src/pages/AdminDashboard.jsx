@@ -58,6 +58,22 @@ const Tab = styled.button`
   }
 `;
 
+const ActionLink = styled.button`
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 0.5rem 1rem;
+  margin-left: 1rem;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.2s;
+  
+  &:hover {
+    background-color: #0056b3;
+  }
+`;
+
 const ContentArea = styled.div`
   background-color: white;
   border-radius: 8px;
@@ -520,7 +536,10 @@ const AdminDashboard = () => {
     <DashboardContainer>
       <Header>
         <Title>Administrator Dashboard</Title>
-        <LogoutButton onClick={handleLogout}>Logout</LogoutButton>
+        <div>
+          <ActionLink onClick={() => navigate('/admin/database')}>Database Manager</ActionLink>
+          <LogoutButton onClick={handleLogout}>Logout</LogoutButton>
+        </div>
       </Header>
       
       <Tabs>

@@ -44,8 +44,6 @@ from api.auracast_endpoints import auracast_bp
 from api.emotion_endpoints import emotion_bp
 from api.environmental_sound_api import environmental_sound_api
 from api.audio_restoration_api import audio_restoration_api
-from api.voice_journal_api import register_voice_journal_api
-from api.legal_protection_api import register_legal_protection_api
 
 # Import Advanced Processing API for Julia and R integration
 try:
@@ -135,14 +133,6 @@ logger.info("Registered Environmental Sound API blueprint - UNPRECEDENTED TECHNO
 app.register_blueprint(audio_restoration_api, url_prefix='/api/restoration')
 logger.info("Registered Audio Restoration API blueprint - unrivaled tech")
 
-# Register the Voice Journal API
-register_voice_journal_api(app)
-logger.info("Registered Voice Journal API - unrivaled tech voice features")
-
-# Register the Legal Protection API
-register_legal_protection_api(app)
-logger.info("Registered Legal Protection API - secure police communication system")
-
 # Register the real-time monitoring blueprint if available
 if real_time_bp_available:
     try:
@@ -162,7 +152,11 @@ if advanced_processing_available:
 # Register the Ted AI assistant API blueprint if available
 if ted_api_available:
     try:
-        app.register_blueprint(ted_api)
+        from api.ted_api import register_blueprint as register_ted_blueprint
+        from api.database_export import register_blueprint as register_database_export_blueprint
+        register_ted_blueprint(app)
+        register_database_export_blueprint(app)
+        app.logger.info("Registered Database Export API blueprint")
         logger.info("Registered Ted AI assistant API blueprint")
     except ValueError as e:
         logger.warning(f"Could not register Ted AI assistant API blueprint: {str(e)}")
@@ -805,8 +799,7 @@ def split_audio():
             sf.write(accompaniment_path, accompaniment, sr)
 
             components = {
-                "vocals": vocals_path,
-                "accompaniment": accompaniment_path
+                "vocals": vocals_path,                "accompaniment": accompaniment_path
             }
 
         elif split_method == 'audio_events':

@@ -20,6 +20,7 @@ import AudioRestorationPage from './pages/AudioRestorationPage';
 import SecurityAnalyzer from './pages/SecurityAnalyzer';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
+import DatabaseManager from './pages/DatabaseManager';
 import MergedAudioProcessor from './pages/MergedAudioProcessor';
 import MergedMonitoringSystem from './pages/MergedMonitoringSystem';
 import SubscriptionPlans from './pages/SubscriptionPlans';
@@ -28,8 +29,6 @@ import PaymentPage from './pages/PaymentPage';
 import TedAIAssistant from './components/TedAIAssistant';
 import JavaScriptAudioProcessor from './components/JavaScriptAudioProcessor';
 import ErrorBoundary from './components/ErrorBoundary';
-import VoiceControlCenter from './pages/VoiceControlCenter';
-import LegalProtectionCenter from './pages/LegalProtectionCenter';
 import './styles/index.css';
 
 // Styled Components
@@ -90,7 +89,7 @@ const LogoIcon = styled.div`
   box-shadow: 0 0 10px rgba(255, 0, 51, 0.7);
   position: relative;
   overflow: hidden;
-  
+
   &:before {
     content: '';
     position: absolute;
@@ -100,7 +99,7 @@ const LogoIcon = styled.div`
     border-radius: 4px;
     transform: rotate(45deg) scale(0.8);
   }
-  
+
   svg {
     position: relative;
     z-index: 2;
@@ -110,7 +109,7 @@ const LogoIcon = styled.div`
 const Nav = styled.nav`
   display: flex;
   gap: 1.5rem;
-  
+
   @media (max-width: 768px) {
     display: none;
   }
@@ -125,7 +124,7 @@ const NavLink = styled(Link)`
   position: relative;
   text-transform: uppercase;
   letter-spacing: 1px;
-  
+
   &:after {
     content: '';
     position: absolute;
@@ -136,12 +135,12 @@ const NavLink = styled(Link)`
     background: linear-gradient(90deg, #FF0033, #FF3366);
     transition: width 0.3s ease, box-shadow 0.3s ease;
   }
-  
+
   &:hover {
     color: #ffffff;
     text-shadow: 0 0 5px rgba(255, 0, 51, 0.5);
   }
-  
+
   &:hover:after {
     width: 100%;
     box-shadow: 0 0 8px rgba(255, 0, 51, 0.8);
@@ -155,7 +154,7 @@ const MobileMenuButton = styled.button`
   cursor: pointer;
   font-size: 1.5rem;
   color: var(--light-text);
-  
+
   @media (max-width: 768px) {
     display: block;
   }
@@ -186,7 +185,7 @@ const MobileNavLink = styled(Link)`
   transition: all 0.3s ease;
   text-transform: uppercase;
   letter-spacing: 1px;
-  
+
   &:hover {
     background: rgba(255, 0, 51, 0.2);
     transform: translateX(5px);
@@ -211,7 +210,7 @@ const FooterContent = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  
+
   @media (max-width: 768px) {
     flex-direction: column;
     gap: 1rem;
@@ -234,13 +233,13 @@ const FooterLogo = styled(Link)`
 const FooterLinks = styled.div`
   display: flex;
   gap: 1.5rem;
-  
+
   a {
     text-decoration: none;
     color: var(--light-text);
     font-size: 0.9rem;
     transition: all 0.3s ease;
-    
+
     &:hover {
       color: #ffffff;
       text-shadow: 0 0 5px rgba(255, 0, 51, 0.7);
@@ -257,15 +256,15 @@ const Copyright = styled.div`
 // Main App Component
 const App = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
-  
+
   const toggleMobileMenu = () => {
     setIsMobileMenuOpen(!isMobileMenuOpen);
   };
-  
+
   const closeMobileMenu = () => {
     setIsMobileMenuOpen(false);
   };
-  
+
   return (
     <Router>
       <AppContainer className="app-container">
@@ -275,7 +274,7 @@ const App = () => {
               <img src="/logo.svg" alt="Audify AI Logo" style={{ width: '32px', height: '32px', marginRight: '8px' }} />
               Audify AI
             </Logo>
-            
+
             <Nav>
               <NavLink to="/merged-audio-processor">AUDIO MASTER</NavLink>
               <NavLink to="/audio-processing">Audio Processing</NavLink>
@@ -285,12 +284,12 @@ const App = () => {
               <NavLink to="/security-analyzer" style={{ color: "#FF9500" }}>SECURITY ANALYZER</NavLink>
               <NavLink to="/auracast-blocker" style={{ color: "#FF3B30" }}>AURACAST BLOCKER</NavLink>
             </Nav>
-            
+
             <MobileMenuButton onClick={toggleMobileMenu}>
               {isMobileMenuOpen ? '✕' : '☰'}
             </MobileMenuButton>
           </NavContainer>
-          
+
           <MobileMenu $isOpen={isMobileMenuOpen}>
             <MobileNavLink to="/" onClick={closeMobileMenu}>Home</MobileNavLink>
             <MobileNavLink to="/merged-audio-processor" onClick={closeMobileMenu}>AUDIO MASTER</MobileNavLink>
@@ -302,10 +301,10 @@ const App = () => {
             <MobileNavLink to="/auracast-blocker" onClick={closeMobileMenu} style={{ color: "#FF3B30" }}>AURACAST BLOCKER</MobileNavLink>
           </MobileMenu>
         </Header>
-        
+
         {/* Add Ted AI Assistant */}
         <TedAIAssistant />
-        
+
         <main>
           <ErrorBoundary>
             <Routes>
@@ -344,16 +343,6 @@ const App = () => {
                   <SecurityAnalyzer />
                 </ErrorBoundary>
               } />
-              <Route path="/voice-control" element={
-                <ErrorBoundary>
-                  <VoiceControlCenter />
-                </ErrorBoundary>
-              } />
-              <Route path="/legal-protection" element={
-                <ErrorBoundary>
-                  <LegalProtectionCenter />
-                </ErrorBoundary>
-              } />
               <Route path="/merged-audio-processor" element={
                 <ErrorBoundary>
                   <MergedAudioProcessor />
@@ -376,7 +365,7 @@ const App = () => {
                   <ComprehensiveAnalysis />
                 </ErrorBoundary>
               } />
-              
+
               {/* JavaScript Audio Processing */}
               <Route path="/javascript-processor" element={
                 <ErrorBoundary>
@@ -385,7 +374,7 @@ const App = () => {
                   </div>
                 </ErrorBoundary>
               } />
-              
+
               {/* Subscription Routes */}
               <Route path="/subscription-plans" element={
                 <ErrorBoundary>
@@ -402,21 +391,22 @@ const App = () => {
                   <PaymentPage />
                 </ErrorBoundary>
               } />
-              
+
               {/* Admin Routes */}
-              <Route path="/admin/login" element={<AdminLogin />} />
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
+              <Route path="/admin/login" element={<AdminLogin />} />
+              <Route path="/admin/database" element={<DatabaseManager />} />
             </Routes>
           </ErrorBoundary>
         </main>
-        
+
         <Footer>
           <FooterContent>
             <FooterLogo to="/">
               <img src="/logo.svg" alt="Audify AI Logo" style={{ width: '24px', height: '24px', marginRight: '8px', verticalAlign: 'middle' }} />
               Audify AI
             </FooterLogo>
-            
+
             <FooterLinks>
               <Link to="/merged-audio-processor">AUDIO MASTER</Link>
               <Link to="/audio-processing">Audio Processing</Link>
@@ -427,7 +417,7 @@ const App = () => {
               <Link to="/subscription-plans" style={{ color: "#FFD700" }}>Pro Plans</Link>
               <Link to="/admin/login" style={{ opacity: 0.6 }}>Admin</Link>
             </FooterLinks>
-            
+
             <Copyright>© {new Date().getFullYear()} Audify AI</Copyright>
           </FooterContent>
         </Footer>
