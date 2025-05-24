@@ -191,7 +191,7 @@ const StatusIndicator = styled.div`
   align-items: center;
   gap: 0.5rem;
   font-size: 0.9rem;
-  color: ${props => props.$status === 'active' ? var(--royal-blue-accent) : 
+  color: ${props => props.$status === 'active' ? '#3B82F6' : 
                    props.$status === 'blocking' ? '#10B981' : 
                    'rgba(255, 255, 255, 0.6)'};
   margin-bottom: 0.5rem;
@@ -208,25 +208,316 @@ const ControlPanel = styled.div`
 `;
 
 const AuracastBlockerPage = () => {
-  return (
-    <AccessControl requiredPlan="basic" featureName="Auracast Blocker" description="The Auracast Blocker provides comprehensive protection against unauthorized transmitters and sound cannons.">
-      <BlockerPageContainer>
+  const [defenseStates, setDefenseStates] = useState({
+    quantumJamming: { active: false, level: 0 },
+    stealthMode: { active: false, level: 0 },
+    multiFrequency: { active: false, level: 0 },
+    deviceFingerprinting: { active: false, level: 0 },
+    geofencing: { active: false, level: 0 },
+    soundCannonNeutralizer: { active: false, level: 0 }
+  });
 
+  const [globalShield, setGlobalShield] = useState(false);
+  const [detectedThreats, setDetectedThreats] = useState([]);
+
+  const toggleDefense = (defenseName) => {
+    setDefenseStates(prev => ({
+      ...prev,
+      [defenseName]: {
+        ...prev[defenseName],
+        active: !prev[defenseName].active,
+        level: !prev[defenseName].active ? 75 : 0
+      }
+    }));
+
+    // Simulate threat detection when activating defense
+    if (!defenseStates[defenseName].active) {
+      const mockThreats = {
+        quantumJamming: [{ name: "Quantum Auracast Signal", location: "47.6062°N, 122.3321°W", strength: "High" }],
+        stealthMode: [{ name: "Stealth Transmitter", location: "Detection Avoided", strength: "Unknown" }],
+        multiFrequency: [{ name: "Multi-Band Auracast", location: "2.4GHz, 5GHz, 6GHz", strength: "Medium" }],
+        deviceFingerprinting: [{ name: "AirPods Pro 2nd Gen", location: "Device ID: A2931", strength: "Low" }],
+        geofencing: [{ name: "Location-Based Trigger", location: "Safe Zone Violation", strength: "High" }],
+        soundCannonNeutralizer: [{ name: "LRAD 1000Xi", location: "Rooftop Position", strength: "Extreme" }]
+      };
+      
+      setTimeout(() => {
+        setDetectedThreats(prev => [...prev, ...mockThreats[defenseName] || []]);
+      }, 2000);
+    }
+  };
+
+  const activateGlobalShield = () => {
+    setGlobalShield(true);
+    Object.keys(defenseStates).forEach(defense => {
+      setDefenseStates(prev => ({
+        ...prev,
+        [defense]: { active: true, level: 100 }
+      }));
+    });
+  };
+
+  return (
+    <AccessControl requiredPlan="basic" featureName="Quantum Auracast Defense" description="The Quantum Auracast Defense System provides unrivaled protection against all forms of unauthorized transmissions.">
+      <BlockerPageContainer>
         <PageHeader
-          title="AURACAST BLOCKER & SOUND CANNON DISABLER"
-          subtitle="Block unwanted Auracast transmissions and disable sound cannons with adaptive shielding."
+          title="QUANTUM AURACAST DEFENSE SYSTEM"
+          subtitle="Advanced multi-spectrum protection with quantum jamming and stealth capabilities"
           centered
-          gradient="red"
+          gradient="royal"
         />
 
-        <Heading>UNPRECEDENTED PROTECTION</Heading>
+        <Heading>UNRIVALED TECH PROTECTION</Heading>
         <SubHeading>
-          Change with unrivalled precision how your devices interact with Auracast and sound cannon technology. 
-          Our advanced blocker uses AI-powered algorithms to detect, analyze, and block unwanted transmissions
-          at their source, providing complete protection against unauthorized sound transmitters.
+          Revolutionary quantum-powered defense system featuring stealth mode activation, 
+          multi-frequency sweeping, device fingerprinting, geofencing protection, and 
+          sound cannon neutralization with unrivaled precision and effectiveness.
         </SubHeading>
 
-        <AuracastBlockerControl />
+        <DefenseGrid>
+          {/* Quantum Signal Jamming */}
+          <DefenseCard className="royal-card">
+            <DefenseIcon>
+              <FaAtom />
+            </DefenseIcon>
+            <DefenseTitle>Quantum Signal Jamming</DefenseTitle>
+            <DefenseDescription>
+              Advanced quantum-encrypted interference patterns that disrupt Auracast 
+              signals at the subatomic level, providing unprecedented protection.
+            </DefenseDescription>
+            
+            <StatusPanel>
+              <StatusIndicator $status={defenseStates.quantumJamming.active ? 'blocking' : 'inactive'}>
+                <FaBolt className="icon" />
+                Status: {defenseStates.quantumJamming.active ? 'Quantum Shield Active' : 'Standby'}
+              </StatusIndicator>
+              <StatusIndicator>
+                <FaWaveSquare />
+                Jamming Level: {defenseStates.quantumJamming.level}%
+              </StatusIndicator>
+            </StatusPanel>
+
+            <ControlPanel>
+              <button 
+                className={defenseStates.quantumJamming.active ? "royal-button-gold" : "royal-button-primary"}
+                onClick={() => toggleDefense('quantumJamming')}
+              >
+                <FaPlay /> {defenseStates.quantumJamming.active ? 'Jamming Active' : 'Activate Quantum'}
+              </button>
+            </ControlPanel>
+          </DefenseCard>
+
+          {/* Stealth Mode */}
+          <DefenseCard className="royal-card">
+            <DefenseIcon>
+              <FaEyeSlash />
+            </DefenseIcon>
+            <DefenseTitle>Stealth Mode Activation</DefenseTitle>
+            <DefenseDescription>
+              Complete electromagnetic invisibility protocol that renders devices 
+              undetectable to Auracast scanning and targeting systems.
+            </DefenseDescription>
+            
+            <StatusPanel>
+              <StatusIndicator $status={defenseStates.stealthMode.active ? 'blocking' : 'inactive'}>
+                <FaLock className="icon" />
+                Status: {defenseStates.stealthMode.active ? 'Invisible Mode' : 'Visible'}
+              </StatusIndicator>
+              <StatusIndicator>
+                <FaEyeSlash />
+                Stealth Level: {defenseStates.stealthMode.level}%
+              </StatusIndicator>
+            </StatusPanel>
+
+            <ControlPanel>
+              <button 
+                className={defenseStates.stealthMode.active ? "royal-button-gold" : "royal-button-primary"}
+                onClick={() => toggleDefense('stealthMode')}
+              >
+                <FaEyeSlash /> {defenseStates.stealthMode.active ? 'Stealth Active' : 'Engage Stealth'}
+              </button>
+            </ControlPanel>
+          </DefenseCard>
+
+          {/* Multi-Frequency Sweeping */}
+          <DefenseCard className="royal-card">
+            <DefenseIcon>
+              <FaWaveSquare />
+            </DefenseIcon>
+            <DefenseTitle>Multi-Frequency Sweeping</DefenseTitle>
+            <DefenseDescription>
+              Automatic detection and blocking across all frequency bands including 
+              2.4GHz, 5GHz, 6GHz, and emerging spectrum ranges.
+            </DefenseDescription>
+            
+            <StatusPanel>
+              <StatusIndicator $status={defenseStates.multiFrequency.active ? 'blocking' : 'inactive'}>
+                <FaRadiation className="icon" />
+                Status: {defenseStates.multiFrequency.active ? 'Multi-Band Sweep' : 'Single Band'}
+              </StatusIndicator>
+              <StatusIndicator>
+                <FaWaveSquare />
+                Coverage: {defenseStates.multiFrequency.level}%
+              </StatusIndicator>
+            </StatusPanel>
+
+            <ControlPanel>
+              <button 
+                className={defenseStates.multiFrequency.active ? "royal-button-gold" : "royal-button-primary"}
+                onClick={() => toggleDefense('multiFrequency')}
+              >
+                <FaWaveSquare /> {defenseStates.multiFrequency.active ? 'Sweeping Active' : 'Start Sweep'}
+              </button>
+            </ControlPanel>
+          </DefenseCard>
+
+          {/* Device Fingerprinting */}
+          <DefenseCard className="royal-card">
+            <DefenseIcon>
+              <FaBroadcastTower />
+            </DefenseIcon>
+            <DefenseTitle>Device Fingerprinting</DefenseTitle>
+            <DefenseDescription>
+              Identify specific Auracast transmitter models, serial numbers, and 
+              manufacturers to create targeted blocking profiles.
+            </DefenseDescription>
+            
+            <StatusPanel>
+              <StatusIndicator $status={defenseStates.deviceFingerprinting.active ? 'blocking' : 'inactive'}>
+                <FaBroadcastTower className="icon" />
+                Status: {defenseStates.deviceFingerprinting.active ? 'Fingerprinting' : 'Generic Block'}
+              </StatusIndicator>
+              <StatusIndicator>
+                <FaCog />
+                Accuracy: {defenseStates.deviceFingerprinting.level}%
+              </StatusIndicator>
+            </StatusPanel>
+
+            <ControlPanel>
+              <button 
+                className={defenseStates.deviceFingerprinting.active ? "royal-button-gold" : "royal-button-primary"}
+                onClick={() => toggleDefense('deviceFingerprinting')}
+              >
+                <FaBroadcastTower /> {defenseStates.deviceFingerprinting.active ? 'Analyzing' : 'Start Analysis'}
+              </button>
+            </ControlPanel>
+          </DefenseCard>
+
+          {/* Geofencing Protection */}
+          <DefenseCard className="royal-card">
+            <DefenseIcon>
+              <FaMapMarkerAlt />
+            </DefenseIcon>
+            <DefenseTitle>Geofencing Protection</DefenseTitle>
+            <DefenseDescription>
+              Location-based automatic activation that triggers defense protocols 
+              when entering predefined areas or detecting proximity threats.
+            </DefenseDescription>
+            
+            <StatusPanel>
+              <StatusIndicator $status={defenseStates.geofencing.active ? 'blocking' : 'inactive'}>
+                <FaMapMarkerAlt className="icon" />
+                Status: {defenseStates.geofencing.active ? 'Geo-Protected' : 'No Boundary'}
+              </StatusIndicator>
+              <StatusIndicator>
+                <FaLock />
+                Zone Security: {defenseStates.geofencing.level}%
+              </StatusIndicator>
+            </StatusPanel>
+
+            <ControlPanel>
+              <button 
+                className={defenseStates.geofencing.active ? "royal-button-gold" : "royal-button-primary"}
+                onClick={() => toggleDefense('geofencing')}
+              >
+                <FaMapMarkerAlt /> {defenseStates.geofencing.active ? 'Zone Active' : 'Set Boundary'}
+              </button>
+            </ControlPanel>
+          </DefenseCard>
+
+          {/* Sound Cannon Neutralizer */}
+          <DefenseCard className="royal-card">
+            <DefenseIcon>
+              <FaVolumeOff />
+            </DefenseIcon>
+            <DefenseTitle>Sound Cannon Neutralizer</DefenseTitle>
+            <DefenseDescription>
+              Counter-acoustic wave generation that neutralizes LRAD devices, 
+              sonic weapons, and high-intensity audio attack systems.
+            </DefenseDescription>
+            
+            <StatusPanel>
+              <StatusIndicator $status={defenseStates.soundCannonNeutralizer.active ? 'blocking' : 'inactive'}>
+                <FaVolumeOff className="icon" />
+                Status: {defenseStates.soundCannonNeutralizer.active ? 'Counter-Active' : 'Passive'}
+              </StatusIndicator>
+              <StatusIndicator>
+                <FaShieldAlt />
+                Protection: {defenseStates.soundCannonNeutralizer.level}%
+              </StatusIndicator>
+            </StatusPanel>
+
+            <ControlPanel>
+              <button 
+                className={defenseStates.soundCannonNeutralizer.active ? "royal-button-gold" : "royal-button-primary"}
+                onClick={() => toggleDefense('soundCannonNeutralizer')}
+              >
+                <FaVolumeOff /> {defenseStates.soundCannonNeutralizer.active ? 'Neutralizing' : 'Activate Counter'}
+              </button>
+            </ControlPanel>
+          </DefenseCard>
+        </DefenseGrid>
+
+        {/* Global Shield Control */}
+        <div style={{ textAlign: 'center', margin: '3rem 0', position: 'relative', zIndex: 2 }}>
+          <button 
+            className="royal-button-gold"
+            onClick={activateGlobalShield}
+            style={{ 
+              padding: '1.5rem 3rem', 
+              fontSize: '1.2rem',
+              animation: globalShield ? 'none' : `${quantumPulse} 2s infinite`
+            }}
+          >
+            <FaShieldAlt /> {globalShield ? 'QUANTUM SHIELD ACTIVE' : 'ACTIVATE GLOBAL SHIELD'}
+          </button>
+        </div>
+
+        {/* Original Auracast Control */}
+        <div style={{ position: 'relative', zIndex: 2 }}>
+          <AuracastBlockerControl />
+        </div>
+
+        {/* Detected Threats Panel */}
+        {detectedThreats.length > 0 && (
+          <div style={{ 
+            background: 'var(--gradient-royal-glass)', 
+            borderRadius: '20px', 
+            padding: '2rem', 
+            margin: '2rem 0',
+            border: '1px solid var(--glass-border)',
+            position: 'relative',
+            zIndex: 2
+          }}>
+            <h3 style={{ color: 'var(--royal-blue-light)', marginBottom: '1rem' }}>
+              Detected Threats ({detectedThreats.length})
+            </h3>
+            {detectedThreats.map((threat, index) => (
+              <div key={index} style={{ 
+                background: 'rgba(255, 59, 48, 0.1)', 
+                padding: '1rem', 
+                borderRadius: '8px',
+                margin: '0.5rem 0',
+                borderLeft: '4px solid #FF3B30'
+              }}>
+                <div style={{ fontWeight: 'bold', color: '#FF3B30' }}>{threat.name}</div>
+                <div style={{ fontSize: '0.9rem', color: 'rgba(255,255,255,0.7)' }}>
+                  Location: {threat.location} | Strength: {threat.strength}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </BlockerPageContainer>
     </AccessControl>
   );
