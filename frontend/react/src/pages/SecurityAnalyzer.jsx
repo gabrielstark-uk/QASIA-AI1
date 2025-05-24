@@ -274,7 +274,7 @@ const StatusIndicator = styled.div`
   margin-bottom: 1rem;
   
   .icon {
-    animation: ${props => props.$status === 'scanning' ? css`${pulseAnimation} 2s infinite` : 'none'};
+    animation: ${props => props.$status === 'scanning' ? `${pulseAnimation} 2s infinite` : 'none'};
   }
 `;
 

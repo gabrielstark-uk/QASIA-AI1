@@ -980,7 +980,7 @@ const ProPlansBanner = styled.div`
   backdrop-filter: blur(10px);
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 215, 0, 0.25);
   border: 1px solid rgba(255, 215, 0, 0.3);
-  animation: ${floatAnimation} 8s infinite ease-in-out;
+  animation: ${css`${floatAnimation} 8s infinite ease-in-out`};
   overflow: hidden;
   
   &::before {
@@ -1068,7 +1068,7 @@ const CTASection = styled.div`
   backdrop-filter: blur(10px);
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 0, 51, 0.2);
   border: 1px solid rgba(255, 51, 102, 0.2);
-  animation: ${floatAnimation} 10s infinite ease-in-out;
+  animation: ${css`${floatAnimation} 10s infinite ease-in-out`};
   overflow: hidden;
   
   &::before {
