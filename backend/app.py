@@ -177,6 +177,14 @@ try:
 except Exception as e:
     logger.warning(f"Could not register Universal Neutralization System: {str(e)}")
 
+# Register Real Threat Intelligence API
+try:
+    from api.real_threat_intelligence import register_blueprint as register_real_threat_intel_blueprint
+    register_real_threat_intel_blueprint(app)
+    logger.info("Registered Real Threat Intelligence API - Authentic security data collection active")
+except Exception as e:
+    logger.warning(f"Could not register Real Threat Intelligence API: {str(e)}")
+
 # Create default admin user if none exists
 register_default_admin()
 
