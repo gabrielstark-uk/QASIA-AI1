@@ -917,10 +917,10 @@ Distribution: As directed by legal counsel
     <PageContainer>
       <AnalyzerContainer>
         <AnalyzerHeader>
-          <AnalyzerTitle>Advanced Security Analyzer</AnalyzerTitle>
+          <AnalyzerTitle>Quantum Security Analyzer</AnalyzerTitle>
           <AnalyzerSubtitle>
-            Comprehensive protection against advanced surveillance, non-lethal weapons, 
-            and sophisticated spyware with unrivaled detection capabilities.
+            Next-generation protection featuring quantum jamming, biometric security, IoT auditing, 
+            EMP detection, real-time threat intelligence, and predictive AI analysis with unrivaled tech.
           </AnalyzerSubtitle>
         </AnalyzerHeader>
 
@@ -1171,6 +1171,390 @@ Distribution: As directed by legal counsel
                       <button 
                         className="action-btn"
                         onClick={() => removeThreat('networkMonitor', index)}
+                      >
+                        <FaTrash /> Remove
+                      </button>
+                    </div>
+                  </ThreatItem>
+                ))}
+              </ThreatList>
+            )}
+          </FunctionCard>
+
+          {/* Quantum Signal Jamming */}
+          <FunctionCard className="royal-card">
+            <FunctionIcon>
+              <FaAtom className="royal-icon" />
+            </FunctionIcon>
+            <FunctionTitle className="royal-subtitle">Quantum Signal Jamming</FunctionTitle>
+            <FunctionDescription>
+              Advanced quantum-encrypted interference patterns that disrupt surveillance at the subatomic level, 
+              providing unprecedented protection against quantum communication intercepts.
+            </FunctionDescription>
+            
+            <StatusIndicator $status={getStatusType(functions.quantumJamming)} className="royal-status-active">
+              <FaBolt className="icon" />
+              Status: {getStatusText(functions.quantumJamming)}
+            </StatusIndicator>
+
+            <FunctionControls>
+              <ControlButton 
+                className="royal-button-primary"
+                onClick={() => startScan('quantumJamming')}
+                disabled={functions.quantumJamming.scanning}
+              >
+                <FaPlay /> {functions.quantumJamming.scanning ? 'Jamming...' : 'Activate Quantum Shield'}
+              </ControlButton>
+              <ControlButton 
+                onClick={() => stopFunction('quantumJamming')}
+                disabled={!functions.quantumJamming.active}
+              >
+                <FaStop /> Stop
+              </ControlButton>
+            </FunctionControls>
+
+            {functions.quantumJamming.threats.length > 0 && (
+              <ThreatList>
+                {functions.quantumJamming.threats.map((threat, index) => (
+                  <ThreatItem key={index}>
+                    <div className="threat-info">
+                      <div className="threat-name">{threat.name}</div>
+                      <div className="threat-description">{threat.description}</div>
+                      <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.6)', marginTop: '0.3rem' }}>
+                        <FaMapMarkerAlt style={{ marginRight: '0.3rem' }} />
+                        {threat.location}
+                      </div>
+                    </div>
+                    <div className="threat-actions">
+                      <button 
+                        className="action-btn report-btn royal-button-gold"
+                        onClick={() => addThreatToReport('quantumJamming', threat)}
+                      >
+                        <FaFileAlt /> Report
+                      </button>
+                      <button 
+                        className="action-btn"
+                        onClick={() => removeThreat('quantumJamming', index)}
+                      >
+                        <FaTrash /> Remove
+                      </button>
+                    </div>
+                  </ThreatItem>
+                ))}
+              </ThreatList>
+            )}
+          </FunctionCard>
+
+          {/* Biometric Protection System */}
+          <FunctionCard className="royal-card">
+            <FunctionIcon>
+              <FaUserSecret className="royal-icon" />
+            </FunctionIcon>
+            <FunctionTitle className="royal-subtitle">Biometric Protection System</FunctionTitle>
+            <FunctionDescription>
+              Detects unauthorized facial recognition, voice pattern analysis, and biometric scanning attempts 
+              with real-time countermeasures and privacy protection protocols.
+            </FunctionDescription>
+            
+            <StatusIndicator $status={getStatusType(functions.biometricProtection)} className="royal-status-scanning">
+              <FaEye className="icon" />
+              Status: {getStatusText(functions.biometricProtection)}
+            </StatusIndicator>
+
+            <FunctionControls>
+              <ControlButton 
+                className="royal-button-primary"
+                onClick={() => startScan('biometricProtection')}
+                disabled={functions.biometricProtection.scanning}
+              >
+                <FaPlay /> {functions.biometricProtection.scanning ? 'Scanning...' : 'Start Bio-Shield'}
+              </ControlButton>
+              <ControlButton 
+                onClick={() => stopFunction('biometricProtection')}
+                disabled={!functions.biometricProtection.active}
+              >
+                <FaStop /> Stop
+              </ControlButton>
+            </FunctionControls>
+
+            {functions.biometricProtection.threats.length > 0 && (
+              <ThreatList>
+                {functions.biometricProtection.threats.map((threat, index) => (
+                  <ThreatItem key={index}>
+                    <div className="threat-info">
+                      <div className="threat-name">{threat.name}</div>
+                      <div className="threat-description">{threat.description}</div>
+                      <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.6)', marginTop: '0.3rem' }}>
+                        <FaMapMarkerAlt style={{ marginRight: '0.3rem' }} />
+                        {threat.location}
+                      </div>
+                    </div>
+                    <div className="threat-actions">
+                      <button 
+                        className="action-btn report-btn royal-button-gold"
+                        onClick={() => addThreatToReport('biometricProtection', threat)}
+                      >
+                        <FaFileAlt /> Report
+                      </button>
+                      <button 
+                        className="action-btn"
+                        onClick={() => removeThreat('biometricProtection', index)}
+                      >
+                        <FaTrash /> Remove
+                      </button>
+                    </div>
+                  </ThreatItem>
+                ))}
+              </ThreatList>
+            )}
+          </FunctionCard>
+
+          {/* IoT Security Audit */}
+          <FunctionCard className="royal-card">
+            <FunctionIcon>
+              <FaBroadcastTower className="royal-icon" />
+            </FunctionIcon>
+            <FunctionTitle className="royal-subtitle">IoT Security Audit</FunctionTitle>
+            <FunctionDescription>
+              Comprehensive audit of smart home devices, connected appliances, and IoT infrastructure 
+              to detect unauthorized access, backdoors, and surveillance modifications.
+            </FunctionDescription>
+            
+            <StatusIndicator $status={getStatusType(functions.iotSecurityAudit)}>
+              <FaWifi className="icon" />
+              Status: {getStatusText(functions.iotSecurityAudit)}
+            </StatusIndicator>
+
+            <FunctionControls>
+              <ControlButton 
+                className="royal-button-primary"
+                onClick={() => startScan('iotSecurityAudit')}
+                disabled={functions.iotSecurityAudit.scanning}
+              >
+                <FaSearch /> {functions.iotSecurityAudit.scanning ? 'Auditing...' : 'Scan IoT Devices'}
+              </ControlButton>
+              <ControlButton 
+                onClick={() => stopFunction('iotSecurityAudit')}
+                disabled={!functions.iotSecurityAudit.active}
+              >
+                <FaStop /> Stop
+              </ControlButton>
+            </FunctionControls>
+
+            {functions.iotSecurityAudit.threats.length > 0 && (
+              <ThreatList>
+                {functions.iotSecurityAudit.threats.map((threat, index) => (
+                  <ThreatItem key={index}>
+                    <div className="threat-info">
+                      <div className="threat-name">{threat.name}</div>
+                      <div className="threat-description">{threat.description}</div>
+                      <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.6)', marginTop: '0.3rem' }}>
+                        <FaMapMarkerAlt style={{ marginRight: '0.3rem' }} />
+                        {threat.location}
+                      </div>
+                    </div>
+                    <div className="threat-actions">
+                      <button 
+                        className="action-btn report-btn royal-button-gold"
+                        onClick={() => addThreatToReport('iotSecurityAudit', threat)}
+                      >
+                        <FaFileAlt /> Report
+                      </button>
+                      <button 
+                        className="action-btn"
+                        onClick={() => removeThreat('iotSecurityAudit', index)}
+                      >
+                        <FaTrash /> Remove
+                      </button>
+                    </div>
+                  </ThreatItem>
+                ))}
+              </ThreatList>
+            )}
+          </FunctionCard>
+
+          {/* EMP Detection System */}
+          <FunctionCard className="royal-card">
+            <FunctionIcon>
+              <FaBolt className="royal-icon" />
+            </FunctionIcon>
+            <FunctionTitle className="royal-subtitle">EMP Detection System</FunctionTitle>
+            <FunctionDescription>
+              Advanced electromagnetic pulse detection with real-time monitoring of directed energy weapons, 
+              microwave disruptors, and high-powered RF interference devices.
+            </FunctionDescription>
+            
+            <StatusIndicator $status={getStatusType(functions.empDetection)}>
+              <FaRadiation className="icon" />
+              Status: {getStatusText(functions.empDetection)}
+            </StatusIndicator>
+
+            <FunctionControls>
+              <ControlButton 
+                className="royal-button-primary"
+                onClick={() => startScan('empDetection')}
+                disabled={functions.empDetection.scanning}
+              >
+                <FaPlay /> {functions.empDetection.scanning ? 'Monitoring...' : 'Start EMP Watch'}
+              </ControlButton>
+              <ControlButton 
+                onClick={() => stopFunction('empDetection')}
+                disabled={!functions.empDetection.active}
+              >
+                <FaStop /> Stop
+              </ControlButton>
+            </FunctionControls>
+
+            {functions.empDetection.threats.length > 0 && (
+              <ThreatList>
+                {functions.empDetection.threats.map((threat, index) => (
+                  <ThreatItem key={index}>
+                    <div className="threat-info">
+                      <div className="threat-name">{threat.name}</div>
+                      <div className="threat-description">{threat.description}</div>
+                      <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.6)', marginTop: '0.3rem' }}>
+                        <FaMapMarkerAlt style={{ marginRight: '0.3rem' }} />
+                        {threat.location}
+                      </div>
+                    </div>
+                    <div className="threat-actions">
+                      <button 
+                        className="action-btn report-btn royal-button-gold"
+                        onClick={() => addThreatToReport('empDetection', threat)}
+                      >
+                        <FaFileAlt /> Report
+                      </button>
+                      <button 
+                        className="action-btn"
+                        onClick={() => removeThreat('empDetection', index)}
+                      >
+                        <FaTrash /> Remove
+                      </button>
+                    </div>
+                  </ThreatItem>
+                ))}
+              </ThreatList>
+            )}
+          </FunctionCard>
+
+          {/* Real-Time Threat Intelligence */}
+          <FunctionCard className="royal-card">
+            <FunctionIcon>
+              <FaGlobe className="royal-icon" />
+            </FunctionIcon>
+            <FunctionTitle className="royal-subtitle">Real-Time Threat Intelligence</FunctionTitle>
+            <FunctionDescription>
+              Live updates from global security databases with zero-day exploit detection, 
+              advanced persistent threat identification, and coordinated attack pattern analysis.
+            </FunctionDescription>
+            
+            <StatusIndicator $status={getStatusType(functions.threatIntelligence)}>
+              <FaDatabase className="icon" />
+              Status: {getStatusText(functions.threatIntelligence)}
+            </StatusIndicator>
+
+            <FunctionControls>
+              <ControlButton 
+                className="royal-button-primary"
+                onClick={() => startScan('threatIntelligence')}
+                disabled={functions.threatIntelligence.scanning}
+              >
+                <FaPlay /> {functions.threatIntelligence.scanning ? 'Analyzing...' : 'Activate Intel Feed'}
+              </ControlButton>
+              <ControlButton 
+                onClick={() => stopFunction('threatIntelligence')}
+                disabled={!functions.threatIntelligence.active}
+              >
+                <FaStop /> Stop
+              </ControlButton>
+            </FunctionControls>
+
+            {functions.threatIntelligence.threats.length > 0 && (
+              <ThreatList>
+                {functions.threatIntelligence.threats.map((threat, index) => (
+                  <ThreatItem key={index}>
+                    <div className="threat-info">
+                      <div className="threat-name">{threat.name}</div>
+                      <div className="threat-description">{threat.description}</div>
+                      <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.6)', marginTop: '0.3rem' }}>
+                        <FaMapMarkerAlt style={{ marginRight: '0.3rem' }} />
+                        {threat.location}
+                      </div>
+                    </div>
+                    <div className="threat-actions">
+                      <button 
+                        className="action-btn report-btn royal-button-gold"
+                        onClick={() => addThreatToReport('threatIntelligence', threat)}
+                      >
+                        <FaFileAlt /> Report
+                      </button>
+                      <button 
+                        className="action-btn"
+                        onClick={() => removeThreat('threatIntelligence', index)}
+                      >
+                        <FaTrash /> Remove
+                      </button>
+                    </div>
+                  </ThreatItem>
+                ))}
+              </ThreatList>
+            )}
+          </FunctionCard>
+
+          {/* Predictive Threat Analysis */}
+          <FunctionCard className="royal-card">
+            <FunctionIcon>
+              <FaRobot className="royal-icon" />
+            </FunctionIcon>
+            <FunctionTitle className="royal-subtitle">Predictive Threat Analysis</FunctionTitle>
+            <FunctionDescription>
+              AI-powered prediction of future attack vectors with behavioral pattern analysis, 
+              preemptive countermeasure recommendations, and advanced machine learning threat modeling.
+            </FunctionDescription>
+            
+            <StatusIndicator $status={getStatusType(functions.predictiveAnalysis)}>
+              <FaMicroscope className="icon" />
+              Status: {getStatusText(functions.predictiveAnalysis)}
+            </StatusIndicator>
+
+            <FunctionControls>
+              <ControlButton 
+                className="royal-button-gold"
+                onClick={() => startScan('predictiveAnalysis')}
+                disabled={functions.predictiveAnalysis.scanning}
+              >
+                <FaPlay /> {functions.predictiveAnalysis.scanning ? 'Predicting...' : 'Start AI Analysis'}
+              </ControlButton>
+              <ControlButton 
+                onClick={() => stopFunction('predictiveAnalysis')}
+                disabled={!functions.predictiveAnalysis.active}
+              >
+                <FaStop /> Stop
+              </ControlButton>
+            </FunctionControls>
+
+            {functions.predictiveAnalysis.threats.length > 0 && (
+              <ThreatList>
+                {functions.predictiveAnalysis.threats.map((threat, index) => (
+                  <ThreatItem key={index}>
+                    <div className="threat-info">
+                      <div className="threat-name">{threat.name}</div>
+                      <div className="threat-description">{threat.description}</div>
+                      <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.6)', marginTop: '0.3rem' }}>
+                        <FaMapMarkerAlt style={{ marginRight: '0.3rem' }} />
+                        {threat.location}
+                      </div>
+                    </div>
+                    <div className="threat-actions">
+                      <button 
+                        className="action-btn report-btn royal-button-gold"
+                        onClick={() => addThreatToReport('predictiveAnalysis', threat)}
+                      >
+                        <FaFileAlt /> Report
+                      </button>
+                      <button 
+                        className="action-btn"
+                        onClick={() => removeThreat('predictiveAnalysis', index)}
                       >
                         <FaTrash /> Remove
                       </button>
