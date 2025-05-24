@@ -197,7 +197,7 @@ const StatusIndicator = styled.div`
   margin-bottom: 0.5rem;
   
   .icon {
-    animation: ${props => props.$status === 'blocking' ? `${quantumPulse} 2s infinite` : 'none'};
+    animation: ${props => props.$status === 'blocking' ? css`${quantumPulse} 2s infinite` : 'none'};
   }
 `;
 
@@ -476,7 +476,7 @@ const AuracastBlockerPage = () => {
             style={{ 
               padding: '1.5rem 3rem', 
               fontSize: '1.2rem',
-              animation: globalShield ? 'none' : `${quantumPulse.name} 2s infinite`
+              animation: globalShield ? 'none' : css`${quantumPulse} 2s infinite`
             }}
           >
             <FaShieldAlt /> {globalShield ? 'QUANTUM SHIELD ACTIVE' : 'ACTIVATE GLOBAL SHIELD'}
