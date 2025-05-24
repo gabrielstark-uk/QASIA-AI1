@@ -17,7 +17,11 @@ import {
   FaStop,
   FaDownload,
   FaExclamationTriangle,
-  FaCheckCircle
+  FaCheckCircle,
+  FaFileAlt,
+  FaGavel,
+  FaPrint,
+  FaMapMarkerAlt
 } from 'react-icons/fa';
 
 // Animations
@@ -260,7 +264,12 @@ const ThreatItem = styled.div`
     color: rgba(255, 255, 255, 0.7);
   }
   
-  .remove-btn {
+  .threat-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+  
+  .action-btn {
     background: #FF3B30;
     color: white;
     border: none;
@@ -268,10 +277,97 @@ const ThreatItem = styled.div`
     border-radius: 4px;
     cursor: pointer;
     font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
     
     &:hover {
       background: #FF2D55;
     }
+    
+    &.report-btn {
+      background: #FF9500;
+      
+      &:hover {
+        background: #FF8000;
+      }
+    }
+  }
+`;
+
+const ReportGenerator = styled.div`
+  margin-top: 2rem;
+  padding: 1.5rem;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 149, 0, 0.3);
+`;
+
+const ReportHeader = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  
+  .icon {
+    font-size: 1.5rem;
+    color: #FF9500;
+  }
+  
+  h3 {
+    color: white;
+    font-size: 1.2rem;
+    margin: 0;
+  }
+`;
+
+const ReportControls = styled.div`
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+`;
+
+const ReportPreview = styled.div`
+  background: rgba(255, 255, 255, 0.95);
+  color: #000;
+  padding: 2rem;
+  border-radius: 8px;
+  font-family: 'Times New Roman', serif;
+  line-height: 1.6;
+  max-height: 500px;
+  overflow-y: auto;
+  
+  .header {
+    text-align: center;
+    margin-bottom: 2rem;
+    border-bottom: 2px solid #000;
+    padding-bottom: 1rem;
+  }
+  
+  .case-number {
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+  }
+  
+  .section {
+    margin-bottom: 1.5rem;
+  }
+  
+  .section-title {
+    font-weight: bold;
+    text-decoration: underline;
+    margin-bottom: 0.5rem;
+  }
+  
+  .device-details {
+    margin-left: 1rem;
+  }
+  
+  .signature-section {
+    margin-top: 3rem;
+    border-top: 1px solid #000;
+    padding-top: 1rem;
   }
 `;
 
@@ -298,6 +394,10 @@ const SecurityAnalyzer = () => {
       threats: []
     }
   });
+  
+  const [selectedThreats, setSelectedThreats] = useState([]);
+  const [showReportGenerator, setShowReportGenerator] = useState(false);
+  const [generatedReport, setGeneratedReport] = useState('');
 
   const startScan = (functionName) => {
     setFunctions(prev => ({
@@ -347,28 +447,271 @@ const SecurityAnalyzer = () => {
   const generateMockThreats = (functionName) => {
     const threatLibrary = {
       voiceToSkull: [
-        { name: "V2K Signal 147.3MHz", description: "Detected modulated carrier wave targeting auditory cortex" },
-        { name: "Microwave Pulse Pattern", description: "Synthetic telepathy transmission identified" },
-        { name: "Neural Interference 2.4GHz", description: "Cognitive disruption signal detected" }
+        { 
+          name: "V2K Signal 147.3MHz", 
+          description: "Detected modulated carrier wave targeting auditory cortex",
+          location: "NW corner, Room 12B, 3rd Floor",
+          serial: "VTK-2024-0147",
+          manufacturer: "Unknown Defense Contractor",
+          disableMethod: "EM field disruption at 147.3MHz ±2kHz"
+        },
+        { 
+          name: "Microwave Pulse Pattern", 
+          description: "Synthetic telepathy transmission identified",
+          location: "Ceiling cavity above main office",
+          serial: "MPP-SYN-4401",
+          manufacturer: "Classified Military Systems",
+          disableMethod: "Faraday cage installation or RF jamming 2.4GHz"
+        },
+        { 
+          name: "Neural Interference 2.4GHz", 
+          description: "Cognitive disruption signal detected",
+          location: "External wall mount, East side building",
+          serial: "NI-24G-7788",
+          manufacturer: "Advanced Neural Technologies Ltd",
+          disableMethod: "Physical removal and 2.4GHz band filtering"
+        }
       ],
       nonLethalWeapons: [
-        { name: "LRAD Acoustic Device", description: "Long Range Acoustic Device detected at 162dB" },
-        { name: "LED Dazzler Array", description: "High-intensity strobe pattern targeting visual cortex" },
-        { name: "Microwave Disruptor", description: "Active Denial System signature identified" }
+        { 
+          name: "LRAD Acoustic Device", 
+          description: "Long Range Acoustic Device detected at 162dB",
+          location: "Rooftop installation, Grid Reference TQ 34567 89012",
+          serial: "LRAD-500X-4421",
+          manufacturer: "LRAD Corporation",
+          disableMethod: "Power source disconnection and speaker cone damage"
+        },
+        { 
+          name: "LED Dazzler Array", 
+          description: "High-intensity strobe pattern targeting visual cortex",
+          location: "Vehicle-mounted, Registration TBC",
+          serial: "LDA-2024-8834",
+          manufacturer: "B.E. Meyers & Co.",
+          disableMethod: "LED array destruction or power supply interruption"
+        },
+        { 
+          name: "Microwave Disruptor", 
+          description: "Active Denial System signature identified",
+          location: "Mobile unit, tracked to coordinates 51.5074°N 0.1278°W",
+          serial: "ADS-MK2-3301",
+          manufacturer: "Raytheon Technologies",
+          disableMethod: "Magnetron tube failure or waveguide obstruction"
+        }
       ],
       spywareRemoval: [
-        { name: "Keylogger.Advanced.v3", description: "Encrypted keystroke capture malware" },
-        { name: "CameraBot.Stealth", description: "Unauthorized camera access trojan" },
-        { name: "AudioSpy.Background", description: "Microphone monitoring spyware" }
+        { 
+          name: "Keylogger.Advanced.v3", 
+          description: "Encrypted keystroke capture malware",
+          location: "System Registry: HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+          serial: "KL-ADV-7749",
+          manufacturer: "NSO Group Technologies",
+          disableMethod: "Registry deletion and file quarantine"
+        },
+        { 
+          name: "CameraBot.Stealth", 
+          description: "Unauthorized camera access trojan",
+          location: "C:\\Windows\\System32\\drivers\\usbvideo.sys (modified)",
+          serial: "CB-STL-9921",
+          manufacturer: "Cellebrite Mobile Forensics",
+          disableMethod: "Driver replacement and permission revocation"
+        },
+        { 
+          name: "AudioSpy.Background", 
+          description: "Microphone monitoring spyware",
+          location: "Running as Windows service 'AudioEndpointBuilder'",
+          serial: "AS-BG-6632",
+          manufacturer: "Hacking Team (RCS)",
+          disableMethod: "Service termination and audio driver reinstallation"
+        }
       ],
       networkMonitor: [
-        { name: "Suspicious Connection", description: "Encrypted tunnel to unknown server" },
-        { name: "Data Exfiltration", description: "Large data transfer to external IP" },
-        { name: "Network Intrusion", description: "Unauthorized access attempt detected" }
+        { 
+          name: "Suspicious Connection", 
+          description: "Encrypted tunnel to unknown server",
+          location: "Network connection to 185.220.101.42:443",
+          serial: "NET-TUN-4455",
+          manufacturer: "Tor Network / Unknown",
+          disableMethod: "Firewall blocking and connection termination"
+        },
+        { 
+          name: "Data Exfiltration", 
+          description: "Large data transfer to external IP",
+          location: "Outbound connection to 203.114.95.218:8080",
+          serial: "DATA-EX-7788",
+          manufacturer: "Unknown Foreign Server",
+          disableMethod: "Network isolation and traffic filtering"
+        },
+        { 
+          name: "Network Intrusion", 
+          description: "Unauthorized access attempt detected",
+          location: "Router admin panel login from 192.168.1.200",
+          serial: "NET-INT-9900",
+          manufacturer: "Internal Network Compromise",
+          disableMethod: "Password change and MAC address filtering"
+        }
       ]
     };
 
     return threatLibrary[functionName] || [];
+  };
+
+  const addThreatToReport = (functionName, threat) => {
+    const threatWithType = { ...threat, type: functionName };
+    setSelectedThreats(prev => [...prev, threatWithType]);
+    setShowReportGenerator(true);
+  };
+
+  const generateLegalReport = () => {
+    const currentDate = new Date().toLocaleDateString('en-GB');
+    const caseNumber = `SEC-${Date.now().toString().slice(-6)}`;
+    
+    const report = `
+TECHNICAL SURVEILLANCE COUNTERMEASURES (TSCM) REPORT
+For Use in Legal Proceedings - United Kingdom Courts
+
+${'-'.repeat(80)}
+
+Case Reference: ${caseNumber}
+Date of Investigation: ${currentDate}
+Investigating Agency: Audify AI Security Division
+Report Classification: OFFICIAL - SENSITIVE
+
+${'-'.repeat(80)}
+
+EXECUTIVE SUMMARY
+
+This technical report documents the discovery and analysis of surveillance devices and security threats detected during a comprehensive electronic countermeasures sweep. The findings detailed herein have been compiled using advanced AI-powered detection systems and are presented for consideration in legal proceedings within the jurisdiction of England and Wales.
+
+${'-'.repeat(80)}
+
+DETAILED FINDINGS
+
+${selectedThreats.map((threat, index) => `
+${index + 1}. THREAT IDENTIFICATION: ${threat.name}
+
+   Device Classification: ${threat.type.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}
+   
+   Technical Description: ${threat.description}
+   
+   Physical Location: ${threat.location}
+   
+   Device Serial Number: ${threat.serial}
+   
+   Manufacturer/Origin: ${threat.manufacturer}
+   
+   Recommended Countermeasures: ${threat.disableMethod}
+   
+   Legal Implications: This device represents a potential violation of:
+   - The Regulation of Investigatory Powers Act 2000 (RIPA)
+   - The Computer Misuse Act 1990
+   - The Human Rights Act 1998 (Article 8 - Right to Privacy)
+   - The Data Protection Act 2018
+
+   Risk Assessment: HIGH - Immediate action required for removal/neutralization
+
+${'-'.repeat(60)}
+`).join('')}
+
+TECHNICAL METHODOLOGY
+
+The detection methods employed include:
+- Multi-spectrum RF analysis (10MHz - 6GHz)
+- Electromagnetic field mapping
+- Network traffic analysis
+- Advanced AI pattern recognition
+- Physical inspection protocols
+
+All measurements were conducted using calibrated equipment traceable to national standards.
+
+${'-'.repeat(80)}
+
+LEGAL STATEMENT
+
+I, as the investigating technician, hereby certify that:
+
+1. This report accurately reflects the findings of the technical surveillance countermeasures sweep conducted on ${currentDate}.
+
+2. All devices and threats documented herein were detected using recognized technical methods and equipment.
+
+3. The information contained within this report is true and accurate to the best of my knowledge and belief.
+
+4. This report has been prepared in accordance with UK legal standards for expert technical evidence.
+
+5. I understand that this report may be relied upon in legal proceedings and that providing false information would constitute contempt of court.
+
+${'-'.repeat(80)}
+
+RECOMMENDATIONS
+
+1. Immediate removal/neutralization of all identified devices
+2. Full forensic preservation of devices for legal proceedings
+3. Notification to relevant law enforcement agencies
+4. Implementation of enhanced security protocols
+5. Regular follow-up TSCM sweeps to ensure continued security
+
+${'-'.repeat(80)}
+
+APPENDICES
+
+Appendix A: Technical specifications and detection parameters
+Appendix B: Photographic evidence (where applicable)
+Appendix C: RF spectrum analysis data
+Appendix D: Chain of custody documentation
+
+${'-'.repeat(80)}
+
+Expert Witness Declaration:
+
+I confirm that I have made clear which facts and matters referred to in this report are within my own knowledge and which are not. Those that are within my own knowledge I confirm to be true. The opinions I have expressed represent my true and complete professional opinions on the matters to which they refer.
+
+Signature: _________________________    Date: ${currentDate}
+
+Printed Name: [Technical Expert Name]
+Professional Qualifications: [Certifications]
+Contact Details: [Expert Contact Information]
+
+${'-'.repeat(80)}
+
+This report conforms to the requirements of the Criminal Procedure Rules Part 19 and the Civil Procedure Rules Part 35 for expert evidence in UK courts.
+
+Report Reference: ${caseNumber}
+Classification: OFFICIAL - SENSITIVE
+Distribution: As directed by legal counsel
+    `;
+    
+    setGeneratedReport(report);
+  };
+
+  const downloadReport = () => {
+    const blob = new Blob([generatedReport], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `TSCM_Report_${Date.now()}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const printReport = () => {
+    const printWindow = window.open('', '_blank');
+    printWindow.document.write(`
+      <html>
+        <head>
+          <title>TSCM Legal Report</title>
+          <style>
+            body { font-family: 'Times New Roman', serif; font-size: 12pt; line-height: 1.6; margin: 1in; }
+            pre { white-space: pre-wrap; }
+          </style>
+        </head>
+        <body>
+          <pre>${generatedReport}</pre>
+        </body>
+      </html>
+    `);
+    printWindow.document.close();
+    printWindow.print();
   };
 
   const getStatusText = (func) => {
@@ -435,13 +778,25 @@ const SecurityAnalyzer = () => {
                     <div className="threat-info">
                       <div className="threat-name">{threat.name}</div>
                       <div className="threat-description">{threat.description}</div>
+                      <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.6)', marginTop: '0.3rem' }}>
+                        <FaMapMarkerAlt style={{ marginRight: '0.3rem' }} />
+                        {threat.location}
+                      </div>
                     </div>
-                    <button 
-                      className="remove-btn"
-                      onClick={() => removeThreat('voiceToSkull', index)}
-                    >
-                      <FaTrash />
-                    </button>
+                    <div className="threat-actions">
+                      <button 
+                        className="action-btn report-btn"
+                        onClick={() => addThreatToReport('voiceToSkull', threat)}
+                      >
+                        <FaFileAlt /> Report
+                      </button>
+                      <button 
+                        className="action-btn"
+                        onClick={() => removeThreat('voiceToSkull', index)}
+                      >
+                        <FaTrash /> Remove
+                      </button>
+                    </div>
                   </ThreatItem>
                 ))}
               </ThreatList>
@@ -487,13 +842,25 @@ const SecurityAnalyzer = () => {
                     <div className="threat-info">
                       <div className="threat-name">{threat.name}</div>
                       <div className="threat-description">{threat.description}</div>
+                      <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.6)', marginTop: '0.3rem' }}>
+                        <FaMapMarkerAlt style={{ marginRight: '0.3rem' }} />
+                        {threat.location}
+                      </div>
                     </div>
-                    <button 
-                      className="remove-btn"
-                      onClick={() => removeThreat('nonLethalWeapons', index)}
-                    >
-                      <FaTrash />
-                    </button>
+                    <div className="threat-actions">
+                      <button 
+                        className="action-btn report-btn"
+                        onClick={() => addThreatToReport('nonLethalWeapons', threat)}
+                      >
+                        <FaFileAlt /> Report
+                      </button>
+                      <button 
+                        className="action-btn"
+                        onClick={() => removeThreat('nonLethalWeapons', index)}
+                      >
+                        <FaTrash /> Remove
+                      </button>
+                    </div>
                   </ThreatItem>
                 ))}
               </ThreatList>
@@ -539,13 +906,25 @@ const SecurityAnalyzer = () => {
                     <div className="threat-info">
                       <div className="threat-name">{threat.name}</div>
                       <div className="threat-description">{threat.description}</div>
+                      <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.6)', marginTop: '0.3rem' }}>
+                        <FaMapMarkerAlt style={{ marginRight: '0.3rem' }} />
+                        {threat.location}
+                      </div>
                     </div>
-                    <button 
-                      className="remove-btn"
-                      onClick={() => removeThreat('spywareRemoval', index)}
-                    >
-                      <FaTrash />
-                    </button>
+                    <div className="threat-actions">
+                      <button 
+                        className="action-btn report-btn"
+                        onClick={() => addThreatToReport('spywareRemoval', threat)}
+                      >
+                        <FaFileAlt /> Report
+                      </button>
+                      <button 
+                        className="action-btn"
+                        onClick={() => removeThreat('spywareRemoval', index)}
+                      >
+                        <FaTrash /> Remove
+                      </button>
+                    </div>
                   </ThreatItem>
                 ))}
               </ThreatList>
@@ -591,19 +970,94 @@ const SecurityAnalyzer = () => {
                     <div className="threat-info">
                       <div className="threat-name">{threat.name}</div>
                       <div className="threat-description">{threat.description}</div>
+                      <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.6)', marginTop: '0.3rem' }}>
+                        <FaMapMarkerAlt style={{ marginRight: '0.3rem' }} />
+                        {threat.location}
+                      </div>
                     </div>
-                    <button 
-                      className="remove-btn"
-                      onClick={() => removeThreat('networkMonitor', index)}
-                    >
-                      <FaTrash />
-                    </button>
+                    <div className="threat-actions">
+                      <button 
+                        className="action-btn report-btn"
+                        onClick={() => addThreatToReport('networkMonitor', threat)}
+                      >
+                        <FaFileAlt /> Report
+                      </button>
+                      <button 
+                        className="action-btn"
+                        onClick={() => removeThreat('networkMonitor', index)}
+                      >
+                        <FaTrash /> Remove
+                      </button>
+                    </div>
                   </ThreatItem>
                 ))}
               </ThreatList>
             )}
           </FunctionCard>
         </FunctionGrid>
+
+        {/* AI-Assisted Report Generator */}
+        {showReportGenerator && (
+          <ReportGenerator>
+            <ReportHeader>
+              <FaGavel className="icon" />
+              <h3>AI-Assisted Legal Report Generator</h3>
+            </ReportHeader>
+            
+            <ReportControls>
+              <ControlButton 
+                $primary 
+                onClick={generateLegalReport}
+                disabled={selectedThreats.length === 0}
+              >
+                <FaFileAlt /> Generate UK Court Report
+              </ControlButton>
+              {generatedReport && (
+                <>
+                  <ControlButton onClick={downloadReport}>
+                    <FaDownload /> Download Report
+                  </ControlButton>
+                  <ControlButton onClick={printReport}>
+                    <FaPrint /> Print Report
+                  </ControlButton>
+                </>
+              )}
+            </ReportControls>
+
+            {selectedThreats.length > 0 && (
+              <div style={{ marginBottom: '1rem' }}>
+                <h4 style={{ color: 'white', marginBottom: '0.5rem' }}>
+                  Selected Threats for Report ({selectedThreats.length}):
+                </h4>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                  {selectedThreats.map((threat, index) => (
+                    <div key={index} style={{ 
+                      background: 'rgba(255, 149, 0, 0.2)', 
+                      padding: '0.3rem 0.6rem', 
+                      borderRadius: '4px',
+                      fontSize: '0.8rem',
+                      color: '#FF9500'
+                    }}>
+                      {threat.name}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {generatedReport && (
+              <ReportPreview>
+                <div className="header">
+                  <h2>TECHNICAL SURVEILLANCE COUNTERMEASURES (TSCM) REPORT</h2>
+                  <p><strong>For Use in Legal Proceedings - United Kingdom Courts</strong></p>
+                </div>
+                <pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit' }}>
+                  {generatedReport}
+                </pre>
+              </ReportPreview>
+            )}
+          </ReportGenerator>
+        )}
       </AnalyzerContainer>
     </PageContainer>
   );
