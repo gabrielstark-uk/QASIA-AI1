@@ -185,6 +185,22 @@ try:
 except Exception as e:
     logger.warning(f"Could not register Real Threat Intelligence API: {str(e)}")
 
+# Register Security Subscription Plans API
+try:
+    from api.security_subscription_api import register_blueprint as register_security_subscription_blueprint
+    register_security_subscription_blueprint(app)
+    logger.info("Registered Security Subscription Plans API - 3-tier plans with lifetime options active")
+except Exception as e:
+    logger.warning(f"Could not register Security Subscription Plans API: {str(e)}")
+
+# Register Multi-Language Security Engine
+try:
+    from api.multi_language_security_engine import register_blueprint as register_multi_lang_security_blueprint
+    register_multi_lang_security_blueprint(app)
+    logger.info("Registered Multi-Language Security Engine - Unprecedented protection architecture active")
+except Exception as e:
+    logger.warning(f"Could not register Multi-Language Security Engine: {str(e)}")
+
 # Create default admin user if none exists
 register_default_admin()
 
