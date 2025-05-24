@@ -1,0 +1,283 @@
+/* Royal Blue Theme - Premium Professional Design */
+
+:root {
+  /* Royal Blue Color Palette */
+  --royal-blue-primary: #003366;
+  --royal-blue-secondary: #1E3A8A;
+  --royal-blue-accent: #2563EB;
+  --royal-blue-light: #3B82F6;
+  --royal-blue-dark: #1E2A4A;
+  
+  /* Gold Accents for Premium Features */
+  --gold-primary: #FFD700;
+  --gold-secondary: #FFA500;
+  --gold-accent: #DAA520;
+  
+  /* Glass Morphism Effects */
+  --glass-bg: rgba(30, 58, 138, 0.1);
+  --glass-border: rgba(59, 130, 246, 0.2);
+  --glass-shadow: 0 8px 32px rgba(0, 51, 102, 0.37);
+  
+  /* Royal Blue Gradients */
+  --gradient-royal-primary: linear-gradient(135deg, #003366 0%, #1E3A8A 50%, #2563EB 100%);
+  --gradient-royal-secondary: linear-gradient(90deg, #1E2A4A 0%, #003366 100%);
+  --gradient-royal-accent: radial-gradient(circle, #3B82F6 0%, #1E3A8A 100%);
+  --gradient-royal-glass: linear-gradient(135deg, rgba(59, 130, 246, 0.2) 0%, rgba(30, 58, 138, 0.1) 100%);
+}
+
+/* Royal Blue Card Effects */
+.royal-card {
+  background: var(--gradient-royal-glass);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  box-shadow: var(--glass-shadow);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.royal-card:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 20px 40px rgba(0, 51, 102, 0.5), 0 0 30px rgba(59, 130, 246, 0.3);
+  border-color: var(--royal-blue-accent);
+}
+
+/* Premium Button Styles */
+.royal-button-primary {
+  background: var(--gradient-royal-primary);
+  border: none;
+  border-radius: 12px;
+  color: white;
+  font-weight: 600;
+  padding: 1rem 2rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0, 51, 102, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.royal-button-primary::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s;
+}
+
+.royal-button-primary:hover::before {
+  left: 100%;
+}
+
+.royal-button-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 51, 102, 0.4);
+}
+
+.royal-button-gold {
+  background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+  border: none;
+  border-radius: 12px;
+  color: #003366;
+  font-weight: 700;
+  padding: 1rem 2rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+}
+
+.royal-button-gold:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(255, 215, 0, 0.5);
+  background: linear-gradient(135deg, #FFA500 0%, #FFD700 100%);
+}
+
+/* Particle Animation Background */
+.royal-particles {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.royal-particle {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: var(--royal-blue-accent);
+  border-radius: 50%;
+  animation: float 6s infinite linear;
+  opacity: 0.6;
+}
+
+@keyframes float {
+  0% {
+    transform: translateY(100vh) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.6;
+  }
+  90% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(-100px) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* Royal Blue Status Indicators */
+.royal-status-active {
+  background: var(--gradient-royal-primary);
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  animation: pulse-royal 2s infinite;
+}
+
+@keyframes pulse-royal {
+  0% {
+    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(59, 130, 246, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0);
+  }
+}
+
+.royal-status-scanning {
+  background: linear-gradient(90deg, #3B82F6, #1E3A8A, #3B82F6);
+  background-size: 200% 100%;
+  animation: scanning-wave 2s infinite linear;
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+@keyframes scanning-wave {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Premium Glass Panel */
+.royal-glass-panel {
+  background: rgba(30, 58, 138, 0.05);
+  backdrop-filter: blur(25px);
+  border: 1px solid rgba(59, 130, 246, 0.15);
+  border-radius: 24px;
+  padding: 2rem;
+  margin: 1rem 0;
+  box-shadow: 
+    0 8px 32px rgba(0, 51, 102, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Royal Blue Text Styles */
+.royal-title {
+  background: var(--gradient-royal-primary);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 800;
+  font-size: 2.5rem;
+  text-shadow: 0 0 30px rgba(59, 130, 246, 0.5);
+}
+
+.royal-subtitle {
+  color: var(--royal-blue-light);
+  font-weight: 600;
+  font-size: 1.2rem;
+  margin-bottom: 1rem;
+}
+
+/* Enhanced Icon Styles */
+.royal-icon {
+  color: var(--royal-blue-accent);
+  filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.5));
+  transition: all 0.3s ease;
+}
+
+.royal-icon:hover {
+  color: var(--gold-primary);
+  filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.6));
+  transform: scale(1.1);
+}
+
+/* Premium Loading Animation */
+.royal-loading {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(59, 130, 246, 0.3);
+  border-radius: 50%;
+  border-top-color: var(--royal-blue-accent);
+  animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Royal Blue Threat Indicators */
+.royal-threat-high {
+  background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+  border-left: 4px solid #EF4444;
+}
+
+.royal-threat-medium {
+  background: linear-gradient(135deg, #D97706 0%, #B45309 100%);
+  border-left: 4px solid #F59E0B;
+}
+
+.royal-threat-low {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  border-left: 4px solid #10B981;
+}
+
+/* Premium Tooltip */
+.royal-tooltip {
+  background: var(--gradient-royal-primary);
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(10px);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .royal-card {
+    margin: 1rem;
+    padding: 1.5rem;
+  }
+  
+  .royal-title {
+    font-size: 2rem;
+  }
+  
+  .royal-button-primary,
+  .royal-button-gold {
+    padding: 0.8rem 1.5rem;
+    font-size: 0.9rem;
+  }
+}

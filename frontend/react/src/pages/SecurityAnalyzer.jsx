@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import styled, { keyframes, css } from 'styled-components';
 import PageContainer from '../components/common/PageContainer';
+import '../styles/royalBlueTheme.css';
 
 // Import Icons
 import { 
@@ -21,7 +22,16 @@ import {
   FaFileAlt,
   FaGavel,
   FaPrint,
-  FaMapMarkerAlt
+  FaMapMarkerAlt,
+  FaAtom,
+  FaBroadcastTower,
+  FaUserSecret,
+  FaRobot,
+  FaLock,
+  FaGlobe,
+  FaMicroscope,
+  FaBolt,
+  FaDatabase
 } from 'react-icons/fa';
 
 // Animations
@@ -58,13 +68,33 @@ const glowAnimation = keyframes`
   }
 `;
 
-// Styled Components
+// Royal Blue Particle Animation
+const royalParticleFloat = keyframes`
+  0% {
+    transform: translateY(100vh) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.8;
+  }
+  90% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-100px) translateX(100px) rotate(360deg);
+    opacity: 0;
+  }
+`;
+
+// Styled Components with Royal Blue Theme
 const AnalyzerContainer = styled.div`
-  background: linear-gradient(135deg, rgba(15, 15, 25, 0.95) 0%, rgba(25, 25, 35, 0.95) 100%);
-  border-radius: 20px;
+  background: var(--gradient-royal-glass);
+  backdrop-filter: blur(25px);
+  border-radius: 24px;
   padding: 2rem;
   margin: 2rem 0;
-  border: 1px solid rgba(255, 51, 102, 0.2);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
   position: relative;
   overflow: hidden;
   
@@ -75,8 +105,20 @@ const AnalyzerContainer = styled.div`
     left: 0;
     width: 100%;
     height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.05), transparent);
+    background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
     animation: ${scanAnimation} 4s infinite linear;
+    z-index: 0;
+  }
+  
+  &::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.03) 0%, transparent 70%);
+    animation: ${royalParticleFloat} 10s infinite linear;
     z-index: 0;
   }
 `;
@@ -89,21 +131,27 @@ const AnalyzerHeader = styled.div`
 `;
 
 const AnalyzerTitle = styled.h1`
-  font-size: 2.5rem;
-  background: linear-gradient(90deg, #FF3B30 0%, #FF2D55 50%, #FF9500 100%);
+  font-size: 2.8rem;
+  background: var(--gradient-royal-primary);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   margin-bottom: 1rem;
   font-weight: 800;
+  text-shadow: 0 0 30px rgba(59, 130, 246, 0.5);
+  position: relative;
+  z-index: 2;
 `;
 
 const AnalyzerSubtitle = styled.p`
-  font-size: 1.2rem;
-  color: rgba(255, 255, 255, 0.8);
-  max-width: 600px;
+  font-size: 1.3rem;
+  color: var(--royal-blue-light);
+  max-width: 700px;
   margin: 0 auto;
-  line-height: 1.6;
+  line-height: 1.7;
+  font-weight: 500;
+  position: relative;
+  z-index: 2;
 `;
 
 const FunctionGrid = styled.div`
@@ -392,6 +440,36 @@ const SecurityAnalyzer = () => {
       active: false,
       scanning: false,
       threats: []
+    },
+    quantumJamming: {
+      active: false,
+      scanning: false,
+      threats: []
+    },
+    biometricProtection: {
+      active: false,
+      scanning: false,
+      threats: []
+    },
+    iotSecurityAudit: {
+      active: false,
+      scanning: false,
+      threats: []
+    },
+    empDetection: {
+      active: false,
+      scanning: false,
+      threats: []
+    },
+    threatIntelligence: {
+      active: false,
+      scanning: false,
+      threats: []
+    },
+    predictiveAnalysis: {
+      active: false,
+      scanning: false,
+      threats: []
     }
   });
   
@@ -548,6 +626,114 @@ const SecurityAnalyzer = () => {
           serial: "NET-INT-9900",
           manufacturer: "Internal Network Compromise",
           disableMethod: "Password change and MAC address filtering"
+        }
+      ],
+      quantumJamming: [
+        {
+          name: "Quantum Entanglement Signal",
+          description: "Advanced quantum-encrypted surveillance detected",
+          location: "Quantum field fluctuation - Grid Ref: TQ 28453 67891",
+          serial: "QES-2024-4401",
+          manufacturer: "Classified Quantum Technologies",
+          disableMethod: "Quantum decoherence field activation"
+        },
+        {
+          name: "Subatomic Interference Pattern",
+          description: "Particle-level communication interception",
+          location: "Basement level, beneath concrete foundation",
+          serial: "SIP-QT-7788",
+          manufacturer: "Unknown Quantum Defense Corp",
+          disableMethod: "Particle accelerator counter-field"
+        }
+      ],
+      biometricProtection: [
+        {
+          name: "Unauthorized Facial Recognition",
+          description: "Hidden camera system with AI face matching",
+          location: "Embedded in LED light fixture, main corridor",
+          serial: "BIO-FR-3311",
+          manufacturer: "SenseTime Technologies",
+          disableMethod: "IR scrambler deployment and lens obstruction"
+        },
+        {
+          name: "Voice Pattern Analysis",
+          description: "Covert audio recording with voice ID matching",
+          location: "HVAC system, air duct network",
+          serial: "VPA-2024-9901",
+          manufacturer: "Palantir Voice Analytics",
+          disableMethod: "White noise generation and audio masking"
+        }
+      ],
+      iotSecurityAudit: [
+        {
+          name: "Compromised Smart TV",
+          description: "Television modified for surveillance and data theft",
+          location: "Living room, Samsung 65\" QLED Model QN65Q80T",
+          serial: "IOT-TV-6633",
+          manufacturer: "Samsung (Modified)",
+          disableMethod: "Firmware reset and network isolation"
+        },
+        {
+          name: "Smart Thermostat Backdoor",
+          description: "Nest device with unauthorized remote access",
+          location: "Main hallway, Nest Learning Thermostat 3rd Gen",
+          serial: "IOT-NEST-4455",
+          manufacturer: "Google Nest (Compromised)",
+          disableMethod: "Factory reset and secure configuration"
+        }
+      ],
+      empDetection: [
+        {
+          name: "EMP Weapon Signature",
+          description: "Electromagnetic pulse device detection",
+          location: "Mobile vehicle, License Plate: EMP 2024",
+          serial: "EMP-WPN-8822",
+          manufacturer: "Military Grade Electronics",
+          disableMethod: "Faraday cage shielding and distance maintenance"
+        },
+        {
+          name: "Microwave Disruptor Array",
+          description: "High-powered microwave weapon system",
+          location: "Rooftop installation, adjacent building",
+          serial: "MWD-ARR-1122",
+          manufacturer: "Raytheon Advanced Systems",
+          disableMethod: "Power grid disruption and device jamming"
+        }
+      ],
+      threatIntelligence: [
+        {
+          name: "Zero-Day Exploit Package",
+          description: "Unknown vulnerability exploitation attempt",
+          location: "Network packet injection via compromised router",
+          serial: "ZDE-PKG-5577",
+          manufacturer: "Underground Hacker Collective",
+          disableMethod: "Immediate system patching and network segmentation"
+        },
+        {
+          name: "Advanced Persistent Threat",
+          description: "State-sponsored long-term surveillance implant",
+          location: "System kernel level, BIOS firmware modification",
+          serial: "APT-2024-9988",
+          manufacturer: "Nation-State Cyber Warfare Unit",
+          disableMethod: "Complete system replacement and forensic analysis"
+        }
+      ],
+      predictiveAnalysis: [
+        {
+          name: "Attack Vector Prediction",
+          description: "AI-predicted future surveillance attempt",
+          location: "Predicted location: Conference room, next Tuesday 14:30",
+          serial: "AVP-PRED-7700",
+          manufacturer: "Predictive AI Systems",
+          disableMethod: "Preemptive countermeasures and location hardening"
+        },
+        {
+          name: "Behavioral Pattern Alert",
+          description: "Unusual activity suggesting surveillance preparation",
+          location: "Multiple locations showing coordinated reconnaissance",
+          serial: "BPA-2024-3366",
+          manufacturer: "Behavioral Analysis AI",
+          disableMethod: "Counter-surveillance protocols and pattern disruption"
         }
       ]
     };
