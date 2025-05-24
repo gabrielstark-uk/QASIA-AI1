@@ -421,7 +421,7 @@ const VoiceJournal = () => {
       formData.append('audio', audioBlob, 'recording.wav');
       formData.append('gender', selectedGender);
       
-      const response = await fetch('/api/transcribe', {
+      const response = await fetch('/api/voice-journal/transcribe', {
         method: 'POST',
         body: formData
       });

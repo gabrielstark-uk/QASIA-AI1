@@ -33,8 +33,8 @@ class VoiceJournalAPI:
     def _register_routes(self):
         """Register voice journal API routes"""
         
-        @self.app.route('/api/transcribe', methods=['POST'])
-        def transcribe_audio():
+        @self.app.route('/api/voice-journal/transcribe', methods=['POST'])
+        def transcribe_voice_journal():
             """Transcribe uploaded audio with gender context"""
             try:
                 if 'audio' not in request.files:
@@ -60,15 +60,17 @@ class VoiceJournalAPI:
                             task='transcribe'
                         )
                         transcription = result['text'].strip()
+                        confidence = 0.9  # Whisper doesn't directly provide confidence
                     else:
                         transcription = "Whisper model not available"
+                        confidence = 0.0
                     
                     # Add gender context to response
                     response_data = {
                         'transcription': transcription,
                         'gender': gender,
                         'timestamp': datetime.now().isoformat(),
-                        'confidence': getattr(result, 'confidence', 0.0) if self.whisper_model else 0.0
+                        'confidence': confidence
                     }
                     
                     logger.info(f"Voice journal transcription completed for {gender} speaker")
