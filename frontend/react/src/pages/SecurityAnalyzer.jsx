@@ -106,7 +106,7 @@ const AnalyzerContainer = styled.div`
     width: 100%;
     height: 100%;
     background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
-    ${css`animation: ${css`${scanAnimation} 4s infinite linear`};`}
+    animation: ${css`${scanAnimation} 4s infinite linear`};
     z-index: 0;
   }
   
@@ -118,7 +118,7 @@ const AnalyzerContainer = styled.div`
     width: 200%;
     height: 200%;
     background: radial-gradient(circle, rgba(59, 130, 246, 0.03) 0%, transparent 70%);
-    ${css`animation: ${css`${royalParticleFloat} 10s infinite linear`};`}
+    animation: ${css`${royalParticleFloat} 10s infinite linear`};
     z-index: 0;
   }
 `;
@@ -274,7 +274,7 @@ const StatusIndicator = styled.div`
   margin-bottom: 1rem;
   
   .icon {
-    animation: ${props => props.$status === 'scanning' ? `${pulseAnimation ? css`${`${pulseAnimation} 2s infinite` : 'none'}` : 'none'};
+    animation: ${props => props.$status === 'scanning' ? css`${pulseAnimation} 2s infinite` : 'none'};
   }
 `;
 
