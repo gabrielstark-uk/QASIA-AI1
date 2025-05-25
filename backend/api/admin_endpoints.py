@@ -407,10 +407,22 @@ def update_user(user_id, username=None, email=None, password_hash=None,
         if not set_clauses:
             return True
             
-        # Build and execute the SQL update command
+        # Build and execute the SQL update command safely
+        # Validate set_clauses to prevent injection
+        allowed_columns = ['username', 'email', 'password_hash', 'first_name', 'last_name', 'is_admin', 'is_active']
+        safe_set_clauses = []
+        
+        for clause in set_clauses:
+            column_name = clause.split(' = ')[0].strip()
+            if column_name in allowed_columns:
+                safe_set_clauses.append(clause)
+        
+        if not safe_set_clauses:
+            return True
+            
         update_sql = text(f"""
             UPDATE users
-            SET {', '.join(set_clauses)}
+            SET {', '.join(safe_set_clauses)}
             WHERE id = :user_id
         """)
         

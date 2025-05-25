@@ -9,6 +9,7 @@ from tempfile import NamedTemporaryFile
 import pandas as pd
 from functools import wraps
 from backend.api.auth_endpoints import token_required, admin_required
+from security_fixes import get_safe_table_name, ALLOWED_TABLES
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -53,16 +54,23 @@ def export_database(current_user):
             cursor.execute("SELECT table_name FROM information_schema.tables WHERE table_schema='public'")
             table_list = [table['table_name'] for table in cursor.fetchall()]
         
-        # Export each table
+        # Export each table with security validation
         for table in table_list:
+            safe_table = get_safe_table_name(table.strip())
+            if not safe_table:
+                logger.warning(f"Invalid table name rejected: {table}")
+                export_data[f"{table}_error"] = "Table name not allowed"
+                continue
+                
             try:
-                cursor.execute(f"SELECT * FROM {table}")
+                # Use parameterized query with validated table name
+                cursor.execute(f"SELECT * FROM {safe_table}")
                 rows = cursor.fetchall()
-                export_data[table] = rows
-                logger.info(f"Exported {len(rows)} rows from table {table}")
+                export_data[safe_table] = rows
+                logger.info(f"Exported {len(rows)} rows from table {safe_table}")
             except Exception as table_error:
-                logger.error(f"Error exporting table {table}: {str(table_error)}")
-                export_data[f"{table}_error"] = str(table_error)
+                logger.error(f"Error exporting table {safe_table}: {str(table_error)}")
+                export_data[f"{safe_table}_error"] = str(table_error)
         
         # Create appropriate file based on format
         if export_format == 'csv':
@@ -134,20 +142,26 @@ def get_tables(current_user):
 def get_table_data(current_user, table_name):
     """Get data from a specific table."""
     try:
+        # Validate table name for security
+        safe_table = get_safe_table_name(table_name)
+        if not safe_table:
+            return jsonify({'error': 'Invalid table name'}), 400
+            
         conn = database.get_db()
         cursor = conn.cursor()
         
-        # Get pagination parameters
-        page = int(request.args.get('page', 1))
-        limit = min(int(request.args.get('limit', 100)), 1000)  # Cap at 1000 rows
+        # Get pagination parameters with validation
+        from security_fixes import safe_int_conversion
+        page = safe_int_conversion(request.args.get('page', '1'), 1, 1, 1000)
+        limit = safe_int_conversion(request.args.get('limit', '100'), 100, 1, 1000)
         offset = (page - 1) * limit
         
-        # Get total rows
-        cursor.execute(f"SELECT COUNT(*) FROM {table_name}")
+        # Get total rows with safe table name
+        cursor.execute(f"SELECT COUNT(*) FROM {safe_table}")
         total_rows = cursor.fetchone()['count']
         
-        # Get data with pagination
-        cursor.execute(f"SELECT * FROM {table_name} LIMIT {limit} OFFSET {offset}")
+        # Get data with pagination using safe values
+        cursor.execute(f"SELECT * FROM {safe_table} LIMIT {limit} OFFSET {offset}")
         rows = cursor.fetchall()
         
         # Get column information
