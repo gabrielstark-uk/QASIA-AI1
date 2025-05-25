@@ -150,15 +150,16 @@ const HeroContent = styled.div`
 const Title = styled.h1`
   font-size: 3.5rem;
   margin-bottom: 1.5rem;
-  background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 50%, #fbbf24 100%);
+  background: linear-gradient(90deg, #3b82f6 0%, #1e40af 30%, #64748b 70%, #f59e0b 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  text-shadow: 0 5px 15px rgba(59, 130, 246, 0.5);
+  text-shadow: 0 5px 15px rgba(59, 130, 246, 0.4);
   font-weight: 900;
-  letter-spacing: -1px;
+  letter-spacing: -2px;
   text-transform: uppercase;
   text-align: center;
+  font-family: 'Arial Black', sans-serif;
   
   @media (max-width: 768px) {
     font-size: 2.8rem;
@@ -198,14 +199,23 @@ const FeatureList = styled.div`
 `;
 
 const FeatureTag = styled.span`
-  color: var(--primary-color);
+  color: #3b82f6;
   font-size: 0.9rem;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.05em;
-  padding: 0.3rem 0.8rem;
-  border: 1px solid rgba(255, 59, 48, 0.3);
+  padding: 0.4rem 1rem;
+  border: 1px solid rgba(59, 130, 246, 0.4);
   border-radius: 50px;
-  background: rgba(255, 59, 48, 0.08);
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(245, 158, 11, 0.05));
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+  
+  &:hover {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(245, 158, 11, 0.1));
+    border-color: rgba(245, 158, 11, 0.6);
+    color: #f59e0b;
+    transform: translateY(-2px);
+  }
 `;
 
 const ActionButtonsContainer = styled.div`
@@ -226,28 +236,34 @@ const ActionButton = styled(Link)`
   display: inline-block;
   padding: 1rem 2rem;
   background: ${props => props.$primary ? 
-    'linear-gradient(90deg, #FF3B30, #FF2D55)' : 
-    'rgba(255, 255, 255, 0.1)'};
+    'linear-gradient(90deg, #3b82f6, #1e40af, #f59e0b)' : 
+    'linear-gradient(135deg, rgba(30, 64, 175, 0.2), rgba(100, 116, 139, 0.1))'};
   color: white;
   border-radius: 50px;
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
   transition: all 0.3s ease;
   text-transform: uppercase;
   letter-spacing: 1px;
-  border: ${props => props.$primary ? 'none' : '1px solid rgba(255, 255, 255, 0.3)'};
+  border: ${props => props.$primary ? 
+    '1px solid rgba(59, 130, 246, 0.6)' : 
+    '1px solid rgba(100, 116, 139, 0.3)'};
   box-shadow: ${props => props.$primary ? 
-    '0 8px 20px rgba(255, 0, 51, 0.4)' : 
+    '0 8px 20px rgba(59, 130, 246, 0.4)' : 
     '0 8px 20px rgba(0, 0, 0, 0.2)'};
   min-width: 240px;
   text-align: center;
+  backdrop-filter: blur(10px);
   
   &:hover {
     transform: translateY(-3px);
     box-shadow: ${props => props.$primary ? 
-      '0 12px 25px rgba(255, 0, 51, 0.5)' : 
-      '0 12px 25px rgba(0, 0, 0, 0.3)'};
+      '0 12px 25px rgba(245, 158, 11, 0.5)' : 
+      '0 12px 25px rgba(59, 130, 246, 0.3)'};
+    background: ${props => props.$primary ? 
+      'linear-gradient(90deg, #1e40af, #3b82f6, #fbbf24)' : 
+      'linear-gradient(135deg, rgba(59, 130, 246, 0.3), rgba(245, 158, 11, 0.1))'};
   }
 `;
 
