@@ -37,7 +37,7 @@ const PageTitle = styled.h1`
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: ${css`${gradientText} 3s ease infinite`};
+  animation: gradientText 2s infinite ease-in-out;
   text-align: center;
   text-shadow: 0 0 10px rgba(255, 0, 51, 0.3);
 `;

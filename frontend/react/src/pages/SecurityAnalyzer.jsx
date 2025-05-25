@@ -476,7 +476,7 @@ const SecurityAnalyzer = () => {
             border: '2px solid rgba(34, 197, 94, 0.5)',
             borderRadius: '50px',
             background: 'rgba(34, 197, 94, 0.15)',
-            animation: `${pulseAnimation} 2s infinite`
+            animation: `pulseAnimation 2s infinit e`
           }}>🔒 ADA AGGRESSIVE MODE ACTIVE</span>
           <span style={{
             color: '#ef4444',
@@ -554,7 +554,7 @@ const SecurityAnalyzer = () => {
                 gap: '0.5rem',
                 fontSize: '1rem',
                 boxShadow: '0 8px 20px rgba(59, 130, 246, 0.3)',
-                animation: constantMonitoring ? `${pulseAnimation} 2s infinite` : 'none'
+                animation: constantMonitoring ? `pulseAnimation 2s infinit e` : 'none'
               }}
             >
               {constantMonitoring ? <FaStop /> : <FaPlay />}

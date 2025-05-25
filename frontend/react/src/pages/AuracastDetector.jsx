@@ -29,7 +29,7 @@ const Container = styled.div`
   font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
   max-width: 1400px;
   margin: 0 auto;
-  animation: ${css`${fadeIn} 0.5s ease`};
+  animation: fadeIn 2s infinite ease-in-out;
 `;
 
 const PageGrid = styled.div`
@@ -290,7 +290,7 @@ const TransmitterCard = styled.div`
       height: 4px;
       background: #d9534f;
     }
-    animation: ${css`${pulse} 2s infinite`};
+    animation: pulse 2s infinite ease-in-out;
   `}
   
   ${props => props.disabled && css`
@@ -517,7 +517,7 @@ const StatusBadge = styled.div`
   }
   
   ${props => props.active && css`
-    animation: ${css`${pulse} 2s infinite`};
+    animation: pulse 2s infinite ease-in-out;
   `}
 `;
 
@@ -527,7 +527,7 @@ const LoadingSpinner = styled.div`
   border-top: 3px solid white;
   width: 20px;
   height: 20px;
-  animation: ${css`${rotate} 1s linear infinite`};
+  animation: rotate 2s infinite ease-in-out;
 `;
 
 const JammerItem = styled.div`

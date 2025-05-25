@@ -132,7 +132,7 @@ const HeroSection = styled.div`
   backdrop-filter: blur(10px);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(59, 130, 246, 0.3);
   border: 1px solid rgba(59, 130, 246, 0.3);
-  animation: ${css`${floatAnimation} 8s infinite ease-in-out`};
+  animation: floatAnimation 2s infinite ease-in-out;
   
   &::before {
     content: '';
@@ -142,7 +142,7 @@ const HeroSection = styled.div`
     width: 100%;
     height: 100%;
     background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
-    animation: ${css`${waveAnimation} 3s infinite linear`};
+    animation: waveAnimation 2s infinite ease-in-out;
   }
 `;
 
@@ -198,7 +198,7 @@ const SectionContainer = styled.div`
     width: 100%;
     height: 100%;
     background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.05), transparent);
-    animation: ${css`${waveAnimation} 4s infinite linear`};
+    animation: waveAnimation 2s infinite ease-in-out;
   }
 `;
 
@@ -285,7 +285,7 @@ const FunctionIcon = styled.div`
   background: rgba(255, 59, 48, 0.1);
   border-radius: 12px;
   transition: all 0.3s ease;
-  animation: ${css`${glowAnimation} 3s infinite`};
+  animation: glowAnimation 2s infinite ease-in-out;
   
   ${FunctionCard}:hover & {
     background: rgba(255, 59, 48, 0.2);
@@ -353,7 +353,7 @@ const StatusIndicator = styled.div`
   margin-bottom: 1rem;
   
   .icon {
-    animation: ${props => props.$status === 'scanning' ? css`${pulseAnimation} 2s infinite` : 'none'};
+    animation: `${props => props.$status === 'scanning' ? pulseAnimation 2s infinite : 'none'};
   }
 `;
 

@@ -40,7 +40,7 @@ const TimelineContainer = styled.div`
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  animation: ${css`${fadeIn} 0.5s ease-out`};
+  animation: fadeIn 2s infinite ease-in-out;
 `;
 
 const TimelineHeader = styled.div`

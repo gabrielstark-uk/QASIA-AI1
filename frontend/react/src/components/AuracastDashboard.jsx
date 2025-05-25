@@ -109,7 +109,7 @@ const MapPoint = styled.div`
     bottom: 0;
     border-radius: 50%;
     box-shadow: 0 0 20px ${props => props.color}80;
-    animation: pulse 2s infinite;
+    animation: pulse 2s infinit e;
   }
   
   @keyframes pulse {

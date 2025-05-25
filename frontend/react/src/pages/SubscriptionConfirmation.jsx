@@ -44,7 +44,7 @@ const SuccessIcon = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  animation: ${css`${checkmarkAnimation} 0.5s ease-out`};
+  animation: checkmarkAnimation 2s infinite ease-in-out;
   
   svg {
     width: 40px;

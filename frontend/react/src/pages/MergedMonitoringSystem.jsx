@@ -108,7 +108,7 @@ const Header = styled.div`
   border: 1px solid rgba(255, 51, 102, 0.3);
   position: relative;
   overflow: hidden;
-  animation: ${css`${floatAnimation} 5s infinite ease-in-out`};
+  animation: floatAnimation 2s infinite ease-in-out;
   
   &::before {
     content: '';
@@ -118,7 +118,7 @@ const Header = styled.div`
     width: 100%;
     height: 100%;
     background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.1), transparent);
-    animation: ${css`${waveAnimation} 3s infinite linear`};
+    animation: waveAnimation 2s infinite ease-in-out;
     z-index: 0;
   }
   

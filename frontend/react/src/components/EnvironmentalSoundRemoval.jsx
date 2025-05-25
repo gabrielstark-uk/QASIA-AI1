@@ -453,7 +453,7 @@ const CategoryCard = styled.div`
 const CategoryIcon = styled.div`
   font-size: 1.8rem;
   color: ${props => props.$color || 'white'};
-  animation: ${css`${fadeIn} 0.5s ease-out`};
+  animation: fadeIn 2s infinite ease-in-out;
 `;
 
 const CategoryName = styled.div`
@@ -485,7 +485,7 @@ const ControlSection = styled.div`
   border-radius: 10px;
   padding: 1.5rem;
   margin: 1rem 0;
-  animation: ${css`${fadeIn} 0.3s ease-out`};
+  animation: fadeIn 2s infinite ease-in-out;
 `;
 
 const SliderContainer = styled.div`
@@ -526,7 +526,7 @@ const SliderValue = styled.div`
 `;
 
 const ResultSection = styled.div`
-  animation: ${css`${fadeIn} 0.5s ease-out`};
+  animation: fadeIn 2s infinite ease-in-out;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
@@ -539,7 +539,7 @@ const SuccessMessage = styled.div`
   font-weight: 600;
   color: #34C759;
   font-size: 1.2rem;
-  animation: ${css`${pulse} 1s ease-out`};
+  animation: pulse 2s infinite ease-in-out;
 `;
 
 const CheckmarkIcon = styled.span`

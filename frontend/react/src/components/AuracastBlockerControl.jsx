@@ -30,7 +30,7 @@ const BlockerContainer = styled.div`
   margin-bottom: 2rem;
   color: #fff;
   box-shadow: 0 20px 40px rgba(59, 130, 246, 0.1), 0 0 0 1px var(--glass-border);
-  animation: ${css`${fadeIn} 0.5s ease`};
+  animation: fadeIn 2s infinite ease-in-out;
   border: 1px solid var(--glass-border);
   position: relative;
   overflow: hidden;
@@ -55,7 +55,7 @@ const BlockerContainer = styled.div`
     width: 200%;
     height: 200%;
     background: conic-gradient(from 0deg, transparent, rgba(59, 130, 246, 0.03), transparent, rgba(255, 215, 0, 0.03), transparent);
-    animation: ${css`${rotate} 20s linear infinite`};
+    animation: rotate 2s infinite ease-in-out;
     pointer-events: none;
   }
 `;
@@ -84,7 +84,7 @@ const Title = styled.h2`
     margin-right: 1rem;
     color: var(--royal-gold);
     filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.4));
-    animation: ${css`${pulse} 3s infinite`};
+    animation: pulse 2s infinite ease-in-out;
   }
 `;
 
@@ -243,7 +243,7 @@ const ItemCard = styled.div`
   
   ${props => props.type === 'sound_cannon' && `
     border-left: 3px solid #FF3B30;
-    animation: ${css`${pulse} 2s infinite`};
+    animation: pulse 2s infinite ease-in-out;
   `}
   
   ${props => props.type === 'auracast_standard' && `
@@ -442,7 +442,7 @@ const LoadingSpinner = styled.div`
   border: 2px solid rgba(255, 255, 255, 0.3);
   border-radius: 50%;
   border-top-color: #fff;
-  animation: ${css`${rotate} 1s linear infinite`};
+  animation: rotate 2s infinite ease-in-out;
   margin-right: 8px;
 `;
 
