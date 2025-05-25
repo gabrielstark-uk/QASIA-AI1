@@ -27,16 +27,23 @@ const TabNavigation = styled.div`
     padding: 1rem 2rem;
     border: none;
     border-radius: 12px;
-    background: ${props => props.active ? 'var(--gradient-royal-primary)' : 'rgba(0,0,0,0.3)'};
-    color: ${props => props.active ? 'white' : 'rgba(255,255,255,0.7)'};
+    background: rgba(0,0,0,0.3);
+    color: rgba(255,255,255,0.7);
     font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.3s ease;
-    border: 2px solid ${props => props.active ? 'var(--royal-blue-accent)' : 'transparent'};
+    border: 2px solid transparent;
+    
+    &.active {
+      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+      color: white;
+      border: 2px solid #60a5fa;
+      box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+    }
     
     &:hover {
-      background: var(--gradient-royal-primary);
+      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
       color: white;
       transform: translateY(-2px);
       box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
@@ -80,15 +87,13 @@ const VoiceControlCenter = () => {
 
         <TabNavigation>
           <button 
-            className="tab-button"
-            active={activeTab === 'commands'}
+            className={`tab-button ${activeTab === 'commands' ? 'active' : ''}`}
             onClick={() => setActiveTab('commands')}
           >
             🎤 Voice Commands
           </button>
           <button 
-            className="tab-button"
-            active={activeTab === 'journal'}
+            className={`tab-button ${activeTab === 'journal' ? 'active' : ''}`}
             onClick={() => setActiveTab('journal')}
           >
             📝 Voice Journal
