@@ -1383,7 +1383,16 @@ const HomePage = () => {
             Julia high-performance computing, R statistical analysis, and C++ real-time processing.
           </HeroDescription>
           
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem', justifyContent: 'center', marginBottom: '3rem', maxWidth: '1200px', margin: '0 auto 3rem auto' }}>
+          <FeatureList style={{ marginBottom: '4rem', display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+            <FeatureTag>Counter-Dazzler Protection</FeatureTag>
+            <FeatureTag>Auracast Blocker</FeatureTag>
+            <FeatureTag>ADA Formal Verification</FeatureTag>
+            <FeatureTag>Julia Computing</FeatureTag>
+            <FeatureTag>R Analytics</FeatureTag>
+            <FeatureTag>C++ Real-Time</FeatureTag>
+          </FeatureList>
+          
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem', justifyContent: 'center', maxWidth: '1400px', margin: '0 auto', width: '100%' }}>
             <ActionButton to="/security-analyzer" $primary>
               QUANTUM SECURITY ANALYZER
             </ActionButton>
