@@ -15,4 +15,3 @@ torch
 whisper
 reportlab
 trafilatura
-psutil

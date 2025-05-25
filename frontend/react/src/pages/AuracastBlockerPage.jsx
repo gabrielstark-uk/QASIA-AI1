@@ -70,7 +70,7 @@ const BlockerPageContainer = styled(PageContainer)`
     width: 100%;
     height: 100%;
     background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
-    animation: royalWave 2s infinite ease-in-out;
+    animation: ${css`${royalWave} 6s infinite linear`};
     z-index: 0;
   }
 `;
@@ -154,7 +154,7 @@ const DefenseIcon = styled.div`
   justify-content: center;
   background: rgba(59, 130, 246, 0.1);
   border-radius: 12px;
-  animation: quantumPulse 2s infinite ease-in-out;
+  animation: ${css`${quantumPulse} 3s infinite`};
   filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.5));
   
   &:hover {
@@ -197,7 +197,7 @@ const StatusIndicator = styled.div`
   margin-bottom: 0.5rem;
   
   .icon {
-    animation: ${props => props.$status === 'blocking' ? `${quantumPulse} 2s infinite` : 'none'};
+    animation: ${props => props.$status === 'blocking' ? css`${quantumPulse} 2s infinite` : 'none'};
   }
 `;
 
@@ -476,7 +476,7 @@ const AuracastBlockerPage = () => {
             style={{ 
               padding: '1.5rem 3rem', 
               fontSize: '1.2rem',
-              animation: globalShield ? 'none' : `quantumPulse.name 2s infinit e`
+              animation: globalShield ? 'none' : `${quantumPulse.name} 2s infinite`
             }}
           >
             <FaShieldAlt /> {globalShield ? 'QUANTUM SHIELD ACTIVE' : 'ACTIVATE GLOBAL SHIELD'}

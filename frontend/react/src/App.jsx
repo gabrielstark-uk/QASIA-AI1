@@ -2,7 +2,6 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import styled, { keyframes, css } from 'styled-components';
 import HomePage from './pages/HomePage';
-import QuantumSecurityDashboard from './components/QuantumSecurityDashboard';
 import VoiceEnhancement from './pages/VoiceEnhancement';
 import AudioSplitter from './pages/AudioSplitter';
 import EnhancedAudioSplitter from './pages/EnhancedAudioSplitter';
@@ -31,199 +30,24 @@ import TedAIAssistant from './components/TedAIAssistant';
 import JavaScriptAudioProcessor from './components/JavaScriptAudioProcessor';
 import ErrorBoundary from './components/ErrorBoundary';
 import './styles/index.css';
-import './styles/royalBlueTheme.css';
-
-// Electrified White-Gold Dust Animation
-const electrifiedDust = keyframes`
-  0% {
-    opacity: 0;
-    transform: translateY(100vh) translateX(0px) scale(0);
-  }
-  10% {
-    opacity: 1;
-    transform: translateY(90vh) translateX(5px) scale(0.3);
-  }
-  50% {
-    opacity: 0.8;
-    transform: translateY(50vh) translateX(-10px) scale(1);
-  }
-  80% {
-    opacity: 0.6;
-    transform: translateY(20vh) translateX(8px) scale(0.7);
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-10vh) translateX(0px) scale(0);
-  }
-`;
-
-const floatingWaves = keyframes`
-  0%, 100% {
-    transform: translateX(0px) translateY(0px) rotate(0deg) scale(1);
-    border-radius: 50%;
-  }
-  25% {
-    transform: translateX(30px) translateY(-20px) rotate(90deg) scale(1.1);
-    border-radius: 60% 40% 60% 40%;
-  }
-  50% {
-    transform: translateX(60px) translateY(-40px) rotate(180deg) scale(0.9);
-    border-radius: 40% 60% 40% 60%;
-  }
-  75% {
-    transform: translateX(30px) translateY(-20px) rotate(270deg) scale(1.05);
-    border-radius: 55% 45% 55% 45%;
-  }
-`;
-
-const electricSpark = keyframes`
-  0%, 100% {
-    opacity: 0;
-    transform: scale(0) rotate(0deg);
-    filter: brightness(1);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1) rotate(180deg);
-    filter: brightness(2);
-  }
-`;
-
-const shimmerText = keyframes`
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-`;
 
 // Styled Components
 const AppContainer = styled.div`
   min-height: 100vh;
-  background: #000000;
+  background: var(--gradient-main);
   background-attachment: fixed;
   display: flex;
   flex-direction: column;
-  position: relative;
-  overflow-x: hidden;
-  
-  &::before {
-    content: '';
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: 
-      radial-gradient(circle at 15% 85%, rgba(255, 215, 0, 0.02) 0%, transparent 60%),
-      radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.01) 0%, transparent 50%),
-      radial-gradient(circle at 50% 50%, rgba(255, 223, 77, 0.015) 0%, transparent 70%);
-    pointer-events: none;
-    z-index: -2;
-  }
-  
-  &::after {
-    content: '';
-    position: fixed;
-    top: -100px;
-    left: -50%;
-    width: 200%;
-    height: 200px;
-    background: linear-gradient(45deg, rgba(255, 215, 0, 0.03), rgba(255, 255, 255, 0.01), rgba(255, 223, 77, 0.02));
-    border-radius: 50%;
-    animation: ${floatingWaves} 25s ease-in-out infinite;
-    pointer-events: none;
-    z-index: -1;
-    opacity: 0.4;
-  }
-`;
-
-const ElectrifiedDustContainer = styled.div`
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: -1;
-  overflow: hidden;
-`;
-
-const DustParticle = styled.div`
-  position: absolute;
-  width: 2px;
-  height: 2px;
-  background: radial-gradient(circle, 
-    rgba(255, 255, 255, 0.9) 0%, 
-    rgba(255, 223, 77, 0.7) 30%, 
-    rgba(255, 215, 0, 0.5) 70%, 
-    transparent 100%);
-  border-radius: 50%;
-  animation: ${electrifiedDust} ${props => props.$duration}s linear infinite;
-  animation-delay: ${props => props.$delay}s;
-  left: ${props => props.$left}%;
-  filter: blur(0.5px);
-  box-shadow: 
-    0 0 2px rgba(255, 255, 255, 0.3),
-    0 0 4px rgba(255, 223, 77, 0.2),
-    0 0 6px rgba(255, 215, 0, 0.1);
-  
-  &::before {
-    content: '';
-    position: absolute;
-    top: -1px;
-    left: -1px;
-    width: 4px;
-    height: 4px;
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 50%;
-    animation: ${electricSpark} 3s ease-in-out infinite;
-    animation-delay: ${props => props.$delay + 1}s;
-  }
-`;
-
-const SubtleLightningContainer = styled.div`
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: -1;
-  overflow: hidden;
-  opacity: 0.15;
-`;
-
-const LightningFlash = styled.div`
-  position: absolute;
-  width: 1px;
-  height: ${props => props.$height}px;
-  background: linear-gradient(180deg, 
-    rgba(255, 255, 255, 0.8) 0%,
-    rgba(255, 223, 77, 0.6) 50%,
-    rgba(255, 215, 0, 0.4) 100%);
-  left: ${props => props.$left}%;
-  top: ${props => props.$top}%;
-  transform: rotate(${props => props.$rotation}deg);
-  animation: ${electricSpark} ${props => props.$duration}s ease-in-out infinite;
-  animation-delay: ${props => props.$delay}s;
-  filter: blur(0.3px);
-  box-shadow: 0 0 3px rgba(255, 255, 255, 0.5);
 `;
 
 const Header = styled.header`
-  background: rgba(30, 58, 138, 0.1);
-  backdrop-filter: blur(20px);
-  box-shadow: 0 4px 20px rgba(0, 51, 102, 0.3), 0 0 15px rgba(59, 130, 246, 0.4);
-  border-bottom: 1px solid rgba(59, 130, 246, 0.3);
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(15px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2), 0 0 10px rgba(255, 0, 51, 0.3);
+  border-bottom: 1px solid rgba(255, 51, 102, 0.3);
   position: sticky;
   top: 0;
   z-index: 100;
-  border-radius: 0 0 20px 20px;
 `;
 
 const NavContainer = styled.div`
@@ -240,18 +64,16 @@ const Logo = styled(Link)`
   font-size: 1.3rem;
   font-weight: 700;
   text-decoration: none;
-  background: linear-gradient(45deg, #003366 0%, #1E3A8A 25%, #3B82F6 50%, #FFD700 75%, #FFFFFF 100%);
-  background-size: 400% 400%;
+  background: linear-gradient(90deg, #FF0033, #FF3366);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: ${shimmerText} 3s ease-in-out infinite;
   display: flex;
   align-items: center;
   gap: 0.5rem;
   text-transform: uppercase;
   letter-spacing: 1px;
-  text-shadow: 0 0 15px rgba(59, 130, 246, 0.6);
+  text-shadow: 0 0 10px rgba(255, 0, 51, 0.5);
 `;
 
 const LogoIcon = styled.div`
@@ -443,81 +265,9 @@ const App = () => {
     setIsMobileMenuOpen(false);
   };
 
-  // Electrified White-Gold Dust Animation Component
-  const ElectrifiedDustAnimation = () => (
-    <ElectrifiedDustContainer>
-      {[...Array(40)].map((_, i) => (
-        <DustParticle
-          key={`dust-${i}`}
-          $left={Math.random() * 100}
-          $duration={12 + Math.random() * 8}
-          $delay={Math.random() * 20}
-        />
-      ))}
-    </ElectrifiedDustContainer>
-  );
-
-  // Subtle Lightning Effects Component
-  const SubtleLightningEffects = () => (
-    <SubtleLightningContainer>
-      {[...Array(8)].map((_, i) => (
-        <LightningFlash
-          key={`lightning-${i}`}
-          $left={Math.random() * 100}
-          $top={Math.random() * 100}
-          $height={20 + Math.random() * 40}
-          $rotation={Math.random() * 360}
-          $duration={2 + Math.random() * 3}
-          $delay={Math.random() * 10}
-        />
-      ))}
-    </SubtleLightningContainer>
-  );
-
-  // Legacy Wave Background (subtle now)
-  const FloatingWaves = () => (
-    <div style={{ 
-      position: 'fixed', 
-      top: 0, 
-      left: 0, 
-      width: '100%', 
-      height: '100%', 
-      pointerEvents: 'none', 
-      zIndex: -3,
-      opacity: 0.1 
-    }}>
-      <div style={{
-        position: 'absolute',
-        width: '200px',
-        height: '200px',
-        background: 'radial-gradient(circle, rgba(255, 215, 0, 0.1) 0%, transparent 70%)',
-        borderRadius: '50%',
-        animation: `${floatingWaves} 30s ease-in-out infinite`,
-        top: '20%',
-        left: '10%'
-      }}></div>
-      <div style={{
-        position: 'absolute',
-        width: '150px',
-        height: '150px',
-        background: 'radial-gradient(circle, rgba(255, 255, 255, 0.05) 0%, transparent 70%)',
-        borderRadius: '50%',
-        animation: `${floatingWaves} 25s ease-in-out infinite reverse`,
-        top: '60%',
-        right: '15%',
-        animationDelay: '10s'
-      }}></div>
-    </div>
-  );
-
   return (
     <Router>
       <AppContainer className="app-container">
-        {/* Add elegant electrified dust animations */}
-        <ElectrifiedDustAnimation />
-        <SubtleLightningEffects />
-        <FloatingWaves />
-        
         <Header>
           <NavContainer>
             <Logo to="/">
@@ -559,7 +309,6 @@ const App = () => {
           <ErrorBoundary>
             <Routes>
               <Route path="/" element={<HomePage />} />
-              <Route path="/quantum-security" element={<QuantumSecurityDashboard />} />
               <Route path="/voice-enhancement" element={<VoiceEnhancement />} />
               <Route path="/audio-splitter" element={<EnhancedAudioSplitter />} />
               <Route path="/transcription" element={<Transcription />} />

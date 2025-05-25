@@ -77,7 +77,7 @@ const IconButton = styled.div`
   position: ${props => props.$expanded ? 'absolute' : 'relative'};
   bottom: ${props => props.$expanded ? '15px' : '0'};
   right: ${props => props.$expanded ? '15px' : '0'};
-  animation: pulse 2s infinite ease-in-out;
+  animation: ${css`${pulse} 2s infinite ease-in-out`};
   transition: all 0.3s ease;
   
   &:hover {
@@ -227,7 +227,7 @@ const Message = styled.div`
   background: ${props => props.$isUser ? themeObject.colors.primary : 'rgba(255, 255, 255, 0.15)'};
   align-self: ${props => props.$isUser ? 'flex-end' : 'flex-start'};
   position: relative;
-  animation: fadeIn 2s infinite ease-in-out;
+  animation: ${css`${fadeIn} 0.3s ease-in-out`};
   color: white;
   font-size: 0.9rem;
   line-height: 1.4;
@@ -245,7 +245,7 @@ const Message = styled.div`
   }
   
   ${props => props.$highlight && css`
-    animation: flashBorder 2s infinite ease-in-out;
+    animation: ${css`${flashBorder} 1.5s infinite`};
   `}
   
   a {
@@ -311,7 +311,7 @@ const TypingIndicator = styled.div`
     background: rgba(255, 255, 255, 0.7);
     border-radius: 50%;
     display: inline-block;
-    animation: pulse 2s infinite ease-in-out;
+    animation: ${css`${pulse} 1s infinite`};
     
     &:nth-child(2) {
       animation-delay: 0.2s;
@@ -350,7 +350,7 @@ const SuggestionChip = styled.div`
     transform: translateY(-2px);
   }
   
-  animation: floatUpDown 2s infinite ease-in-out;
+  animation: ${css`${floatUpDown} 3s infinite ease-in-out`};
   animation-delay: ${props => props.$delay || '0s'};
 `;
 
