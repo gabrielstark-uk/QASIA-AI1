@@ -1339,32 +1339,32 @@ const HomePage = () => {
           </HeroDescription>
           
           <FeatureList>
-            <FeatureTag>🛡️ Counter-Dazzler Protection</FeatureTag>
-            <FeatureTag>📡 Auracast Blocker</FeatureTag>
-            <FeatureTag>🔬 ADA Formal Verification</FeatureTag>
-            <FeatureTag>⚡ Julia Computing</FeatureTag>
-            <FeatureTag>📊 R Analytics</FeatureTag>
-            <FeatureTag>🚀 C++ Real-Time</FeatureTag>
+            <FeatureTag>Counter-Dazzler Protection</FeatureTag>
+            <FeatureTag>Auracast Blocker</FeatureTag>
+            <FeatureTag>ADA Formal Verification</FeatureTag>
+            <FeatureTag>Julia Computing</FeatureTag>
+            <FeatureTag>R Analytics</FeatureTag>
+            <FeatureTag>C++ Real-Time</FeatureTag>
           </FeatureList>
           
           <div style={{ marginBottom: '7rem', width: '100%', maxWidth: '900px', margin: '0 auto' }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
               <ActionButton to="/security-analyzer" $primary>
-                🛡️ QUANTUM SECURITY ANALYZER
+                QUANTUM SECURITY ANALYZER
               </ActionButton>
               <ActionButton to="/auracast-blocker" $primary>
-                📡 AURACAST DEFENSE SYSTEM
+                AURACAST DEFENSE SYSTEM
               </ActionButton>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem' }}>
               <ActionButton to="/merged-audio-processor">
-                🎵 AUDIO MASTER
+                AUDIO MASTER
               </ActionButton>
               <ActionButton to="/merged-monitoring-system">
-                📊 MONITORING SYSTEM
+                MONITORING SYSTEM
               </ActionButton>
               <ActionButton to="/enhanced-audio-splitter">
-                🔊 SPECTRUM ANALYSIS
+                SPECTRUM ANALYSIS
               </ActionButton>
             </div>
           </div>
