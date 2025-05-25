@@ -1383,12 +1383,21 @@ const HomePage = () => {
             Julia high-performance computing, R statistical analysis, and C++ real-time processing.
           </HeroDescription>
           
-          <div style={{ display: 'flex', gap: '2rem', justifyContent: 'center', marginBottom: '3rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem', justifyContent: 'center', marginBottom: '3rem', maxWidth: '1200px', margin: '0 auto 3rem auto' }}>
             <ActionButton to="/security-analyzer" $primary>
               QUANTUM SECURITY ANALYZER
             </ActionButton>
             <ActionButton to="/auracast-blocker" $primary>
               AURACAST DEFENSE SYSTEM
+            </ActionButton>
+            <ActionButton to="/merged-audio-processor" $primary>
+              AUDIO MASTER
+            </ActionButton>
+            <ActionButton to="/merged-monitoring-system" $primary>
+              MONITORING SYSTEM
+            </ActionButton>
+            <ActionButton to="/coming-soon" $primary>
+              ADVANCED INTELLIGENCE
             </ActionButton>
           </div>
         </HeroContent>
