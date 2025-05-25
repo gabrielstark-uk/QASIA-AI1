@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import styled, { keyframes } from 'styled-components';
+import styled, { keyframes, css } from 'styled-components';
 import { v4 as uuidv4 } from 'uuid';
 import { audioApi } from '../api/audioApi';
 import { 
@@ -248,7 +248,7 @@ const MethodCard = styled.div`
   transition: var(--transition-medium);
   cursor: pointer;
   border: 1px solid ${props => props.$selected ? 'var(--primary-color)' : 'var(--border-light)'};
-  animation: ${props => props.$selected ? pulseAnimation : fadeIn} ${props => props.$selected ? '2.5s infinite' : '0.3s ease-out'};
+  ${props => props.$selected ? css`animation: ${pulseAnimation} 2.5s infinite;` : css`animation: ${fadeIn} 0.3s ease-out;`}
   position: relative;
   overflow: hidden;
   
@@ -277,7 +277,7 @@ const MethodCard = styled.div`
       width: 100%;
       height: 100%;
       background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.08), transparent);
-      animation: ${waveAnimation} 3s infinite linear;
+      ${css`animation: ${waveMovement} 3s infinite linear;`}
       z-index: 0;
     }
   `}

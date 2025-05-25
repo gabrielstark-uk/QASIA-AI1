@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import styled, { keyframes } from 'styled-components';
+import styled, { keyframes, css } from 'styled-components';
 import { usePrice } from '../contexts/PriceContext';
 import { getSubscriptionPlans, createSubscription } from '../api/subscriptionApi';
 
@@ -213,7 +213,7 @@ const LoadingSpinner = styled.div`
   border: 3px solid rgba(255, 255, 255, 0.1);
   border-top: 3px solid #FF3366;
   border-radius: 50%;
-  animation: ${spinAnimation} 1s linear infinite;
+  ${css`animation: ${spinAnimation} 1s linear infinite;`}
   margin-bottom: 1.5rem;
 `;
 
