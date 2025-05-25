@@ -150,11 +150,11 @@ const HeroContent = styled.div`
 const Title = styled.h1`
   font-size: 3.5rem;
   margin-bottom: 1.5rem;
-  background: linear-gradient(90deg, #FF3B30 0%, #FF2D55 50%, #FF9500 100%);
+  background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 50%, #fbbf24 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  text-shadow: 0 5px 15px rgba(255, 45, 85, 0.5);
+  text-shadow: 0 5px 15px rgba(59, 130, 246, 0.5);
   font-weight: 900;
   letter-spacing: -1px;
   text-transform: uppercase;
@@ -1331,23 +1331,40 @@ const HomePage = () => {
       <HeroSection>
         <HeroContent>
           <Title>AUDIFY AI</Title>
-          <Subtitle>Cutting-Edge Audio Intelligence Platform</Subtitle>
+          <Subtitle>Quantum-Powered Security & Audio Intelligence Platform</Subtitle>
           <HeroDescription>
-            Advanced audio processing platform with professional-grade capabilities for
-            audio enhancement, analysis, and transformation.
+            Revolutionary multi-language defense system combining Counter-Dazzler Protection, 
+            Auracast Blocking, and advanced audio processing with ADA formal verification, 
+            Julia high-performance computing, R statistical analysis, and C++ real-time processing.
           </HeroDescription>
-          <div style={{ marginBottom: '7rem', width: '100%', maxWidth: '800px', margin: '0 auto' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
-              <ActionButton to="/merged-audio-processor" $primary style={{ width: '280px' }}>
-                AUDIO MASTER
+          
+          <FeatureList>
+            <FeatureTag>🛡️ Counter-Dazzler Protection</FeatureTag>
+            <FeatureTag>📡 Auracast Blocker</FeatureTag>
+            <FeatureTag>🔬 ADA Formal Verification</FeatureTag>
+            <FeatureTag>⚡ Julia Computing</FeatureTag>
+            <FeatureTag>📊 R Analytics</FeatureTag>
+            <FeatureTag>🚀 C++ Real-Time</FeatureTag>
+          </FeatureList>
+          
+          <div style={{ marginBottom: '7rem', width: '100%', maxWidth: '900px', margin: '0 auto' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
+              <ActionButton to="/security-analyzer" $primary>
+                🛡️ QUANTUM SECURITY ANALYZER
               </ActionButton>
-              <ActionButton to="/merged-monitoring-system" $primary style={{ width: '280px' }}>
-                MONITORING SYSTEM
+              <ActionButton to="/auracast-blocker" $primary>
+                📡 AURACAST DEFENSE SYSTEM
               </ActionButton>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'center' }}>
-              <ActionButton to="/enhanced-audio-splitter" style={{ width: '380px' }}>
-                AUDIO SPECTRUM DECOMPOSITION
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem' }}>
+              <ActionButton to="/merged-audio-processor">
+                🎵 AUDIO MASTER
+              </ActionButton>
+              <ActionButton to="/merged-monitoring-system">
+                📊 MONITORING SYSTEM
+              </ActionButton>
+              <ActionButton to="/enhanced-audio-splitter">
+                🔊 SPECTRUM ANALYSIS
               </ActionButton>
             </div>
           </div>
@@ -1365,19 +1382,64 @@ const HomePage = () => {
       <UnifiedFeatureSection id="features-section">
         <UnifiedFeatureHeader>
           <UnifiedFeatureTitle>
-            Audify AI Technology Suite
+            Quantum Security & Audio Intelligence Platform
           </UnifiedFeatureTitle>
           <UnifiedFeatureSubtitle>
-            Powerful audio processing built on our Multi-Language Architecture
+            Revolutionary multi-language defense system with comprehensive threat neutralization
           </UnifiedFeatureSubtitle>
           <UnifiedFeatureDescription>
-            Our proprietary technology combines cutting-edge algorithms with a sophisticated multi-language 
-            architecture to deliver unrivaled precision across all audio processing tasks.
+            Our quantum-powered platform combines Counter-Dazzler Protection, Auracast Blocking, and advanced 
+            audio processing through a sophisticated multi-language architecture featuring ADA formal verification, 
+            Julia high-performance computing, R statistical analysis, and C++ real-time processing.
           </UnifiedFeatureDescription>
         </UnifiedFeatureHeader>
         
         <UnifiedFeatureGrid>
-          {/* Feature 1 */}
+          {/* Quantum Security Feature */}
+          <UnifiedFeatureCard>
+            <UnifiedFeatureContent>
+              <UnifiedFeatureIcon>
+                <FaRadiation />
+              </UnifiedFeatureIcon>
+              <div>
+                <UnifiedFeatureCardTitle>Counter-Dazzler Protection System</UnifiedFeatureCardTitle>
+                <UnifiedFeatureCardDescription>
+                  2km radius electromagnetic threat detection and neutralization with 99.7% accuracy using 
+                  ADA formal verification and Julia high-performance computing.
+                </UnifiedFeatureCardDescription>
+                <UnifiedTechTags>
+                  <TechTag>ADA Verification</TechTag>
+                  <TechTag>Julia HPC</TechTag>
+                  <TechTag>C++ Real-Time</TechTag>
+                </UnifiedTechTags>
+              </div>
+            </UnifiedFeatureContent>
+            <UnifiedFeatureCardButton to="/security-analyzer">Activate Defense</UnifiedFeatureCardButton>
+          </UnifiedFeatureCard>
+          
+          {/* Auracast Blocker Feature */}
+          <UnifiedFeatureCard>
+            <UnifiedFeatureContent>
+              <UnifiedFeatureIcon>
+                <FaBroadcastTower />
+              </UnifiedFeatureIcon>
+              <div>
+                <UnifiedFeatureCardTitle>Auracast Defense System</UnifiedFeatureCardTitle>
+                <UnifiedFeatureCardDescription>
+                  Royal Blue & Gold Auracast transmitter detection and blocking with R statistical analysis 
+                  for unauthorized broadcast neutralization within 2km coverage.
+                </UnifiedFeatureCardDescription>
+                <UnifiedTechTags>
+                  <TechTag>R Analytics</TechTag>
+                  <TechTag>Python ML</TechTag>
+                  <TechTag>Royal Blue Protocol</TechTag>
+                </UnifiedTechTags>
+              </div>
+            </UnifiedFeatureContent>
+            <UnifiedFeatureCardButton to="/auracast-blocker">Block Threats</UnifiedFeatureCardButton>
+          </UnifiedFeatureCard>
+          
+          {/* Voice Detection Feature */}
           <UnifiedFeatureCard>
             <UnifiedFeatureContent>
               <UnifiedFeatureIcon>
@@ -1386,7 +1448,8 @@ const HomePage = () => {
               <div>
                 <UnifiedFeatureCardTitle>High-Precision Voice Detection</UnifiedFeatureCardTitle>
                 <UnifiedFeatureCardDescription>
-                  Detect and amplify distant human voices with exceptional accuracy in challenging environments.
+                  Detect and amplify distant human voices with exceptional accuracy in challenging environments 
+                  using multi-language processing optimization.
                 </UnifiedFeatureCardDescription>
                 <UnifiedTechTags>
                   <TechTag>Python ML</TechTag>
@@ -1395,22 +1458,23 @@ const HomePage = () => {
                 </UnifiedTechTags>
               </div>
             </UnifiedFeatureContent>
-            <UnifiedFeatureCardButton to="/merged-audio-processor">Try Now</UnifiedFeatureCardButton>
+            <UnifiedFeatureCardButton to="/merged-audio-processor">Process Audio</UnifiedFeatureCardButton>
           </UnifiedFeatureCard>
           
-          {/* Feature 2 */}
+          {/* Spectrum Analysis Feature */}
           <UnifiedFeatureCard>
             <UnifiedFeatureContent>
               <UnifiedFeatureIcon>
                 <BiSolidCategoryAlt />
               </UnifiedFeatureIcon>
               <div>
-                <UnifiedFeatureCardTitle>Spectrum Decomposition</UnifiedFeatureCardTitle>
+                <UnifiedFeatureCardTitle>Quantum Spectrum Analysis</UnifiedFeatureCardTitle>
                 <UnifiedFeatureCardDescription>
-                  Separate audio into distinct component categories with AI-powered source separation technology.
+                  Separate audio into distinct component categories with AI-powered source separation 
+                  and comprehensive threat signature identification.
                 </UnifiedFeatureCardDescription>
                 <UnifiedTechTags>
-                  <TechTag>MATLAB</TechTag>
+                  <TechTag>Multi-Language</TechTag>
                   <TechTag>Python</TechTag>
                   <TechTag>C++ SIMD</TechTag>
                 </UnifiedTechTags>
