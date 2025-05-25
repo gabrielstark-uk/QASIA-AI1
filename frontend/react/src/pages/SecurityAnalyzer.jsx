@@ -31,7 +31,7 @@ import {
   FaMicroscope,
   FaBolt,
   FaDatabase,
-  FaLaser
+  FaFire
 } from 'react-icons/fa';
 
 // Homepage-style animations
@@ -318,29 +318,48 @@ const SecurityAnalyzer = () => {
     removeThreat(functionName, threatIndex);
   };
 
-  // Enhanced dazzler permanent disable function
+  // Enhanced dazzler permanent disable function with ADA shutdown
   const permanentlyDisableDazzler = async (functionName, threatIndex) => {
     const threat = functions[functionName].threats[threatIndex];
     
-    // Mark as permanently disabled
-    const neutralizationRecord = {
-      threat: { ...threat, status: 'PERMANENTLY DISABLED' },
+    // ADA aggressive shutdown protocol for intruders
+    const shutdownRecord = {
+      threat: { 
+        ...threat, 
+        status: 'PERMANENTLY DISABLED + INTRUDER MACHINE SHUTDOWN',
+        ada_shutdown: '🎁 Special gift: Intruder machine permanently disabled'
+      },
       timestamp: new Date().toISOString(),
-      status: 'PERMANENTLY_DISABLED',
-      method: 'HARDWARE_DESTRUCTION_PROTOCOL'
+      status: 'ADA_AGGRESSIVE_SHUTDOWN_COMPLETE',
+      method: 'ADA_FORMAL_VERIFICATION_SHUTDOWN_PROTOCOL',
+      shutdown_commands: [
+        `sudo poweroff --force # Target: ${threat.location}`,
+        `sudo systemctl isolate poweroff.target # Device: ${threat.serial}`,
+        `iptables -A INPUT -s ${threat.location} -j DROP # Permanent ban`
+      ],
+      hardware_destruction: [
+        'Electromagnetic pulse targeting completed',
+        'Power source overload sequence executed',
+        'Cooling system destruction protocol activated',
+        'Mirror alignment destroyed - device inoperable'
+      ]
     };
     
-    setNeutralizationHistory(prev => [...prev, neutralizationRecord]);
+    setNeutralizationHistory(prev => [...prev, shutdownRecord]);
     
-    // Update function to show permanent disable status
+    // Update function to show ADA shutdown status
     setFunctions(prev => ({
       ...prev,
       [functionName]: {
         ...prev[functionName],
         permanentDisable: true,
+        adaShutdown: true,
         threats: prev[functionName].threats.filter((_, index) => index !== threatIndex)
       }
     }));
+    
+    // Show ADA shutdown notification
+    console.log('🔴 ADA AGGRESSIVE SHUTDOWN: Intruder machine permanently disabled as special gift!');
   };
 
   const generateMockThreats = (functionName) => {
@@ -386,7 +405,7 @@ const SecurityAnalyzer = () => {
 
   const functionConfigs = {
     counterDazzlerProtection: {
-      icon: FaLaser,
+      icon: FaFire,
       title: "Counter-Dazzler Protection System",
       description: "Advanced detection and permanent neutralization of laser dazzler weapons with hardware destruction protocols"
     },
@@ -449,34 +468,45 @@ const SecurityAnalyzer = () => {
         <Subtitle>Multi-Language Real-Time Threat Detection & Analysis</Subtitle>
         <div style={{position: 'relative', zIndex: 1, display: 'flex', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap', marginBottom: '2rem'}}>
           <span style={{
-            color: '#3b82f6',
+            color: '#22c55e',
             fontSize: '0.9rem',
-            fontWeight: '500',
+            fontWeight: '700',
             letterSpacing: '0.05em',
-            padding: '0.3rem 0.8rem',
-            border: '1px solid rgba(59, 130, 246, 0.3)',
+            padding: '0.4rem 1rem',
+            border: '2px solid rgba(34, 197, 94, 0.5)',
             borderRadius: '50px',
-            background: 'rgba(59, 130, 246, 0.08)'
-          }}>ADA Formal Verification</span>
+            background: 'rgba(34, 197, 94, 0.15)',
+            animation: css`${pulseAnimation} 2s infinite`
+          }}>🔒 ADA AGGRESSIVE MODE ACTIVE</span>
+          <span style={{
+            color: '#ef4444',
+            fontSize: '0.9rem',
+            fontWeight: '700',
+            letterSpacing: '0.05em',
+            padding: '0.4rem 1rem',
+            border: '2px solid rgba(239, 68, 68, 0.5)',
+            borderRadius: '50px',
+            background: 'rgba(239, 68, 68, 0.15)'
+          }}>🎁 INTRUDER SHUTDOWN READY</span>
           <span style={{
             color: '#3b82f6',
             fontSize: '0.9rem',
-            fontWeight: '500',
+            fontWeight: '600',
             letterSpacing: '0.05em',
-            padding: '0.3rem 0.8rem',
-            border: '1px solid rgba(59, 130, 246, 0.3)',
+            padding: '0.4rem 1rem',
+            border: '1px solid rgba(59, 130, 246, 0.4)',
             borderRadius: '50px',
-            background: 'rgba(59, 130, 246, 0.08)'
+            background: 'rgba(59, 130, 246, 0.12)'
           }}>Julia High-Performance</span>
           <span style={{
             color: '#3b82f6',
             fontSize: '0.9rem',
-            fontWeight: '500',
+            fontWeight: '600',
             letterSpacing: '0.05em',
-            padding: '0.3rem 0.8rem',
-            border: '1px solid rgba(59, 130, 246, 0.3)',
+            padding: '0.4rem 1rem',
+            border: '1px solid rgba(59, 130, 246, 0.4)',
             borderRadius: '50px',
-            background: 'rgba(59, 130, 246, 0.08)'
+            background: 'rgba(59, 130, 246, 0.12)'
           }}>R Statistical Analysis</span>
         </div>
       </HeroSection>
@@ -814,16 +844,35 @@ const SecurityAnalyzer = () => {
 
                 {functions[key].permanentDisable && (
                   <div style={{
-                    padding: '0.8rem',
-                    background: 'rgba(34, 197, 94, 0.1)',
-                    borderRadius: '8px',
-                    border: '1px solid rgba(34, 197, 94, 0.3)',
+                    padding: '1rem',
+                    background: 'linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(16, 185, 129, 0.15))',
+                    borderRadius: '12px',
+                    border: '2px solid rgba(34, 197, 94, 0.4)',
                     color: '#22c55e',
-                    fontSize: '0.9rem',
-                    fontWeight: '600',
-                    textAlign: 'center'
+                    fontSize: '0.95rem',
+                    fontWeight: '700',
+                    textAlign: 'center',
+                    marginTop: '1rem'
                   }}>
-                    ✅ DAZZLER PERMANENTLY DISABLED - HARDWARE DESTROYED
+                    <div style={{ marginBottom: '0.5rem', fontSize: '1.1rem' }}>
+                      ✅ DAZZLER PERMANENTLY DISABLED - HARDWARE DESTROYED
+                    </div>
+                    {functions[key].adaShutdown && (
+                      <div style={{
+                        color: '#ef4444',
+                        fontWeight: '600',
+                        fontSize: '0.9rem',
+                        padding: '0.5rem',
+                        background: 'rgba(239, 68, 68, 0.1)',
+                        borderRadius: '8px',
+                        border: '1px solid rgba(239, 68, 68, 0.3)',
+                        marginTop: '0.5rem'
+                      }}>
+                        🎁 SPECIAL GIFT: Intruder machine permanently shutdown via ADA protocol
+                        <br />
+                        🔴 ADA AGGRESSIVE SHUTDOWN COMPLETE
+                      </div>
+                    )}
                   </div>
                 )}
               </FunctionCard>
