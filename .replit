@@ -53,8 +53,8 @@ agentRequireRestartOnSave = false
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "python run_optimized.py"
-waitForPort = 5000
+args = "cd backend && python -m flask run --host=0.0.0.0 --port=8000"
+waitForPort = 8000
 
 [[workflows.workflow]]
 name = "Frontend React App"
