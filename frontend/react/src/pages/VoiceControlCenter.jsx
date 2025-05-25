@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import styled from 'styled-components';
 import PageContainer from '../components/common/PageContainer';
 import PageHeader from '../components/PageHeader';
-import AccessControl from '../components/AccessControl';
 import VoiceCommandCenter from '../components/VoiceCommandCenter';
 import VoiceJournal from '../components/VoiceJournal';
 import '../styles/royalBlueTheme.css';
@@ -72,11 +71,6 @@ const VoiceControlCenter = () => {
   };
 
   return (
-    <AccessControl 
-      requiredPlan="pro" 
-      featureName="Voice Control Center" 
-      description="Advanced voice-activated security commands and voice journaling with unrivaled tech capabilities."
-    >
       <VoicePageContainer>
         <PageHeader
           title="VOICE CONTROL CENTER"
@@ -112,7 +106,6 @@ const VoiceControlCenter = () => {
         </ContentSection>
 
       </VoicePageContainer>
-    </AccessControl>
   );
 };
 
