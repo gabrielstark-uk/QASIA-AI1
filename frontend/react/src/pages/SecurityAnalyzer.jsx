@@ -86,12 +86,23 @@ const royalParticleFloat = keyframes`
   }
 `;
 
+// Container matching homepage structure
+const Container = styled.div`
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  
+  @media (max-width: 768px) {
+    padding: 1rem;
+  }
+`;
+
 // Styled Components with Royal Blue Theme
 const AnalyzerContainer = styled.div`
   background: var(--gradient-royal-glass);
   backdrop-filter: blur(25px);
   border-radius: 24px;
-  padding: 2rem;
+  padding: 3.5rem 1.5rem 6.5rem;
   margin: 2rem 0;
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
@@ -226,6 +237,24 @@ const FunctionDescription = styled.p`
   color: rgba(255, 255, 255, 0.7);
   margin-bottom: 2rem;
   line-height: 1.6;
+`;
+
+// Content sections matching homepage grid
+const ContentSection = styled.div`
+  margin-bottom: 3rem;
+`;
+
+const SectionTitle = styled.h2`
+  text-align: center;
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin-bottom: 3rem;
+  background: var(--gradient-royal-primary);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 4px 8px rgba(59, 130, 246, 0.3);
+  letter-spacing: -0.5px;
 `;
 
 const FunctionControls = styled.div`
