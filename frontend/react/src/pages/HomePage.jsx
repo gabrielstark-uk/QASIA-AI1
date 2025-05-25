@@ -267,6 +267,45 @@ const ActionButton = styled(Link)`
   }
 `;
 
+const FeatureCard = styled.div`
+  background: linear-gradient(135deg, rgba(30, 64, 175, 0.1), rgba(100, 116, 139, 0.05));
+  border: 1px solid rgba(59, 130, 246, 0.2);
+  border-radius: 16px;
+  padding: 2rem;
+  backdrop-filter: blur(20px);
+  transition: all 0.3s ease;
+  
+  &:hover {
+    transform: translateY(-5px);
+    border-color: rgba(245, 158, 11, 0.4);
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(245, 158, 11, 0.05));
+    box-shadow: 0 12px 30px rgba(59, 130, 246, 0.2);
+  }
+`;
+
+const FeatureCardTitle = styled.h3`
+  color: #3b82f6;
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  letter-spacing: -0.5px;
+`;
+
+const FeatureCardDescription = styled.p`
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+`;
+
+const FeatureCardTech = styled.div`
+  color: #f59e0b;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+`;
+
 const ScrollIndicator = styled.div`
   position: absolute;
   bottom: 5px;
@@ -1363,8 +1402,9 @@ const HomePage = () => {
             <FeatureTag>C++ Real-Time</FeatureTag>
           </FeatureList>
           
-          <div style={{ marginBottom: '7rem', width: '100%', maxWidth: '900px', margin: '0 auto' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
+          <div style={{ marginBottom: '4rem', width: '100%', maxWidth: '1200px', margin: '0 auto' }}>
+            {/* Primary Defense Systems */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
               <ActionButton to="/security-analyzer" $primary>
                 QUANTUM SECURITY ANALYZER
               </ActionButton>
@@ -1372,7 +1412,9 @@ const HomePage = () => {
                 AURACAST DEFENSE SYSTEM
               </ActionButton>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem' }}>
+            
+            {/* Secondary Systems */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem', marginBottom: '3rem' }}>
               <ActionButton to="/merged-audio-processor">
                 AUDIO MASTER
               </ActionButton>
@@ -1382,6 +1424,57 @@ const HomePage = () => {
               <ActionButton to="/enhanced-audio-splitter">
                 SPECTRUM ANALYSIS
               </ActionButton>
+            </div>
+            
+            {/* Features Grid */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem', marginBottom: '3rem' }}>
+              <FeatureCard>
+                <FeatureCardTitle>Counter-Dazzler Protection</FeatureCardTitle>
+                <FeatureCardDescription>
+                  Advanced laser threat detection and neutralization within 2km radius using ADA formal verification and Julia high-performance computing.
+                </FeatureCardDescription>
+                <FeatureCardTech>ADA • Julia • C++</FeatureCardTech>
+              </FeatureCard>
+              
+              <FeatureCard>
+                <FeatureCardTitle>Auracast Defense Matrix</FeatureCardTitle>
+                <FeatureCardDescription>
+                  Real-time sound cannon detection and jamming capabilities with multi-frequency analysis and automated countermeasures.
+                </FeatureCardDescription>
+                <FeatureCardTech>Python • R Analytics • DSP</FeatureCardTech>
+              </FeatureCard>
+              
+              <FeatureCard>
+                <FeatureCardTitle>Quantum Encryption Layer</FeatureCardTitle>
+                <FeatureCardDescription>
+                  Post-quantum cryptographic protocols ensuring data integrity and secure communications across all defense systems.
+                </FeatureCardDescription>
+                <FeatureCardTech>Quantum-Safe • AES-256</FeatureCardTech>
+              </FeatureCard>
+              
+              <FeatureCard>
+                <FeatureCardTitle>Multi-Language Architecture</FeatureCardTitle>
+                <FeatureCardDescription>
+                  Safety-critical processing using ADA, high-performance Julia computing, statistical R analysis, and real-time C++ operations.
+                </FeatureCardDescription>
+                <FeatureCardTech>ADA • Julia • R • C++</FeatureCardTech>
+              </FeatureCard>
+              
+              <FeatureCard>
+                <FeatureCardTitle>Threat Intelligence Engine</FeatureCardTitle>
+                <FeatureCardDescription>
+                  Machine learning powered threat analysis with predictive modeling and automated response protocols for enhanced security.
+                </FeatureCardDescription>
+                <FeatureCardTech>ML • AI • Pattern Recognition</FeatureCardTech>
+              </FeatureCard>
+              
+              <FeatureCard>
+                <FeatureCardTitle>Adaptive Runtime System</FeatureCardTitle>
+                <FeatureCardDescription>
+                  Dynamic optimization and self-healing capabilities that adapt to changing threat landscapes and system requirements.
+                </FeatureCardDescription>
+                <FeatureCardTech>Adaptive • Self-Healing • Optimization</FeatureCardTech>
+              </FeatureCard>
             </div>
           </div>
         </HeroContent>
