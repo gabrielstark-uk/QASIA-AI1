@@ -476,7 +476,7 @@ const SecurityAnalyzer = () => {
             border: '2px solid rgba(34, 197, 94, 0.5)',
             borderRadius: '50px',
             background: 'rgba(34, 197, 94, 0.15)',
-            animation: css`${pulseAnimation} 2s infinite`
+            animation: `${pulseAnimation} 2s infinite`
           }}>🔒 ADA AGGRESSIVE MODE ACTIVE</span>
           <span style={{
             color: '#ef4444',
