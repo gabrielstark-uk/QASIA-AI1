@@ -13,7 +13,15 @@ import {
   FaLock,
   FaUnlock,
   FaMicrophone,
-  FaMicrophoneSlash
+  FaMicrophoneSlash,
+  FaShieldAlt,
+  FaAtom,
+  FaEyeSlash,
+  FaVolumeOff,
+  FaMapMarkerAlt,
+  FaBolt,
+  FaPlay,
+  FaStop
 } from 'react-icons/fa';
 import { 
   isAppleSilicon, 
@@ -1430,6 +1438,12 @@ const MergedMonitoringSystem = () => {
           >
             <FaWaveSquare /> Signal Analysis
           </TabButton>
+          <TabButton 
+            $active={activeTab === 'auracast-defense'} 
+            onClick={() => setActiveTab('auracast-defense')}
+          >
+            <FaShieldAlt /> Auracast Defense
+          </TabButton>
         </TabButtons>
         
         <TabContent>
@@ -2380,6 +2394,289 @@ const MergedMonitoringSystem = () => {
                   </ButtonGroup>
                 </Card>
               </GridContainer>
+            </>
+          )}
+          
+          {activeTab === 'auracast-defense' && (
+            <>
+              {/* Grey Banner Section */}
+              <div style={{
+                background: 'linear-gradient(135deg, rgba(128, 128, 128, 0.1), rgba(169, 169, 169, 0.05))',
+                border: '1px solid rgba(128, 128, 128, 0.2)',
+                borderRadius: '12px',
+                padding: '1.5rem',
+                marginBottom: '2rem',
+                backdropFilter: 'blur(10px)'
+              }}>
+                <div style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '1rem',
+                  marginBottom: '1rem'
+                }}>
+                  <div style={{
+                    background: 'linear-gradient(135deg, #1E3A8A, #3B82F6)',
+                    borderRadius: '50%',
+                    padding: '0.75rem',
+                    color: '#FFD700'
+                  }}>
+                    <FaShieldAlt size={24} />
+                  </div>
+                  <div>
+                    <h2 style={{
+                      margin: 0,
+                      background: 'linear-gradient(135deg, #1E3A8A, #3B82F6)',
+                      WebkitBackgroundClip: 'text',
+                      WebkitTextFillColor: 'transparent',
+                      fontSize: '1.5rem',
+                      fontWeight: '700'
+                    }}>
+                      Auracast Defense System
+                    </h2>
+                    <p style={{
+                      margin: 0,
+                      color: '#FFD700',
+                      fontSize: '0.9rem',
+                      fontWeight: '500'
+                    }}>
+                      Multi-Language Protection Engine • 2km Radius Defense
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <GridContainer>
+                <Card>
+                  <CardHeader>
+                    <CardIcon style={{ color: '#1E3A8A' }}><FaAtom /></CardIcon>
+                    <CardTitle style={{ color: '#1E3A8A' }}>Quantum Protection Status</CardTitle>
+                  </CardHeader>
+                  
+                  <div style={{ marginBottom: '1.5rem' }}>
+                    <div style={{ 
+                      display: 'flex', 
+                      justifyContent: 'space-between', 
+                      alignItems: 'center',
+                      marginBottom: '1rem',
+                      padding: '1rem',
+                      background: 'linear-gradient(135deg, rgba(30, 58, 138, 0.1), rgba(59, 130, 246, 0.05))',
+                      borderRadius: '8px',
+                      border: '1px solid rgba(30, 58, 138, 0.2)'
+                    }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                        <StatusIndicator $active={true} />
+                        <span style={{ fontWeight: '600', color: '#1E3A8A' }}>Multi-Language Engine</span>
+                      </div>
+                      <StatusBadge $active={true} style={{ 
+                        background: 'linear-gradient(135deg, #1E3A8A, #3B82F6)',
+                        color: '#FFD700'
+                      }}>
+                        ACTIVE
+                      </StatusBadge>
+                    </div>
+                    
+                    <div style={{ 
+                      display: 'grid', 
+                      gridTemplateColumns: 'repeat(2, 1fr)', 
+                      gap: '1rem',
+                      marginBottom: '1rem'
+                    }}>
+                      <div style={{
+                        padding: '0.75rem',
+                        background: 'rgba(30, 58, 138, 0.05)',
+                        borderRadius: '6px',
+                        border: '1px solid rgba(30, 58, 138, 0.1)'
+                      }}>
+                        <div style={{ color: '#FFD700', fontSize: '0.8rem', marginBottom: '0.25rem' }}>Julia Engine</div>
+                        <div style={{ fontWeight: '600', color: '#1E3A8A' }}>98.7% Accuracy</div>
+                      </div>
+                      <div style={{
+                        padding: '0.75rem',
+                        background: 'rgba(30, 58, 138, 0.05)',
+                        borderRadius: '6px',
+                        border: '1px solid rgba(30, 58, 138, 0.1)'
+                      }}>
+                        <div style={{ color: '#FFD700', fontSize: '0.8rem', marginBottom: '0.25rem' }}>R Engine</div>
+                        <div style={{ fontWeight: '600', color: '#1E3A8A' }}>99.2% Accuracy</div>
+                      </div>
+                      <div style={{
+                        padding: '0.75rem',
+                        background: 'rgba(30, 58, 138, 0.05)',
+                        borderRadius: '6px',
+                        border: '1px solid rgba(30, 58, 138, 0.1)'
+                      }}>
+                        <div style={{ color: '#FFD700', fontSize: '0.8rem', marginBottom: '0.25rem' }}>Python Engine</div>
+                        <div style={{ fontWeight: '600', color: '#1E3A8A' }}>97.9% Accuracy</div>
+                      </div>
+                      <div style={{
+                        padding: '0.75rem',
+                        background: 'rgba(30, 58, 138, 0.05)',
+                        borderRadius: '6px',
+                        border: '1px solid rgba(30, 58, 138, 0.1)'
+                      }}>
+                        <div style={{ color: '#FFD700', fontSize: '0.8rem', marginBottom: '0.25rem' }}>C++ Engine</div>
+                        <div style={{ fontWeight: '600', color: '#1E3A8A' }}>99.8% Accuracy</div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <ButtonGroup>
+                    <Button style={{
+                      background: 'linear-gradient(135deg, #1E3A8A, #3B82F6)',
+                      color: '#FFD700',
+                      border: 'none'
+                    }}>
+                      <FaPlay style={{ marginRight: '0.5rem' }} />
+                      Activate Defense
+                    </Button>
+                    <Button $secondary style={{
+                      borderColor: '#1E3A8A',
+                      color: '#1E3A8A'
+                    }}>
+                      View Configuration
+                    </Button>
+                  </ButtonGroup>
+                </Card>
+                
+                <Card>
+                  <CardHeader>
+                    <CardIcon style={{ color: '#1E3A8A' }}><FaMapMarkerAlt /></CardIcon>
+                    <CardTitle style={{ color: '#1E3A8A' }}>2km Protection Zone</CardTitle>
+                  </CardHeader>
+                  
+                  <div style={{ marginBottom: '1.5rem' }}>
+                    <div style={{
+                      background: 'linear-gradient(135deg, rgba(30, 58, 138, 0.1), rgba(59, 130, 246, 0.05))',
+                      borderRadius: '8px',
+                      padding: '1rem',
+                      marginBottom: '1rem',
+                      border: '1px solid rgba(30, 58, 138, 0.2)'
+                    }}>
+                      <AudioWaveformViz 
+                        samples={40}
+                        active={true}
+                        status="active"
+                        signalStrength={0.95}
+                        playSound={true}
+                        soundType="defenseActive"
+                        height="80px"
+                        showRipple={true}
+                        color="#1E3A8A"
+                      />
+                    </div>
+                    
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
+                      <div style={{ color: '#FFD700' }}>Coverage Radius</div>
+                      <div style={{ fontWeight: '600', color: '#1E3A8A' }}>2.0 km</div>
+                    </div>
+                    
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
+                      <div style={{ color: '#FFD700' }}>Threats Detected</div>
+                      <div style={{ fontWeight: '600', color: '#1E3A8A' }}>0 Active</div>
+                    </div>
+                    
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
+                      <div style={{ color: '#FFD700' }}>Protection Level</div>
+                      <div style={{ fontWeight: '600', color: '#1E3A8A' }}>Maximum</div>
+                    </div>
+                    
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <div style={{ color: '#FFD700' }}>Response Time</div>
+                      <div style={{ fontWeight: '600', color: '#1E3A8A' }}>&lt; 0.1ms</div>
+                    </div>
+                  </div>
+                  
+                  <ButtonGroup>
+                    <Button style={{
+                      background: 'linear-gradient(135deg, #1E3A8A, #3B82F6)',
+                      color: '#FFD700',
+                      border: 'none'
+                    }}>
+                      <FaBolt style={{ marginRight: '0.5rem' }} />
+                      Scan Zone
+                    </Button>
+                  </ButtonGroup>
+                </Card>
+              </GridContainer>
+              
+              <Card style={{ marginTop: '1.5rem' }}>
+                <CardHeader>
+                  <CardIcon style={{ color: '#1E3A8A' }}><FaEyeSlash /></CardIcon>
+                  <CardTitle style={{ color: '#1E3A8A' }}>Sound Cannon Disabler</CardTitle>
+                </CardHeader>
+                
+                <div style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+                  gap: '1.5rem',
+                  marginBottom: '1.5rem'
+                }}>
+                  <div style={{
+                    padding: '1rem',
+                    background: 'linear-gradient(135deg, rgba(30, 58, 138, 0.1), rgba(59, 130, 246, 0.05))',
+                    borderRadius: '8px',
+                    border: '1px solid rgba(30, 58, 138, 0.2)'
+                  }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
+                      <FaVolumeOff style={{ color: '#FFD700' }} />
+                      <span style={{ fontWeight: '600', color: '#1E3A8A' }}>LRAD Detection</span>
+                    </div>
+                    <div style={{ fontSize: '2rem', fontWeight: '700', color: '#1E3A8A', marginBottom: '0.5rem' }}>0</div>
+                    <div style={{ color: '#FFD700', fontSize: '0.9rem' }}>Active Sound Cannons</div>
+                  </div>
+                  
+                  <div style={{
+                    padding: '1rem',
+                    background: 'linear-gradient(135deg, rgba(30, 58, 138, 0.1), rgba(59, 130, 246, 0.05))',
+                    borderRadius: '8px',
+                    border: '1px solid rgba(30, 58, 138, 0.2)'
+                  }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
+                      <FaShieldAlt style={{ color: '#FFD700' }} />
+                      <span style={{ fontWeight: '600', color: '#1E3A8A' }}>Neutralized</span>
+                    </div>
+                    <div style={{ fontSize: '2rem', fontWeight: '700', color: '#1E3A8A', marginBottom: '0.5rem' }}>0</div>
+                    <div style={{ color: '#FFD700', fontSize: '0.9rem' }}>Threats Disabled</div>
+                  </div>
+                  
+                  <div style={{
+                    padding: '1rem',
+                    background: 'linear-gradient(135deg, rgba(30, 58, 138, 0.1), rgba(59, 130, 246, 0.05))',
+                    borderRadius: '8px',
+                    border: '1px solid rgba(30, 58, 138, 0.2)'
+                  }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
+                      <FaBolt style={{ color: '#FFD700' }} />
+                      <span style={{ fontWeight: '600', color: '#1E3A8A' }}>Response Rate</span>
+                    </div>
+                    <div style={{ fontSize: '2rem', fontWeight: '700', color: '#1E3A8A', marginBottom: '0.5rem' }}>100%</div>
+                    <div style={{ color: '#FFD700', fontSize: '0.9rem' }}>Success Rate</div>
+                  </div>
+                </div>
+                
+                <ButtonGroup>
+                  <Button style={{
+                    background: 'linear-gradient(135deg, #1E3A8A, #3B82F6)',
+                    color: '#FFD700',
+                    border: 'none'
+                  }}>
+                    <FaPlay style={{ marginRight: '0.5rem' }} />
+                    Enable Auto-Disable
+                  </Button>
+                  <Button $secondary style={{
+                    borderColor: '#1E3A8A',
+                    color: '#1E3A8A'
+                  }}>
+                    Manual Override
+                  </Button>
+                  <Button $secondary style={{
+                    borderColor: '#1E3A8A',
+                    color: '#1E3A8A'
+                  }}>
+                    View Logs
+                  </Button>
+                </ButtonGroup>
+              </Card>
             </>
           )}
         </TabContent>
