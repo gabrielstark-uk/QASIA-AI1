@@ -62,7 +62,7 @@ const WidgetContainer = styled.div`
     width: 100%;
     height: 100%;
     background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
-    animation: shimmer 2s infinite ease-in-out;
+    animation: ${css`${shimmer} 8s ease-in-out infinite`};
     z-index: 0;
   }
 `;
@@ -91,7 +91,7 @@ const WidgetHeader = styled.div`
     justify-content: center;
     font-size: 1.8rem;
     color: white;
-    animation: voicePulse 2s infinite ease-in-out;
+    animation: ${css`${voicePulse} 3s infinite`};
     filter: drop-shadow(0 0 15px rgba(59, 130, 246, 0.6));
   }
   

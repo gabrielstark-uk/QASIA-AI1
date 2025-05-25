@@ -77,7 +77,7 @@ const PlanCard = styled.div`
     border: 1px solid rgba(255, 51, 102, 0.3);
     transform: translateY(-10px) scale(1.05);
     z-index: 2;
-    animation: pulseAnimation 2s infinite ease-in-out;
+    animation: ${css`${pulseAnimation} 2s infinite`};
     
     &:before {
       content: 'MOST POPULAR';
@@ -213,7 +213,7 @@ const LoadingSpinner = styled.div`
   border: 3px solid rgba(255, 255, 255, 0.1);
   border-top: 3px solid #FF3366;
   border-radius: 50%;
-  ${css`animation: spinAnimation 2s infinite ease-in-out;`}
+  ${css`animation: ${css`${spinAnimation} 1s linear infinite`};`}
   margin-bottom: 1.5rem;
 `;
 

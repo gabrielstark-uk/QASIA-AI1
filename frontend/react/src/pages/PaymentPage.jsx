@@ -133,7 +133,7 @@ const SubmitButton = styled.button`
   color: white;
   cursor: pointer;
   transition: all 0.3s ease;
-  animation: pulseAnimation 2s infinite ease-in-out;
+  animation: ${css`${pulseAnimation} 2s infinite`};
   
   &:hover {
     opacity: 0.9;
@@ -196,7 +196,7 @@ const LoadingSpinner = styled.div`
   border: 3px solid rgba(255, 255, 255, 0.1);
   border-top: 3px solid #FF3366;
   border-radius: 50%;
-  animation: spinAnimation 2s infinite ease-in-out;
+  animation: ${css`${spinAnimation} 1s linear infinite`};
   margin-bottom: 1.5rem;
 `;
 
