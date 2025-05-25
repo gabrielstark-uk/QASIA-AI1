@@ -1228,92 +1228,78 @@ Distribution: As directed by legal counsel
 
       <SectionContainer>
         <div style={{position: 'relative', zIndex: 1}}>
-            <h3 style={{ 
-              color: '#FF3366', 
-              marginBottom: '1rem',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.5rem'
-            }}>
-              <FaBolt /> Universal Neutralization System
-            </h3>
-            
-            <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', flexWrap: 'wrap' }}>
-              <ControlButton 
-                className={constantMonitoring ? "royal-button-danger" : "royal-button-primary"}
-                onClick={constantMonitoring ? stopConstantMonitoring : startConstantMonitoring}
-              >
-                {constantMonitoring ? (
-                  <>
-                    <FaStop /> Stop Constant Monitor
-                  </>
-                ) : (
-                  <>
-                    <FaPlay /> Start Constant Monitor
-                  </>
-                )}
-              </ControlButton>
-              
-              <div style={{ 
-                color: neutralizationActive ? '#00ff88' : '#666',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                fontWeight: 'bold'
+          <h3 style={{ 
+            color: '#3b82f6',
+            margin: '0 0 1.5rem 0',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+            fontSize: '1.4rem',
+            fontWeight: '700',
+            textAlign: 'center',
+            justifyContent: 'center'
+          }}>
+            <FaDatabase />
+            Multi-Language Security Functions
+          </h3>
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+            gap: '1.5rem'
+          }}>
+            {securityFunctions.map((func, index) => (
+              <div key={index} style={{
+                padding: '1.5rem',
+                background: 'rgba(59, 130, 246, 0.05)',
+                borderRadius: '12px',
+                border: '1px solid rgba(59, 130, 246, 0.2)',
+                transition: 'all 0.3s ease'
               }}>
-                <FaShieldAlt />
-                Auto-Neutralization: {neutralizationActive ? 'ACTIVE' : 'INACTIVE'}
-              </div>
-              
-              {neutralizationHistory.length > 0 && (
-                <div style={{ 
-                  color: '#FF9500',
+                <h4 style={{
+                  color: '#3b82f6',
+                  margin: '0 0 1rem 0',
+                  fontSize: '1.1rem',
+                  fontWeight: '600',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '0.5rem'
                 }}>
-                  <FaExclamationTriangle />
-                  Threats Neutralized: {neutralizationHistory.length}
+                  <FaShieldAlt />
+                  {func.name}
+                </h4>
+                <p style={{
+                  color: 'rgba(255, 255, 255, 0.7)',
+                  fontSize: '0.9rem',
+                  lineHeight: '1.4',
+                  margin: '0 0 1rem 0'
+                }}>
+                  {func.description}
+                </p>
+                <div style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  fontSize: '0.85rem',
+                  color: func.active ? '#22c55e' : '#6b7280'
+                }}>
+                  <span style={{
+                    width: '8px',
+                    height: '8px',
+                    borderRadius: '50%',
+                    background: func.active ? '#22c55e' : '#6b7280'
+                  }}></span>
+                  {func.active ? 'ACTIVE' : 'STANDBY'}
                 </div>
-              )}
-            </div>
-            
-            {constantMonitoring && (
-              <div style={{ 
-                marginTop: '1rem',
-                padding: '1rem',
-                background: 'rgba(0, 255, 136, 0.1)',
-                borderRadius: '8px',
-                fontSize: '0.9rem'
-              }}>
-                <strong>Constant Monitoring Active:</strong> All security systems are continuously scanning 
-                for threats. Any harmful activity detected will be automatically neutralized within the 2km protection radius.
               </div>
-            )}
+            ))}
           </div>
-        </AnalyzerHeader>
+        </div>
+      </SectionContainer>
+    </Container>
+  );
+};
 
-        <FunctionGrid>
-          {/* Voice-to-Skull Disabler */}
-          <FunctionCard>
-            <FunctionIcon>
-              <FaShieldAlt />
-            </FunctionIcon>
-            <FunctionTitle>Voice-to-Skull Disabler</FunctionTitle>
-            <FunctionDescription>
-              Advanced neural protection system that detects and neutralizes V2K (Voice-to-Skull) 
-              transmissions and synthetic telepathy attacks using electromagnetic signature analysis.
-            </FunctionDescription>
-            
-            <StatusIndicator $status={getStatusType(functions.voiceToSkull)}>
-              <FaEye className="icon" />
-              Status: {getStatusText(functions.voiceToSkull)}
-            </StatusIndicator>
-
-            <FunctionControls>
-              <ControlButton 
-                $primary 
-                onClick={() => startScan('voiceToSkull')}
+export default SecurityAnalyzer;
                 disabled={functions.voiceToSkull.scanning}
               >
                 <FaPlay /> {functions.voiceToSkull.scanning ? 'Scanning...' : 'Start Protection'}
