@@ -1142,15 +1142,92 @@ Distribution: As directed by legal counsel
           }}>R Statistical Analysis</span>
         </div>
       </HeroSection>
-          
-          {/* Universal Neutralization Control Panel */}
-          <div style={{ 
-            marginTop: '1.5rem', 
-            padding: '1.5rem', 
-            background: 'rgba(255, 51, 102, 0.1)', 
-            borderRadius: '10px',
-            border: '1px solid rgba(255, 51, 102, 0.3)'
+      
+      <SectionContainer>
+        <div style={{position: 'relative', zIndex: 1}}>
+          <h3 style={{ 
+            color: '#3b82f6',
+            margin: '0 0 1.5rem 0',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+            fontSize: '1.4rem',
+            fontWeight: '700',
+            textAlign: 'center',
+            justifyContent: 'center'
           }}>
+            <FaBolt />
+            Universal Neutralization System
+          </h3>
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+            gap: '1.5rem',
+            marginBottom: '1.5rem'
+          }}>
+            <button
+              onClick={handleUniversalNeutralization}
+              disabled={universalNeutralizationStatus === 'active'}
+              style={{
+                padding: '1rem 2rem',
+                background: universalNeutralizationStatus === 'active' 
+                  ? 'linear-gradient(135deg, #22c55e, #16a34a)'
+                  : 'linear-gradient(135deg, #3b82f6, #1d4ed8)',
+                color: 'white',
+                border: 'none',
+                borderRadius: '12px',
+                fontWeight: '600',
+                cursor: universalNeutralizationStatus === 'active' ? 'not-allowed' : 'pointer',
+                opacity: universalNeutralizationStatus === 'active' ? 0.9 : 1,
+                transition: 'all 0.3s ease',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '0.5rem',
+                fontSize: '1rem',
+                boxShadow: '0 8px 20px rgba(59, 130, 246, 0.3)',
+                animation: universalNeutralizationStatus === 'active' ? `${css`${pulseAnimation} 2s infinite`}` : 'none'
+              }}
+            >
+              <FaShieldAlt />
+              {universalNeutralizationStatus === 'active' ? 'ACTIVELY MONITORING' : 'ACTIVATE PROTECTION'}
+            </button>
+            <div style={{
+              padding: '1rem 1.5rem',
+              background: 'rgba(59, 130, 246, 0.1)',
+              borderRadius: '12px',
+              border: '1px solid rgba(59, 130, 246, 0.3)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '0.5rem',
+              color: '#3b82f6',
+              fontSize: '1rem',
+              fontWeight: '600'
+            }}>
+              <FaRadiation />
+              2km Protection Radius
+            </div>
+          </div>
+          <div style={{
+            padding: '1.5rem',
+            background: 'rgba(59, 130, 246, 0.05)',
+            borderRadius: '12px',
+            border: '1px solid rgba(59, 130, 246, 0.2)',
+            fontSize: '0.95rem',
+            color: 'rgba(255, 255, 255, 0.8)',
+            lineHeight: '1.5',
+            textAlign: 'center'
+          }}>
+            {universalNeutralizationStatus === 'active' 
+              ? '✅ System actively monitoring and neutralizing all 11 threat categories within 2km radius'
+              : '⚠️ Universal neutralization system ready for activation. Will monitor and neutralize all harmful threats.'}
+          </div>
+        </div>
+      </SectionContainer>
+
+      <SectionContainer>
+        <div style={{position: 'relative', zIndex: 1}}>
             <h3 style={{ 
               color: '#FF3366', 
               marginBottom: '1rem',
