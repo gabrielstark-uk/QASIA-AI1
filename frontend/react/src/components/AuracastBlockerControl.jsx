@@ -24,16 +24,17 @@ const rotate = keyframes`
 
 // Styled Components
 const BlockerContainer = styled.div`
-  background: linear-gradient(135deg, #1E1E1E 0%, #2D2D2D 100%);
-  border-radius: 16px;
-  padding: 24px;
-  margin-bottom: 30px;
+  background: var(--gradient-royal-glass);
+  border-radius: 20px;
+  padding: 2rem;
+  margin-bottom: 2rem;
   color: #fff;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 20px 40px rgba(59, 130, 246, 0.1), 0 0 0 1px var(--glass-border);
   animation: ${css`${fadeIn} 0.5s ease`};
-  border: 1px solid rgba(255, 59, 48, 0.3);
+  border: 1px solid var(--glass-border);
   position: relative;
   overflow: hidden;
+  backdrop-filter: blur(20px);
   
   &:before {
     content: '';
@@ -42,7 +43,20 @@ const BlockerContainer = styled.div`
     left: 0;
     right: 0;
     height: 4px;
-    background: linear-gradient(to right, #FF3B30, #FF2D55);
+    background: linear-gradient(135deg, var(--royal-blue) 0%, var(--royal-gold) 50%, var(--royal-blue-light) 100%);
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+  }
+  
+  &:after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: conic-gradient(from 0deg, transparent, rgba(59, 130, 246, 0.03), transparent, rgba(255, 215, 0, 0.03), transparent);
+    animation: ${rotate} 20s linear infinite;
+    pointer-events: none;
   }
 `;
 
@@ -50,32 +64,41 @@ const Header = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 20px;
-  padding-bottom: 15px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--glass-border);
+  position: relative;
+  z-index: 2;
 `;
 
 const Title = styled.h2`
-  font-size: 28px;
+  font-size: 1.8rem;
   font-weight: 700;
   margin: 0;
   display: flex;
   align-items: center;
+  color: var(--royal-blue-light);
+  text-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
   
   svg {
-    margin-right: 12px;
-    color: #FF3B30;
+    margin-right: 1rem;
+    color: var(--royal-gold);
+    filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.4));
+    animation: ${css`${pulse} 3s infinite`};
   }
 `;
 
 const UnprecedentedTag = styled.span`
-  background: linear-gradient(to right, #FF3B30, #FF9500);
+  background: linear-gradient(135deg, var(--royal-gold), var(--royal-blue-light));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  font-size: 14px;
+  background-clip: text;
+  font-size: 0.9rem;
   font-weight: 700;
-  margin-left: 12px;
-  letter-spacing: 0.5px;
+  margin-left: 1rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
 `;
 
 const ControlsRow = styled.div`
@@ -87,11 +110,11 @@ const ControlsRow = styled.div`
 
 const ControlButton = styled.button`
   background: ${props => props.active 
-    ? 'linear-gradient(135deg, #FF3B30 0%, #FF2D55 100%)' 
-    : 'rgba(255, 255, 255, 0.1)'};
-  border: none;
-  border-radius: 8px;
-  padding: 12px 20px;
+    ? 'linear-gradient(135deg, var(--royal-blue) 0%, var(--royal-gold) 100%)' 
+    : 'var(--gradient-royal-glass)'};
+  border: 1px solid ${props => props.active ? 'var(--royal-gold)' : 'var(--glass-border)'};
+  border-radius: 12px;
+  padding: 1rem 1.5rem;
   color: white;
   font-weight: 600;
   display: flex;
@@ -99,11 +122,14 @@ const ControlButton = styled.button`
   cursor: pointer;
   transition: all 0.3s ease;
   box-shadow: ${props => props.active 
-    ? '0 4px 12px rgba(255, 59, 48, 0.3)' 
-    : '0 2px 6px rgba(0, 0, 0, 0.2)'};
+    ? '0 8px 25px rgba(59, 130, 246, 0.3), 0 0 20px rgba(255, 215, 0, 0.2)' 
+    : '0 4px 15px rgba(0, 0, 0, 0.1)'};
+  backdrop-filter: blur(10px);
+  position: relative;
+  z-index: 2;
   
   &:hover {
-    transform: translateY(-2px);
+    transform: translateY(-3px);
     box-shadow: ${props => props.active 
       ? '0 6px 16px rgba(255, 59, 48, 0.4)' 
       : '0 4px 12px rgba(0, 0, 0, 0.3)'};
