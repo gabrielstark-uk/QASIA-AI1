@@ -6,11 +6,32 @@ import '../styles/royalBlueTheme.css';
 // Import Icons
 import { 
   FaShieldAlt, 
-  FaPlay, 
-  FaStop, 
+  FaEye, 
+  FaWifi, 
+  FaBug, 
+  FaRadiation, 
+  FaLightbulb, 
+  FaSearch, 
+  FaTrash,
+  FaPlay,
+  FaStop,
+  FaDownload,
   FaExclamationTriangle,
+  FaCheckCircle,
+  FaFileAlt,
+  FaGavel,
+  FaPrint,
+  FaMapMarkerAlt,
+  FaAtom,
+  FaBroadcastTower,
+  FaUserSecret,
+  FaRobot,
+  FaLock,
+  FaGlobe,
+  FaMicroscope,
   FaBolt,
-  FaDatabase
+  FaDatabase,
+  FaLaser
 } from 'react-icons/fa';
 
 // Homepage-style animations
@@ -26,32 +47,12 @@ const pulseAnimation = keyframes`
   }
 `;
 
-const floatAnimation = keyframes`
-  0% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-  100% {
-    transform: translateY(0px);
-  }
-`;
-
-const waveAnimation = keyframes`
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(100%);
-  }
-`;
-
-// Homepage-style container design
+// Homepage-style Styled Components
 const Container = styled.div`
-  max-width: 1600px;
-  margin: 0 auto;
-  padding: 1.5rem;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0a0a14 0%, #1a1a2e 100%);
+  color: white;
+  padding: 2rem;
   
   @media (max-width: 768px) {
     padding: 1rem;
@@ -59,44 +60,31 @@ const Container = styled.div`
 `;
 
 const HeroSection = styled.div`
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
   text-align: center;
-  padding: 3.5rem 1.5rem 4rem;
-  background: linear-gradient(135deg, rgba(10, 10, 20, 0.9) 0%, rgba(40, 40, 60, 0.9) 100%);
-  border-radius: 24px;
-  margin-bottom: 3rem;
-  overflow: hidden;
-  backdrop-filter: blur(10px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(59, 130, 246, 0.3);
-  border: 1px solid rgba(59, 130, 246, 0.3);
-  animation: ${css`${floatAnimation} 8s infinite ease-in-out`};
+  padding: 4rem 0 3rem 0;
+  position: relative;
   
   &::before {
     content: '';
     position: absolute;
     top: 0;
     left: 0;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
-    animation: ${css`${waveAnimation} 3s infinite linear`};
+    right: 0;
+    bottom: 0;
+    background: radial-gradient(circle at center, rgba(59, 130, 246, 0.1) 0%, transparent 70%);
+    pointer-events: none;
   }
 `;
 
 const Title = styled.h1`
   position: relative;
   z-index: 1;
-  font-size: 3.5rem;
-  margin-bottom: 1.5rem;
-  background: linear-gradient(90deg, #3b82f6 0%, #1d4ed8 50%, #f59e0b 100%);
+  font-size: 4rem;
+  background: linear-gradient(135deg, #3b82f6, #60a5fa, #93c5fd);
   -webkit-background-clip: text;
-  background-clip: text;
   -webkit-text-fill-color: transparent;
-  text-shadow: 0 5px 15px rgba(59, 130, 246, 0.5);
+  background-clip: text;
+  margin-bottom: 1rem;
   font-weight: 900;
   letter-spacing: -1px;
   text-transform: uppercase;
@@ -129,62 +117,329 @@ const SectionContainer = styled.div`
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(59, 130, 246, 0.2);
   border: 1px solid rgba(59, 130, 246, 0.2);
   position: relative;
-  overflow: hidden;
   
   &::before {
     content: '';
     position: absolute;
     top: 0;
     left: 0;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.05), transparent);
-    animation: ${css`${waveAnimation} 4s infinite linear`};
+    right: 0;
+    bottom: 0;
+    border-radius: 24px;
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, rgba(147, 197, 253, 0.05) 100%);
+    pointer-events: none;
   }
 `;
 
 const FunctionCard = styled.div`
-  background: rgba(255, 255, 255, 0.05);
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(30, 64, 175, 0.1) 100%);
+  border: 1px solid rgba(59, 130, 246, 0.3);
   border-radius: 16px;
-  padding: 2rem;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(10px);
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+  backdrop-filter: blur(5px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
   transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
   
   &:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 15px 30px rgba(59, 130, 246, 0.3);
-    border-color: rgba(59, 130, 246, 0.4);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(59, 130, 246, 0.4);
+  }
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.02) 0%, rgba(147, 197, 253, 0.02) 100%);
+    pointer-events: none;
   }
 `;
 
-const FunctionTitle = styled.h4`
-  color: #3b82f6;
-  font-size: 1.2rem;
-  font-weight: 600;
-  margin-bottom: 1rem;
-`;
-
-const FunctionDescription = styled.p`
-  color: rgba(255, 255, 255, 0.8);
-  font-size: 0.95rem;
-  line-height: 1.5;
-  margin-bottom: 1.5rem;
-`;
-
 const SecurityAnalyzer = () => {
+  const [functions, setFunctions] = useState({
+    counterDazzlerProtection: {
+      active: false,
+      scanning: false,
+      threats: [],
+      permanentDisable: false
+    },
+    voiceToSkull: {
+      active: false,
+      scanning: false,
+      threats: []
+    },
+    nonLethalWeapons: {
+      active: false,
+      scanning: false,
+      threats: []
+    },
+    spywareRemoval: {
+      active: false,
+      scanning: false,
+      threats: []
+    },
+    networkMonitor: {
+      active: false,
+      scanning: false,
+      threats: []
+    },
+    quantumJamming: {
+      active: false,
+      scanning: false,
+      threats: []
+    },
+    biometricProtection: {
+      active: false,
+      scanning: false,
+      threats: []
+    },
+    iotSecurityAudit: {
+      active: false,
+      scanning: false,
+      threats: []
+    },
+    empDetection: {
+      active: false,
+      scanning: false,
+      threats: []
+    },
+    threatIntelligence: {
+      active: false,
+      scanning: false,
+      threats: []
+    },
+    predictiveAnalysis: {
+      active: false,
+      scanning: false,
+      threats: []
+    }
+  });
+  
   const [constantMonitoring, setConstantMonitoring] = useState(false);
   const [neutralizationActive, setNeutralizationActive] = useState(false);
   const [neutralizationHistory, setNeutralizationHistory] = useState([]);
 
-  const startConstantMonitoring = () => {
-    setConstantMonitoring(true);
-    setNeutralizationActive(true);
+  const startScan = (functionName) => {
+    setFunctions(prev => ({
+      ...prev,
+      [functionName]: {
+        ...prev[functionName],
+        scanning: true,
+        active: true
+      }
+    }));
+
+    // Simulate scan completion after 3 seconds
+    setTimeout(() => {
+      const mockThreats = generateMockThreats(functionName);
+      setFunctions(prev => ({
+        ...prev,
+        [functionName]: {
+          ...prev[functionName],
+          scanning: false,
+          threats: mockThreats
+        }
+      }));
+    }, 3000);
   };
 
-  const stopConstantMonitoring = () => {
+  const stopFunction = (functionName) => {
+    setFunctions(prev => ({
+      ...prev,
+      [functionName]: {
+        ...prev[functionName],
+        active: false,
+        scanning: false
+      }
+    }));
+  };
+
+  const removeThreat = (functionName, threatIndex) => {
+    setFunctions(prev => ({
+      ...prev,
+      [functionName]: {
+        ...prev[functionName],
+        threats: prev[functionName].threats.filter((_, index) => index !== threatIndex)
+      }
+    }));
+  };
+
+  const startConstantMonitoring = async () => {
+    setConstantMonitoring(true);
+    setNeutralizationActive(true);
+    
+    // Start all scanning functions
+    const newFunctions = { ...functions };
+    Object.keys(newFunctions).forEach(functionName => {
+      newFunctions[functionName] = {
+        ...newFunctions[functionName],
+        active: true,
+        scanning: true
+      };
+    });
+    setFunctions(newFunctions);
+  };
+
+  const stopConstantMonitoring = async () => {
     setConstantMonitoring(false);
     setNeutralizationActive(false);
+    
+    // Stop all scanning functions
+    const newFunctions = { ...functions };
+    Object.keys(newFunctions).forEach(functionName => {
+      newFunctions[functionName] = {
+        ...newFunctions[functionName],
+        active: false,
+        scanning: false
+      };
+    });
+    setFunctions(newFunctions);
+  };
+
+  const neutralizeThreat = async (functionName, threatIndex) => {
+    const threat = functions[functionName].threats[threatIndex];
+    
+    // Add to neutralization history
+    const neutralizationRecord = {
+      threat: threat,
+      timestamp: new Date().toISOString(),
+      status: 'NEUTRALIZED',
+      method: 'AUTO_NEUTRALIZATION'
+    };
+    
+    setNeutralizationHistory(prev => [...prev, neutralizationRecord]);
+    
+    // Remove threat from active list
+    removeThreat(functionName, threatIndex);
+  };
+
+  // Enhanced dazzler permanent disable function
+  const permanentlyDisableDazzler = async (functionName, threatIndex) => {
+    const threat = functions[functionName].threats[threatIndex];
+    
+    // Mark as permanently disabled
+    const neutralizationRecord = {
+      threat: { ...threat, status: 'PERMANENTLY DISABLED' },
+      timestamp: new Date().toISOString(),
+      status: 'PERMANENTLY_DISABLED',
+      method: 'HARDWARE_DESTRUCTION_PROTOCOL'
+    };
+    
+    setNeutralizationHistory(prev => [...prev, neutralizationRecord]);
+    
+    // Update function to show permanent disable status
+    setFunctions(prev => ({
+      ...prev,
+      [functionName]: {
+        ...prev[functionName],
+        permanentDisable: true,
+        threats: prev[functionName].threats.filter((_, index) => index !== threatIndex)
+      }
+    }));
+  };
+
+  const generateMockThreats = (functionName) => {
+    const threatLibrary = {
+      counterDazzlerProtection: [
+        { 
+          name: "High-Power Laser Dazzler MK-VII",
+          description: "Military-grade laser weapon causing permanent retinal damage and complete disorientation",
+          location: "Rooftop position, 1.2km northeast - Grid Ref: TQ 31847 68293",
+          serial: "LDZ-MK7-8844",
+          manufacturer: "BAE Systems Advanced Laser Defence Division",
+          disableMethod: "Electromagnetic pulse targeting laser diode array + physical destruction of cooling system",
+          threatLevel: "CRITICAL - PERMANENT DISABILITY RISK",
+          range: "2.5km effective range",
+          powerOutput: "50kW pulsed laser array"
+        },
+        { 
+          name: "Coherent Light Disruptor Array",
+          description: "Coordinated multi-beam laser system designed for crowd control and permanent vision impairment",
+          location: "Mobile deployment vehicle, tracked to coordinates 51.5074°N 0.1278°W",
+          serial: "CLD-ARR-9921",
+          manufacturer: "Rheinmetall Defence Electronics",
+          disableMethod: "Targeted EMP + mirror alignment destruction + power source overload",
+          threatLevel: "EXTREME - COORDINATED ATTACK CAPABILITY",
+          range: "5km coordinated coverage",
+          powerOutput: "Multiple 25kW units in synchronized array"
+        }
+      ],
+      voiceToSkull: [
+        {
+          name: "V2K Signal 147.3MHz", 
+          description: "Detected modulated carrier wave targeting auditory cortex",
+          location: "NW corner, Room 12B, 3rd Floor",
+          serial: "VTK-2024-0147",
+          manufacturer: "Unknown Defense Contractor",
+          disableMethod: "EM field disruption at 147.3MHz ±2kHz"
+        }
+      ]
+    };
+    
+    return threatLibrary[functionName] || [];
+  };
+
+  const functionConfigs = {
+    counterDazzlerProtection: {
+      icon: FaLaser,
+      title: "Counter-Dazzler Protection System",
+      description: "Advanced detection and permanent neutralization of laser dazzler weapons with hardware destruction protocols"
+    },
+    voiceToSkull: {
+      icon: FaShieldAlt,
+      title: "Voice-to-Skull Detection",
+      description: "Real-time detection of V2K microwave transmission patterns"
+    },
+    nonLethalWeapons: {
+      icon: FaRadiation,
+      title: "Non-Lethal Weapons Scanner",
+      description: "LRAD, ADS, and sonic weapon detection system"
+    },
+    spywareRemoval: {
+      icon: FaBug,
+      title: "Advanced Spyware Removal",
+      description: "Deep system scan for sophisticated surveillance malware"
+    },
+    networkMonitor: {
+      icon: FaWifi,
+      title: "Network Security Monitor",
+      description: "Real-time network intrusion and data exfiltration detection"
+    },
+    quantumJamming: {
+      icon: FaAtom,
+      title: "Quantum Interference Detection",
+      description: "Detection of quantum-encrypted surveillance systems"
+    },
+    biometricProtection: {
+      icon: FaEye,
+      title: "Biometric Privacy Shield",
+      description: "Protection against facial recognition and voice analysis"
+    },
+    iotSecurityAudit: {
+      icon: FaGlobe,
+      title: "IoT Security Audit",
+      description: "Smart device vulnerability assessment and hardening"
+    },
+    empDetection: {
+      icon: FaBolt,
+      title: "EMP Weapon Detection",
+      description: "Electromagnetic pulse weapon signature identification"
+    },
+    threatIntelligence: {
+      icon: FaDatabase,
+      title: "Real-Time Threat Intelligence",
+      description: "Advanced persistent threat and zero-day exploit detection"
+    },
+    predictiveAnalysis: {
+      icon: FaRobot,
+      title: "Predictive Threat Analysis",
+      description: "AI-powered prediction of future surveillance attempts"
+    }
   };
 
   return (
@@ -289,24 +544,25 @@ const SecurityAnalyzer = () => {
               borderRadius: '12px',
               border: `1px solid ${neutralizationActive ? 'rgba(34, 197, 94, 0.3)' : 'rgba(255, 255, 255, 0.1)'}`
             }}>
-              <FaShieldAlt />
-              Auto-Neutralization: {neutralizationActive ? 'ACTIVE' : 'INACTIVE'}
+              {neutralizationActive ? <FaCheckCircle /> : <FaExclamationTriangle />}
+              {neutralizationActive ? 'NEUTRALIZATION ACTIVE' : 'NEUTRALIZATION STANDBY'}
             </div>
           </div>
 
           {neutralizationHistory.length > 0 && (
             <div style={{
-              padding: '1rem 1.5rem',
-              background: 'rgba(245, 158, 11, 0.1)',
-              borderRadius: '12px',
-              border: '1px solid rgba(245, 158, 11, 0.3)',
+              color: '#fbbf24',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               gap: '0.5rem',
-              color: '#f59e0b',
-              fontSize: '1rem',
-              fontWeight: '600'
+              fontWeight: '600',
+              fontSize: '0.9rem',
+              marginBottom: '1rem',
+              padding: '0.8rem',
+              background: 'rgba(251, 191, 36, 0.1)',
+              borderRadius: '8px',
+              border: '1px solid rgba(251, 191, 36, 0.3)'
             }}>
               <FaExclamationTriangle />
               Threats Neutralized: {neutralizationHistory.length}
@@ -344,72 +600,234 @@ const SecurityAnalyzer = () => {
             justifyContent: 'center'
           }}>
             <FaShieldAlt />
-            Advanced Security Functions
+            Security Analysis Functions
           </h3>
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))',
-            gap: '2rem'
-          }}>
-            <FunctionCard>
-              <FunctionTitle>Voice-to-Skull Disabler</FunctionTitle>
-              <FunctionDescription>
-                Advanced neural protection system that detects and neutralizes V2K (Voice-to-Skull) 
-                transmissions and synthetic telepathy attacks using electromagnetic signature analysis.
-              </FunctionDescription>
-              <div style={{
-                padding: '0.8rem',
-                background: 'rgba(34, 197, 94, 0.1)',
-                borderRadius: '8px',
-                border: '1px solid rgba(34, 197, 94, 0.3)',
-                color: '#22c55e',
-                fontSize: '0.9rem',
-                fontWeight: '600',
-                textAlign: 'center'
-              }}>
-                ACTIVE - Monitoring Neural Frequencies
-              </div>
-            </FunctionCard>
+          
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '1.5rem' }}>
+            {Object.entries(functionConfigs).map(([key, config]) => (
+              <FunctionCard key={key}>
+                <div style={{ 
+                  display: 'flex', 
+                  alignItems: 'center', 
+                  gap: '1rem', 
+                  marginBottom: '1rem',
+                  position: 'relative',
+                  zIndex: 1
+                }}>
+                  <config.icon style={{ 
+                    fontSize: '2rem', 
+                    color: functions[key].active ? '#22c55e' : '#3b82f6' 
+                  }} />
+                  <div style={{ flex: 1 }}>
+                    <h4 style={{ 
+                      margin: '0 0 0.5rem 0', 
+                      color: 'white',
+                      fontSize: '1.1rem',
+                      fontWeight: '600'
+                    }}>
+                      {config.title}
+                    </h4>
+                    <p style={{ 
+                      margin: 0, 
+                      color: 'rgba(255, 255, 255, 0.7)',
+                      fontSize: '0.9rem',
+                      lineHeight: '1.4'
+                    }}>
+                      {config.description}
+                    </p>
+                  </div>
+                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+                    {!functions[key].active ? (
+                      <button
+                        onClick={() => startScan(key)}
+                        style={{
+                          padding: '0.5rem 1rem',
+                          background: 'linear-gradient(135deg, #3b82f6, #1d4ed8)',
+                          color: 'white',
+                          border: 'none',
+                          borderRadius: '8px',
+                          cursor: 'pointer',
+                          fontWeight: '500',
+                          fontSize: '0.9rem',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '0.3rem'
+                        }}
+                      >
+                        <FaPlay />
+                        Start
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => stopFunction(key)}
+                        style={{
+                          padding: '0.5rem 1rem',
+                          background: 'linear-gradient(135deg, #ef4444, #dc2626)',
+                          color: 'white',
+                          border: 'none',
+                          borderRadius: '8px',
+                          cursor: 'pointer',
+                          fontWeight: '500',
+                          fontSize: '0.9rem',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '0.3rem'
+                        }}
+                      >
+                        <FaStop />
+                        Stop
+                      </button>
+                    )}
+                  </div>
+                </div>
 
-            <FunctionCard>
-              <FunctionTitle>Quantum Encryption Shield</FunctionTitle>
-              <FunctionDescription>
-                Military-grade quantum encryption protection using ADA formal verification 
-                to ensure 100% security against quantum computing attacks.
-              </FunctionDescription>
-              <div style={{
-                padding: '0.8rem',
-                background: 'rgba(34, 197, 94, 0.1)',
-                borderRadius: '8px',
-                border: '1px solid rgba(34, 197, 94, 0.3)',
-                color: '#22c55e',
-                fontSize: '0.9rem',
-                fontWeight: '600',
-                textAlign: 'center'
-              }}>
-                ACTIVE - Quantum Secured
-              </div>
-            </FunctionCard>
+                {functions[key].scanning && (
+                  <div style={{
+                    padding: '0.8rem',
+                    background: 'rgba(59, 130, 246, 0.1)',
+                    borderRadius: '8px',
+                    border: '1px solid rgba(59, 130, 246, 0.3)',
+                    color: '#3b82f6',
+                    fontSize: '0.9rem',
+                    fontWeight: '600',
+                    textAlign: 'center',
+                    position: 'relative',
+                    zIndex: 1
+                  }}>
+                    🔍 SCANNING IN PROGRESS...
+                  </div>
+                )}
 
-            <FunctionCard>
-              <FunctionTitle>Multi-Language Security Engine</FunctionTitle>
-              <FunctionDescription>
-                Integrated Julia, R, Python, C++, and ADA processing engines working in parallel 
-                for maximum threat detection accuracy and formal verification.
-              </FunctionDescription>
-              <div style={{
-                padding: '0.8rem',
-                background: 'rgba(34, 197, 94, 0.1)',
-                borderRadius: '8px',
-                border: '1px solid rgba(34, 197, 94, 0.3)',
-                color: '#22c55e',
-                fontSize: '0.9rem',
-                fontWeight: '600',
-                textAlign: 'center'
-              }}>
-                ACTIVE - All Engines Running
-              </div>
-            </FunctionCard>
+                {functions[key].threats.length > 0 && (
+                  <div style={{ 
+                    marginTop: '1rem',
+                    position: 'relative',
+                    zIndex: 1
+                  }}>
+                    <h5 style={{ 
+                      color: '#ef4444', 
+                      margin: '0 0 0.8rem 0',
+                      fontSize: '1rem',
+                      fontWeight: '600'
+                    }}>
+                      ⚠️ THREATS DETECTED ({functions[key].threats.length})
+                    </h5>
+                    {functions[key].threats.map((threat, index) => (
+                      <div key={index} style={{ 
+                        background: 'rgba(239, 68, 68, 0.1)',
+                        border: '1px solid rgba(239, 68, 68, 0.3)',
+                        borderRadius: '8px',
+                        padding: '1rem',
+                        marginBottom: '0.8rem'
+                      }}>
+                        <div style={{ 
+                          display: 'flex', 
+                          justifyContent: 'space-between', 
+                          alignItems: 'flex-start',
+                          marginBottom: '0.5rem'
+                        }}>
+                          <strong style={{ color: '#ef4444', fontSize: '0.95rem' }}>
+                            {threat.name}
+                          </strong>
+                          <div style={{ display: 'flex', gap: '0.5rem' }}>
+                            <button
+                              onClick={() => neutralizeThreat(key, index)}
+                              style={{
+                                padding: '0.3rem 0.6rem',
+                                background: 'linear-gradient(135deg, #22c55e, #16a34a)',
+                                color: 'white',
+                                border: 'none',
+                                borderRadius: '6px',
+                                cursor: 'pointer',
+                                fontSize: '0.8rem',
+                                fontWeight: '500'
+                              }}
+                            >
+                              Neutralize
+                            </button>
+                            {key === 'counterDazzlerProtection' && (
+                              <button
+                                onClick={() => permanentlyDisableDazzler(key, index)}
+                                style={{
+                                  padding: '0.3rem 0.6rem',
+                                  background: 'linear-gradient(135deg, #dc2626, #991b1b)',
+                                  color: 'white',
+                                  border: 'none',
+                                  borderRadius: '6px',
+                                  cursor: 'pointer',
+                                  fontSize: '0.8rem',
+                                  fontWeight: '500'
+                                }}
+                              >
+                                Permanent Disable
+                              </button>
+                            )}
+                            <button
+                              onClick={() => removeThreat(key, index)}
+                              style={{
+                                padding: '0.3rem 0.6rem',
+                                background: 'rgba(255, 255, 255, 0.1)',
+                                color: 'rgba(255, 255, 255, 0.7)',
+                                border: '1px solid rgba(255, 255, 255, 0.2)',
+                                borderRadius: '6px',
+                                cursor: 'pointer',
+                                fontSize: '0.8rem'
+                              }}
+                            >
+                              <FaTrash />
+                            </button>
+                          </div>
+                        </div>
+                        <p style={{ 
+                          color: 'rgba(255, 255, 255, 0.8)', 
+                          margin: '0 0 0.5rem 0',
+                          fontSize: '0.85rem',
+                          lineHeight: '1.4'
+                        }}>
+                          {threat.description}
+                        </p>
+                        <div style={{ 
+                          display: 'grid', 
+                          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', 
+                          gap: '0.5rem',
+                          fontSize: '0.8rem',
+                          color: 'rgba(255, 255, 255, 0.7)'
+                        }}>
+                          <div><strong>Location:</strong> {threat.location}</div>
+                          <div><strong>Serial:</strong> {threat.serial}</div>
+                          <div><strong>Manufacturer:</strong> {threat.manufacturer}</div>
+                          <div><strong>Disable Method:</strong> {threat.disableMethod}</div>
+                          {threat.threatLevel && (
+                            <div style={{ 
+                              gridColumn: '1 / -1',
+                              color: '#ef4444',
+                              fontWeight: '600'
+                            }}>
+                              <strong>Threat Level:</strong> {threat.threatLevel}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {functions[key].permanentDisable && (
+                  <div style={{
+                    padding: '0.8rem',
+                    background: 'rgba(34, 197, 94, 0.1)',
+                    borderRadius: '8px',
+                    border: '1px solid rgba(34, 197, 94, 0.3)',
+                    color: '#22c55e',
+                    fontSize: '0.9rem',
+                    fontWeight: '600',
+                    textAlign: 'center'
+                  }}>
+                    ✅ DAZZLER PERMANENTLY DISABLED - HARDWARE DESTROYED
+                  </div>
+                )}
+              </FunctionCard>
+            ))}
           </div>
         </div>
       </SectionContainer>
