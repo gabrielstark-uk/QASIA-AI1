@@ -1,6 +1,6 @@
 """
 Multi-Language Security Engine
-Unprecedented protection using Julia, R, Python, and other languages
+Unprecedented protection using Julia, R, Python, ADA, and other languages
 Real-time threat analysis with authentic data sources
 """
 
@@ -14,6 +14,22 @@ from typing import Dict, List, Any, Optional
 from flask import Blueprint, request, jsonify
 from datetime import datetime
 import numpy as np
+
+# Import language bridges
+try:
+    from julia_bridge import get_julia_bridge
+except ImportError:
+    get_julia_bridge = None
+
+try:
+    from r_bridge import get_r_bridge
+except ImportError:
+    get_r_bridge = None
+
+try:
+    from ada_bridge import get_ada_bridge
+except ImportError:
+    get_ada_bridge = None
 
 # Configure logging
 logger = logging.getLogger(__name__)
