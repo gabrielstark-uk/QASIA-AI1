@@ -33,7 +33,30 @@ import ErrorBoundary from './components/ErrorBoundary';
 import './styles/index.css';
 import './styles/royalBlueTheme.css';
 
-// Royal Blue Floating Wave Animation
+// Electrified White-Gold Dust Animation
+const electrifiedDust = keyframes`
+  0% {
+    opacity: 0;
+    transform: translateY(100vh) translateX(0px) scale(0);
+  }
+  10% {
+    opacity: 1;
+    transform: translateY(90vh) translateX(5px) scale(0.3);
+  }
+  50% {
+    opacity: 0.8;
+    transform: translateY(50vh) translateX(-10px) scale(1);
+  }
+  80% {
+    opacity: 0.6;
+    transform: translateY(20vh) translateX(8px) scale(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10vh) translateX(0px) scale(0);
+  }
+`;
+
 const floatingWaves = keyframes`
   0%, 100% {
     transform: translateX(0px) translateY(0px) rotate(0deg) scale(1);
@@ -53,6 +76,19 @@ const floatingWaves = keyframes`
   }
 `;
 
+const electricSpark = keyframes`
+  0%, 100% {
+    opacity: 0;
+    transform: scale(0) rotate(0deg);
+    filter: brightness(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(180deg);
+    filter: brightness(2);
+  }
+`;
+
 const shimmerText = keyframes`
   0% {
     background-position: 0% 50%;
@@ -68,7 +104,7 @@ const shimmerText = keyframes`
 // Styled Components
 const AppContainer = styled.div`
   min-height: 100vh;
-  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 25%, #003366 50%, #1e40af 75%, #0f172a 100%);
+  background: #000000;
   background-attachment: fixed;
   display: flex;
   flex-direction: column;
@@ -83,9 +119,9 @@ const AppContainer = styled.div`
     width: 100%;
     height: 100%;
     background: 
-      radial-gradient(circle at 20% 80%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
-      radial-gradient(circle at 80% 20%, rgba(255, 215, 0, 0.05) 0%, transparent 50%),
-      radial-gradient(circle at 40% 40%, rgba(30, 58, 138, 0.08) 0%, transparent 50%);
+      radial-gradient(circle at 15% 85%, rgba(255, 215, 0, 0.02) 0%, transparent 60%),
+      radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.01) 0%, transparent 50%),
+      radial-gradient(circle at 50% 50%, rgba(255, 223, 77, 0.015) 0%, transparent 70%);
     pointer-events: none;
     z-index: -2;
   }
@@ -97,12 +133,86 @@ const AppContainer = styled.div`
     left: -50%;
     width: 200%;
     height: 200px;
-    background: linear-gradient(45deg, rgba(59, 130, 246, 0.1), rgba(30, 58, 138, 0.05), rgba(255, 215, 0, 0.05));
+    background: linear-gradient(45deg, rgba(255, 215, 0, 0.03), rgba(255, 255, 255, 0.01), rgba(255, 223, 77, 0.02));
     border-radius: 50%;
-    animation: ${floatingWaves} 20s ease-in-out infinite;
+    animation: ${floatingWaves} 25s ease-in-out infinite;
     pointer-events: none;
     z-index: -1;
+    opacity: 0.4;
   }
+`;
+
+const ElectrifiedDustContainer = styled.div`
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+`;
+
+const DustParticle = styled.div`
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: radial-gradient(circle, 
+    rgba(255, 255, 255, 0.9) 0%, 
+    rgba(255, 223, 77, 0.7) 30%, 
+    rgba(255, 215, 0, 0.5) 70%, 
+    transparent 100%);
+  border-radius: 50%;
+  animation: ${electrifiedDust} ${props => props.$duration}s linear infinite;
+  animation-delay: ${props => props.$delay}s;
+  left: ${props => props.$left}%;
+  filter: blur(0.5px);
+  box-shadow: 
+    0 0 2px rgba(255, 255, 255, 0.3),
+    0 0 4px rgba(255, 223, 77, 0.2),
+    0 0 6px rgba(255, 215, 0, 0.1);
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: -1px;
+    width: 4px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    animation: ${electricSpark} 3s ease-in-out infinite;
+    animation-delay: ${props => props.$delay + 1}s;
+  }
+`;
+
+const SubtleLightningContainer = styled.div`
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+  opacity: 0.15;
+`;
+
+const LightningFlash = styled.div`
+  position: absolute;
+  width: 1px;
+  height: ${props => props.$height}px;
+  background: linear-gradient(180deg, 
+    rgba(255, 255, 255, 0.8) 0%,
+    rgba(255, 223, 77, 0.6) 50%,
+    rgba(255, 215, 0, 0.4) 100%);
+  left: ${props => props.$left}%;
+  top: ${props => props.$top}%;
+  transform: rotate(${props => props.$rotation}deg);
+  animation: ${electricSpark} ${props => props.$duration}s ease-in-out infinite;
+  animation-delay: ${props => props.$delay}s;
+  filter: blur(0.3px);
+  box-shadow: 0 0 3px rgba(255, 255, 255, 0.5);
 `;
 
 const Header = styled.header`
@@ -333,38 +443,80 @@ const App = () => {
     setIsMobileMenuOpen(false);
   };
 
-  // Floating Waves Component
-  const FloatingWaves = () => (
-    <div className="royal-waves-container">
-      <div className="royal-wave"></div>
-      <div className="royal-wave"></div>
-      <div className="royal-wave"></div>
-    </div>
-  );
-
-  // Floating Particles Component
-  const FloatingParticles = () => (
-    <div className="royal-particles">
-      {[...Array(20)].map((_, i) => (
-        <div 
-          key={i} 
-          className="royal-particle" 
-          style={{
-            left: `${Math.random() * 100}%`,
-            animationDelay: `${Math.random() * 8}s`,
-            animationDuration: `${8 + Math.random() * 4}s`
-          }}
+  // Electrified White-Gold Dust Animation Component
+  const ElectrifiedDustAnimation = () => (
+    <ElectrifiedDustContainer>
+      {[...Array(40)].map((_, i) => (
+        <DustParticle
+          key={`dust-${i}`}
+          $left={Math.random() * 100}
+          $duration={12 + Math.random() * 8}
+          $delay={Math.random() * 20}
         />
       ))}
+    </ElectrifiedDustContainer>
+  );
+
+  // Subtle Lightning Effects Component
+  const SubtleLightningEffects = () => (
+    <SubtleLightningContainer>
+      {[...Array(8)].map((_, i) => (
+        <LightningFlash
+          key={`lightning-${i}`}
+          $left={Math.random() * 100}
+          $top={Math.random() * 100}
+          $height={20 + Math.random() * 40}
+          $rotation={Math.random() * 360}
+          $duration={2 + Math.random() * 3}
+          $delay={Math.random() * 10}
+        />
+      ))}
+    </SubtleLightningContainer>
+  );
+
+  // Legacy Wave Background (subtle now)
+  const FloatingWaves = () => (
+    <div style={{ 
+      position: 'fixed', 
+      top: 0, 
+      left: 0, 
+      width: '100%', 
+      height: '100%', 
+      pointerEvents: 'none', 
+      zIndex: -3,
+      opacity: 0.1 
+    }}>
+      <div style={{
+        position: 'absolute',
+        width: '200px',
+        height: '200px',
+        background: 'radial-gradient(circle, rgba(255, 215, 0, 0.1) 0%, transparent 70%)',
+        borderRadius: '50%',
+        animation: `${floatingWaves} 30s ease-in-out infinite`,
+        top: '20%',
+        left: '10%'
+      }}></div>
+      <div style={{
+        position: 'absolute',
+        width: '150px',
+        height: '150px',
+        background: 'radial-gradient(circle, rgba(255, 255, 255, 0.05) 0%, transparent 70%)',
+        borderRadius: '50%',
+        animation: `${floatingWaves} 25s ease-in-out infinite reverse`,
+        top: '60%',
+        right: '15%',
+        animationDelay: '10s'
+      }}></div>
     </div>
   );
 
   return (
     <Router>
       <AppContainer className="app-container">
-        {/* Add floating animations */}
+        {/* Add elegant electrified dust animations */}
+        <ElectrifiedDustAnimation />
+        <SubtleLightningEffects />
         <FloatingWaves />
-        <FloatingParticles />
         
         <Header>
           <NavContainer>
