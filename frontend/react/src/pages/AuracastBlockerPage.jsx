@@ -51,22 +51,11 @@ const royalWave = keyframes`
   }
 `;
 
-// Container matching homepage structure
-const Container = styled.div`
-  max-width: 1600px;
-  margin: 0 auto;
-  padding: 1.5rem;
-  
-  @media (max-width: 768px) {
-    padding: 1rem;
-  }
-`;
-
-const BlockerPageContainer = styled.div`
+const BlockerPageContainer = styled(PageContainer)`
+  padding-bottom: 60px;
   background: var(--gradient-royal-glass);
   backdrop-filter: blur(25px);
   border-radius: 24px;
-  padding: 3.5rem 1.5rem 6.5rem;
   margin: 2rem 0;
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
@@ -81,7 +70,7 @@ const BlockerPageContainer = styled.div`
     width: 100%;
     height: 100%;
     background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
-    animation: ${css`${royalWave} 6s infinite linear`};
+    animation: royalWave 2s infinite ease-in-out;
     z-index: 0;
   }
 `;
@@ -165,7 +154,7 @@ const DefenseIcon = styled.div`
   justify-content: center;
   background: rgba(59, 130, 246, 0.1);
   border-radius: 12px;
-  animation: ${css`${quantumPulse} 3s infinite`};
+  animation: quantumPulse 2s infinite ease-in-out;
   filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.5));
   
   &:hover {
@@ -208,7 +197,7 @@ const StatusIndicator = styled.div`
   margin-bottom: 0.5rem;
   
   .icon {
-    animation: ${props => props.$status === 'blocking' ? css`${quantumPulse} 2s infinite` : 'none'};
+    animation: ${props => props.$status === 'blocking' ? `${quantumPulse} 2s infinite` : 'none'};
   }
 `;
 
@@ -487,7 +476,7 @@ const AuracastBlockerPage = () => {
             style={{ 
               padding: '1.5rem 3rem', 
               fontSize: '1.2rem',
-              animation: globalShield ? 'none' : `${quantumPulse.name} 2s infinite`
+              animation: globalShield ? 'none' : `quantumPulse.name 2s infinit e`
             }}
           >
             <FaShieldAlt /> {globalShield ? 'QUANTUM SHIELD ACTIVE' : 'ACTIVATE GLOBAL SHIELD'}

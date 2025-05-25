@@ -65,7 +65,7 @@ const PageTitle = styled.h1`
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: ${css`${gradientText} 3s ease infinite`};
+  animation: gradientText 2s infinite ease-in-out;
   text-align: center;
   text-shadow: 0 0 10px rgba(255, 0, 51, 0.3);
 `;
@@ -247,7 +247,7 @@ const PlayButton = styled.button`
   cursor: pointer;
   color: white;
   transition: all 0.2s ease;
-  animation: ${css`${pulseAnimation} 2s infinite`};
+  animation: pulseAnimation 2s infinite ease-in-out;
   
   &:hover {
     transform: scale(1.05);
@@ -404,7 +404,7 @@ const Spinner = styled.div`
   border: 2px solid rgba(255, 255, 255, 0.3);
   border-top: 2px solid #FFFFFF;
   border-radius: 50%;
-  animation: ${css`${spinAnimation} 0.8s linear infinite`};
+  animation: spinAnimation 2s infinite ease-in-out;
 `;
 
 const ResultsTabs = styled.div`
