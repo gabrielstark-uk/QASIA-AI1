@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import styled, { keyframes, css } from 'styled-components';
-import PageContainer from '../components/common/PageContainer';
 import '../styles/royalBlueTheme.css';
 
 // Import Icons
@@ -34,16 +33,37 @@ import {
   FaDatabase
 } from 'react-icons/fa';
 
-// Animations
+// Homepage-style animations
 const pulseAnimation = keyframes`
   0% {
-    box-shadow: 0 0 0 0 rgba(255, 51, 102, 0.7);
+    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7);
   }
   70% {
-    box-shadow: 0 0 0 15px rgba(255, 51, 102, 0);
+    box-shadow: 0 0 0 15px rgba(59, 130, 246, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(255, 51, 102, 0);
+    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0);
+  }
+`;
+
+const floatAnimation = keyframes`
+  0% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+  100% {
+    transform: translateY(0px);
+  }
+`;
+
+const waveAnimation = keyframes`
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
   }
 `;
 
@@ -86,15 +106,87 @@ const royalParticleFloat = keyframes`
   }
 `;
 
-// Styled Components with Royal Blue Theme
-const AnalyzerContainer = styled.div`
-  background: var(--gradient-royal-glass);
-  backdrop-filter: blur(25px);
+// Homepage-style container design
+const Container = styled.div`
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  
+  @media (max-width: 768px) {
+    padding: 1rem;
+  }
+`;
+
+const HeroSection = styled.div`
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 3.5rem 1.5rem 4rem;
+  background: linear-gradient(135deg, rgba(10, 10, 20, 0.9) 0%, rgba(40, 40, 60, 0.9) 100%);
   border-radius: 24px;
-  padding: 2rem;
-  margin: 2rem 0;
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
+  margin-bottom: 3rem;
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(59, 130, 246, 0.3);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  animation: ${css`${floatAnimation} 8s infinite ease-in-out`};
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
+    animation: ${css`${waveAnimation} 3s infinite linear`};
+  }
+`;
+
+const Title = styled.h1`
+  position: relative;
+  z-index: 1;
+  font-size: 3.5rem;
+  margin-bottom: 1.5rem;
+  background: linear-gradient(90deg, #3b82f6 0%, #1d4ed8 50%, #f59e0b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 5px 15px rgba(59, 130, 246, 0.5);
+  font-weight: 900;
+  letter-spacing: -1px;
+  text-transform: uppercase;
+  text-align: center;
+  
+  @media (max-width: 768px) {
+    font-size: 2.8rem;
+  }
+`;
+
+const Subtitle = styled.h2`
+  position: relative;
+  z-index: 1;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 2rem;
+  font-size: 1.7rem;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  line-height: 1.4;
+  letter-spacing: 0.2em;
+  text-align: center;
+`;
+
+const SectionContainer = styled.div`
+  background: linear-gradient(135deg, rgba(10, 10, 20, 0.9) 0%, rgba(40, 40, 60, 0.9) 100%);
+  border-radius: 24px;
+  padding: 2.5rem;
+  margin-bottom: 3rem;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(59, 130, 246, 0.2);
+  border: 1px solid rgba(59, 130, 246, 0.2);
   position: relative;
   overflow: hidden;
   
@@ -105,21 +197,8 @@ const AnalyzerContainer = styled.div`
     left: 0;
     width: 100%;
     height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
-    animation: ${css`${scanAnimation} 4s infinite linear`};
-    z-index: 0;
-  }
-  
-  &::after {
-    content: '';
-    position: absolute;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
-    background: radial-gradient(circle, rgba(59, 130, 246, 0.03) 0%, transparent 70%);
-    animation: ${css`${royalParticleFloat} 10s infinite linear`};
-    z-index: 0;
+    background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.05), transparent);
+    animation: ${css`${waveAnimation} 4s infinite linear`};
   }
 `;
 
@@ -1026,14 +1105,43 @@ Distribution: As directed by legal counsel
   };
 
   return (
-    <PageContainer>
-      <AnalyzerContainer>
-        <AnalyzerHeader>
-          <AnalyzerTitle>Quantum Security Analyzer</AnalyzerTitle>
-          <AnalyzerSubtitle>
-            Next-generation protection featuring quantum jamming, biometric security, IoT auditing, 
-            EMP detection, real-time threat intelligence, and predictive AI analysis with unrivaled tech.
-          </AnalyzerSubtitle>
+    <Container>
+      <HeroSection>
+        <Title>🔒 QUANTUM SECURITY ANALYZER</Title>
+        <Subtitle>Multi-Language Real-Time Threat Detection & Analysis</Subtitle>
+        <div style={{position: 'relative', zIndex: 1, display: 'flex', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap', marginBottom: '2rem'}}>
+          <span style={{
+            color: '#3b82f6',
+            fontSize: '0.9rem',
+            fontWeight: '500',
+            letterSpacing: '0.05em',
+            padding: '0.3rem 0.8rem',
+            border: '1px solid rgba(59, 130, 246, 0.3)',
+            borderRadius: '50px',
+            background: 'rgba(59, 130, 246, 0.08)'
+          }}>ADA Formal Verification</span>
+          <span style={{
+            color: '#3b82f6',
+            fontSize: '0.9rem',
+            fontWeight: '500',
+            letterSpacing: '0.05em',
+            padding: '0.3rem 0.8rem',
+            border: '1px solid rgba(59, 130, 246, 0.3)',
+            borderRadius: '50px',
+            background: 'rgba(59, 130, 246, 0.08)'
+          }}>Julia High-Performance</span>
+          <span style={{
+            color: '#3b82f6',
+            fontSize: '0.9rem',
+            fontWeight: '500',
+            letterSpacing: '0.05em',
+            padding: '0.3rem 0.8rem',
+            border: '1px solid rgba(59, 130, 246, 0.3)',
+            borderRadius: '50px',
+            background: 'rgba(59, 130, 246, 0.08)'
+          }}>R Statistical Analysis</span>
+        </div>
+      </HeroSection>
           
           {/* Universal Neutralization Control Panel */}
           <div style={{ 
