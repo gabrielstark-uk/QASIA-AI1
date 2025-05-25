@@ -57,7 +57,7 @@ const ContentSection = styled.div`
   display: ${props => props.visible ? 'block' : 'none'};
 `;
 
-const VoiceControlCenter = () => {
+const VoiceControlPage = () => {
   const [activeTab, setActiveTab] = useState('commands');
 
   const handleSecurityCommand = (command) => {
@@ -109,4 +109,4 @@ const VoiceControlCenter = () => {
   );
 };
 
-export default VoiceControlCenter;
+export default VoiceControlPage;
