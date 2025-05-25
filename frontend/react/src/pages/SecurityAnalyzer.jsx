@@ -554,7 +554,7 @@ const SecurityAnalyzer = () => {
                 gap: '0.5rem',
                 fontSize: '1rem',
                 boxShadow: '0 8px 20px rgba(59, 130, 246, 0.3)',
-                animation: constantMonitoring ? css`${pulseAnimation} 2s infinite` : 'none'
+                animation: constantMonitoring ? `${pulseAnimation} 2s infinite` : 'none'
               }}
             >
               {constantMonitoring ? <FaStop /> : <FaPlay />}
