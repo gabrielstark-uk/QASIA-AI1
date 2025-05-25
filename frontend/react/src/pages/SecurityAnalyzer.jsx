@@ -1213,11 +1213,30 @@ Distribution: As directed by legal counsel
                 for threats. Any harmful activity detected will be automatically neutralized within the 2km protection radius.
               </div>
             )}
-          </div>
-        </AnalyzerHeader>
+        </div>
+      </SectionContainer>
 
-        <FunctionGrid>
-          {/* Voice-to-Skull Disabler */}
+      <SectionContainer>
+        <div style={{position: 'relative', zIndex: 1}}>
+          <h3 style={{ 
+            color: '#3b82f6',
+            margin: '0 0 2rem 0',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+            fontSize: '1.4rem',
+            fontWeight: '700',
+            textAlign: 'center',
+            justifyContent: 'center'
+          }}>
+            <FaShieldAlt />
+            Advanced Security Functions
+          </h3>
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))',
+            gap: '2rem'
+          }}>
           <FunctionCard>
             <FunctionIcon>
               <FaShieldAlt />
@@ -1922,10 +1941,13 @@ Distribution: As directed by legal counsel
               </ThreatList>
             )}
           </FunctionCard>
-        </FunctionGrid>
+          </div>
+        </div>
+      </SectionContainer>
 
-        {/* AI-Assisted Report Generator */}
-        {showReportGenerator && (
+      {/* AI-Assisted Report Generator */}
+      {showReportGenerator && (
+        <SectionContainer>
           <ReportGenerator>
             <ReportHeader>
               <FaGavel className="icon" />
@@ -1985,9 +2007,9 @@ Distribution: As directed by legal counsel
               </ReportPreview>
             )}
           </ReportGenerator>
-        )}
-      </AnalyzerContainer>
-    </PageContainer>
+        </SectionContainer>
+      )}
+    </Container>
   );
 };
 
