@@ -74,7 +74,7 @@ const MicrophoneButton = styled.button`
   margin: 0 auto 2rem;
   cursor: pointer;
   transition: all 0.3s ease;
-  animation: `${props => props.$isListening ? pulseAnimation : 'none' ? pulseAnimation 2s infinite : 'none'};
+  animation: ${props => props.$isListening ? pulseAnimation : 'none' ? css`${pulseAnimation} 2s infinite` : 'none'};
   
   &:hover {
     transform: scale(1.05);

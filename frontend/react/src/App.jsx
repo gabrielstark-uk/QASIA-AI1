@@ -2,7 +2,6 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import styled, { keyframes, css } from 'styled-components';
 import HomePage from './pages/HomePage';
-import QuantumSecurityDashboard from './components/QuantumSecurityDashboard';
 import VoiceEnhancement from './pages/VoiceEnhancement';
 import AudioSplitter from './pages/AudioSplitter';
 import EnhancedAudioSplitter from './pages/EnhancedAudioSplitter';
@@ -31,89 +30,24 @@ import TedAIAssistant from './components/TedAIAssistant';
 import JavaScriptAudioProcessor from './components/JavaScriptAudioProcessor';
 import ErrorBoundary from './components/ErrorBoundary';
 import './styles/index.css';
-import './styles/royalBlueTheme.css';
-
-// Royal Blue Floating Wave Animation
-const floatingWaves = keyframes`
-  0%, 100% {
-    transform: translateX(0px) translateY(0px) rotate(0deg) scale(1);
-    border-radius: 50%;
-  }
-  25% {
-    transform: translateX(30px) translateY(-20px) rotate(90deg) scale(1.1);
-    border-radius: 60% 40% 60% 40%;
-  }
-  50% {
-    transform: translateX(60px) translateY(-40px) rotate(180deg) scale(0.9);
-    border-radius: 40% 60% 40% 60%;
-  }
-  75% {
-    transform: translateX(30px) translateY(-20px) rotate(270deg) scale(1.05);
-    border-radius: 55% 45% 55% 45%;
-  }
-`;
-
-const shimmerText = keyframes`
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-`;
 
 // Styled Components
 const AppContainer = styled.div`
   min-height: 100vh;
-  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 25%, #003366 50%, #1e40af 75%, #0f172a 100%);
+  background: var(--gradient-main);
   background-attachment: fixed;
   display: flex;
   flex-direction: column;
-  position: relative;
-  overflow-x: hidden;
-  
-  &::before {
-    content: '';
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: 
-      radial-gradient(circle at 20% 80%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
-      radial-gradient(circle at 80% 20%, rgba(255, 215, 0, 0.05) 0%, transparent 50%),
-      radial-gradient(circle at 40% 40%, rgba(30, 58, 138, 0.08) 0%, transparent 50%);
-    pointer-events: none;
-    z-index: -2;
-  }
-  
-  &::after {
-    content: '';
-    position: fixed;
-    top: -100px;
-    left: -50%;
-    width: 200%;
-    height: 200px;
-    background: linear-gradient(45deg, rgba(59, 130, 246, 0.1), rgba(30, 58, 138, 0.05), rgba(255, 215, 0, 0.05));
-    border-radius: 50%;
-    animation: ${floatingWaves} 20s ease-in-out infinite;
-    pointer-events: none;
-    z-index: -1;
-  }
 `;
 
 const Header = styled.header`
-  background: rgba(30, 58, 138, 0.1);
-  backdrop-filter: blur(20px);
-  box-shadow: 0 4px 20px rgba(0, 51, 102, 0.3), 0 0 15px rgba(59, 130, 246, 0.4);
-  border-bottom: 1px solid rgba(59, 130, 246, 0.3);
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(15px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2), 0 0 10px rgba(255, 0, 51, 0.3);
+  border-bottom: 1px solid rgba(255, 51, 102, 0.3);
   position: sticky;
   top: 0;
   z-index: 100;
-  border-radius: 0 0 20px 20px;
 `;
 
 const NavContainer = styled.div`
@@ -130,18 +64,16 @@ const Logo = styled(Link)`
   font-size: 1.3rem;
   font-weight: 700;
   text-decoration: none;
-  background: linear-gradient(45deg, #003366 0%, #1E3A8A 25%, #3B82F6 50%, #FFD700 75%, #FFFFFF 100%);
-  background-size: 400% 400%;
+  background: linear-gradient(90deg, #FF0033, #FF3366);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: ${shimmerText} 3s ease-in-out infinite;
   display: flex;
   align-items: center;
   gap: 0.5rem;
   text-transform: uppercase;
   letter-spacing: 1px;
-  text-shadow: 0 0 15px rgba(59, 130, 246, 0.6);
+  text-shadow: 0 0 10px rgba(255, 0, 51, 0.5);
 `;
 
 const LogoIcon = styled.div`
@@ -333,39 +265,9 @@ const App = () => {
     setIsMobileMenuOpen(false);
   };
 
-  // Floating Waves Component
-  const FloatingWaves = () => (
-    <div className="royal-waves-container">
-      <div className="royal-wave"></div>
-      <div className="royal-wave"></div>
-      <div className="royal-wave"></div>
-    </div>
-  );
-
-  // Floating Particles Component
-  const FloatingParticles = () => (
-    <div className="royal-particles">
-      {[...Array(20)].map((_, i) => (
-        <div 
-          key={i} 
-          className="royal-particle" 
-          style={{
-            left: `${Math.random() * 100}%`,
-            animationDelay: `${Math.random() * 8}s`,
-            animationDuration: `${8 + Math.random() * 4}s`
-          }}
-        />
-      ))}
-    </div>
-  );
-
   return (
     <Router>
       <AppContainer className="app-container">
-        {/* Add floating animations */}
-        <FloatingWaves />
-        <FloatingParticles />
-        
         <Header>
           <NavContainer>
             <Logo to="/">
@@ -407,7 +309,6 @@ const App = () => {
           <ErrorBoundary>
             <Routes>
               <Route path="/" element={<HomePage />} />
-              <Route path="/quantum-security" element={<QuantumSecurityDashboard />} />
               <Route path="/voice-enhancement" element={<VoiceEnhancement />} />
               <Route path="/audio-splitter" element={<EnhancedAudioSplitter />} />
               <Route path="/transcription" element={<Transcription />} />

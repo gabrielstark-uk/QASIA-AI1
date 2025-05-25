@@ -114,7 +114,7 @@ const RecordButton = styled.button`
   justify-content: center;
   cursor: pointer;
   transition: all 0.3s ease;
-  animation: `${props => props.$isRecording ? recordingPulse : 'none' ? recordingPulse 1.5s infinite : 'none'};
+  animation: ${props => props.$isRecording ? recordingPulse : 'none' ? css`${recordingPulse} 1.5s infinite` : 'none'};
   
   &:hover {
     transform: scale(1.05);

@@ -30,7 +30,7 @@ const SummaryContainer = styled.div`
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  animation: fadeIn 2s infinite ease-in-out;
+  animation: ${css`${fadeIn} 0.5s ease-out`};
 `;
 
 const SummaryHeader = styled.div`
@@ -178,7 +178,7 @@ const ConfidenceIndicator = styled.div`
     if (props.$score >= 0.4) return 'rgba(255, 193, 7, 0.4)';
     return 'rgba(244, 67, 54, 0.4)';
   }};
-  animation: pulse 2s infinite ease-in-out;
+  animation: ${css`${pulse} 2s infinite`};
 `;
 
 const ConfidenceText = styled.div`
