@@ -106,7 +106,7 @@ const AnalyzerContainer = styled.div`
     width: 100%;
     height: 100%;
     background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
-    animation: ${scanAnimation} 4s infinite linear;
+    ${css`animation: ${scanAnimation} 4s infinite linear;`}
     z-index: 0;
   }
   
@@ -118,7 +118,7 @@ const AnalyzerContainer = styled.div`
     width: 200%;
     height: 200%;
     background: radial-gradient(circle, rgba(59, 130, 246, 0.03) 0%, transparent 70%);
-    animation: ${royalParticleFloat} 10s infinite linear;
+    ${css`animation: ${royalParticleFloat} 10s infinite linear;`}
     z-index: 0;
   }
 `;
