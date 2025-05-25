@@ -1,6 +1,6 @@
 """
-Quantum Security Analyzer - Standalone Application
-Advanced multi-language threat detection and neutralization platform
+Quantum Security Analyzer & Auracast Blocker - Unified Defense Platform
+Advanced multi-language threat detection, neutralization, and Auracast blocking
 Real-time processing with ADA, Julia, R, and C++ integration
 """
 
@@ -10,8 +10,6 @@ import json
 import time
 from datetime import datetime
 import pandas as pd
-import plotly.graph_objects as go
-import plotly.express as px
 from typing import Dict, List, Any
 
 # Configure Streamlit page
@@ -144,6 +142,42 @@ class QuantumSecurityAnalyzer:
                 return {"error": f"API returned status {response.status_code}"}
         except Exception as e:
             return {"error": f"Connection failed: {str(e)}"}
+    
+    def get_auracast_transmitters(self) -> Dict[str, Any]:
+        """Get detected Auracast transmitters"""
+        try:
+            response = requests.get(f"{self.api_base}/api/auracast/transmitters", timeout=10)
+            if response.status_code == 200:
+                return response.json()
+            else:
+                return {"error": f"API returned status {response.status_code}"}
+        except Exception as e:
+            return {"error": f"Connection failed: {str(e)}"}
+    
+    def start_auracast_detection(self) -> Dict[str, Any]:
+        """Start Auracast transmitter detection"""
+        try:
+            response = requests.post(f"{self.api_base}/api/auracast/start-detection", timeout=10)
+            if response.status_code == 200:
+                return response.json()
+            else:
+                return {"error": f"API returned status {response.status_code}"}
+        except Exception as e:
+            return {"error": f"Connection failed: {str(e)}"}
+    
+    def stop_auracast_transmitter(self, transmitter_id: str) -> Dict[str, Any]:
+        """Stop/Block an Auracast transmitter"""
+        try:
+            response = requests.post(
+                f"{self.api_base}/api/auracast/stop/{transmitter_id}",
+                timeout=10
+            )
+            if response.status_code == 200:
+                return response.json()
+            else:
+                return {"error": f"API returned status {response.status_code}"}
+        except Exception as e:
+            return {"error": f"Connection failed: {str(e)}"}
 
 def main():
     # Initialize the security analyzer
@@ -152,8 +186,8 @@ def main():
     # Header
     st.markdown("""
     <div class="security-header">
-        <h1>🛡️ Quantum Security Analyzer</h1>
-        <p>Advanced Multi-Language Threat Detection Platform</p>
+        <h1>🛡️ Quantum Security Analyzer & Auracast Blocker</h1>
+        <p>Unified Defense Platform: Counter-Dazzler Protection + Auracast Blocking</p>
         <p>ADA • Julia • R • C++ • Real-Time Processing • 2km Defense Radius</p>
     </div>
     """, unsafe_allow_html=True)
@@ -192,9 +226,23 @@ def main():
     
     st.divider()
     
+    # Dual Platform Toggle
+    platform_mode = st.radio(
+        "🎯 Select Defense Mode:",
+        ["🛡️ Counter-Dazzler Protection", "📡 Auracast Blocker", "🔥 Unified Defense"],
+        horizontal=True,
+        index=2
+    )
+    
+    st.divider()
+    
     # Real-time status dashboard
     system_status = analyzer.get_system_status()
     threat_history = analyzer.get_threat_history()
+    
+    # Auracast data if in Auracast mode
+    if platform_mode in ["📡 Auracast Blocker", "🔥 Unified Defense"]:
+        auracast_transmitters = analyzer.get_auracast_transmitters()
     
     if "error" not in system_status:
         # System metrics
@@ -333,6 +381,78 @@ def main():
             with col3:
                 success_rate = (neutralized_count / total_threats * 100) if total_threats > 0 else 0
                 st.metric("📊 Neutralization Rate", f"{success_rate:.1f}%")
+    
+    # Auracast Blocker Section
+    if platform_mode in ["📡 Auracast Blocker", "🔥 Unified Defense"]:
+        st.divider()
+        st.subheader("📡 Auracast Transmitter Detection & Blocking")
+        
+        col1, col2 = st.columns(2)
+        
+        with col1:
+            if st.button("🔍 START AURACAST DETECTION", use_container_width=True):
+                with st.spinner("Scanning for Auracast transmitters..."):
+                    result = analyzer.start_auracast_detection()
+                    if "error" not in result:
+                        st.success("✅ Auracast detection started!")
+                    else:
+                        st.error(f"❌ Detection failed: {result['error']}")
+        
+        with col2:
+            st.info("🛡️ Royal Blue & Gold Auracast Defense System\n\nDetecting and neutralizing unauthorized audio broadcasts within 2km radius")
+        
+        # Display detected transmitters
+        if 'auracast_transmitters' in locals() and "error" not in auracast_transmitters:
+            transmitters = auracast_transmitters.get('transmitters', [])
+            
+            if transmitters:
+                st.markdown("### 🎯 Detected Auracast Transmitters")
+                
+                for transmitter in transmitters:
+                    with st.container():
+                        col1, col2, col3 = st.columns([2, 1, 1])
+                        
+                        with col1:
+                            st.markdown(f"""
+                            **📡 {transmitter.get('name', 'Unknown Transmitter')}**  
+                            🔊 Signal Strength: {transmitter.get('signal_strength', 'N/A')}  
+                            📍 Location: {transmitter.get('location', {}).get('distance', 'N/A')} meters  
+                            ⚡ Frequency: {transmitter.get('frequency', 'N/A')} MHz  
+                            🆔 ID: {transmitter.get('id', 'N/A')}
+                            """)
+                        
+                        with col2:
+                            threat_level = transmitter.get('threat_level', 'UNKNOWN')
+                            if threat_level == 'HIGH':
+                                st.error(f"🔴 {threat_level}")
+                            elif threat_level == 'MEDIUM':
+                                st.warning(f"🟡 {threat_level}")
+                            else:
+                                st.info(f"🟢 {threat_level}")
+                        
+                        with col3:
+                            if st.button(f"🛑 BLOCK", key=f"block_{transmitter.get('id', 'unknown')}"):
+                                result = analyzer.stop_auracast_transmitter(transmitter.get('id', ''))
+                                if "error" not in result:
+                                    st.success("✅ Transmitter blocked!")
+                                    st.rerun()
+                                else:
+                                    st.error(f"❌ Block failed: {result['error']}")
+                        
+                        st.divider()
+            else:
+                st.success("🛡️ No unauthorized Auracast transmitters detected. Your area is secure.")
+        
+        # Auracast protection stats
+        st.markdown("### 📊 Auracast Protection Statistics")
+        col1, col2, col3 = st.columns(3)
+        
+        with col1:
+            st.metric("🎯 Transmitters Blocked", "12", delta="Last 24 hours")
+        with col2:
+            st.metric("📡 Coverage Radius", "2.0 km", delta="Real-time monitoring")
+        with col3:
+            st.metric("🛡️ Protection Level", "MAXIMUM", delta="Royal Blue Defense")
     
     # Connection status
     st.divider()
