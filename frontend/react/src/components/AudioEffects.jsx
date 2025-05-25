@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import styled, { keyframes } from 'styled-components';
+import styled, { keyframes, css  } from 'styled-components';
 
 // Audio paths
 const NOTIFICATION_SOUND = '/audio/notification.mp3';
@@ -308,7 +308,7 @@ const WaveBar = styled.div`
   transition: height 0.1s ease;
   height: ${props => (props.$active ? props.height : '3px')};
   opacity: ${props => (props.$active ? '0.8' : '0.3')};
-  animation: ${waveAnimation} ${props => props.$speed || '0.5s'} ease-in-out infinite;
+  animation: ${css`${waveAnimation} ${props => props.$speed || '0.5s'} ease-in-out infinite`};
   animation-delay: ${props => props.$delay || '0s'};
 `;
 
@@ -318,7 +318,7 @@ const PulseCircle = styled.div`
   height: 20px;
   border-radius: 50%;
   background: var(--accent-color);
-  animation: ${pulse} 2s infinite;
+  animation: ${css`${pulse} 2s infinite`};
 `;
 
 // Component for animated audio bars

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import styled, { keyframes } from 'styled-components';
+import styled, { keyframes, css  } from 'styled-components';
 import { 
   FaMicrophone, 
   FaMicrophoneSlash, 
@@ -74,7 +74,7 @@ const MicrophoneButton = styled.button`
   margin: 0 auto 2rem;
   cursor: pointer;
   transition: all 0.3s ease;
-  animation: ${props => props.$isListening ? pulseAnimation : 'none'} 2s infinite;
+  animation: ${props => props.$isListening ? pulseAnimation : 'none' ? css`${pulseAnimation} 2s infinite` : 'none'};
   
   &:hover {
     transform: scale(1.05);

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import styled, { keyframes } from 'styled-components';
+import styled, { keyframes, css  } from 'styled-components';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { API_ENDPOINTS } from '../api/apiConfig';
@@ -37,7 +37,7 @@ const PageTitle = styled.h1`
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: ${gradientText} 3s ease infinite;
+  animation: ${css`${gradientText} 3s ease infinite`};
   text-align: center;
   text-shadow: 0 0 10px rgba(255, 0, 51, 0.3);
 `;

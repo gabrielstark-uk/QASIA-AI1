@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import styled, { keyframes } from 'styled-components';
+import styled, { keyframes, css  } from 'styled-components';
 import { 
   FaMicrophone, 
   FaStop, 
@@ -114,7 +114,7 @@ const RecordButton = styled.button`
   justify-content: center;
   cursor: pointer;
   transition: all 0.3s ease;
-  animation: ${props => props.$isRecording ? recordingPulse : 'none'} 1.5s infinite;
+  animation: ${props => props.$isRecording ? recordingPulse : 'none' ? css`${recordingPulse} 1.5s infinite` : 'none'};
   
   &:hover {
     transform: scale(1.05);

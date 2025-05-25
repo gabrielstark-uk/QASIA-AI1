@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import styled, { keyframes } from 'styled-components';
+import styled, { keyframes, css  } from 'styled-components';
 import { useNavigate } from 'react-router-dom';
 import { audioApi } from '../api/audioApi';
 import AudioWaveform from '../components/AudioWaveform';
@@ -75,7 +75,7 @@ const PageHeader = styled.div`
   border: 1px solid rgba(255, 51, 102, 0.3);
   position: relative;
   overflow: hidden;
-  animation: ${floatAnimation} 5s infinite ease-in-out;
+  animation: ${css`${floatAnimation} 5s infinite ease-in-out`};
   
   &::before {
     content: '';
@@ -85,7 +85,7 @@ const PageHeader = styled.div`
     width: 100%;
     height: 100%;
     background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.1), transparent);
-    animation: ${waveAnimation} 3s infinite linear;
+    animation: ${css`${waveAnimation} 3s infinite linear`};
     z-index: 0;
   }
   
@@ -199,7 +199,7 @@ const UploadZone = styled.div`
   margin-bottom: 1.5rem;
   position: relative;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
-  animation: ${props => props.$isDragActive ? glowAnimation : floatAnimation} 5s infinite ease-in-out;
+  animation: ${props => props.$isDragActive ? glowAnimation : floatAnimation ? css`${glowAnimation} 5s infinite ease-in-out` : 'none'};
   backdrop-filter: blur(10px);
   
   &:hover {
@@ -248,7 +248,7 @@ const UploadZone = styled.div`
     font-size: 3.5rem;
     color: ${props => props.$isDragActive ? '#FF3B30' : 'rgba(255, 255, 255, 0.5)'};
     margin-bottom: 1.5rem;
-    animation: ${pulseAnimation} 2s infinite;
+    animation: ${css`${pulseAnimation} 2s infinite`};
   }
   
   .formats {
@@ -481,7 +481,7 @@ const Tab = styled.button`
   
   &:hover::before {
     opacity: 1;
-    animation: ${waveAnimation} 1.5s infinite;
+    animation: ${css`${waveAnimation} 1.5s infinite`};
   }
   
   .icon {

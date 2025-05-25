@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import styled, { keyframes } from 'styled-components';
+import styled, { keyframes, css  } from 'styled-components';
 import { Line } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -40,7 +40,7 @@ const TimelineContainer = styled.div`
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  animation: ${fadeIn} 0.5s ease-out;
+  animation: ${css`${fadeIn} 0.5s ease-out`};
 `;
 
 const TimelineHeader = styled.div`

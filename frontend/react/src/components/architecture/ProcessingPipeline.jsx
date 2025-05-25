@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import styled, { keyframes } from 'styled-components';
+import styled, { keyframes, css } from 'styled-components';
 
 const ProcessingPipeline = () => {
   const [activeStep, setActiveStep] = useState(0);
@@ -270,7 +270,7 @@ const StepIndicator = styled.div`
   }};
   color: ${props => props.$active ? 'white' : '#757575'};
   transition: all 0.3s ease;
-  animation: ${props => props.$active && !props.$completed ? pulse : 'none'} 2s infinite;
+  animation: ${props => props.$active && !props.$completed ? css`${pulse} 2s infinite` : 'none'};
 `;
 
 const StepConnector = styled.div`
@@ -349,7 +349,7 @@ const StepDetails = styled.p`
   padding: 0.75rem;
   border-radius: 6px;
   margin-top: 0.5rem;
-  animation: ${fadeIn} 0.3s ease-out;
+  animation: ${css`${fadeIn} 0.3s ease-out`};
 `;
 
 const LanguageLegend = styled.div`

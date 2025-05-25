@@ -245,7 +245,7 @@ const Message = styled.div`
   }
   
   ${props => props.$highlight && css`
-    animation: ${flashBorder} 1.5s infinite;
+    animation: ${css`${flashBorder} 1.5s infinite`};
   `}
   
   a {
@@ -350,7 +350,7 @@ const SuggestionChip = styled.div`
     transform: translateY(-2px);
   }
   
-  animation: ${floatUpDown} 3s infinite ease-in-out;
+  animation: ${css`${floatUpDown} 3s infinite ease-in-out`};
   animation-delay: ${props => props.$delay || '0s'};
 `;
 

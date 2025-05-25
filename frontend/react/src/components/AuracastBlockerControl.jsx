@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import styled, { keyframes } from 'styled-components';
+import styled, { keyframes, css  } from 'styled-components';
 import { FaShieldAlt, FaRadiation, FaTimes, FaExclamationTriangle, 
   FaWifi, FaVolumeMute, FaBan, FaLock, FaUnlock, FaSatelliteDish } from 'react-icons/fa';
 import { auracastApi } from '../api/auracastApi';
@@ -30,7 +30,7 @@ const BlockerContainer = styled.div`
   margin-bottom: 30px;
   color: #fff;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-  animation: ${fadeIn} 0.5s ease;
+  animation: ${css`${fadeIn} 0.5s ease`};
   border: 1px solid rgba(255, 59, 48, 0.3);
   position: relative;
   overflow: hidden;
@@ -217,7 +217,7 @@ const ItemCard = styled.div`
   
   ${props => props.type === 'sound_cannon' && `
     border-left: 3px solid #FF3B30;
-    animation: ${pulse} 2s infinite;
+    animation: ${css`${pulse} 2s infinite`};
   `}
   
   ${props => props.type === 'auracast_standard' && `
@@ -416,7 +416,7 @@ const LoadingSpinner = styled.div`
   border: 2px solid rgba(255, 255, 255, 0.3);
   border-radius: 50%;
   border-top-color: #fff;
-  animation: ${rotate} 1s linear infinite;
+  animation: ${css`${rotate} 1s linear infinite`};
   margin-right: 8px;
 `;
 

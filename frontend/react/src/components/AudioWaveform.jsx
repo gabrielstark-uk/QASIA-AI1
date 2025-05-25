@@ -48,7 +48,7 @@ const WaveformContainer = styled.div`
   justify-content: center;
   margin: ${props => props.$margin || '8px 0'};
   ${props => props.$active && css`
-    animation: ${glowKeyframe} 2s infinite ease-in-out;
+    animation: ${css`${glowKeyframe} 2s infinite ease-in-out`};
   `}
 `;
 
@@ -87,7 +87,7 @@ const SignalIndicator = styled.div`
     }
   }};
   ${props => props.$status === 'active' && css`
-    animation: ${pulseKeyframe} 2s infinite ease-in-out;
+    animation: ${css`${pulseKeyframe} 2s infinite ease-in-out`};
   `}
 `;
 
@@ -101,7 +101,7 @@ const RippleEffect = styled.div`
   background-color: transparent;
   border: 2px solid var(--accent-color);
   transform: translate(-50%, -50%);
-  animation: ${rippleKeyframe} 2s infinite ease-out;
+  animation: ${css`${rippleKeyframe} 2s infinite ease-out`};
   opacity: 0;
 `;
 

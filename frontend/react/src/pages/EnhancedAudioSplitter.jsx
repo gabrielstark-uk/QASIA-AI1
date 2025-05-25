@@ -106,7 +106,7 @@ const PageHeader = styled.div`
   border: 1px solid rgba(255, 51, 102, 0.3);
   position: relative;
   overflow: hidden;
-  animation: ${floatAnimation} 5s infinite ease-in-out;
+  animation: ${css`${floatAnimation} 5s infinite ease-in-out`};
   
   &::before {
     content: '';
@@ -116,7 +116,7 @@ const PageHeader = styled.div`
     width: 100%;
     height: 100%;
     background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.1), transparent);
-    animation: ${waveAnimation} 3s infinite linear;
+    animation: ${css`${waveAnimation} 3s infinite linear`};
     z-index: 0;
   }
   
@@ -166,7 +166,7 @@ const TechBadge = styled.div`
   margin-top: 0.5rem;
   border: 1px solid rgba(255, 59, 48, 0.3);
   box-shadow: 0 4px 12px rgba(255, 59, 48, 0.15);
-  animation: ${pulseAnimation} 3s infinite;
+  animation: ${css`${pulseAnimation} 3s infinite`};
 `;
 
 const SectionTitle = styled.h2`
@@ -248,7 +248,7 @@ const MethodCard = styled.div`
   transition: var(--transition-medium);
   cursor: pointer;
   border: 1px solid ${props => props.$selected ? 'var(--primary-color)' : 'var(--border-light)'};
-  ${props => props.$selected ? css`animation: ${pulseAnimation} 2.5s infinite;` : css`animation: ${fadeIn} 0.3s ease-out;`}
+  ${props => props.$selected ? css`animation: ${css`${pulseAnimation} 2.5s infinite`};` : css`animation: ${css`${fadeIn} 0.3s ease-out`};`}
   position: relative;
   overflow: hidden;
   
@@ -277,7 +277,7 @@ const MethodCard = styled.div`
       width: 100%;
       height: 100%;
       background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.08), transparent);
-      ${css`animation: ${waveMovement} 3s infinite linear;`}
+      ${css`animation: ${css`${waveMovement} 3s infinite linear`};`}
       z-index: 0;
     }
   `}
@@ -299,7 +299,7 @@ const MethodIcon = styled.div`
   position: relative;
   
   ${props => props.$selected && `
-    animation: ${pulseAnimation} 2s infinite;
+    animation: ${css`${pulseAnimation} 2s infinite`};
   `}
 `;
 
@@ -331,7 +331,7 @@ const UploadArea = styled.div`
   background: ${props => props.$isDragOver ? 'rgba(255, 59, 48, 0.05)' : 'transparent'};
   position: relative;
   overflow: hidden;
-  animation: ${floatAnimation} 6s infinite ease-in-out;
+  animation: ${css`${floatAnimation} 6s infinite ease-in-out`};
   
   &:hover {
     border-color: var(--primary-color);
@@ -347,7 +347,7 @@ const UploadArea = styled.div`
     width: 100%;
     height: 100%;
     background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.05), transparent);
-    animation: ${waveAnimation} 3s infinite linear;
+    animation: ${css`${waveAnimation} 3s infinite linear`};
     z-index: 0;
   }
 `;
@@ -421,7 +421,7 @@ const Button = styled.button`
 
 const ProcessingContainer = styled.div`
   margin: 2rem 0;
-  animation: ${fadeIn} 0.5s ease-out;
+  animation: ${css`${fadeIn} 0.5s ease-out`};
 `;
 
 const ProgressBarContainer = styled.div`
@@ -445,7 +445,7 @@ const ProgressFill = styled.div`
   width: ${props => props.$progress}%;
   transition: width 0.3s ease;
   background-size: 200% 100%;
-  animation: ${props => props.$progress < 100 ? progressAnimation : 'none'} 2s linear infinite;
+  animation: ${props => props.$progress < 100 ? progressAnimation : 'none' ? css`${progressAnimation} 2s linear infinite` : 'none'};
 `;
 
 const ProgressText = styled.div`
@@ -462,7 +462,7 @@ const SettingsPanel = styled.div`
   border-radius: var(--border-radius-md);
   border: 1px solid var(--border-light);
   box-shadow: var(--shadow-sm);
-  animation: ${fadeIn} 0.3s ease-out;
+  animation: ${css`${fadeIn} 0.3s ease-out`};
   
   h3 {
     display: flex;
@@ -548,7 +548,7 @@ const ComponentCard = styled.div`
   box-shadow: var(--shadow-sm);
   transition: var(--transition-medium);
   border: 1px solid var(--border-light);
-  animation: ${fadeIn} 0.5s ease-out;
+  animation: ${css`${fadeIn} 0.5s ease-out`};
   position: relative;
   overflow: hidden;
   backdrop-filter: var(--blur-backdrop);
@@ -607,7 +607,7 @@ const ComponentCard = styled.div`
   
   &:hover h4 svg {
     transform: scale(1.2);
-    animation: ${pulseAnimation} 2s infinite;
+    animation: ${css`${pulseAnimation} 2s infinite`};
   }
   
   &:nth-child(odd) {
@@ -699,7 +699,7 @@ const WaveformVisualization = styled.div`
     background-image: url("data:image/svg+xml,%3Csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0,30 Q5,40 10,25 T20,30 T30,20 T40,30 T50,15 T60,30 T70,25 T80,30 T90,20 T100,30' stroke='rgba(255,59,48,0.6)' fill='none' stroke-width='2.5'/%3E%3C/svg%3E");
     background-repeat: repeat-x;
     background-size: 100px 100%;
-    animation: ${waveMovement} 8s linear infinite;
+    animation: ${css`${waveMovement} 8s linear infinite`};
     transform-origin: center;
   }
   
@@ -713,7 +713,7 @@ const WaveformVisualization = styled.div`
     background-image: url("data:image/svg+xml,%3Csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0,30 Q10,15 20,30 T40,20 T60,30 T80,20 T100,30' stroke='rgba(255,59,48,0.4)' fill='none' stroke-width='1.8'/%3E%3C/svg%3E");
     background-repeat: repeat-x;
     background-size: 120px 100%;
-    animation: ${waveMovement} 12s linear infinite;
+    animation: ${css`${waveMovement} 12s linear infinite`};
     opacity: 0.7;
     mix-blend-mode: overlay;
     transform-origin: center;
@@ -722,11 +722,11 @@ const WaveformVisualization = styled.div`
   
   ${ComponentCard}:hover & {
     &::before {
-      animation: ${waveMovement} 5s linear infinite, ${pulseWave} 2s ease-in-out infinite;
+      animation: ${css`${waveMovement} 5s linear infinite, ${pulseWave} 2s ease-in-out infinite`};
     }
     
     &::after {
-      animation: ${waveMovement} 7s linear infinite reverse, ${pulseWave} 3s ease-in-out infinite;
+      animation: ${css`${waveMovement} 7s linear infinite reverse, ${pulseWave} 3s ease-in-out infinite`};
     }
   }
 `;
@@ -811,7 +811,7 @@ const AdvancedTechSection = styled.div`
   border: 1px solid rgba(255, 59, 48, 0.2);
   position: relative;
   overflow: hidden;
-  animation: ${floatAnimation} 5s infinite ease-in-out;
+  animation: ${css`${floatAnimation} 5s infinite ease-in-out`};
   
   &::before {
     content: '';
@@ -821,7 +821,7 @@ const AdvancedTechSection = styled.div`
     width: 100%;
     height: 100%;
     background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.12), transparent);
-    animation: ${waveAnimation} 5s infinite linear;
+    animation: ${css`${waveAnimation} 5s infinite linear`};
     z-index: 0;
   }
   
@@ -834,7 +834,7 @@ const AdvancedTechSection = styled.div`
     height: 3px;
     background: var(--gradient-primary);
     z-index: 1;
-    animation: ${pulseAnimation} 3s infinite;
+    animation: ${css`${pulseAnimation} 3s infinite`};
   }
   
   h3 {
@@ -886,7 +886,7 @@ const AdvancedTechSection = styled.div`
         color: var(--primary-color);
         min-width: 24px;
         margin-top: 0.2rem;
-        animation: ${pulseAnimation} 3s infinite;
+        animation: ${css`${pulseAnimation} 3s infinite`};
       }
       
       .content {

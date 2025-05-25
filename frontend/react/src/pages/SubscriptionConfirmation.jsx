@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import styled, { keyframes } from 'styled-components';
+import styled, { keyframes, css  } from 'styled-components';
 import { useSubscription } from '../contexts/SubscriptionContext';
 import { usePrice } from '../contexts/PriceContext';
 import { getSubscriptionPlan } from '../api/subscriptionApi';
@@ -44,7 +44,7 @@ const SuccessIcon = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  animation: ${checkmarkAnimation} 0.5s ease-out;
+  animation: ${css`${checkmarkAnimation} 0.5s ease-out`};
   
   svg {
     width: 40px;

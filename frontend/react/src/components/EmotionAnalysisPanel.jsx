@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import styled, { keyframes } from 'styled-components';
+import styled, { keyframes, css  } from 'styled-components';
 import { useDropzone } from 'react-dropzone';
 import { FiUpload, FiPlay, FiPause, FiPlayCircle } from 'react-icons/fi';
 
@@ -133,7 +133,7 @@ const PlayButton = styled.button`
   cursor: pointer;
   color: white;
   transition: all 0.3s ease;
-  animation: ${pulseAnimation} 2s infinite;
+  animation: ${css`${pulseAnimation} 2s infinite`};
   
   &:hover {
     transform: scale(1.05);
@@ -200,7 +200,7 @@ const Spinner = styled.div`
   border: 2px solid rgba(255, 255, 255, 0.3);
   border-top: 2px solid #FFFFFF;
   border-radius: 50%;
-  animation: ${spinAnimation} 0.8s linear infinite;
+  animation: ${css`${spinAnimation} 0.8s linear infinite`};
 `;
 
 const InstructionText = styled.p`

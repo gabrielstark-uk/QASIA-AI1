@@ -1,5 +1,5 @@
 import React from 'react';
-import styled, { keyframes } from 'styled-components';
+import styled, { keyframes, css  } from 'styled-components';
 
 const rotate = keyframes`
   from {
@@ -22,7 +22,7 @@ const Spinner = styled.div`
   border: ${({ borderWidth }) => borderWidth || 2}px solid rgba(255, 255, 255, 0.2);
   border-top-color: ${({ color }) => color || 'var(--color-primary)'};
   border-radius: 50%;
-  animation: ${rotate} 0.8s linear infinite;
+  animation: ${css`${rotate} 0.8s linear infinite`};
 `;
 
 const LoadingSpinner = ({ size = 24, color, borderWidth }) => {
