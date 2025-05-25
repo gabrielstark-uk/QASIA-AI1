@@ -18,6 +18,7 @@ from audio_splitter import AudioSplitter, AudioComponentCategory
 from voice_detector import VoiceDetector
 from audio_processor import AudioProcessor
 from audio_converter import AudioConverter
+from security_fixes import safe_float_conversion
 
 # Set up logging
 logger = logging.getLogger(__name__)
@@ -171,7 +172,7 @@ def military_grade_decomposition():
         
         # Get parameters
         max_components = int(request.form.get('max_components', 12))
-        sensitivity = float(request.form.get('sensitivity', 0.95))
+        sensitivity = safe_float_conversion(request.form.get('sensitivity', ''), 0.95)
         detection_mode = request.form.get('detection_mode', "enhanced")
         
         # Create audio converter to support all formats

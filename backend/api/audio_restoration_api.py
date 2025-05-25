@@ -13,6 +13,7 @@ import os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import audio_restoration
 from backend.utils.auth import require_auth, get_subscription_tier
+from security_fixes import safe_float_conversion
 
 logger = logging.getLogger(__name__)
 
@@ -217,32 +218,32 @@ def process_audio():
         # Get parameters for the selected restoration
         parameters = {}
         if restoration_type == "noise_reduction":
-            parameters["strength"] = float(request.form.get('strength', 0.5))
-            parameters["smoothing"] = float(request.form.get('smoothing', 0.2))
+            parameters["strength"] = safe_float_conversion(request.form.get('strength', ''), 0.5)
+            parameters["smoothing"] = safe_float_conversion(request.form.get('smoothing', ''), 0.2)
         elif restoration_type == "click_removal":
-            parameters["threshold"] = float(request.form.get('threshold', 0.7))
-            parameters["window_size"] = float(request.form.get('window_size', 0.001))
+            parameters["threshold"] = safe_float_conversion(request.form.get('threshold', ''), 0.7)
+            parameters["window_size"] = safe_float_conversion(request.form.get('window_size', ''), 0.001)
         elif restoration_type == "hiss_reduction":
-            parameters["strength"] = float(request.form.get('strength', 0.5))
-            parameters["frequency"] = float(request.form.get('frequency', 6000))
+            parameters["strength"] = safe_float_conversion(request.form.get('strength', ''), 0.5)
+            parameters["frequency"] = safe_float_conversion(request.form.get('frequency', ''), 6000)
         elif restoration_type == "crackle_removal":
-            parameters["sensitivity"] = float(request.form.get('sensitivity', 0.6))
-            parameters["smoothing"] = float(request.form.get('smoothing', 0.2))
+            parameters["sensitivity"] = safe_float_conversion(request.form.get('sensitivity', ''), 0.6)
+            parameters["smoothing"] = safe_float_conversion(request.form.get('smoothing', ''), 0.2)
         elif restoration_type == "audio_dehum":
-            parameters["frequency"] = float(request.form.get('frequency', 50))
-            parameters["bandwidth"] = float(request.form.get('bandwidth', 5))
-            parameters["depth"] = float(request.form.get('depth', 0.8))
+            parameters["frequency"] = safe_float_conversion(request.form.get('frequency', ''), 50)
+            parameters["bandwidth"] = safe_float_conversion(request.form.get('bandwidth', ''), 5)
+            parameters["depth"] = safe_float_conversion(request.form.get('depth', ''), 0.8)
         elif restoration_type == "bandwidth_extension":
-            parameters["target_high"] = float(request.form.get('target_high', 16000))
-            parameters["strength"] = float(request.form.get('strength', 0.6))
+            parameters["target_high"] = safe_float_conversion(request.form.get('target_high', ''), 16000)
+            parameters["strength"] = safe_float_conversion(request.form.get('strength', ''), 0.6)
         elif restoration_type == "dynamic_range_optimization":
-            parameters["target_lufs"] = float(request.form.get('target_lufs', -14))
-            parameters["threshold"] = float(request.form.get('threshold', -24))
-            parameters["ratio"] = float(request.form.get('ratio', 2.0))
+            parameters["target_lufs"] = safe_float_conversion(request.form.get('target_lufs', ''), -14)
+            parameters["threshold"] = safe_float_conversion(request.form.get('threshold', ''), -24)
+            parameters["ratio"] = safe_float_conversion(request.form.get('ratio', ''), 2.0)
         elif restoration_type == "spectral_repair":
-            parameters["sensitivity"] = float(request.form.get('sensitivity', 0.7))
+            parameters["sensitivity"] = safe_float_conversion(request.form.get('sensitivity', ''), 0.7)
         elif restoration_type == "phase_correction":
-            parameters["strength"] = float(request.form.get('strength', 0.8))
+            parameters["strength"] = safe_float_conversion(request.form.get('strength', ''), 0.8)
         
         # Process audio with selected restoration technique
         logger.info(f"Processing audio with {restoration_type}, parameters: {parameters}")

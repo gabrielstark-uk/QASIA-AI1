@@ -16,6 +16,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')
 import julia_bridge
 import r_bridge
 from audio_converter import AudioConverter
+from security_fixes import safe_float_conversion
 
 # Create blueprint for advanced processing API
 advanced_processing_bp = Blueprint('advanced_processing', __name__, url_prefix='/api/advanced')
@@ -70,7 +71,7 @@ def julia_decompose():
     # Get parameters
     try:
         num_components = int(request.form.get('components', '5'))
-        sensitivity = float(request.form.get('sensitivity', '0.7'))
+        sensitivity = safe_float_conversion(request.form.get('sensitivity', ''), '0.7')
     except ValueError:
         return jsonify({'error': 'Invalid parameters'}), 400
     
@@ -138,8 +139,8 @@ def julia_enhance():
         
     # Get parameters
     try:
-        amplification = float(request.form.get('amplification', '2.0'))
-        sensitivity = float(request.form.get('sensitivity', '0.7'))
+        amplification = safe_float_conversion(request.form.get('amplification', ''), '2.0')
+        sensitivity = safe_float_conversion(request.form.get('sensitivity', ''), '0.7')
     except ValueError:
         return jsonify({'error': 'Invalid parameters'}), 400
     

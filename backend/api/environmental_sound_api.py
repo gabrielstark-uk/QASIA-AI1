@@ -18,6 +18,7 @@ import sys
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from environmental_sound_removal import EnvironmentalSoundRemoval
 from utils.auth import login_required, subscription_required
+from security_fixes import safe_float_conversion
 
 # Set up logging
 logger = logging.getLogger(__name__)
@@ -139,7 +140,7 @@ def remove_environmental_sounds():
             
         # Get removal intensity
         try:
-            intensity = float(request.form.get('intensity', 75)) / 100.0  # Convert from 0-100 to 0-1
+            intensity = safe_float_conversion(request.form.get('intensity', '75'), 75.0, 0.0, 100.0) / 100.0  # Convert from 0-100 to 0-1
             intensity = max(0.0, min(1.0, intensity))  # Clamp to 0-1
         except:
             return jsonify({
