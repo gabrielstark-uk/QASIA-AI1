@@ -113,4 +113,33 @@ def get_safe_table_name(table_name: str) -> Optional[str]:
         return table_name
     return None
 
+def safe_subprocess_command(command_parts, allowed_commands=None):
+    """
+    Safely execute subprocess commands with validation.
+    
+    Args:
+        command_parts: List of command parts or string command
+        allowed_commands: List of allowed base commands (whitelist)
+    
+    Returns:
+        Validated command parts list
+    """
+    if allowed_commands is None:
+        allowed_commands = ['npm', 'node', 'python', 'julia', 'git']
+    
+    if isinstance(command_parts, str):
+        # Convert string to list, but validate it's safe
+        if any(char in command_parts for char in ['&', '|', ';', '`', '$']):
+            raise ValueError("Unsafe command characters detected")
+        command_parts = command_parts.split()
+    
+    if not command_parts:
+        raise ValueError("Empty command not allowed")
+    
+    base_command = command_parts[0]
+    if base_command not in allowed_commands:
+        raise ValueError(f"Command '{base_command}' not in allowed list: {allowed_commands}")
+    
+    return command_parts
+
 print("Security utility functions loaded successfully")

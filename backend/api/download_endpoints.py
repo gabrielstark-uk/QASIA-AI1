@@ -4,6 +4,11 @@ from flask import Blueprint, send_from_directory, jsonify, current_app
 import platform
 import subprocess
 import json
+import shlex
+import sys
+import os
+sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+from security_fixes import safe_subprocess_command
 
 # Set up logging
 logger = logging.getLogger(__name__)
@@ -135,13 +140,22 @@ def build_platform(platform):
         if platform not in ['win', 'mac', 'linux', 'all']:
             return jsonify({"error": "Invalid platform. Use 'win', 'mac', 'linux', or 'all'"}), 400
         
-        # Build command
-        build_command = "npm run build" if platform == 'all' else f"npm run build:{platform}"
+        # Build command with security validation
+        if platform == 'all':
+            build_command = ['npm', 'run', 'build']
+        else:
+            build_command = ['npm', 'run', f'build:{platform}']
         
-        # Execute build in a separate process
+        # Validate command is safe
+        try:
+            validated_command = safe_subprocess_command(build_command, ['npm'])
+        except ValueError as e:
+            return jsonify({"error": f"Invalid command: {str(e)}"}), 400
+        
+        # Execute build in a separate process (secure)
         process = subprocess.Popen(
-            build_command, 
-            shell=True,
+            validated_command,
+            shell=False,  # Security: no shell execution
             cwd=os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'electron'),
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE
