@@ -1910,8 +1910,8 @@ Distribution: As directed by legal counsel
             )}
           </ReportGenerator>
         )}
-      </ContentSection>
         </FunctionGrid>
+      </ContentSection>
     </Container>
   );
 };
