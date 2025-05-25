@@ -1847,7 +1847,6 @@ Distribution: As directed by legal counsel
               </ThreatList>
             )}
           </FunctionCard>
-        </FunctionGrid>
 
         {/* AI-Assisted Report Generator */}
         {showReportGenerator && (
@@ -1911,8 +1910,8 @@ Distribution: As directed by legal counsel
             )}
           </ReportGenerator>
         )}
-        </FunctionGrid>
       </ContentSection>
+        </FunctionGrid>
     </Container>
   );
 };
