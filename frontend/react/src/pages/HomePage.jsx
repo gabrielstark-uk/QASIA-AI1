@@ -380,30 +380,20 @@ const FeaturesGrid = styled.div`
   }
 `;
 
-const FeatureCard = styled.div`
-  position: relative;
-  background: var(--gradient-card);
-  backdrop-filter: var(--blur-backdrop);
+const OldFeatureCard = styled.div`
+  background: linear-gradient(135deg, rgba(30, 64, 175, 0.1), rgba(100, 116, 139, 0.05));
+  border: 1px solid rgba(59, 130, 246, 0.2);
   border-radius: 16px;
   padding: 2rem;
-  transition: var(--transition-medium);
-  border: 1px solid var(--border-light);
-  box-shadow: var(--shadow-sm);
-  overflow: hidden;
+  backdrop-filter: blur(20px);
+  transition: all 0.3s ease;
   
   &:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 0, 51, 0.25);
-    border-color: rgba(255, 51, 102, 0.5);
+    transform: translateY(-5px);
+    border-color: rgba(245, 158, 11, 0.4);
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(245, 158, 11, 0.05));
+    box-shadow: 0 12px 30px rgba(59, 130, 246, 0.2);
   }
-  
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
     background: linear-gradient(45deg, transparent, rgba(255, 59, 48, 0.03), transparent);
     z-index: 0;
   }
@@ -1428,53 +1418,53 @@ const HomePage = () => {
             
             {/* Features Grid */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem', marginBottom: '3rem' }}>
-              <FeatureCard>
+              <OldFeatureCard>
                 <FeatureCardTitle>Counter-Dazzler Protection</FeatureCardTitle>
                 <FeatureCardDescription>
                   Advanced laser threat detection and neutralization within 2km radius using ADA formal verification and Julia high-performance computing.
                 </FeatureCardDescription>
                 <FeatureCardTech>ADA • Julia • C++</FeatureCardTech>
-              </FeatureCard>
+              </OldFeatureCard>
               
-              <FeatureCard>
+              <OldFeatureCard>
                 <FeatureCardTitle>Auracast Defense Matrix</FeatureCardTitle>
                 <FeatureCardDescription>
                   Real-time sound cannon detection and jamming capabilities with multi-frequency analysis and automated countermeasures.
                 </FeatureCardDescription>
                 <FeatureCardTech>Python • R Analytics • DSP</FeatureCardTech>
-              </FeatureCard>
+              </OldFeatureCard>
               
-              <FeatureCard>
+              <OldFeatureCard>
                 <FeatureCardTitle>Quantum Encryption Layer</FeatureCardTitle>
                 <FeatureCardDescription>
                   Post-quantum cryptographic protocols ensuring data integrity and secure communications across all defense systems.
                 </FeatureCardDescription>
                 <FeatureCardTech>Quantum-Safe • AES-256</FeatureCardTech>
-              </FeatureCard>
+              </OldFeatureCard>
               
-              <FeatureCard>
+              <OldFeatureCard>
                 <FeatureCardTitle>Multi-Language Architecture</FeatureCardTitle>
                 <FeatureCardDescription>
                   Safety-critical processing using ADA, high-performance Julia computing, statistical R analysis, and real-time C++ operations.
                 </FeatureCardDescription>
                 <FeatureCardTech>ADA • Julia • R • C++</FeatureCardTech>
-              </FeatureCard>
+              </OldFeatureCard>
               
-              <FeatureCard>
+              <OldFeatureCard>
                 <FeatureCardTitle>Threat Intelligence Engine</FeatureCardTitle>
                 <FeatureCardDescription>
                   Machine learning powered threat analysis with predictive modeling and automated response protocols for enhanced security.
                 </FeatureCardDescription>
                 <FeatureCardTech>ML • AI • Pattern Recognition</FeatureCardTech>
-              </FeatureCard>
+              </OldFeatureCard>
               
-              <FeatureCard>
+              <OldFeatureCard>
                 <FeatureCardTitle>Adaptive Runtime System</FeatureCardTitle>
                 <FeatureCardDescription>
                   Dynamic optimization and self-healing capabilities that adapt to changing threat landscapes and system requirements.
                 </FeatureCardDescription>
                 <FeatureCardTech>Adaptive • Self-Healing • Optimization</FeatureCardTech>
-              </FeatureCard>
+              </OldFeatureCard>
             </div>
           </div>
         </HeroContent>
