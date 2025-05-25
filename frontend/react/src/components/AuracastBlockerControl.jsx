@@ -55,7 +55,7 @@ const BlockerContainer = styled.div`
     width: 200%;
     height: 200%;
     background: conic-gradient(from 0deg, transparent, rgba(59, 130, 246, 0.03), transparent, rgba(255, 215, 0, 0.03), transparent);
-    animation: ${rotate} 20s linear infinite;
+    animation: ${css`${rotate} 20s linear infinite`};
     pointer-events: none;
   }
 `;
