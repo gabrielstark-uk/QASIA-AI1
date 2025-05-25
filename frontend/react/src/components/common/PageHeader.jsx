@@ -10,7 +10,7 @@ const Title = styled.h1`
   font-size: 2.5rem;
   font-weight: 700;
   margin: 0 0 0.5rem 0;
-  color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
+  color: ${({ $isDarkMode }) => $isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
   display: flex;
   align-items: center;
   
@@ -26,7 +26,7 @@ const Title = styled.h1`
 
 const Subtitle = styled.p`
   font-size: 1.2rem;
-  color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light-secondary)' : 'var(--color-text-dark-secondary)'};
+  color: ${({ $isDarkMode }) => $isDarkMode ? 'var(--color-text-light-secondary)' : 'var(--color-text-dark-secondary)'};
   margin: 0;
   
   @media (max-width: 768px) {
@@ -46,11 +46,11 @@ const PageHeader = ({ title, subtitle, icon }) => {
   
   return (
     <HeaderContainer>
-      <Title isDarkMode={darkMode}>
+      <Title $isDarkMode={darkMode}>
         {icon && icon}
         {title}
       </Title>
-      {subtitle && <Subtitle isDarkMode={darkMode}>{subtitle}</Subtitle>}
+      {subtitle && <Subtitle $isDarkMode={darkMode}>{subtitle}</Subtitle>}
       <Divider />
     </HeaderContainer>
   );

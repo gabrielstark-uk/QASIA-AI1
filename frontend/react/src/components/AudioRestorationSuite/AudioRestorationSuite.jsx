@@ -12,10 +12,10 @@ const Container = styled.div`
   gap: 2rem;
   padding: 1rem;
   border-radius: 12px;
-  background: ${({ isDarkMode }) => isDarkMode ? 'rgba(0, 0, 0, 0.2)' : 'rgba(255, 255, 255, 0.8)'};
+  background: ${({ $isDarkMode }) => $isDarkMode ? 'rgba(0, 0, 0, 0.2)' : 'rgba(255, 255, 255, 0.8)'};
   backdrop-filter: blur(10px);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
-  border: 1px solid ${({ isDarkMode }) => isDarkMode ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)'};
+  border: 1px solid ${({ $isDarkMode }) => $isDarkMode ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)'};
   overflow: hidden;
 `;
 
@@ -28,13 +28,13 @@ const UploadSection = styled.div`
 
 const UploadBox = styled.div`
   width: 100%;
-  border: 2px dashed ${({ isDarkMode }) => isDarkMode ? 'rgba(255, 255, 255, 0.2)' : 'rgba(0, 0, 0, 0.2)'};
+  border: 2px dashed ${({ $isDarkMode }) => $isDarkMode ? 'rgba(255, 255, 255, 0.2)' : 'rgba(0, 0, 0, 0.2)'};
   border-radius: 8px;
   padding: 3rem;
   text-align: center;
   cursor: pointer;
   transition: all 0.2s;
-  background: ${({ isDragActive, isDarkMode }) => 
+  background: ${({ isDragActive, $isDarkMode }) => 
     isDragActive 
       ? (isDarkMode ? 'rgba(255, 59, 48, 0.1)' : 'rgba(255, 59, 48, 0.05)')
       : 'transparent'
@@ -42,7 +42,7 @@ const UploadBox = styled.div`
   
   &:hover {
     border-color: var(--color-primary);
-    background: ${({ isDarkMode }) => isDarkMode ? 'rgba(255, 59, 48, 0.05)' : 'rgba(255, 59, 48, 0.02)'};
+    background: ${({ $isDarkMode }) => $isDarkMode ? 'rgba(255, 59, 48, 0.05)' : 'rgba(255, 59, 48, 0.02)'};
   }
   
   svg {
@@ -56,12 +56,12 @@ const UploadText = styled.div`
   font-size: 1.2rem;
   font-weight: 600;
   margin-bottom: 0.5rem;
-  color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
+  color: ${({ $isDarkMode }) => $isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
 `;
 
 const UploadSubtext = styled.div`
   font-size: 0.9rem;
-  color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light-secondary)' : 'var(--color-text-dark-secondary)'};
+  color: ${({ $isDarkMode }) => $isDarkMode ? 'var(--color-text-light-secondary)' : 'var(--color-text-dark-secondary)'};
 `;
 
 const VisuallyHiddenInput = styled.input`
@@ -86,7 +86,7 @@ const SectionTitle = styled.h3`
   font-size: 1.2rem;
   font-weight: 600;
   margin-bottom: 0.5rem;
-  color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
+  color: ${({ $isDarkMode }) => $isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -102,10 +102,10 @@ const ControlsPanel = styled.div`
 const ControlGroup = styled.div`
   flex: 1;
   min-width: 200px;
-  background: ${({ isDarkMode }) => isDarkMode ? 'rgba(0, 0, 0, 0.3)' : 'rgba(255, 255, 255, 0.9)'};
+  background: ${({ $isDarkMode }) => $isDarkMode ? 'rgba(0, 0, 0, 0.3)' : 'rgba(255, 255, 255, 0.9)'};
   padding: 1rem;
   border-radius: 8px;
-  border: 1px solid ${({ isDarkMode }) => isDarkMode ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)'};
+  border: 1px solid ${({ $isDarkMode }) => $isDarkMode ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)'};
 `;
 
 const ControlLabel = styled.label`
@@ -113,7 +113,7 @@ const ControlLabel = styled.label`
   margin-bottom: 0.5rem;
   font-size: 0.9rem;
   font-weight: 500;
-  color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light-secondary)' : 'var(--color-text-dark-secondary)'};
+  color: ${({ $isDarkMode }) => $isDarkMode ? 'var(--color-text-light-secondary)' : 'var(--color-text-dark-secondary)'};
 `;
 
 const RangeSlider = styled.input`
@@ -121,7 +121,7 @@ const RangeSlider = styled.input`
   height: 6px;
   -webkit-appearance: none;
   appearance: none;
-  background: ${({ isDarkMode }) => isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'};
+  background: ${({ $isDarkMode }) => $isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'};
   border-radius: 3px;
   outline: none;
   
@@ -148,7 +148,7 @@ const RangeSlider = styled.input`
 const SliderValue = styled.div`
   margin-top: 0.3rem;
   font-size: 0.8rem;
-  color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light-secondary)' : 'var(--color-text-dark-secondary)'};
+  color: ${({ $isDarkMode }) => $isDarkMode ? 'var(--color-text-light-secondary)' : 'var(--color-text-dark-secondary)'};
   text-align: right;
 `;
 
@@ -165,8 +165,8 @@ const Checkbox = styled.input`
   width: 20px;
   height: 20px;
   border-radius: 4px;
-  border: 2px solid ${({ isDarkMode }) => isDarkMode ? 'rgba(255, 255, 255, 0.2)' : 'rgba(0, 0, 0, 0.2)'};
-  background: ${({ isDarkMode }) => isDarkMode ? 'rgba(0, 0, 0, 0.2)' : 'rgba(255, 255, 255, 0.8)'};
+  border: 2px solid ${({ $isDarkMode }) => $isDarkMode ? 'rgba(255, 255, 255, 0.2)' : 'rgba(0, 0, 0, 0.2)'};
+  background: ${({ $isDarkMode }) => $isDarkMode ? 'rgba(0, 0, 0, 0.2)' : 'rgba(255, 255, 255, 0.8)'};
   outline: none;
   cursor: pointer;
   display: inline-flex;
@@ -191,18 +191,18 @@ const Checkbox = styled.input`
 
 const CheckboxLabel = styled.label`
   font-size: 0.9rem;
-  color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
+  color: ${({ $isDarkMode }) => $isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
   cursor: pointer;
 `;
 
 const WaveformContainer = styled.div`
   width: 100%;
   height: 150px;
-  background: ${({ isDarkMode }) => isDarkMode ? 'rgba(0, 0, 0, 0.3)' : 'rgba(255, 255, 255, 0.9)'};
+  background: ${({ $isDarkMode }) => $isDarkMode ? 'rgba(0, 0, 0, 0.3)' : 'rgba(255, 255, 255, 0.9)'};
   border-radius: 8px;
   padding: 1rem;
   margin-bottom: 1rem;
-  border: 1px solid ${({ isDarkMode }) => isDarkMode ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)'};
+  border: 1px solid ${({ $isDarkMode }) => $isDarkMode ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)'};
   overflow: hidden;
 `;
 
@@ -223,8 +223,8 @@ const ControlButton = styled.button`
   height: 50px;
   border-radius: 50%;
   border: none;
-  background: ${({ primary }) => primary ? 'var(--color-primary)' : 'rgba(255, 255, 255, 0.1)'};
-  color: ${({ primary }) => primary ? 'white' : 'var(--color-primary)'};
+  background: ${({ $primary }) => $primary ? 'var(--color-$primary)' : 'rgba(255, 255, 255, 0.1)'};
+  color: ${({ $primary }) => $primary ? 'white' : 'var(--color-$primary)'};
   font-size: 1.2rem;
   display: flex;
   align-items: center;
@@ -292,7 +292,7 @@ const ComparisonTitle = styled.h3`
   font-size: 1.2rem;
   font-weight: 600;
   margin: 0;
-  color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
+  color: ${({ $isDarkMode }) => $isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -321,19 +321,19 @@ const DownloadButton = styled.button`
 const ComparisonTabs = styled.div`
   display: flex;
   margin-bottom: 1rem;
-  border-bottom: 1px solid ${({ isDarkMode }) => isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'};
+  border-bottom: 1px solid ${({ $isDarkMode }) => $isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'};
 `;
 
 const ComparisonTab = styled.button`
   padding: 0.75rem 1.5rem;
   background: none;
   border: none;
-  color: ${({ active, isDarkMode }) => active ? 'var(--color-primary)' : (isDarkMode ? 'var(--color-text-light-secondary)' : 'var(--color-text-dark-secondary)')};
+  color: ${({ active, $isDarkMode }) => active ? 'var(--color-$primary)' : ($isDarkMode ? 'var(--color-text-light-secondary)' : 'var(--color-text-dark-secondary)')};
   font-size: 1rem;
   font-weight: ${({ active }) => active ? '600' : '400'};
   cursor: pointer;
   transition: all 0.2s;
-  border-bottom: 2px solid ${({ active }) => active ? 'var(--color-primary)' : 'transparent'};
+  border-bottom: 2px solid ${({ active }) => active ? 'var(--color-$primary)' : 'transparent'};
   
   &:hover {
     color: var(--color-primary);
@@ -367,13 +367,13 @@ const Spinner = styled.div`
 const LoadingText = styled.div`
   font-size: 1.1rem;
   font-weight: 600;
-  color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
+  color: ${({ $isDarkMode }) => $isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
   margin-bottom: 0.5rem;
 `;
 
 const LoadingSubtext = styled.div`
   font-size: 0.9rem;
-  color: ${({ isDarkMode }) => isDarkMode ? 'var(--color-text-light-secondary)' : 'var(--color-text-dark-secondary)'};
+  color: ${({ $isDarkMode }) => $isDarkMode ? 'var(--color-text-light-secondary)' : 'var(--color-text-dark-secondary)'};
 `;
 
 const AudioRestorationSuite = () => {
@@ -584,11 +584,11 @@ const AudioRestorationSuite = () => {
   };
   
   return (
-    <Container isDarkMode={darkMode}>
+    <Container $isDarkMode={darkMode}>
       {!audioFile ? (
         <UploadSection>
           <UploadBox 
-            isDarkMode={darkMode} 
+            $isDarkMode={darkMode} 
             isDragActive={isDragActive}
             onClick={() => fileInputRef.current.click()}
             onDragOver={handleDragOver}
@@ -596,8 +596,8 @@ const AudioRestorationSuite = () => {
             onDrop={handleDrop}
           >
             <FaFileAudio />
-            <UploadText isDarkMode={darkMode}>Drop your audio file here</UploadText>
-            <UploadSubtext isDarkMode={darkMode}>
+            <UploadText $isDarkMode={darkMode}>Drop your audio file here</UploadText>
+            <UploadSubtext $isDarkMode={darkMode}>
               Supports MP3, WAV, FLAC, AAC, OGG, and other audio formats
             </UploadSubtext>
             <VisuallyHiddenInput 
@@ -610,11 +610,11 @@ const AudioRestorationSuite = () => {
         </UploadSection>
       ) : (
         <ProcessingSection>
-          <SectionTitle isDarkMode={darkMode}>
+          <SectionTitle $isDarkMode={darkMode}>
             <FaWaveSquare /> Audio Restoration Controls
           </SectionTitle>
           
-          <WaveformContainer isDarkMode={darkMode}>
+          <WaveformContainer $isDarkMode={darkMode}>
             <Waveform ref={waveformRef} />
           </WaveformContainer>
           
@@ -625,108 +625,108 @@ const AudioRestorationSuite = () => {
           </AudioControls>
           
           <ControlsPanel>
-            <ControlGroup isDarkMode={darkMode}>
-              <ControlLabel isDarkMode={darkMode}>Noise Reduction</ControlLabel>
+            <ControlGroup $isDarkMode={darkMode}>
+              <ControlLabel $isDarkMode={darkMode}>Noise Reduction</ControlLabel>
               <RangeSlider
                 type="range"
                 min="0"
                 max="100"
                 value={noiseReduction}
                 onChange={(e) => setNoiseReduction(parseInt(e.target.value))}
-                isDarkMode={darkMode}
+                $isDarkMode={darkMode}
               />
-              <SliderValue isDarkMode={darkMode}>{noiseReduction}%</SliderValue>
+              <SliderValue $isDarkMode={darkMode}>{noiseReduction}%</SliderValue>
             </ControlGroup>
             
-            <ControlGroup isDarkMode={darkMode}>
-              <ControlLabel isDarkMode={darkMode}>Click & Pop Removal</ControlLabel>
+            <ControlGroup $isDarkMode={darkMode}>
+              <ControlLabel $isDarkMode={darkMode}>Click & Pop Removal</ControlLabel>
               <RangeSlider
                 type="range"
                 min="0"
                 max="100"
                 value={clickReduction}
                 onChange={(e) => setClickReduction(parseInt(e.target.value))}
-                isDarkMode={darkMode}
+                $isDarkMode={darkMode}
               />
-              <SliderValue isDarkMode={darkMode}>{clickReduction}%</SliderValue>
+              <SliderValue $isDarkMode={darkMode}>{clickReduction}%</SliderValue>
             </ControlGroup>
             
-            <ControlGroup isDarkMode={darkMode}>
-              <ControlLabel isDarkMode={darkMode}>Hiss Reduction</ControlLabel>
+            <ControlGroup $isDarkMode={darkMode}>
+              <ControlLabel $isDarkMode={darkMode}>Hiss Reduction</ControlLabel>
               <RangeSlider
                 type="range"
                 min="0"
                 max="100"
                 value={hissReduction}
                 onChange={(e) => setHissReduction(parseInt(e.target.value))}
-                isDarkMode={darkMode}
+                $isDarkMode={darkMode}
               />
-              <SliderValue isDarkMode={darkMode}>{hissReduction}%</SliderValue>
+              <SliderValue $isDarkMode={darkMode}>{hissReduction}%</SliderValue>
             </ControlGroup>
             
-            <ControlGroup isDarkMode={darkMode}>
-              <ControlLabel isDarkMode={darkMode}>Crackle Removal</ControlLabel>
+            <ControlGroup $isDarkMode={darkMode}>
+              <ControlLabel $isDarkMode={darkMode}>Crackle Removal</ControlLabel>
               <RangeSlider
                 type="range"
                 min="0"
                 max="100"
                 value={crackleReduction}
                 onChange={(e) => setCrackleReduction(parseInt(e.target.value))}
-                isDarkMode={darkMode}
+                $isDarkMode={darkMode}
               />
-              <SliderValue isDarkMode={darkMode}>{crackleReduction}%</SliderValue>
+              <SliderValue $isDarkMode={darkMode}>{crackleReduction}%</SliderValue>
             </ControlGroup>
             
-            <ControlGroup isDarkMode={darkMode}>
-              <ControlLabel isDarkMode={darkMode}>Hum Removal</ControlLabel>
+            <ControlGroup $isDarkMode={darkMode}>
+              <ControlLabel $isDarkMode={darkMode}>Hum Removal</ControlLabel>
               <RangeSlider
                 type="range"
                 min="0"
                 max="100"
                 value={humRemoval}
                 onChange={(e) => setHumRemoval(parseInt(e.target.value))}
-                isDarkMode={darkMode}
+                $isDarkMode={darkMode}
               />
-              <SliderValue isDarkMode={darkMode}>{humRemoval}%</SliderValue>
+              <SliderValue $isDarkMode={darkMode}>{humRemoval}%</SliderValue>
             </ControlGroup>
             
-            <ControlGroup isDarkMode={darkMode}>
-              <ControlLabel isDarkMode={darkMode}>Bandwidth Extension</ControlLabel>
+            <ControlGroup $isDarkMode={darkMode}>
+              <ControlLabel $isDarkMode={darkMode}>Bandwidth Extension</ControlLabel>
               <RangeSlider
                 type="range"
                 min="0"
                 max="100"
                 value={bandwidthExtension}
                 onChange={(e) => setBandwidthExtension(parseInt(e.target.value))}
-                isDarkMode={darkMode}
+                $isDarkMode={darkMode}
               />
-              <SliderValue isDarkMode={darkMode}>{bandwidthExtension}%</SliderValue>
+              <SliderValue $isDarkMode={darkMode}>{bandwidthExtension}%</SliderValue>
             </ControlGroup>
             
-            <ControlGroup isDarkMode={darkMode}>
-              <ControlLabel isDarkMode={darkMode}>Dynamic Range Optimization</ControlLabel>
+            <ControlGroup $isDarkMode={darkMode}>
+              <ControlLabel $isDarkMode={darkMode}>Dynamic Range Optimization</ControlLabel>
               <RangeSlider
                 type="range"
                 min="0"
                 max="100"
                 value={dynamicRange}
                 onChange={(e) => setDynamicRange(parseInt(e.target.value))}
-                isDarkMode={darkMode}
+                $isDarkMode={darkMode}
               />
-              <SliderValue isDarkMode={darkMode}>{dynamicRange}%</SliderValue>
+              <SliderValue $isDarkMode={darkMode}>{dynamicRange}%</SliderValue>
             </ControlGroup>
             
-            <ControlGroup isDarkMode={darkMode}>
-              <ControlLabel isDarkMode={darkMode}>Advanced Options</ControlLabel>
+            <ControlGroup $isDarkMode={darkMode}>
+              <ControlLabel $isDarkMode={darkMode}>Advanced Options</ControlLabel>
               <CheckboxControl>
                 <Checkbox
                   type="checkbox"
                   checked={isSpectralRepairEnabled}
                   onChange={(e) => setIsSpectralRepairEnabled(e.target.checked)}
                   id="spectral-repair"
-                  isDarkMode={darkMode}
+                  $isDarkMode={darkMode}
                 />
-                <CheckboxLabel htmlFor="spectral-repair" isDarkMode={darkMode}>
+                <CheckboxLabel htmlFor="spectral-repair" $isDarkMode={darkMode}>
                   Spectral Repair
                 </CheckboxLabel>
               </CheckboxControl>
@@ -737,9 +737,9 @@ const AudioRestorationSuite = () => {
                   checked={isPhaseCorrection}
                   onChange={(e) => setIsPhaseCorrection(e.target.checked)}
                   id="phase-correction"
-                  isDarkMode={darkMode}
+                  $isDarkMode={darkMode}
                 />
-                <CheckboxLabel htmlFor="phase-correction" isDarkMode={darkMode}>
+                <CheckboxLabel htmlFor="phase-correction" $isDarkMode={darkMode}>
                   Phase Correction
                 </CheckboxLabel>
               </CheckboxControl>
@@ -749,8 +749,8 @@ const AudioRestorationSuite = () => {
           {isProcessing ? (
             <LoadingIndicator>
               <Spinner />
-              <LoadingText isDarkMode={darkMode}>Processing Audio</LoadingText>
-              <LoadingSubtext isDarkMode={darkMode}>
+              <LoadingText $isDarkMode={darkMode}>Processing Audio</LoadingText>
+              <LoadingSubtext $isDarkMode={darkMode}>
                 Our unrivaled tech is working to restore your audio. Please wait...
               </LoadingSubtext>
             </LoadingIndicator>
@@ -762,7 +762,7 @@ const AudioRestorationSuite = () => {
           
           <ComparisonSection visible={processedAudio !== null}>
             <ComparisonHeader>
-              <ComparisonTitle isDarkMode={darkMode}>
+              <ComparisonTitle $isDarkMode={darkMode}>
                 <FaVolumeUp /> Audio Comparison
               </ComparisonTitle>
               <DownloadButton onClick={handleDownload}>
@@ -770,18 +770,18 @@ const AudioRestorationSuite = () => {
               </DownloadButton>
             </ComparisonHeader>
             
-            <ComparisonTabs isDarkMode={darkMode}>
+            <ComparisonTabs $isDarkMode={darkMode}>
               <ComparisonTab
                 active={activeTab === 'original'}
                 onClick={() => setActiveTab('original')}
-                isDarkMode={darkMode}
+                $isDarkMode={darkMode}
               >
                 Original
               </ComparisonTab>
               <ComparisonTab
                 active={activeTab === 'processed'}
                 onClick={() => setActiveTab('processed')}
-                isDarkMode={darkMode}
+                $isDarkMode={darkMode}
               >
                 Restored
               </ComparisonTab>
