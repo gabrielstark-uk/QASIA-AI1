@@ -1383,89 +1383,13 @@ const HomePage = () => {
             Julia high-performance computing, R statistical analysis, and C++ real-time processing.
           </HeroDescription>
           
-          <FeatureList>
-            <FeatureTag>Counter-Dazzler Protection</FeatureTag>
-            <FeatureTag>Auracast Blocker</FeatureTag>
-            <FeatureTag>ADA Formal Verification</FeatureTag>
-            <FeatureTag>Julia Computing</FeatureTag>
-            <FeatureTag>R Analytics</FeatureTag>
-            <FeatureTag>C++ Real-Time</FeatureTag>
-          </FeatureList>
-          
-          <div style={{ marginBottom: '4rem', width: '100%', maxWidth: '1200px', margin: '0 auto' }}>
-            {/* Primary Defense Systems */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
-              <ActionButton to="/security-analyzer" $primary>
-                QUANTUM SECURITY ANALYZER
-              </ActionButton>
-              <ActionButton to="/auracast-blocker" $primary>
-                AURACAST DEFENSE SYSTEM
-              </ActionButton>
-            </div>
-            
-            {/* Secondary Systems */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem', marginBottom: '3rem' }}>
-              <ActionButton to="/merged-audio-processor">
-                AUDIO MASTER
-              </ActionButton>
-              <ActionButton to="/merged-monitoring-system">
-                MONITORING SYSTEM
-              </ActionButton>
-              <ActionButton to="/enhanced-audio-splitter">
-                SPECTRUM ANALYSIS
-              </ActionButton>
-            </div>
-            
-            {/* Features Grid */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem', marginBottom: '3rem' }}>
-              <OldFeatureCard>
-                <FeatureCardTitle>Counter-Dazzler Protection</FeatureCardTitle>
-                <FeatureCardDescription>
-                  Advanced laser threat detection and neutralization within 2km radius using ADA formal verification and Julia high-performance computing.
-                </FeatureCardDescription>
-                <FeatureCardTech>ADA • Julia • C++</FeatureCardTech>
-              </OldFeatureCard>
-              
-              <OldFeatureCard>
-                <FeatureCardTitle>Auracast Defense Matrix</FeatureCardTitle>
-                <FeatureCardDescription>
-                  Real-time sound cannon detection and jamming capabilities with multi-frequency analysis and automated countermeasures.
-                </FeatureCardDescription>
-                <FeatureCardTech>Python • R Analytics • DSP</FeatureCardTech>
-              </OldFeatureCard>
-              
-              <OldFeatureCard>
-                <FeatureCardTitle>Quantum Encryption Layer</FeatureCardTitle>
-                <FeatureCardDescription>
-                  Post-quantum cryptographic protocols ensuring data integrity and secure communications across all defense systems.
-                </FeatureCardDescription>
-                <FeatureCardTech>Quantum-Safe • AES-256</FeatureCardTech>
-              </OldFeatureCard>
-              
-              <OldFeatureCard>
-                <FeatureCardTitle>Multi-Language Architecture</FeatureCardTitle>
-                <FeatureCardDescription>
-                  Safety-critical processing using ADA, high-performance Julia computing, statistical R analysis, and real-time C++ operations.
-                </FeatureCardDescription>
-                <FeatureCardTech>ADA • Julia • R • C++</FeatureCardTech>
-              </OldFeatureCard>
-              
-              <OldFeatureCard>
-                <FeatureCardTitle>Threat Intelligence Engine</FeatureCardTitle>
-                <FeatureCardDescription>
-                  Machine learning powered threat analysis with predictive modeling and automated response protocols for enhanced security.
-                </FeatureCardDescription>
-                <FeatureCardTech>ML • AI • Pattern Recognition</FeatureCardTech>
-              </OldFeatureCard>
-              
-              <OldFeatureCard>
-                <FeatureCardTitle>Adaptive Runtime System</FeatureCardTitle>
-                <FeatureCardDescription>
-                  Dynamic optimization and self-healing capabilities that adapt to changing threat landscapes and system requirements.
-                </FeatureCardDescription>
-                <FeatureCardTech>Adaptive • Self-Healing • Optimization</FeatureCardTech>
-              </OldFeatureCard>
-            </div>
+          <div style={{ display: 'flex', gap: '2rem', justifyContent: 'center', marginBottom: '3rem' }}>
+            <ActionButton to="/security-analyzer" $primary>
+              QUANTUM SECURITY ANALYZER
+            </ActionButton>
+            <ActionButton to="/auracast-blocker" $primary>
+              AURACAST DEFENSE SYSTEM
+            </ActionButton>
           </div>
         </HeroContent>
         
