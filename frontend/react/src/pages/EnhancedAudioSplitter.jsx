@@ -445,7 +445,7 @@ const ProgressFill = styled.div`
   width: ${props => props.$progress}%;
   transition: width 0.3s ease;
   background-size: 200% 100%;
-  animation: `${props => props.$progress < 100 ? progressAnimation : 'none' ? progressAnimation 2s linear infinite : 'none'};
+  animation: ${props => props.$progress < 100 ? `${progressAnimation} 2s linear infinite` : 'none'};
 `;
 
 const ProgressText = styled.div`
