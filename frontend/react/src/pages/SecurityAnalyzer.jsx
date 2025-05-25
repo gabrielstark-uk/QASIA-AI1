@@ -1055,7 +1055,7 @@ Distribution: As directed by legal counsel
   };
 
   return (
-    <PageContainer>
+    <Container>
       <AnalyzerContainer>
         <AnalyzerHeader>
           <AnalyzerTitle>Quantum Security Analyzer</AnalyzerTitle>
@@ -1137,6 +1137,10 @@ Distribution: As directed by legal counsel
           </div>
         </AnalyzerHeader>
 
+      </AnalyzerContainer>
+
+      <ContentSection>
+        <SectionTitle>Security Functions</SectionTitle>
         <FunctionGrid>
           {/* Voice-to-Skull Disabler */}
           <FunctionCard>
@@ -1907,8 +1911,9 @@ Distribution: As directed by legal counsel
             )}
           </ReportGenerator>
         )}
-      </AnalyzerContainer>
-    </PageContainer>
+        </FunctionGrid>
+      </ContentSection>
+    </Container>
   );
 };
 

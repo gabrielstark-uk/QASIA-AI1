@@ -51,11 +51,22 @@ const royalWave = keyframes`
   }
 `;
 
-const BlockerPageContainer = styled(PageContainer)`
-  padding-bottom: 60px;
+// Container matching homepage structure
+const Container = styled.div`
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  
+  @media (max-width: 768px) {
+    padding: 1rem;
+  }
+`;
+
+const BlockerPageContainer = styled.div`
   background: var(--gradient-royal-glass);
   backdrop-filter: blur(25px);
   border-radius: 24px;
+  padding: 3.5rem 1.5rem 6.5rem;
   margin: 2rem 0;
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
