@@ -19,14 +19,14 @@ const ModalOverlay = styled.div`
 `;
 
 const ModalContainer = styled.div`
-  background: ${({ $isDarkMode }) => $isDarkMode ? 'var(--gradient-main)' : 'linear-gradient(135deg, #f8f9fa, #e9ecef)'};
-  color: ${({ $isDarkMode }) => $isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
+  background: ${({ $$isDarkMode }) => $$isDarkMode ? 'var(--gradient-main)' : 'linear-gradient(135deg, #f8f9fa, #e9ecef)'};
+  color: ${({ $$isDarkMode }) => $$isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
   border-radius: 12px;
   padding: 2rem;
   width: 90%;
   max-width: 450px;
   box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
-  border: 1px solid ${({ $isDarkMode }) => $isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'};
+  border: 1px solid ${({ $$isDarkMode }) => $$isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'};
   overflow: hidden;
   position: relative;
 `;
@@ -48,13 +48,13 @@ const Title = styled.h2`
   margin-bottom: 1.5rem;
   text-align: center;
   font-weight: 700;
-  color: ${({ $isDarkMode }) => $isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
+  color: ${({ $$isDarkMode }) => $$isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
 `;
 
 const Tabs = styled.div`
   display: flex;
   margin-bottom: 1.5rem;
-  border-bottom: 1px solid ${({ $isDarkMode }) => $isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'};
+  border-bottom: 1px solid ${({ $$isDarkMode }) => $$isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'};
 `;
 
 const Tab = styled.button`
@@ -62,12 +62,12 @@ const Tab = styled.button`
   padding: 0.75rem;
   background: none;
   border: none;
-  color: ${({ active, $isDarkMode }) => active ? 'var(--color-$primary)' : ($isDarkMode ? 'var(--color-text-light-secondary)' : 'var(--color-text-dark-secondary)')};
+  color: ${({ active, $$isDarkMode }) => active ? 'var(--color-$$primary)' : ($$isDarkMode ? 'var(--color-text-light-secondary)' : 'var(--color-text-dark-secondary)')};
   font-size: 1rem;
   font-weight: ${({ active }) => active ? '700' : '400'};
   cursor: pointer;
   transition: all 0.2s;
-  border-bottom: 2px solid ${({ active }) => active ? 'var(--color-$primary)' : 'transparent'};
+  border-bottom: 2px solid ${({ active }) => active ? 'var(--color-$$primary)' : 'transparent'};
   
   &:hover {
     color: var(--color-primary);
@@ -91,16 +91,16 @@ const Label = styled.label`
   display: block;
   margin-bottom: 0.5rem;
   font-size: 0.9rem;
-  color: ${({ $isDarkMode }) => $isDarkMode ? 'var(--color-text-light-secondary)' : 'var(--color-text-dark-secondary)'};
+  color: ${({ $$isDarkMode }) => $$isDarkMode ? 'var(--color-text-light-secondary)' : 'var(--color-text-dark-secondary)'};
 `;
 
 const Input = styled.input`
   width: 100%;
   padding: 0.75rem;
   border-radius: 8px;
-  border: 1px solid ${({ $isDarkMode }) => $isDarkMode ? 'rgba(255, 255, 255, 0.2)' : 'rgba(0, 0, 0, 0.2)'};
-  background: ${({ $isDarkMode }) => $isDarkMode ? 'rgba(0, 0, 0, 0.2)' : 'rgba(255, 255, 255, 0.8)'};
-  color: ${({ $isDarkMode }) => $isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
+  border: 1px solid ${({ $$isDarkMode }) => $$isDarkMode ? 'rgba(255, 255, 255, 0.2)' : 'rgba(0, 0, 0, 0.2)'};
+  background: ${({ $$isDarkMode }) => $$isDarkMode ? 'rgba(0, 0, 0, 0.2)' : 'rgba(255, 255, 255, 0.8)'};
+  color: ${({ $$isDarkMode }) => $$isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
   font-size: 1rem;
   
   &:focus {
@@ -152,9 +152,9 @@ const SocialButton = styled.button`
   flex: 1;
   padding: 0.75rem;
   border-radius: 8px;
-  border: 1px solid ${({ $isDarkMode }) => $isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'};
-  background: ${({ $isDarkMode }) => $isDarkMode ? 'rgba(0, 0, 0, 0.2)' : 'rgba(255, 255, 255, 0.8)'};
-  color: ${({ $isDarkMode }) => $isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
+  border: 1px solid ${({ $$isDarkMode }) => $$isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'};
+  background: ${({ $$isDarkMode }) => $$isDarkMode ? 'rgba(0, 0, 0, 0.2)' : 'rgba(255, 255, 255, 0.8)'};
+  color: ${({ $$isDarkMode }) => $$isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
   font-weight: 600;
   font-size: 0.9rem;
   cursor: pointer;
@@ -182,12 +182,12 @@ const Divider = styled.div`
     content: '';
     flex: 1;
     height: 1px;
-    background: ${({ $isDarkMode }) => $isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'};
+    background: ${({ $$isDarkMode }) => $$isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'};
   }
   
   span {
     padding: 0 1rem;
-    color: ${({ $isDarkMode }) => $isDarkMode ? 'var(--color-text-light-secondary)' : 'var(--color-text-dark-secondary)'};
+    color: ${({ $$isDarkMode }) => $$isDarkMode ? 'var(--color-text-light-secondary)' : 'var(--color-text-dark-secondary)'};
     font-size: 0.9rem;
   }
 `;
@@ -257,10 +257,10 @@ const AuthRequiredModal = () => {
   
   return (
     <ModalOverlay onClick={handleClose}>
-      <ModalContainer $isDarkMode={darkMode} onClick={(e) => e.stopPropagation()}>
+      <ModalContainer $$isDarkMode={darkMode} onClick={(e) => e.stopPropagation()}>
         <GlowEffect />
         
-        <Title $isDarkMode={darkMode}>
+        <Title $$isDarkMode={darkMode}>
           {twoFactorEnabled ? 'Two-Factor Authentication' : 'Authentication Required'}
         </Title>
         
@@ -269,14 +269,14 @@ const AuthRequiredModal = () => {
             <Tab 
               active={activeTab === 'login'} 
               onClick={() => setActiveTab('login')}
-              $isDarkMode={darkMode}
+              $$isDarkMode={darkMode}
             >
               <FaSignInAlt /> Login
             </Tab>
             <Tab 
               active={activeTab === 'signup'} 
               onClick={() => setActiveTab('signup')}
-              $isDarkMode={darkMode}
+              $$isDarkMode={darkMode}
             >
               <FaUserPlus /> Sign Up
             </Tab>
@@ -286,53 +286,53 @@ const AuthRequiredModal = () => {
         <Form onSubmit={handleSubmit}>
           {twoFactorEnabled ? (
             <InputGroup>
-              <Label $isDarkMode={darkMode}>Authentication Code</Label>
+              <Label $$isDarkMode={darkMode}>Authentication Code</Label>
               <Input
                 type="text"
                 value={twoFactorCode}
                 onChange={(e) => setTwoFactorCode(e.target.value)}
                 placeholder="Enter 6-digit code"
                 required
-                $isDarkMode={darkMode}
+                $$isDarkMode={darkMode}
               />
             </InputGroup>
           ) : (
             <>
               {activeTab === 'signup' && (
                 <InputGroup>
-                  <Label $isDarkMode={darkMode}>Name</Label>
+                  <Label $$isDarkMode={darkMode}>Name</Label>
                   <Input
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Your name"
                     required
-                    $isDarkMode={darkMode}
+                    $$isDarkMode={darkMode}
                   />
                 </InputGroup>
               )}
               
               <InputGroup>
-                <Label $isDarkMode={darkMode}>Email</Label>
+                <Label $$isDarkMode={darkMode}>Email</Label>
                 <Input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="your@email.com"
                   required
-                  $isDarkMode={darkMode}
+                  $$isDarkMode={darkMode}
                 />
               </InputGroup>
               
               <InputGroup>
-                <Label $isDarkMode={darkMode}>Password</Label>
+                <Label $$isDarkMode={darkMode}>Password</Label>
                 <Input
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Your password"
                   required
-                  $isDarkMode={darkMode}
+                  $$isDarkMode={darkMode}
                 />
               </InputGroup>
             </>
@@ -361,15 +361,15 @@ const AuthRequiredModal = () => {
         
         {!twoFactorEnabled && (
           <>
-            <Divider $isDarkMode={darkMode}>
+            <Divider $$isDarkMode={darkMode}>
               <span>OR</span>
             </Divider>
             
             <SocialButtons>
-              <SocialButton onClick={handleGoogleLogin} $isDarkMode={darkMode}>
+              <SocialButton onClick={handleGoogleLogin} $$isDarkMode={darkMode}>
                 <FaGoogle /> Google
               </SocialButton>
-              <SocialButton onClick={handleAppleLogin} $isDarkMode={darkMode}>
+              <SocialButton onClick={handleAppleLogin} $$isDarkMode={darkMode}>
                 <FaApple /> Apple
               </SocialButton>
             </SocialButtons>

@@ -26,7 +26,7 @@ const BackgroundGradient = styled.div`
   left: 0;
   right: 0;
   bottom: 0;
-  background: ${({ $isDarkMode }) => $isDarkMode ? 'var(--gradient-main)' : 'linear-gradient(135deg, #f8f9fa, #e9ecef)'};
+  background: ${({ $$isDarkMode }) => $$isDarkMode ? 'var(--gradient-main)' : 'linear-gradient(135deg, #f8f9fa, #e9ecef)'};
   z-index: -1;
   overflow: hidden;
 `;
@@ -65,7 +65,7 @@ const PageContainer = ({ children }) => {
   
   return (
     <>
-      <BackgroundGradient $isDarkMode={darkMode}>
+      <BackgroundGradient $$isDarkMode={darkMode}>
         <GlowEffect />
         <GlowEffect2 />
       </BackgroundGradient>
