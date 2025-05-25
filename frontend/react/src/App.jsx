@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import styled, { keyframes, css } from 'styled-components';
 import HomePage from './pages/HomePage';
+import QuantumSecurityDashboard from './components/QuantumSecurityDashboard';
 import VoiceEnhancement from './pages/VoiceEnhancement';
 import AudioSplitter from './pages/AudioSplitter';
 import EnhancedAudioSplitter from './pages/EnhancedAudioSplitter';
@@ -309,6 +310,7 @@ const App = () => {
           <ErrorBoundary>
             <Routes>
               <Route path="/" element={<HomePage />} />
+              <Route path="/quantum-security" element={<QuantumSecurityDashboard />} />
               <Route path="/voice-enhancement" element={<VoiceEnhancement />} />
               <Route path="/audio-splitter" element={<EnhancedAudioSplitter />} />
               <Route path="/transcription" element={<Transcription />} />

@@ -270,7 +270,7 @@ const StepIndicator = styled.div`
   }};
   color: ${props => props.$active ? 'white' : '#757575'};
   transition: all 0.3s ease;
-  animation: `${props => props.$active && !props.$completed ? pulse 2s infinite : 'none'};
+  animation: ${props => props.$active && !props.$completed ? `${pulse} 2s infinite` : 'none'};
 `;
 
 const StepConnector = styled.div`
