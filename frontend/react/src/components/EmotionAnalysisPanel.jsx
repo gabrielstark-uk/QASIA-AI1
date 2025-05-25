@@ -133,7 +133,7 @@ const PlayButton = styled.button`
   cursor: pointer;
   color: white;
   transition: all 0.3s ease;
-  animation: ${css`${pulseAnimation} 2s infinite`};
+  animation: pulseAnimation 2s infinite ease-in-out;
   
   &:hover {
     transform: scale(1.05);
@@ -200,7 +200,7 @@ const Spinner = styled.div`
   border: 2px solid rgba(255, 255, 255, 0.3);
   border-top: 2px solid #FFFFFF;
   border-radius: 50%;
-  animation: ${css`${spinAnimation} 0.8s linear infinite`};
+  animation: spinAnimation 2s infinite ease-in-out;
 `;
 
 const InstructionText = styled.p`
