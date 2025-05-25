@@ -48,11 +48,18 @@ from api.audio_restoration_api import audio_restoration_api
 # Import Advanced Processing API for Julia and R integration
 try:
     from api.advanced_processing_api import advanced_processing_bp
-    from api.comprehensive_defense_api import comprehensive_defense_bp
     advanced_processing_available = True
 except ImportError:
     advanced_processing_available = False
     logger.warning("Could not import Advanced Processing API blueprint")
+
+# Import Comprehensive Defense API
+try:
+    from comprehensive_defense_simple import comprehensive_defense_bp
+    comprehensive_defense_available = True
+except ImportError:
+    comprehensive_defense_available = False
+    logger.warning("Could not import Comprehensive Defense API blueprint")
 
 # Import Ted AI assistant API
 try:
@@ -203,14 +210,14 @@ except Exception as e:
     logger.warning(f"Could not register Multi-Language Security Engine: {str(e)}")
 
 # Register Comprehensive Defense Engine
-try:
-    app.register_blueprint(comprehensive_defense_bp)
-    logger.info("Registered Comprehensive Defense Engine - ADA+Julia+R+C++ multi-language architecture active")
-except Exception as e:
-    logger.warning(f"Could not register Comprehensive Defense Engine: {str(e)}")
-    logger.info("Registered Multi-Language Security Engine - Unprecedented protection architecture active")
-except Exception as e:
-    logger.warning(f"Could not register Multi-Language Security Engine: {str(e)}")
+if comprehensive_defense_available:
+    try:
+        app.register_blueprint(comprehensive_defense_bp)
+        logger.info("Registered Comprehensive Defense Engine - ADA+Julia+R+C++ multi-language architecture active")
+    except Exception as e:
+        logger.warning(f"Could not register Comprehensive Defense Engine: {str(e)}")
+else:
+    logger.warning("Comprehensive Defense Engine not available")
 
 # Create default admin user if none exists
 register_default_admin()
