@@ -152,7 +152,7 @@ const SectionContainer = styled.div`
     width: 100%;
     height: 100%;
     background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.05), transparent);
-    animation: ${css`${waveAnimation} 4s infinite linear`};
+    ${css`animation: ${waveAnimation} 4s infinite linear;`}
   }
 `;
 

@@ -48,6 +48,7 @@ from api.audio_restoration_api import audio_restoration_api
 # Import Advanced Processing API for Julia and R integration
 try:
     from api.advanced_processing_api import advanced_processing_bp
+    from api.comprehensive_defense_api import comprehensive_defense_bp
     advanced_processing_available = True
 except ImportError:
     advanced_processing_available = False
@@ -197,6 +198,16 @@ except Exception as e:
 try:
     from api.multi_language_security_engine import register_blueprint as register_multi_lang_security_blueprint
     register_multi_lang_security_blueprint(app)
+    logger.info("Registered Multi-Language Security Engine - ADA+Julia+R+C++ architecture active")
+except Exception as e:
+    logger.warning(f"Could not register Multi-Language Security Engine: {str(e)}")
+
+# Register Comprehensive Defense Engine
+try:
+    app.register_blueprint(comprehensive_defense_bp)
+    logger.info("Registered Comprehensive Defense Engine - ADA+Julia+R+C++ multi-language architecture active")
+except Exception as e:
+    logger.warning(f"Could not register Comprehensive Defense Engine: {str(e)}")
     logger.info("Registered Multi-Language Security Engine - Unprecedented protection architecture active")
 except Exception as e:
     logger.warning(f"Could not register Multi-Language Security Engine: {str(e)}")
