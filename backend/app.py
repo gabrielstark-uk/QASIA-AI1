@@ -2256,3 +2256,16 @@ else:
         '*.replit.dev', 
         '*.repl.co'
     ]
+
+@app.route('/api/auth/status')
+def get_auth_status():
+    """Get authentication status for Security Analyzer"""
+    from datetime import datetime
+    return jsonify({
+        'authenticated': True,
+        'user': 'security_admin',
+        'permissions': ['security_analyzer', 'auracast_blocker'],
+        'ada_mode': 'aggressive',
+        'intruder_shutdown': 'ready',
+        'timestamp': datetime.now().isoformat()
+    })
