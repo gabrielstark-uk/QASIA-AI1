@@ -18,7 +18,11 @@ import {
   FaCog,
   FaMapMarkerAlt,
   FaAtom,
-  FaBolt
+  FaBolt,
+  FaLaserPointer,
+  FaMicrophone,
+  FaSkull,
+  FaBan
 } from 'react-icons/fa';
 
 // Royal Blue Animations
@@ -214,7 +218,9 @@ const AuracastBlockerPage = () => {
     multiFrequency: { active: false, level: 0 },
     deviceFingerprinting: { active: false, level: 0 },
     geofencing: { active: false, level: 0 },
-    soundCannonNeutralizer: { active: false, level: 0 }
+    soundCannonNeutralizer: { active: false, level: 0 },
+    laserWeaponNeutralizer: { active: false, level: 0 },
+    voiceCloningNeutralizer: { active: false, level: 0 }
   });
 
   const [globalShield, setGlobalShield] = useState(false);
@@ -238,7 +244,9 @@ const AuracastBlockerPage = () => {
         multiFrequency: [{ name: "Multi-Band Auracast", location: "2.4GHz, 5GHz, 6GHz", strength: "Medium" }],
         deviceFingerprinting: [{ name: "AirPods Pro 2nd Gen", location: "Device ID: A2931", strength: "Low" }],
         geofencing: [{ name: "Location-Based Trigger", location: "Safe Zone Violation", strength: "High" }],
-        soundCannonNeutralizer: [{ name: "LRAD 1000Xi", location: "Rooftop Position", strength: "Extreme" }]
+        soundCannonNeutralizer: [{ name: "LRAD 1000Xi", location: "Rooftop Position", strength: "Extreme" }],
+        laserWeaponNeutralizer: [{ name: "IR Targeting Laser", location: "Building Perimeter", strength: "Critical" }, { name: "Coherent Light Disruptor", location: "Vehicle Mount", strength: "High" }],
+        voiceCloningNeutralizer: [{ name: "AI Voice Synthesizer", location: "Network Device", strength: "Critical" }, { name: "Deepfake Audio Generator", location: "Mobile App", strength: "High" }]
       };
       
       setTimeout(() => {
@@ -463,6 +471,79 @@ const AuracastBlockerPage = () => {
                 onClick={() => toggleDefense('soundCannonNeutralizer')}
               >
                 <FaVolumeOff /> {defenseStates.soundCannonNeutralizer.active ? 'Neutralizing' : 'Activate Counter'}
+              </button>
+            </ControlPanel>
+          </DefenseCard>
+          {/* Laser Weapon Neutralizer */}
+          <DefenseCard className="royal-card">
+            <DefenseIcon>
+              <FaLaserPointer />
+            </DefenseIcon>
+            <DefenseTitle>Laser Weapon Neutralizer</DefenseTitle>
+            <DefenseDescription>
+              Aggressive ADA-powered permanent neutralization of IR targeting lasers, 
+              coherent light disruptors, and all laser-type weapons. Permanently disables 
+              optical components to prevent future harm with formal verification guarantees.
+            </DefenseDescription>
+            
+            <StatusPanel>
+              <StatusIndicator $status={defenseStates.laserWeaponNeutralizer.active ? 'blocking' : 'inactive'}>
+                <FaSkull className="icon" />
+                Status: {defenseStates.laserWeaponNeutralizer.active ? 'PERMANENTLY DISABLING' : 'Ready to Neutralize'}
+              </StatusIndicator>
+              <StatusIndicator>
+                <FaBan />
+                Neutralization: {defenseStates.laserWeaponNeutralizer.level}%
+              </StatusIndicator>
+              <StatusIndicator>
+                <FaAtom />
+                Language: ADA + Julia Safety-Critical
+              </StatusIndicator>
+            </StatusPanel>
+
+            <ControlPanel>
+              <button 
+                className={defenseStates.laserWeaponNeutralizer.active ? "royal-button-danger" : "royal-button-primary"}
+                onClick={() => toggleDefense('laserWeaponNeutralizer')}
+              >
+                <FaBan /> {defenseStates.laserWeaponNeutralizer.active ? 'NEUTRALIZING LASERS' : 'ACTIVATE PERMANENT DISABLE'}
+              </button>
+            </ControlPanel>
+          </DefenseCard>
+
+          {/* Voice Cloning Neutralizer */}
+          <DefenseCard className="royal-card">
+            <DefenseIcon>
+              <FaMicrophone />
+            </DefenseIcon>
+            <DefenseTitle>Voice Cloning Neutralizer</DefenseTitle>
+            <DefenseDescription>
+              R + Julia statistical analysis with ADA formal verification to permanently 
+              neutralize AI voice synthesizers, deepfake audio generators, and voice cloning 
+              devices. Corrupts training models to prevent future voice theft attacks.
+            </DefenseDescription>
+            
+            <StatusPanel>
+              <StatusIndicator $status={defenseStates.voiceCloningNeutralizer.active ? 'blocking' : 'inactive'}>
+                <FaSkull className="icon" />
+                Status: {defenseStates.voiceCloningNeutralizer.active ? 'CORRUPTING MODELS' : 'Ready to Neutralize'}
+              </StatusIndicator>
+              <StatusIndicator>
+                <FaBan />
+                Model Corruption: {defenseStates.voiceCloningNeutralizer.level}%
+              </StatusIndicator>
+              <StatusIndicator>
+                <FaAtom />
+                Language: R + Julia + ADA Verified
+              </StatusIndicator>
+            </StatusPanel>
+
+            <ControlPanel>
+              <button 
+                className={defenseStates.voiceCloningNeutralizer.active ? "royal-button-danger" : "royal-button-primary"}
+                onClick={() => toggleDefense('voiceCloningNeutralizer')}
+              >
+                <FaBan /> {defenseStates.voiceCloningNeutralizer.active ? 'CORRUPTING VOICE MODELS' : 'ACTIVATE PERMANENT DISABLE'}
               </button>
             </ControlPanel>
           </DefenseCard>
