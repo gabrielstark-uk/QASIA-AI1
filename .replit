@@ -13,7 +13,6 @@ run = ["sh", "-c", "./deployment/start.sh"]
 build = ["sh", "-c", "chmod +x ./build-and-deploy.sh && ./build-and-deploy.sh"]
 
 [workflows]
-runButton = "Project"
 
 [[workflows.workflow]]
 name = "Project"
