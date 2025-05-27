@@ -270,7 +270,7 @@ const AuracastBlockerPage = () => {
       <BlockerPageContainer>
         <PageHeader
           title="QUANTUM AURACAST DEFENSE SYSTEM"
-          subtitle="Advanced multi-spectrum protection with quantum jamming and stealth capabilities"
+          subtitle="Advanced multi-spectrum protection with ADA + Julia + R formal verification and aggressive laser/voice neutralization"
           centered
           gradient="royal"
         />
@@ -481,15 +481,16 @@ const AuracastBlockerPage = () => {
             </DefenseIcon>
             <DefenseTitle>Laser Weapon Neutralizer</DefenseTitle>
             <DefenseDescription>
-              Aggressive ADA-powered permanent neutralization of IR targeting lasers, 
-              coherent light disruptors, and all laser-type weapons. Permanently disables 
-              optical components to prevent future harm with formal verification guarantees.
+              EXPLOSIVE ADA-powered permanent neutralization of IR targeting lasers, 
+              coherent light disruptors, and all laser-type weapons. DETONATES internal 
+              components including optical systems, power supplies, and control circuits 
+              to ensure complete destruction and prevent future harm.
             </DefenseDescription>
             
             <StatusPanel>
               <StatusIndicator $status={defenseStates.laserWeaponNeutralizer.active ? 'blocking' : 'inactive'}>
                 <FaSkull className="icon" />
-                Status: {defenseStates.laserWeaponNeutralizer.active ? 'PERMANENTLY DISABLING' : 'Ready to Neutralize'}
+                Status: {defenseStates.laserWeaponNeutralizer.active ? 'EXPLODING COMPONENTS' : 'Ready to Detonate'}
               </StatusIndicator>
               <StatusIndicator>
                 <FaBan />
@@ -518,9 +519,10 @@ const AuracastBlockerPage = () => {
             </DefenseIcon>
             <DefenseTitle>Voice Cloning Neutralizer</DefenseTitle>
             <DefenseDescription>
-              R + Julia statistical analysis with ADA formal verification to permanently 
-              neutralize AI voice synthesizers, deepfake audio generators, and voice cloning 
-              devices. Corrupts training models to prevent future voice theft attacks.
+              EXPLOSIVE R + Julia + ADA multi-language neutralization that DETONATES 
+              AI voice synthesizers, deepfake generators, and voice cloning devices. 
+              EXPLODES neural networks, memory cores, and hardware processors to 
+              ensure complete destruction and prevent future voice theft attacks.
             </DefenseDescription>
             
             <StatusPanel>
