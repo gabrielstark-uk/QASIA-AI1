@@ -19,7 +19,7 @@ import {
   FaMapMarkerAlt,
   FaAtom,
   FaBolt,
-  FaLaser,
+  FaLocationArrow,
   FaMicrophone,
   FaSkull,
   FaBan
@@ -477,7 +477,7 @@ const AuracastBlockerPage = () => {
           {/* Laser Weapon Neutralizer */}
           <DefenseCard className="royal-card">
             <DefenseIcon>
-              <FaLaser />
+              <FaLocationArrow />
             </DefenseIcon>
             <DefenseTitle>Laser Weapon Neutralizer</DefenseTitle>
             <DefenseDescription>
