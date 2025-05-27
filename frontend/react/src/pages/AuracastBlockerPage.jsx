@@ -528,7 +528,7 @@ const AuracastBlockerPage = () => {
             <StatusPanel>
               <StatusIndicator $status={defenseStates.voiceCloningNeutralizer.active ? 'blocking' : 'inactive'}>
                 <FaSkull className="icon" />
-                Status: {defenseStates.voiceCloningNeutralizer.active ? 'CORRUPTING MODELS' : 'Ready to Neutralize'}
+                Status: {defenseStates.voiceCloningNeutralizer.active ? 'EXPLODING NEURAL NETWORKS' : 'Ready to Detonate'}
               </StatusIndicator>
               <StatusIndicator>
                 <FaBan />
