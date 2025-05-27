@@ -19,7 +19,7 @@ import {
   FaMapMarkerAlt,
   FaAtom,
   FaBolt,
-  FaLaserPointer,
+  FaLaser,
   FaMicrophone,
   FaSkull,
   FaBan
@@ -477,7 +477,7 @@ const AuracastBlockerPage = () => {
           {/* Laser Weapon Neutralizer */}
           <DefenseCard className="royal-card">
             <DefenseIcon>
-              <FaLaserPointer />
+              <FaLaser />
             </DefenseIcon>
             <DefenseTitle>Laser Weapon Neutralizer</DefenseTitle>
             <DefenseDescription>
@@ -545,7 +545,7 @@ const AuracastBlockerPage = () => {
                 className={defenseStates.voiceCloningNeutralizer.active ? "royal-button-danger" : "royal-button-primary"}
                 onClick={() => toggleDefense('voiceCloningNeutralizer')}
               >
-                <FaBan /> {defenseStates.voiceCloningNeutralizer.active ? 'CORRUPTING VOICE MODELS' : 'ACTIVATE PERMANENT DISABLE'}
+                <FaBan /> {defenseStates.voiceCloningNeutralizer.active ? 'EXPLODING NEURAL NETWORKS' : 'ACTIVATE EXPLOSIVE DESTRUCTION'}
               </button>
             </ControlPanel>
           </DefenseCard>
