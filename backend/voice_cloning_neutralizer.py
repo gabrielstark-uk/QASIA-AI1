@@ -366,6 +366,7 @@ class VoiceCloningNeutralizer:
             "julia_processing": True,
             "ada_verification": True,
             "protection_radius_km": 2.0,
+            "aggression_level": "MAXIMUM_EXPLOSIVE_ANNIHILATION",
             "threat_categories": ["AI_SYNTHESIZER", "DEEPFAKE_GENERATOR", "VOICE_CLONER", "REALTIME_MIMICKER"]
         }
     
