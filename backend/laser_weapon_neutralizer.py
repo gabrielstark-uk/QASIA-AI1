@@ -233,31 +233,38 @@ class LaserWeaponNeutralizer:
         # Simulate aggressive neutralization sequence
         # In real implementation, this would control counter-laser systems
         
-        # Phase 1: Optical Component Explosive Overload
-        logger.warning(f"Phase 1: EXPLOSIVE OVERLOAD of optical components at {freq:.2f} Hz - INTERNAL EXPLOSION IMMINENT")
-        time.sleep(0.5)
+        # Phase 1: MASSIVE EXPLOSIVE OVERLOAD - NUCLEAR-LEVEL DESTRUCTION
+        logger.warning(f"Phase 1: 💥💥💥 NUCLEAR-LEVEL EXPLOSIVE OVERLOAD at {freq:.2f} Hz - COMPONENTS VAPORIZING IN MASSIVE EXPLOSION 💥💥💥")
+        time.sleep(0.3)
         
-        # Phase 2: Laser Diode Explosive Destruction
-        logger.warning(f"Phase 2: EXPLODING laser diodes with {power:.2f}W counter-beam - DIODES DETONATING")
-        time.sleep(0.5)
+        # Phase 2: THERMONUCLEAR LASER DIODE ANNIHILATION
+        logger.warning(f"Phase 2: 🔥💥 THERMONUCLEAR EXPLOSION of laser diodes with {power:.2f}W - DIODES OBLITERATED IN MASSIVE FIREBALL 🔥💥")
+        time.sleep(0.3)
         
-        # Phase 3: Control Circuit Explosive Corruption
-        logger.warning(f"Phase 3: EXPLOSIVE corruption of control circuits - MOTHERBOARD EXPLODING")
-        time.sleep(0.5)
+        # Phase 3: CATASTROPHIC CIRCUIT BOARD DETONATION
+        logger.warning(f"Phase 3: ⚡💥 CATASTROPHIC EXPLOSION of control circuits - MOTHERBOARD ATOMIZED IN MASSIVE BLAST ⚡💥")
+        time.sleep(0.3)
         
-        # Phase 4: Power Supply Explosive Destruction
-        logger.warning(f"Phase 4: DETONATING power supply components - CAPACITORS EXPLODING")
-        time.sleep(0.5)
+        # Phase 4: APOCALYPTIC POWER SUPPLY DESTRUCTION
+        logger.warning(f"Phase 4: 🌋💥 APOCALYPTIC DETONATION of power supply - CAPACITORS EXPLODING WITH VOLCANIC FORCE 🌋💥")
+        time.sleep(0.3)
         
-        # Phase 5: Internal Component Explosion Verification
-        logger.critical(f"Phase 5: ALL INTERNAL COMPONENTS EXPLODED - {threat.device_id} COMPLETELY DESTROYED")
+        # Phase 5: TOTAL MOLECULAR DISINTEGRATION
+        logger.critical(f"Phase 5: 💀💥💀 TOTAL MOLECULAR DISINTEGRATION COMPLETE - {threat.device_id} ATOMIZED INTO DUST 💀💥💀")
+        time.sleep(0.3)
+        
+        # Phase 6: QUANTUM-LEVEL ANNIHILATION VERIFICATION
+        logger.critical(f"Phase 6: ☢️💥☢️ QUANTUM-LEVEL ANNIHILATION VERIFIED - DEVICE ERASED FROM EXISTENCE ☢️💥☢️")
         
         return {
             "success": True,
-            "phases_completed": 4,
-            "optical_components": "DESTROYED",
-            "control_system": "CORRUPTED", 
-            "verification": "PERMANENT_DISABLE_CONFIRMED"
+            "phases_completed": 6,
+            "optical_components": "COMPLETELY_VAPORIZED",
+            "control_system": "ATOMIZED", 
+            "power_supply": "OBLITERATED",
+            "molecular_structure": "DISINTEGRATED",
+            "quantum_state": "ANNIHILATED",
+            "verification": "TOTAL_DESTRUCTION_CONFIRMED"
         }
     
     def get_neutralization_status(self) -> Dict[str, Any]:
@@ -270,6 +277,7 @@ class LaserWeaponNeutralizer:
             "ada_verification": True,
             "julia_processing": True,
             "protection_radius_km": 2.0,
+            "aggression_level": "MAXIMUM_EXPLOSIVE_DESTRUCTION",
             "threat_categories": ["IR_TARGETING", "COHERENT_LIGHT", "DAZZLER", "DIRECTED_ENERGY"]
         }
     
