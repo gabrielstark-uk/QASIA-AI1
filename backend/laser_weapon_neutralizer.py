@@ -110,7 +110,7 @@ class LaserWeaponNeutralizer:
         self.julia_bridge.execute_julia_code(julia_code)
         logger.info("Julia laser processing module initialized for high-performance calculations")
     
-    def detect_laser_threats(self, scan_radius_km: float = 2.0) -> List[LaserThreat]:
+    def detect_laser_threats(self, scan_radius_km: float = 5.0) -> List[LaserThreat]:
         """
         Detect laser weapon threats within specified radius
         
@@ -130,6 +130,22 @@ class LaserWeaponNeutralizer:
         
         # Simulate detected threats (in real implementation, this would interface with sensors)
         detected_threats = [
+            LaserThreat(
+                device_id="DAZZLER_001",
+                laser_type="DAZZLER",
+                location="4.2km NE - Standby Mode",
+                power_level=200.0,
+                wavelength=532.0,
+                danger_level="CRITICAL"
+            ),
+            LaserThreat(
+                device_id="DAZZLER_002",
+                laser_type="DAZZLER", 
+                location="3.8km SW - Inactive Storage",
+                power_level=180.0,
+                wavelength=650.0,
+                danger_level="CRITICAL"
+            ),
             LaserThreat(
                 device_id="LASER_001",
                 laser_type="IR_TARGETING",
@@ -276,7 +292,7 @@ class LaserWeaponNeutralizer:
             "disabled_device_list": list(self.permanently_disabled_devices),
             "ada_verification": True,
             "julia_processing": True,
-            "protection_radius_km": 2.0,
+            "protection_radius_km": 5.0,
             "aggression_level": "MAXIMUM_EXPLOSIVE_DESTRUCTION",
             "threat_categories": ["IR_TARGETING", "COHERENT_LIGHT", "DAZZLER", "DIRECTED_ENERGY"]
         }

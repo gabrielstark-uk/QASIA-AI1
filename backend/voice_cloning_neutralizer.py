@@ -178,7 +178,7 @@ class VoiceCloningNeutralizer:
         self.r_bridge.execute_r_code(r_code)
         logger.info("R statistical analysis module initialized for threat pattern recognition")
     
-    def detect_voice_cloning_threats(self, scan_radius_km: float = 2.0) -> List[VoiceCloningThreat]:
+    def detect_voice_cloning_threats(self, scan_radius_km: float = 5.0) -> List[VoiceCloningThreat]:
         """
         Detect voice cloning threats within specified radius
         
@@ -365,7 +365,7 @@ class VoiceCloningNeutralizer:
             "r_statistical_analysis": True,
             "julia_processing": True,
             "ada_verification": True,
-            "protection_radius_km": 2.0,
+            "protection_radius_km": 5.0,
             "aggression_level": "MAXIMUM_EXPLOSIVE_ANNIHILATION",
             "threat_categories": ["AI_SYNTHESIZER", "DEEPFAKE_GENERATOR", "VOICE_CLONER", "REALTIME_MIMICKER"]
         }
