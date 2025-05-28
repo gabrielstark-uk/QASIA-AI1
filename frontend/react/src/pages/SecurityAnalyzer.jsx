@@ -86,7 +86,7 @@ const HeroSection = styled.div`
   backdrop-filter: blur(10px);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(59, 130, 246, 0.3);
   border: 1px solid rgba(59, 130, 246, 0.3);
-  animation: ${css`${floatAnimation} 8s infinite ease-in-out`};
+  ${css`animation: ${floatAnimation} 8s infinite ease-in-out;`}
   
   &::before {
     content: '';
@@ -96,7 +96,7 @@ const HeroSection = styled.div`
     width: 100%;
     height: 100%;
     background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
-    animation: ${css`${waveAnimation} 3s infinite linear`};
+    ${css`animation: ${waveAnimation} 3s infinite linear;`}
   }
 `;
 
