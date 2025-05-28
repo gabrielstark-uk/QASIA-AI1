@@ -6,6 +6,7 @@ import uuid
 import json
 import tempfile
 import sys
+import time
 import numpy as np
 import soundfile as sf
 import logging
@@ -28,6 +29,15 @@ from spatial_audio import SpatialAudioProcessor
 from sound_analysis import SoundAnalyzer
 from dolby_atmos_encoder import DolbyAtmosEncoder
 from audio_restoration import AudioRestoration
+
+# Import Ted's revolutionary multi-language architecture
+try:
+    from ted_multi_language_bridge import ted_assistant, ted_analyze_threats, ted_process_query
+    logger.info("✅ Ted AI Assistant (ADA + Julia + Python) loaded successfully")
+    TED_AVAILABLE = True
+except ImportError as e:
+    logger.warning(f"Ted AI Assistant not available: {e}")
+    TED_AVAILABLE = False
 
 # Import API modules
 from api.preset_endpoints import register_preset_endpoints
@@ -1874,6 +1884,18 @@ def activate_protection():
     """Activate comprehensive security protection"""
     try:
         logger.info("🛡️ ACTIVATING MAXIMUM SECURITY PROTECTION")
+        
+        # Get Ted's analysis if available
+        ted_response = ""
+        if TED_AVAILABLE:
+            threat_data = {
+                "sound_cannons": 0,
+                "auracast_transmitters": 0,
+                "security_status": "activating"
+            }
+            ted_analysis = ted_analyze_threats(threat_data)
+            ted_response = ted_analysis.get("message", "")
+        
         return jsonify({
             "status": "success",
             "message": "🛡️ MAXIMUM SECURITY PROTECTION ACTIVATED",
@@ -1882,12 +1904,35 @@ def activate_protection():
                 "Quantum Threat Detection",
                 "Sound Cannon Neutralization", 
                 "Auracast Blocking",
-                "Ted AI Assistant",
+                "Ted AI Assistant (ADA + Julia + Python)",
                 "Multi-Language Security Engine"
-            ]
+            ],
+            "ted_analysis": ted_response,
+            "timestamp": time.time()
         })
     except Exception as e:
         logger.error(f"Activate protection error: {str(e)}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/assistant/ted/status', methods=['GET'])
+def get_ted_status():
+    """Get Ted AI Assistant status"""
+    try:
+        if TED_AVAILABLE:
+            status_info = ted_assistant.get_intelligence_status()
+            return jsonify({
+                "status": "operational",
+                "available": True,
+                "assistant_info": status_info
+            })
+        else:
+            return jsonify({
+                "status": "unavailable",
+                "available": False,
+                "message": "Ted AI Assistant not loaded"
+            })
+    except Exception as e:
+        logger.error(f"Ted status error: {str(e)}")
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/auracast/detect-from-file/<session_id>', methods=['POST'])
