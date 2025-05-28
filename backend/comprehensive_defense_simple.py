@@ -299,10 +299,10 @@ def get_defense_system_status():
                 }
             },
             'defense_coverage': {
-                'radius_meters': 2000,
-                'protection_zones': 4,
-                'active_sensors': 24,
-                'neutralization_systems': 8
+                'radius_meters': 5000,
+                'protection_zones': 8,
+                'active_sensors': 48,
+                'neutralization_systems': 16
             },
             'current_threats': {
                 'active_threats': 0,
