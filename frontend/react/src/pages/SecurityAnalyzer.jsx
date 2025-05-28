@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import styled, { keyframes, css } from 'styled-components';
 import '../styles/royalBlueTheme.css';
+import QuantumThreatVisualization from '../components/QuantumThreatVisualization';
 
 // Import Icons
 import { 
@@ -633,7 +634,7 @@ const SecurityAnalyzer = () => {
 
 
 
-      {/* Real-Time Threat Detection Section */}
+      {/* Quantum Threat Matrix Integration */}
       <SectionContainer>
         <div style={{position: 'relative', zIndex: 1}}>
           <h3 style={{ 
@@ -648,7 +649,39 @@ const SecurityAnalyzer = () => {
             justifyContent: 'center'
           }}>
             <FaRadiation />
-            Real-Time Threat Detection & Environmental Scanning
+            Quantum Threat Matrix & Real-Time Detection
+          </h3>
+          
+          {/* Integrated Quantum Visualization */}
+          <div style={{
+            background: 'rgba(0, 0, 0, 0.4)',
+            borderRadius: '12px',
+            border: '1px solid rgba(59, 130, 246, 0.3)',
+            padding: '1rem',
+            marginBottom: '2rem',
+            backdropFilter: 'blur(10px)'
+          }}>
+            <QuantumThreatVisualization />
+          </div>
+        </div>
+      </SectionContainer>
+
+      {/* Real-Time Threat Detection Section */}
+      <SectionContainer>
+        <div style={{position: 'relative', zIndex: 1}}>
+          <h3 style={{ 
+            color: '#3b82f6',
+            margin: '0 0 1.5rem 0',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+            fontSize: '1.4rem',
+            fontWeight: '700',
+            textAlign: 'center',
+            justifyContent: 'center'
+          }}>
+            <FaSearch />
+            Environmental Scanning & Analysis Tools
           </h3>
           
           <div style={{
