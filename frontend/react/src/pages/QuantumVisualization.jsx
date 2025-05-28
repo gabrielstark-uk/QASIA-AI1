@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import QuantumThreatVisualization from '../components/QuantumThreatVisualization';
-import { requestAPI } from '../utils/api';
+import axios from 'axios';
 
 const Container = styled.div`
   min-height: 100vh;
@@ -159,8 +159,8 @@ const QuantumVisualization = () => {
     const fetchData = async () => {
       try {
         const [threatResponse, statusResponse] = await Promise.all([
-          requestAPI('/api/defense/threat-history'),
-          requestAPI('/api/defense/system-status')
+          axios.get('/api/defense/threat-history'),
+          axios.get('/api/defense/system-status')
         ]);
         
         setThreatData(threatResponse.data);
@@ -180,9 +180,8 @@ const QuantumVisualization = () => {
     setAlertMessage('Initiating quantum field scan...');
     
     try {
-      const response = await requestAPI('/api/defense/activate-monitoring', {
-        method: 'POST',
-        data: { scan_type: 'comprehensive' }
+      const response = await axios.post('/api/defense/activate-monitoring', {
+        scan_type: 'comprehensive'
       });
       
       if (response.data.success) {
@@ -199,9 +198,8 @@ const QuantumVisualization = () => {
 
   const handleThreatNeutralization = async () => {
     try {
-      const response = await requestAPI('/api/defense/activate-monitoring', {
-        method: 'POST',
-        data: { action: 'neutralize_all' }
+      const response = await axios.post('/api/defense/activate-monitoring', {
+        action: 'neutralize_all'
       });
       
       if (response.data.success) {
