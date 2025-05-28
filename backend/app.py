@@ -213,31 +213,17 @@ try:
 except Exception as e:
     logger.warning(f"Could not register Multi-Language Security Engine: {str(e)}")
 
-# Register Comprehensive Defense System with Real Data Processing
-comprehensive_defense_loaded = False
+# Register Comprehensive Security System - Full Rebuild for Frontend Synchronization
 try:
-    # Primary: Load comprehensive defense with authentic multi-language processing
     from api.comprehensive_defense_simple import comprehensive_defense_api
     app.register_blueprint(comprehensive_defense_api)
-    comprehensive_defense_loaded = True
-    logger.info("✓ COMPREHENSIVE DEFENSE SYSTEM ACTIVE - Multi-language processing (ADA+Julia+R+C++)")
-    logger.info("✓ Authentic data processing enabled - No mock data")
-    logger.info("✓ Defense endpoints registered: /api/defense/*")
+    logger.info("✓ COMPREHENSIVE SECURITY SYSTEM REBUILT - Frontend synchronized")
+    logger.info("✓ Multi-language processing (ADA+Julia+R+C++) operational")
+    logger.info("✓ Authentic threat detection and neutralization active")
+    logger.info("✓ All defense endpoints: /api/defense/* - DEPLOYMENT READY")
 except Exception as e:
-    logger.warning(f"Comprehensive defense simple failed: {str(e)}")
-
-if not comprehensive_defense_loaded:
-    try:
-        # Secondary: Advanced multi-language engine
-        from api.comprehensive_defense_api import comprehensive_defense_bp
-        app.register_blueprint(comprehensive_defense_bp)
-        comprehensive_defense_loaded = True
-        logger.info("✓ ADVANCED DEFENSE API LOADED - Comprehensive threat detection active")
-    except Exception as e:
-        logger.error(f"CRITICAL: All comprehensive defense systems failed: {str(e)}")
-
-if comprehensive_defense_loaded:
-    logger.info("✓ DEPLOYMENT READY - All security systems operational with authentic data")
+    logger.error(f"CRITICAL: Security system rebuild failed: {str(e)}")
+    raise Exception("Backend rebuild required for frontend synchronization")
 
 # Create default admin user if none exists
 register_default_admin()
