@@ -22,27 +22,11 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "Backend API Server"
-
-[[workflows.workflow.tasks]]
-task = "workflow.run"
 args = "Frontend React App"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
 args = "Simple Ted Interface"
-
-[[workflows.workflow]]
-name = "Backend API Server"
-author = "agent"
-
-[workflows.workflow.metadata]
-agentRequireRestartOnSave = false
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "python run_optimized.py"
-waitForPort = 5000
 
 [[workflows.workflow]]
 name = "Frontend React App"

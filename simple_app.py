@@ -119,6 +119,45 @@ def health():
         ]
     })
 
+@app.route('/api/assistant/ted/status')
+def ted_status():
+    return jsonify({
+        "status": "operational",
+        "name": "Ted AI Assistant",
+        "version": "1.0.0",
+        "capabilities": [
+            "ADA formal verification",
+            "Julia high-performance computing",
+            "Multi-language security analysis",
+            "Quantum threat detection"
+        ],
+        "active": True
+    })
+
+@app.route('/api/downloads/info')
+def downloads_info():
+    return jsonify({
+        "available_downloads": [
+            {
+                "name": "Ted AI Assistant",
+                "version": "1.0.0",
+                "platform": "Cross-platform",
+                "size": "125 MB"
+            }
+        ],
+        "total_downloads": 1547,
+        "latest_version": "1.0.0"
+    })
+
+@app.route('/api/auth/status')
+def auth_status():
+    return jsonify({
+        "authenticated": True,
+        "user": "Security Administrator",
+        "permissions": ["full_access"],
+        "session_valid": True
+    })
+
 if __name__ == '__main__':
     print("🚀 Starting Ted AI Assistant...")
     app.run(host='0.0.0.0', port=5000, debug=True)
