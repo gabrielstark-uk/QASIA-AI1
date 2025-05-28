@@ -27,10 +27,6 @@ args = "Backend API Server"
 task = "workflow.run"
 args = "Frontend React App"
 
-[[workflows.workflow.tasks]]
-task = "workflow.run"
-args = "Quantum Security App"
-
 [[workflows.workflow]]
 name = "Backend API Server"
 author = "agent"
@@ -53,15 +49,6 @@ agentRequireRestartOnSave = false
 task = "shell.exec"
 args = "cd frontend/react && npx vite --port 3000 --host"
 waitForPort = 3000
-
-[[workflows.workflow]]
-name = "Quantum Security App"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "streamlit run quantum_security_app.py --server.port 8501 --server.address 0.0.0.0"
-waitForPort = 8501
 
 [[ports]]
 localPort = 3000
