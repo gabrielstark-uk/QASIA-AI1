@@ -1843,6 +1843,16 @@ def scan_auracast_environment():
         logger.error(f"Environment scan error: {str(e)}")
         return jsonify({"error": str(e)}), 500
 
+# Root route to serve React frontend with Ted AI Assistant
+@app.route('/')
+def serve_ted_frontend():
+    """Serve the React frontend with Ted AI Assistant"""
+    try:
+        build_path = os.path.join('frontend', 'react', 'dist')
+        return send_from_directory(build_path, 'index.html')
+    except Exception:
+        return jsonify({"message": "Ted AI Assistant Loading..."}), 200
+
 @app.route('/api/auracast/start-blocker', methods=['POST'])
 def start_auracast_blocker():
     """Start Auracast blocker protection"""
