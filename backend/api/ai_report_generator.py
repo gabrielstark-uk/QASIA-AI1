@@ -6,6 +6,10 @@ Generates intelligent security reports using OpenAI GPT-4o for threat analysis
 import os
 import json
 import logging
+import subprocess
+import tempfile
+import psycopg2
+from psycopg2.extras import RealDictCursor
 from datetime import datetime, timedelta
 from typing import Dict, List, Any
 from flask import Blueprint, jsonify, request
@@ -14,7 +18,17 @@ from flask import Blueprint, jsonify, request
 # do not change this unless explicitly requested by the user
 from openai import OpenAI
 
+# Import ADA bridge for safety-critical processing
+try:
+    from ada_bridge import get_ada_bridge
+    ada_bridge_available = True
+except ImportError:
+    ada_bridge_available = False
+
 logger = logging.getLogger(__name__)
+
+# Database connection
+DATABASE_URL = os.environ.get('DATABASE_URL')
 
 # Initialize OpenAI client
 OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY")

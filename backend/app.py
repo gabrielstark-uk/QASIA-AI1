@@ -173,6 +173,14 @@ if ted_api_available:
     except ValueError as e:
         logger.warning(f"Could not register Ted AI assistant API blueprint: {str(e)}")
 
+# Register AI Report Generator for Security Analyzer
+try:
+    from api.ai_report_generator import ai_report_bp
+    app.register_blueprint(ai_report_bp, url_prefix='/api/ai-reports')
+    logger.info("Registered AI Report Generator API - GPT-4o powered security analysis active")
+except ImportError as e:
+    logger.warning(f"Could not import AI Report Generator API: {str(e)}")
+
 # Register Counter-Dazzler Protection System
 try:
     from counter_dazzler_bridge import register_blueprint as register_counter_dazzler_blueprint
