@@ -255,6 +255,27 @@ const SecurityAnalyzer = () => {
           setThreatHistory(historyData.threat_history.recent_threats || []);
           setNeutralizedThreats(historyData.threat_history.total_threats_processed || 0);
         }
+
+        // Get Auracast status
+        const auracastResponse = await fetch('/api/auracast/status');
+        if (auracastResponse.ok) {
+          const auracastData = await auracastResponse.json();
+          setAuracastStatus(auracastData);
+        }
+
+        // Get detected transmitters
+        const transmittersResponse = await fetch('/api/auracast/transmitters');
+        if (transmittersResponse.ok) {
+          const transmittersData = await transmittersResponse.json();
+          setDetectedTransmitters(transmittersData.transmitters || []);
+        }
+
+        // Get active blocks
+        const blocksResponse = await fetch('/api/auracast/blocks');
+        if (blocksResponse.ok) {
+          const blocksData = await blocksResponse.json();
+          setActiveBlocks(Object.entries(blocksData.blocks || {}));
+        }
       } catch (error) {
         console.error('Error fetching threat data:', error);
       }
@@ -316,6 +337,137 @@ const SecurityAnalyzer = () => {
       }
     } catch (error) {
       console.error('Error performing scan:', error);
+    } finally {
+      setIsScanning(false);
+    }
+  };
+
+  const performQuickEnvironmentalScan = async () => {
+    setQuickScanInProgress(true);
+    
+    try {
+      // Start Auracast detection if not already running
+      if (!auracastStatus.detectorRunning) {
+        await fetch('/api/auracast/start-detection', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }
+
+      // Start 15-second environmental scan
+      await fetch('/api/auracast/scan-environment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ duration: 15 })
+      });
+
+      // Poll for transmitters every 2 seconds during scan
+      let scanInterval = setInterval(async () => {
+        const transmittersResponse = await fetch('/api/auracast/transmitters');
+        if (transmittersResponse.ok) {
+          const transmittersData = await transmittersResponse.json();
+          setDetectedTransmitters(transmittersData.transmitters || []);
+        }
+      }, 2000);
+
+      // End scan after 15 seconds
+      setTimeout(() => {
+        clearInterval(scanInterval);
+        setQuickScanInProgress(false);
+      }, 16000);
+
+    } catch (error) {
+      console.error('Error performing quick scan:', error);
+      setQuickScanInProgress(false);
+    }
+  };
+
+  const blockTransmitter = async (transmitterId) => {
+    try {
+      await fetch('/api/auracast/block-transmitter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          transmitter_id: transmitterId,
+          block_type: 'adaptive',
+          duration: null
+        })
+      });
+      
+      // Refresh blocks and status
+      const blocksResponse = await fetch('/api/auracast/blocks');
+      if (blocksResponse.ok) {
+        const blocksData = await blocksResponse.json();
+        setActiveBlocks(Object.entries(blocksData.blocks || {}));
+      }
+    } catch (error) {
+      console.error('Error blocking transmitter:', error);
+    }
+  };
+
+  const disableBlock = async (blockId) => {
+    try {
+      await fetch(`/api/auracast/disable-block/${blockId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      
+      // Refresh blocks
+      const blocksResponse = await fetch('/api/auracast/blocks');
+      if (blocksResponse.ok) {
+        const blocksData = await blocksResponse.json();
+        setActiveBlocks(Object.entries(blocksData.blocks || {}));
+      }
+    } catch (error) {
+      console.error('Error disabling block:', error);
+    }
+  };
+
+  const activateDazzlerDestroyer = async () => {
+    setIsScanning(true);
+    
+    try {
+      const response = await fetch('/api/counter-dazzler/activate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          protection_radius_meters: 2000,
+          intensity: 'MAXIMUM',
+          auto_neutralization: true
+        })
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        console.log('Dazzler Destroyer activated:', data);
+      }
+    } catch (error) {
+      console.error('Error activating Dazzler Destroyer:', error);
+    } finally {
+      setIsScanning(false);
+    }
+  };
+
+  const activateVoiceCloningDeactivator = async () => {
+    setIsScanning(true);
+    
+    try {
+      const response = await fetch('/api/universal-neutralization/voice-cloning-deactivator', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          detection_sensitivity: 'ULTRA_HIGH',
+          neutralization_method: 'FREQUENCY_DISRUPTION',
+          protection_radius_meters: 2000
+        })
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        console.log('Voice Cloning Deactivator activated:', data);
+      }
+    } catch (error) {
+      console.error('Error activating Voice Cloning Deactivator:', error);
     } finally {
       setIsScanning(false);
     }
@@ -494,6 +646,83 @@ const SecurityAnalyzer = () => {
         </div>
       </SectionContainer>
 
+      {/* Advanced Threat Neutralization Section */}
+      <SectionContainer>
+        <div style={{position: 'relative', zIndex: 1}}>
+          <h3 style={{ 
+            color: '#3b82f6',
+            margin: '0 0 1.5rem 0',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+            fontSize: '1.4rem',
+            fontWeight: '700',
+            textAlign: 'center',
+            justifyContent: 'center'
+          }}>
+            <FaBolt />
+            Advanced Threat Neutralization
+          </h3>
+          
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+            gap: '1.5rem',
+            marginBottom: '2rem'
+          }}>
+            <button
+              onClick={activateDazzlerDestroyer}
+              disabled={isScanning}
+              style={{
+                padding: '1rem 2rem',
+                background: 'linear-gradient(135deg, #ef4444, #dc2626)',
+                color: 'white',
+                border: 'none',
+                borderRadius: '12px',
+                fontWeight: '600',
+                cursor: isScanning ? 'not-allowed' : 'pointer',
+                opacity: isScanning ? 0.7 : 1,
+                transition: 'all 0.3s ease',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '0.5rem',
+                fontSize: '1rem',
+                boxShadow: '0 8px 20px rgba(239, 68, 68, 0.3)'
+              }}
+            >
+              <FaLightbulb />
+              DAZZLER DESTROYER
+            </button>
+            
+            <button
+              onClick={activateVoiceCloningDeactivator}
+              disabled={isScanning}
+              style={{
+                padding: '1rem 2rem',
+                background: 'linear-gradient(135deg, #8b5cf6, #7c3aed)',
+                color: 'white',
+                border: 'none',
+                borderRadius: '12px',
+                fontWeight: '600',
+                cursor: isScanning ? 'not-allowed' : 'pointer',
+                opacity: isScanning ? 0.7 : 1,
+                transition: 'all 0.3s ease',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '0.5rem',
+                fontSize: '1rem',
+                boxShadow: '0 8px 20px rgba(139, 92, 246, 0.3)'
+              }}
+            >
+              <FaMicrochip />
+              VOICE CLONING DEACTIVATOR
+            </button>
+          </div>
+        </div>
+      </SectionContainer>
+
       {/* Real-Time Threat Detection Section */}
       <SectionContainer>
         <div style={{position: 'relative', zIndex: 1}}>
@@ -509,7 +738,7 @@ const SecurityAnalyzer = () => {
             justifyContent: 'center'
           }}>
             <FaRadiation />
-            Real-Time Threat Detection
+            Real-Time Threat Detection & Environmental Scanning
           </h3>
           
           <div style={{
@@ -542,6 +771,33 @@ const SecurityAnalyzer = () => {
             >
               <FaSearch />
               {isScanning ? 'SCANNING...' : 'PERFORM COMPREHENSIVE SCAN'}
+            </button>
+            
+            <button
+              onClick={performQuickEnvironmentalScan}
+              disabled={quickScanInProgress || isScanning}
+              style={{
+                padding: '1rem 2rem',
+                background: quickScanInProgress 
+                  ? 'linear-gradient(135deg, #f59e0b, #d97706)'
+                  : 'linear-gradient(135deg, #10b981, #059669)',
+                color: 'white',
+                border: 'none',
+                borderRadius: '12px',
+                fontWeight: '600',
+                cursor: (quickScanInProgress || isScanning) ? 'not-allowed' : 'pointer',
+                opacity: (quickScanInProgress || isScanning) ? 0.7 : 1,
+                transition: 'all 0.3s ease',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '0.5rem',
+                fontSize: '1rem',
+                boxShadow: '0 8px 20px rgba(16, 185, 129, 0.3)'
+              }}
+            >
+              <FaWaveSquare />
+              {quickScanInProgress ? 'SCANNING (15s)...' : 'QUICK ENVIRONMENTAL SCAN'}
             </button>
             
             <div style={{
