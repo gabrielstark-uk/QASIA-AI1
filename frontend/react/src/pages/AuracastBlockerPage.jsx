@@ -437,6 +437,10 @@ const AuracastBlockerPage = () => {
       if (response.ok) {
         const data = await response.json();
         setSystemStatus(data);
+        // Update monitoring state based on system status
+        if (data.blocker_running) {
+          setMonitoring(true);
+        }
       }
     } catch (error) {
       console.error('Error fetching system status:', error);
