@@ -404,7 +404,11 @@ const AuracastBlockerPage = () => {
   const toggleBlocker = async () => {
     try {
       const endpoint = systemStatus.blocker_running ? '/api/auracast/stop' : '/api/auracast/start';
-      const response = await fetch(endpoint, { method: 'POST' });
+      const response = await fetch(endpoint, { 
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({})
+      });
       if (response.ok) {
         fetchSystemStatus();
       }
@@ -437,9 +441,9 @@ const AuracastBlockerPage = () => {
     <Container>
       <ContentWrapper>
         <Header>
-          <Title>🛡️ Explosive Quantum Auracast Blocker</Title>
+          <Title>🛡️ Quantum Auracast Security System</Title>
           <Subtitle>
-            Advanced 5KM Explosive Protection • Nuclear-Level Threat Neutralization • Molecular Disintegration Technology
+            Advanced 5KM Protection • Multi-Language Architecture • Real-Time Threat Neutralization
           </Subtitle>
         </Header>
 
@@ -447,12 +451,12 @@ const AuracastBlockerPage = () => {
           <ControlPanel>
             <ControlTitle>
               <FaShieldAlt />
-              Explosive Protection Control
+              Security Protection Control
             </ControlTitle>
             <StatusIndicator>
               <StatusLight active={systemStatus.blocker_running} />
               <StatusText>
-                Status: {systemStatus.blocker_running ? 'EXPLOSIVE PROTECTION ACTIVE' : 'STANDBY MODE'}
+                Status: {systemStatus.blocker_running ? 'PROTECTION ACTIVE' : 'STANDBY MODE'}
               </StatusText>
             </StatusIndicator>
             <ActionButton 
@@ -461,11 +465,11 @@ const AuracastBlockerPage = () => {
             >
               {systemStatus.blocker_running ? (
                 <>
-                  <FaStop /> Deactivate Explosive Protection
+                  <FaStop /> Deactivate Protection
                 </>
               ) : (
                 <>
-                  <FaPlay /> Activate Explosive Protection
+                  <FaPlay /> Activate Protection
                 </>
               )}
             </ActionButton>
@@ -515,13 +519,13 @@ const AuracastBlockerPage = () => {
             <DefenseIcon>
               <FaRadiation />
             </DefenseIcon>
-            <DefenseTitle>6-Phase Nuclear Laser Destruction</DefenseTitle>
+            <DefenseTitle>Laser Weapon Neutralization</DefenseTitle>
             <DefenseDescription>
-              Advanced nuclear-level destruction system for laser weapons with complete component vaporization
+              Advanced multi-phase neutralization system for laser weapons with precision targeting
             </DefenseDescription>
             <DefenseMetric>
-              <MetricLabel>Destruction Level:</MetricLabel>
-              <MetricValue>NUCLEAR</MetricValue>
+              <MetricLabel>Detection Range:</MetricLabel>
+              <MetricValue>5KM</MetricValue>
             </DefenseMetric>
             <DefenseMetric>
               <MetricLabel>Success Rate:</MetricLabel>
@@ -533,17 +537,17 @@ const AuracastBlockerPage = () => {
             <DefenseIcon>
               <FaAtom />
             </DefenseIcon>
-            <DefenseTitle>7-Phase Thermonuclear Voice Obliteration</DefenseTitle>
+            <DefenseTitle>Voice Cloning Defense</DefenseTitle>
             <DefenseDescription>
-              Thermonuclear-level obliteration of voice cloning devices with molecular disintegration
+              Advanced protection against voice cloning devices and AI synthesizers
             </DefenseDescription>
             <DefenseMetric>
-              <MetricLabel>Destruction Level:</MetricLabel>
-              <MetricValue>THERMONUCLEAR</MetricValue>
+              <MetricLabel>Protection Type:</MetricLabel>
+              <MetricValue>MULTI-LAYER</MetricValue>
             </DefenseMetric>
             <DefenseMetric>
-              <MetricLabel>Disintegration:</MetricLabel>
-              <MetricValue>MOLECULAR</MetricValue>
+              <MetricLabel>Response Time:</MetricLabel>
+              <MetricValue>&lt;1ms</MetricValue>
             </DefenseMetric>
           </DefenseCard>
 
@@ -551,17 +555,17 @@ const AuracastBlockerPage = () => {
             <DefenseIcon>
               <FaBolt />
             </DefenseIcon>
-            <DefenseTitle>Proactive Dazzler Elimination</DefenseTitle>
+            <DefenseTitle>Proactive Threat Detection</DefenseTitle>
             <DefenseDescription>
-              Proactively neutralizes dazzlers even when inactive or in storage within 4.2km range
+              Proactively detects and neutralizes threats even when inactive or in storage
             </DefenseDescription>
             <DefenseMetric>
               <MetricLabel>Proactive Range:</MetricLabel>
               <MetricValue>4.2KM</MetricValue>
             </DefenseMetric>
             <DefenseMetric>
-              <MetricLabel>Target State:</MetricLabel>
-              <MetricValue>INACTIVE/STORAGE</MetricValue>
+              <MetricLabel>Detection State:</MetricLabel>
+              <MetricValue>ALL MODES</MetricValue>
             </DefenseMetric>
           </DefenseCard>
 
@@ -571,7 +575,7 @@ const AuracastBlockerPage = () => {
             </DefenseIcon>
             <DefenseTitle>Auracast Signal Disruption</DefenseTitle>
             <DefenseDescription>
-              Real-time detection and explosive neutralization of Auracast transmissions
+              Real-time detection and neutralization of Auracast transmissions
             </DefenseDescription>
             <DefenseMetric>
               <MetricLabel>Detection Range:</MetricLabel>
@@ -605,12 +609,12 @@ const AuracastBlockerPage = () => {
             <DefenseIcon>
               <FaSkull />
             </DefenseIcon>
-            <DefenseTitle>Complete Component Annihilation</DefenseTitle>
+            <DefenseTitle>Complete Component Neutralization</DefenseTitle>
             <DefenseDescription>
-              Ensures permanent destruction with quantum-level molecular disintegration of threat hardware
+              Ensures permanent neutralization with quantum-level precision targeting of threat hardware
             </DefenseDescription>
             <DefenseMetric>
-              <MetricLabel>Annihilation Level:</MetricLabel>
+              <MetricLabel>Precision Level:</MetricLabel>
               <MetricValue>QUANTUM</MetricValue>
             </DefenseMetric>
             <DefenseMetric>
