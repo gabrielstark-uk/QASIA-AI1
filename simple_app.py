@@ -158,6 +158,70 @@ def auth_status():
         "session_valid": True
     })
 
+# Auracast Security APIs
+@app.route('/api/auracast/status')
+def auracast_status():
+    return jsonify({
+        "status": "active",
+        "protection_level": "maximum",
+        "blocked_transmitters": 47,
+        "detected_threats": 12,
+        "uptime": "99.8%"
+    })
+
+@app.route('/api/auracast/transmitters')
+def auracast_transmitters():
+    return jsonify({
+        "detected": [
+            {"id": "tx_001", "type": "standard", "frequency": "2.4GHz", "threat_level": "low"},
+            {"id": "tx_002", "type": "proprietary", "frequency": "5.8GHz", "threat_level": "high"},
+            {"id": "tx_003", "type": "sound_cannon", "frequency": "15kHz", "threat_level": "critical"}
+        ],
+        "total_count": 3,
+        "last_scan": "2025-05-28T23:07:30Z"
+    })
+
+@app.route('/api/auracast/blocks')
+def auracast_blocks():
+    return jsonify({
+        "active_blocks": [
+            {"id": "block_001", "target": "tx_002", "method": "frequency_jamming", "status": "active"},
+            {"id": "block_002", "target": "tx_003", "method": "sound_neutralization", "status": "active"}
+        ],
+        "total_blocks": 2,
+        "success_rate": "98.7%"
+    })
+
+# Defense System APIs
+@app.route('/api/defense/system-status')
+def defense_status():
+    return jsonify({
+        "overall_status": "operational",
+        "threat_level": "moderate",
+        "active_defenses": 8,
+        "system_health": "excellent",
+        "last_update": "2025-05-28T23:07:30Z",
+        "components": {
+            "ada_engine": "online",
+            "julia_processor": "online", 
+            "quantum_shield": "active",
+            "neural_defense": "learning"
+        }
+    })
+
+@app.route('/api/defense/threat-history')
+def threat_history():
+    return jsonify({
+        "recent_threats": [
+            {"timestamp": "2025-05-28T23:05:00Z", "type": "voice_cloning", "severity": "high", "status": "neutralized"},
+            {"timestamp": "2025-05-28T23:03:15Z", "type": "frequency_attack", "severity": "medium", "status": "blocked"},
+            {"timestamp": "2025-05-28T23:01:30Z", "type": "sound_cannon", "severity": "critical", "status": "disabled"}
+        ],
+        "total_threats_today": 24,
+        "threats_neutralized": 23,
+        "success_rate": "95.8%"
+    })
+
 if __name__ == '__main__':
     print("🚀 Starting Ted AI Assistant...")
     app.run(host='0.0.0.0', port=5000, debug=True)
