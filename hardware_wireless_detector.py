@@ -126,6 +126,49 @@ class HardwareWirelessDetector:
         
         return scan_results
     
+    def get_detected_networks(self) -> List[Dict[str, Any]]:
+        """Get list of detected wireless networks with threat analysis"""
+        try:
+            networks = []
+            
+            # Scan for wireless networks using real hardware
+            for interface in self.wireless_interfaces:
+                try:
+                    # Use iwlist to scan for networks
+                    result = subprocess.run(['iwlist', interface, 'scan'], 
+                                          capture_output=True, text=True, timeout=10)
+                    
+                    # Parse scan results for real networks
+                    current_network = {}
+                    for line in result.stdout.split('\n'):
+                        line = line.strip()
+                        if 'ESSID:' in line:
+                            essid = line.split('ESSID:')[1].strip().strip('"')
+                            if essid and essid != 'off/any':
+                                current_network['name'] = essid
+                        elif 'Address:' in line and 'Cell' in line:
+                            mac = line.split('Address: ')[1].strip()
+                            current_network['mac'] = mac
+                        elif 'Quality=' in line:
+                            quality = line.split('Quality=')[1].split()[0]
+                            current_network['signal_strength'] = quality
+                        elif 'Encryption key:' in line:
+                            encrypted = 'on' in line.lower()
+                            current_network['encrypted'] = encrypted
+                            
+                            if 'name' in current_network and 'mac' in current_network:
+                                networks.append(current_network.copy())
+                                current_network = {}
+                                
+                except Exception as e:
+                    logger.warning(f"Scanning interface {interface}: {e}")
+            
+            return networks
+            
+        except Exception as e:
+            logger.error(f"Network detection error: {e}")
+            return []
+    
     def _scan_wifi_networks(self) -> List[Dict[str, Any]]:
         """Scan WiFi networks using real wireless interfaces"""
         detected_networks = []
