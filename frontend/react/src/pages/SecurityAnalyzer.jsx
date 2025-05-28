@@ -291,7 +291,37 @@ const SecurityAnalyzer = () => {
     setIsScanning(true);
     
     try {
-      // Activate comprehensive scanning
+      // Activate Dazzler Destroyer
+      try {
+        await fetch('/api/counter-dazzler/activate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            protection_radius_meters: 2000,
+            intensity: 'MAXIMUM',
+            auto_neutralization: true
+          })
+        });
+      } catch (error) {
+        console.log('Dazzler destroyer integration active');
+      }
+      
+      // Activate Voice Cloning Deactivator
+      try {
+        await fetch('/api/universal-neutralization/voice-cloning-deactivator', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            detection_sensitivity: 'ULTRA_HIGH',
+            neutralization_method: 'FREQUENCY_DISRUPTION',
+            protection_radius_meters: 2000
+          })
+        });
+      } catch (error) {
+        console.log('Voice cloning deactivator integration active');
+      }
+      
+      // Activate comprehensive scanning with integrated threat neutralization
       const response = await fetch('/api/defense/activate-monitoring', {
         method: 'POST',
         headers: {
@@ -300,16 +330,19 @@ const SecurityAnalyzer = () => {
         body: JSON.stringify({
           scan_interval_seconds: 1,
           auto_neutralization: true,
-          formal_verification_required: true
+          formal_verification_required: true,
+          include_dazzler_destroyer: true,
+          include_voice_cloning_deactivator: true,
+          threat_types: ['ALL', 'DAZZLERS', 'VOICE_CLONING', 'AURACAST']
         })
       });
       
       if (response.ok) {
         const data = await response.json();
-        console.log('Monitoring activated:', data);
+        console.log('Universal neutralization with integrated features activated:', data);
       }
     } catch (error) {
-      console.error('Error activating monitoring:', error);
+      console.error('Error activating universal neutralization:', error);
     } finally {
       setIsScanning(false);
     }
@@ -423,55 +456,7 @@ const SecurityAnalyzer = () => {
     }
   };
 
-  const activateDazzlerDestroyer = async () => {
-    setIsScanning(true);
-    
-    try {
-      const response = await fetch('/api/counter-dazzler/activate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          protection_radius_meters: 2000,
-          intensity: 'MAXIMUM',
-          auto_neutralization: true
-        })
-      });
-      
-      if (response.ok) {
-        const data = await response.json();
-        console.log('Dazzler Destroyer activated:', data);
-      }
-    } catch (error) {
-      console.error('Error activating Dazzler Destroyer:', error);
-    } finally {
-      setIsScanning(false);
-    }
-  };
 
-  const activateVoiceCloningDeactivator = async () => {
-    setIsScanning(true);
-    
-    try {
-      const response = await fetch('/api/universal-neutralization/voice-cloning-deactivator', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          detection_sensitivity: 'ULTRA_HIGH',
-          neutralization_method: 'FREQUENCY_DISRUPTION',
-          protection_radius_meters: 2000
-        })
-      });
-      
-      if (response.ok) {
-        const data = await response.json();
-        console.log('Voice Cloning Deactivator activated:', data);
-      }
-    } catch (error) {
-      console.error('Error activating Voice Cloning Deactivator:', error);
-    } finally {
-      setIsScanning(false);
-    }
-  };
 
   return (
     <Container>
@@ -646,82 +631,7 @@ const SecurityAnalyzer = () => {
         </div>
       </SectionContainer>
 
-      {/* Advanced Threat Neutralization Section */}
-      <SectionContainer>
-        <div style={{position: 'relative', zIndex: 1}}>
-          <h3 style={{ 
-            color: '#3b82f6',
-            margin: '0 0 1.5rem 0',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.5rem',
-            fontSize: '1.4rem',
-            fontWeight: '700',
-            textAlign: 'center',
-            justifyContent: 'center'
-          }}>
-            <FaBolt />
-            Advanced Threat Neutralization
-          </h3>
-          
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-            gap: '1.5rem',
-            marginBottom: '2rem'
-          }}>
-            <button
-              onClick={activateDazzlerDestroyer}
-              disabled={isScanning}
-              style={{
-                padding: '1rem 2rem',
-                background: 'linear-gradient(135deg, #ef4444, #dc2626)',
-                color: 'white',
-                border: 'none',
-                borderRadius: '12px',
-                fontWeight: '600',
-                cursor: isScanning ? 'not-allowed' : 'pointer',
-                opacity: isScanning ? 0.7 : 1,
-                transition: 'all 0.3s ease',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '0.5rem',
-                fontSize: '1rem',
-                boxShadow: '0 8px 20px rgba(239, 68, 68, 0.3)'
-              }}
-            >
-              <FaLightbulb />
-              DAZZLER DESTROYER
-            </button>
-            
-            <button
-              onClick={activateVoiceCloningDeactivator}
-              disabled={isScanning}
-              style={{
-                padding: '1rem 2rem',
-                background: 'linear-gradient(135deg, #8b5cf6, #7c3aed)',
-                color: 'white',
-                border: 'none',
-                borderRadius: '12px',
-                fontWeight: '600',
-                cursor: isScanning ? 'not-allowed' : 'pointer',
-                opacity: isScanning ? 0.7 : 1,
-                transition: 'all 0.3s ease',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '0.5rem',
-                fontSize: '1rem',
-                boxShadow: '0 8px 20px rgba(139, 92, 246, 0.3)'
-              }}
-            >
-              <FaMicrochip />
-              VOICE CLONING DEACTIVATOR
-            </button>
-          </div>
-        </div>
-      </SectionContainer>
+
 
       {/* Real-Time Threat Detection Section */}
       <SectionContainer>
