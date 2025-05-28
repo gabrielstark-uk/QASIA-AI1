@@ -18,6 +18,7 @@ import AudioProcessingPage from './pages/AudioProcessingPage';
 import EnvironmentalSoundRemovalPage from './pages/EnvironmentalSoundRemovalPage';
 import AudioRestorationPage from './pages/AudioRestorationPage';
 import SecurityAnalyzer from './pages/SecurityAnalyzer';
+import QuantumVisualization from './pages/QuantumVisualization';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
 import DatabaseManager from './pages/DatabaseManager';
@@ -341,6 +342,11 @@ const App = () => {
               <Route path="/security-analyzer" element={
                 <ErrorBoundary>
                   <SecurityAnalyzer />
+                </ErrorBoundary>
+              } />
+              <Route path="/quantum-visualization" element={
+                <ErrorBoundary>
+                  <QuantumVisualization />
                 </ErrorBoundary>
               } />
               <Route path="/merged-audio-processor" element={
