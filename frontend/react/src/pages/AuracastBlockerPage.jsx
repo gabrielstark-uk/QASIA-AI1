@@ -1,71 +1,92 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import styled, { keyframes, css } from 'styled-components';
-import AuracastBlockerControl from '../components/AuracastBlockerControl';
-import PageContainer from '../components/PageContainer';
-import PageHeader from '../components/PageHeader';
-import AccessControl from '../components/AccessControl';
 import '../styles/royalBlueTheme.css';
+
+// Import Icons
 import { 
   FaShieldAlt, 
+  FaPlay, 
+  FaStop, 
+  FaEye, 
+  FaCog, 
+  FaBroadcastTower, 
+  FaWifi, 
+  FaLock, 
+  FaSearch, 
+  FaExclamationTriangle, 
+  FaBan, 
+  FaNetworkWired, 
+  FaRadiation, 
   FaWaveSquare, 
-  FaVolumeOff, 
-  FaRadiation,
-  FaBroadcastTower,
+  FaMicrochip, 
+  FaSignal, 
+  FaLightbulb, 
+  FaBolt,
+  FaDatabase,
+  FaVolumeOff,
   FaEyeSlash,
-  FaLock,
-  FaPlay,
-  FaStop,
-  FaCog,
   FaMapMarkerAlt,
   FaAtom,
-  FaBolt,
   FaLocationArrow,
   FaMicrophone,
-  FaSkull,
-  FaBan
+  FaSkull
 } from 'react-icons/fa';
 
-// Royal Blue Animations
-const quantumPulse = keyframes`
+// Homepage-style animations
+const pulseAnimation = keyframes`
   0% {
-    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.8);
-    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7);
   }
   70% {
-    box-shadow: 0 0 0 20px rgba(59, 130, 246, 0);
-    transform: scale(1.05);
+    box-shadow: 0 0 0 15px rgba(59, 130, 246, 0);
   }
   100% {
     box-shadow: 0 0 0 0 rgba(59, 130, 246, 0);
-    transform: scale(1);
   }
 `;
 
-const royalWave = keyframes`
+const floatAnimation = keyframes`
   0% {
-    transform: translateX(-100%);
-    opacity: 0;
+    transform: translateY(0px);
   }
   50% {
-    opacity: 1;
+    transform: translateY(-10px);
+  }
+  100% {
+    transform: translateY(0px);
+  }
+`;
+
+const glowAnimation = keyframes`
+  0% {
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(59, 130, 246, 0.8);
+  }
+  100% {
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+  }
+`;
+
+const scanAnimation = keyframes`
+  0% {
+    transform: translateX(-100%);
   }
   100% {
     transform: translateX(100%);
-    opacity: 0;
   }
 `;
 
-const BlockerPageContainer = styled(PageContainer)`
-  padding-bottom: 60px;
-  background: var(--gradient-royal-glass);
-  backdrop-filter: blur(25px);
-  border-radius: 24px;
-  margin: 2rem 0;
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
+// Main Container
+const Container = styled.div`
+  min-height: 100vh;
+  padding: 2rem;
+  background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #1e40af 100%);
   position: relative;
-  overflow: hidden;
-  
+  overflow-x: hidden;
+
   &::before {
     content: '';
     position: absolute;
@@ -73,31 +94,41 @@ const BlockerPageContainer = styled(PageContainer)`
     left: 0;
     width: 100%;
     height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
-    animation: ${css`${royalWave} 6s infinite linear`};
+    background: radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(147, 51, 234, 0.3) 0%, transparent 50%);
     z-index: 0;
   }
 `;
 
-const Heading = styled.h1`
-  font-size: 3rem;
-  margin-bottom: 0.5rem;
-  background: var(--gradient-royal-primary);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  text-align: center;
-  margin-top: 0;
-  font-weight: 800;
-  text-shadow: 0 0 30px rgba(59, 130, 246, 0.5);
+const ContentWrapper = styled.div`
   position: relative;
-  z-index: 2;
+  z-index: 1;
+  max-width: 1400px;
+  margin: 0 auto;
 `;
 
-const SubHeading = styled.p`
-  font-size: 1.3rem;
-  line-height: 1.6;
+const Header = styled.div`
   text-align: center;
-  max-width: 900px;
+  margin-bottom: 3rem;
+`;
+
+const Title = styled.h1`
+  font-size: 3.5rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, #fbbf24, #f59e0b, #d97706);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 1rem;
+  text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+  animation: ${glowAnimation} 3s ease-in-out infinite;
+`;
+
+const Subtitle = styled.p`
+  font-size: 1.4rem;
+  color: #e5e7eb;
+  max-width: 800px;
+  margin: 0 auto;
+  line-height: 1.6;
   margin: 0 auto 40px;
   color: var(--royal-blue-light);
   font-weight: 500;
