@@ -565,7 +565,7 @@ const FeatureItem = styled(Link)`
 const PrimaryButton = styled(Link)`
   display: inline-block;
   padding: 1rem 2.5rem;
-  background: linear-gradient(135deg, #1e3a8a 0%, #3730a3 15%, #6366f1 30%, #8b5cf6 45%, #a855f7 60%, #c026d3 75%, #FFD700 90%, #FFA500 100%);
+  background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 20%, #2563eb 40%, #3b82f6 60%, #FFD700 80%, #FFA500 100%);
   color: white;
   border-radius: 50px;
   font-size: 1rem;
