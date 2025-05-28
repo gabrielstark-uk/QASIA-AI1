@@ -137,6 +137,7 @@ def get_threat_history():
     try:
         # Get real threat history from ADA bridge
         ada_threat_analysis = ada_bridge.validate_security_protocols(['wireless', 'electromagnetic', 'audio'])
+        ada_threat_history = ada_threat_analysis  # Fix the variable name reference
         
         # Get hardware scan for current threat landscape
         current_scan = hardware_detector.get_detected_networks()
