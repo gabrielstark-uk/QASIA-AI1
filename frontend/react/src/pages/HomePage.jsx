@@ -126,11 +126,212 @@ const HeroDescription = styled.p`
   color: rgba(255, 255, 255, 0.8);
   font-size: 1.2rem;
   line-height: 1.7;
-  margin-bottom: 3rem;
+  margin-bottom: 2rem;
   max-width: 800px;
   text-align: center;
   margin-left: auto;
   margin-right: auto;
+`;
+
+const LanguageBanner = styled.div`
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 2rem auto 3rem;
+  max-width: 900px;
+`;
+
+const LanguageTag = styled.div`
+  background: ${props => {
+    if (props.$language === 'ada') return 'linear-gradient(135deg, #00d4aa, #00b894)';
+    if (props.$language === 'julia') return 'linear-gradient(135deg, #9558b2, #cb5f98)';
+    if (props.$language === 'r') return 'linear-gradient(135deg, #276dc3, #165dab)';
+    if (props.$language === 'cpp') return 'linear-gradient(135deg, #f34b7d, #c73650)';
+    if (props.$language === 'python') return 'linear-gradient(135deg, #3776ab, #ffd43b)';
+    if (props.$language === 'javascript') return 'linear-gradient(135deg, #f7df1e, #f0db4f)';
+    if (props.$language === 'c') return 'linear-gradient(135deg, #a8b9cc, #89a2bb)';
+    return 'linear-gradient(135deg, #64748b, #475569)';
+  }};
+  color: ${props => (props.$language === 'python' || props.$language === 'javascript') ? '#000' : '#fff'};
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s ease;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  }
+`;
+
+const TechnologiesSection = styled.div`
+  position: relative;
+  padding: 3rem;
+  background: linear-gradient(135deg, rgba(15, 15, 25, 0.8) 0%, rgba(40, 40, 60, 0.8) 100%);
+  border-radius: 20px;
+  margin: 4rem 0;
+  backdrop-filter: blur(15px);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 25px rgba(255, 0, 51, 0.2);
+  border: 1px solid rgba(255, 51, 102, 0.2);
+  overflow: hidden;
+  animation: ${floatAnimation} 9s infinite ease-in-out;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.08), transparent);
+    animation: ${waveAnimation} 5s infinite linear;
+    z-index: 0;
+  }
+`;
+
+const TechnologiesContent = styled.div`
+  position: relative;
+  z-index: 1;
+`;
+
+const TechnologiesTitle = styled.h3`
+  font-size: 2.2rem;
+  color: #ffffff;
+  text-align: center;
+  margin-bottom: 1.5rem;
+  font-weight: 700;
+`;
+
+const TechnologiesSubtitle = styled.p`
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 1.1rem;
+  text-align: center;
+  margin-bottom: 2.5rem;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+`;
+
+const TechGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+`;
+
+const TechCard = styled.div`
+  padding: 2rem;
+  background: linear-gradient(135deg, rgba(30, 30, 40, 0.6) 0%, rgba(50, 50, 70, 0.6) 100%);
+  border-radius: 16px;
+  text-align: center;
+  transition: all 0.3s ease;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(20px);
+  
+  &:hover {
+    background: linear-gradient(135deg, rgba(40, 40, 50, 0.8) 0%, rgba(60, 60, 80, 0.8) 100%);
+    transform: translateY(-8px);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3), 0 0 20px rgba(255, 51, 102, 0.2);
+    border-color: rgba(255, 51, 102, 0.4);
+  }
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: ${props => {
+      if (props.$tech === 'formal') return 'linear-gradient(90deg, #00d4aa, #00b894)';
+      if (props.$tech === 'performance') return 'linear-gradient(90deg, #9558b2, #cb5f98)';
+      if (props.$tech === 'statistical') return 'linear-gradient(90deg, #276dc3, #165dab)';
+      if (props.$tech === 'realtime') return 'linear-gradient(90deg, #f34b7d, #c73650)';
+      if (props.$tech === 'ml') return 'linear-gradient(90deg, #3776ab, #ffd43b)';
+      return 'linear-gradient(90deg, #64748b, #475569)';
+    }};
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+  }
+  
+  &:hover::before {
+    transform: scaleX(1);
+  }
+  
+  h4 {
+    color: ${props => {
+      if (props.$tech === 'formal') return '#00d4aa';
+      if (props.$tech === 'performance') return '#9558b2';
+      if (props.$tech === 'statistical') return '#276dc3';
+      if (props.$tech === 'realtime') return '#f34b7d';
+      if (props.$tech === 'ml') return '#3776ab';
+      return '#ffffff';
+    }};
+    margin: 1rem 0;
+    font-size: 1.3rem;
+    position: relative;
+    display: inline-block;
+  }
+  
+  p {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+  }
+`;
+
+const TechLanguages = styled.div`
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+`;
+
+const MiniLanguageTag = styled.span`
+  background: ${props => {
+    if (props.$language === 'ada') return 'rgba(0, 212, 170, 0.2)';
+    if (props.$language === 'julia') return 'rgba(149, 88, 178, 0.2)';
+    if (props.$language === 'r') return 'rgba(39, 109, 195, 0.2)';
+    if (props.$language === 'cpp') return 'rgba(243, 75, 125, 0.2)';
+    if (props.$language === 'python') return 'rgba(55, 118, 171, 0.2)';
+    if (props.$language === 'javascript') return 'rgba(247, 223, 30, 0.2)';
+    return 'rgba(100, 116, 139, 0.2)';
+  }};
+  color: ${props => {
+    if (props.$language === 'ada') return '#00d4aa';
+    if (props.$language === 'julia') return '#9558b2';
+    if (props.$language === 'r') return '#276dc3';
+    if (props.$language === 'cpp') return '#f34b7d';
+    if (props.$language === 'python') return '#3776ab';
+    if (props.$language === 'javascript') return '#f7df1e';
+    return '#ffffff';
+  }};
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.2rem 0.5rem;
+  border-radius: 8px;
+  text-transform: uppercase;
+  border: 1px solid ${props => {
+    if (props.$language === 'ada') return 'rgba(0, 212, 170, 0.3)';
+    if (props.$language === 'julia') return 'rgba(149, 88, 178, 0.3)';
+    if (props.$language === 'r') return 'rgba(39, 109, 195, 0.3)';
+    if (props.$language === 'cpp') return 'rgba(243, 75, 125, 0.3)';
+    if (props.$language === 'python') return 'rgba(55, 118, 171, 0.3)';
+    if (props.$language === 'javascript') return 'rgba(247, 223, 30, 0.3)';
+    return 'rgba(100, 116, 139, 0.3)';
+  }};
 `;
 
 const ScrollIndicator = styled.div`
@@ -493,6 +694,34 @@ const HomePage = () => {
             professional sound enhancement, and cutting-edge security analysis with multi-language 
             engine support for enterprise-grade performance.
           </HeroDescription>
+          
+          <LanguageBanner>
+            <LanguageTag $language="ada">ADA Formal Verification</LanguageTag>
+            <LanguageTag $language="julia">Julia High-Performance</LanguageTag>
+            <LanguageTag $language="r">R Statistical Analysis</LanguageTag>
+            <LanguageTag $language="cpp">C++ Real-Time</LanguageTag>
+            <LanguageTag $language="python">Python ML/AI</LanguageTag>
+            <LanguageTag $language="javascript">JavaScript Frontend</LanguageTag>
+            <LanguageTag $language="c">C System Level</LanguageTag>
+          </LanguageBanner>
+          
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem', justifyContent: 'center', maxWidth: '1400px', margin: '0 auto', width: '100%' }}>
+            <PrimaryButton to="/security-analyzer" $field="security">
+              QUANTUM SECURITY ANALYZER
+            </PrimaryButton>
+            <PrimaryButton to="/auracast-blocker" $field="security">
+              AURACAST DEFENSE SYSTEM
+            </PrimaryButton>
+            <PrimaryButton to="/merged-audio-processor" $field="enhancement">
+              AUDIO MASTER
+            </PrimaryButton>
+            <PrimaryButton to="/merged-monitoring-system" $field="security">
+              MONITORING SYSTEM
+            </PrimaryButton>
+            <PrimaryButton to="/audio-processing" $field="audio">
+              AUDIO INTELLIGENCE
+            </PrimaryButton>
+          </div>
         </HeroContent>
         
         {showScrollIndicator && (
@@ -502,6 +731,84 @@ const HomePage = () => {
           </ScrollIndicator>
         )}
       </HeroSection>
+
+      <TechnologiesSection>
+        <TechnologiesContent>
+          <TechnologiesTitle>Multi-Language Architecture</TechnologiesTitle>
+          <TechnologiesSubtitle>
+            Enterprise-grade performance through strategic language selection for optimal processing domains
+          </TechnologiesSubtitle>
+          
+          <TechGrid>
+            <TechCard $tech="formal">
+              <h4>Formal Verification</h4>
+              <p>
+                Safety-critical processing with mathematical proof systems ensuring 100% correctness 
+                in threat detection algorithms and security protocol validation.
+              </p>
+              <TechLanguages>
+                <MiniLanguageTag $language="ada">ADA</MiniLanguageTag>
+              </TechLanguages>
+            </TechCard>
+            
+            <TechCard $tech="performance">
+              <h4>High-Performance Computing</h4>
+              <p>
+                Parallel numerical processing for real-time signal analysis, matrix operations, 
+                and complex mathematical transformations at unprecedented speeds.
+              </p>
+              <TechLanguages>
+                <MiniLanguageTag $language="julia">Julia</MiniLanguageTag>
+              </TechLanguages>
+            </TechCard>
+            
+            <TechCard $tech="statistical">
+              <h4>Statistical Analysis</h4>
+              <p>
+                Advanced statistical modeling, data analytics, and predictive algorithms for 
+                threat pattern recognition and behavioral analysis.
+              </p>
+              <TechLanguages>
+                <MiniLanguageTag $language="r">R</MiniLanguageTag>
+              </TechLanguages>
+            </TechCard>
+            
+            <TechCard $tech="realtime">
+              <h4>Real-Time Processing</h4>
+              <p>
+                Ultra-low latency audio processing, hardware interfacing, and system-level 
+                optimizations for mission-critical response times.
+              </p>
+              <TechLanguages>
+                <MiniLanguageTag $language="cpp">C++</MiniLanguageTag>
+                <MiniLanguageTag $language="c">C</MiniLanguageTag>
+              </TechLanguages>
+            </TechCard>
+            
+            <TechCard $tech="ml">
+              <h4>Machine Learning & AI</h4>
+              <p>
+                Deep learning models, neural networks, and AI-powered audio intelligence 
+                for transcription, recognition, and adaptive processing.
+              </p>
+              <TechLanguages>
+                <MiniLanguageTag $language="python">Python</MiniLanguageTag>
+              </TechLanguages>
+            </TechCard>
+            
+            <TechCard $tech="interface">
+              <h4>User Interface & Integration</h4>
+              <p>
+                Responsive web interfaces, real-time data visualization, and seamless 
+                integration across all platform components with modern frameworks.
+              </p>
+              <TechLanguages>
+                <MiniLanguageTag $language="javascript">JavaScript</MiniLanguageTag>
+              </TechLanguages>
+            </TechCard>
+          </TechGrid>
+        </TechnologiesContent>
+      </TechnologiesSection>
 
       <CoreFieldsSection id="core-fields-section">
         <SectionTitle>Three Core Fields of Audify AI</SectionTitle>
