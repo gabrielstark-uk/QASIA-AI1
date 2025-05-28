@@ -283,6 +283,7 @@ const App = () => {
               <NavLink to="/environmental-sound-removal">E S R</NavLink>
               <NavLink to="/merged-monitoring-system">Monitoring System</NavLink>
               <NavLink to="/security-analyzer" style={{ color: "#FF9500" }}>SECURITY ANALYZER</NavLink>
+              <NavLink to="/quantum-visualization" style={{ color: "#00FFFF" }}>QUANTUM MATRIX</NavLink>
               <NavLink to="/auracast-blocker" style={{ color: "#FF3B30" }}>AURACAST BLOCKER</NavLink>
             </Nav>
 
@@ -299,6 +300,7 @@ const App = () => {
             <MobileNavLink to="/environmental-sound-removal" onClick={closeMobileMenu}>E S R</MobileNavLink>
             <MobileNavLink to="/merged-monitoring-system" onClick={closeMobileMenu}>Monitoring System</MobileNavLink>
             <MobileNavLink to="/security-analyzer" onClick={closeMobileMenu} style={{ color: "#FF9500" }}>SECURITY ANALYZER</MobileNavLink>
+            <MobileNavLink to="/quantum-visualization" onClick={closeMobileMenu} style={{ color: "#00FFFF" }}>QUANTUM MATRIX</MobileNavLink>
             <MobileNavLink to="/auracast-blocker" onClick={closeMobileMenu} style={{ color: "#FF3B30" }}>AURACAST BLOCKER</MobileNavLink>
           </MobileMenu>
         </Header>
