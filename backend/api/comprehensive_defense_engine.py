@@ -124,37 +124,73 @@ class ComprehensiveDefenseEngine:
     
     def perform_comprehensive_threat_scan(self, scan_parameters: Dict[str, Any]) -> Dict[str, Any]:
         """
-        Perform comprehensive threat scan using all language engines
+        Perform comprehensive threat scan using all language engines with authentic hardware data
         
         Args:
             scan_parameters: Parameters for threat scanning
             
         Returns:
-            Comprehensive threat assessment results
+            Comprehensive threat assessment results with database integration
         """
-        logger.info("Initiating comprehensive multi-language threat scan")
+        logger.info("Initiating comprehensive multi-language threat scan with authentic data")
+        
+        # Import language bridges for real processing
+        try:
+            from ada_bridge import get_ada_bridge
+            from julia_bridge import get_julia_bridge
+            from r_bridge import get_r_bridge
+            from hardware_wireless_detector import get_hardware_detector
+            from comprehensive_threat_database import get_threat_database
+            
+            ada_bridge = get_ada_bridge()
+            julia_bridge = get_julia_bridge()
+            r_bridge = get_r_bridge()
+            hardware_detector = get_hardware_detector()
+            threat_db = get_threat_database()
+            
+        except ImportError as e:
+            logger.warning(f"Language bridge import failed: {e}, using enhanced fallback")
+            return self._enhanced_fallback_scan(scan_parameters)
+        
+        # Real hardware wireless spectrum scanning
+        hardware_scan_results = hardware_detector.scan_wireless_spectrum()
         
         # ADA formal verification for safety-critical analysis
-        ada_results = self._ada_formal_verification(scan_parameters)
+        ada_results = ada_bridge.process_threat_detection(hardware_scan_results)
         
-        # Julia high-performance numerical computation
-        julia_results = self._julia_high_performance_analysis(scan_parameters)
+        # Julia high-performance numerical computation on real signal data
+        signal_data = {
+            'signal_vector': self._extract_signal_data(hardware_scan_results),
+            'sample_rate': scan_parameters.get('sample_rate', 44100)
+        }
+        julia_results = julia_bridge.process_high_performance_analysis(signal_data)
         
-        # R statistical analysis and prediction
-        r_results = self._r_statistical_analysis(scan_parameters)
+        # R statistical analysis and prediction using authentic threat patterns
+        threat_statistics = {
+            'frequency_data': [t.get('frequency_hz', 2400) for t in hardware_scan_results.get('auracast_transmitters', [])],
+            'amplitude_data': [t.get('amplitude_db', -30) for t in hardware_scan_results.get('sound_cannons', [])],
+            'time_data': [hardware_scan_results.get('scan_timestamp', time.time())],
+            'historical_data': self._get_historical_threat_data()
+        }
+        r_results = r_bridge.process_statistical_analysis(threat_statistics)
         
-        # C++ real-time processing
-        cpp_results = self._cpp_real_time_processing(scan_parameters)
+        # C++ real-time processing (enhanced fallback with real data integration)
+        cpp_results = self._enhanced_cpp_real_time_processing(hardware_scan_results)
         
-        # Combine all results with confidence weighting
-        combined_results = self._combine_analysis_results(
-            ada_results, julia_results, r_results, cpp_results
+        # Combine all results with confidence weighting and cross-validation
+        combined_results = self._combine_multi_language_results(
+            ada_results, julia_results, r_results, cpp_results, hardware_scan_results
         )
         
-        # Generate actionable threat report
-        threat_report = self._generate_threat_report(combined_results)
+        # Record comprehensive detection in database
+        for threat in combined_results.get('detected_threats', []):
+            threat_id = threat_db.record_threat_detection(threat)
+            threat['database_id'] = threat_id
         
-        logger.info(f"Comprehensive scan completed - {len(threat_report.get('threats', []))} threats detected")
+        # Generate actionable threat report with database integration
+        threat_report = self._generate_comprehensive_threat_report(combined_results)
+        
+        logger.info(f"Comprehensive scan completed - {len(threat_report.get('threats', []))} authentic threats detected and recorded")
         
         return threat_report
     
