@@ -87,10 +87,17 @@ const QuantumGrid = styled.div`
   animation: ${quantumPulse} 4s ease-in-out infinite;
 `;
 
-const ThreatParticle = styled.div`
+const ThreatParticle = styled.div.attrs(props => ({
+  style: {
+    left: `${props.x}px`,
+    top: `${props.y}px`,
+    width: `${props.size || 8}px`,
+    height: `${props.size || 8}px`,
+    animationDuration: `${props.speed || 3}s`,
+    animationDelay: `${props.delay || 0}s`
+  }
+}))`
   position: absolute;
-  width: ${props => props.size || 8}px;
-  height: ${props => props.size || 8}px;
   border-radius: 50%;
   background: ${props => {
     switch(props.type) {
@@ -109,28 +116,31 @@ const ThreatParticle = styled.div`
         default: return 'rgba(0, 255, 0, 0.8)';
       }
     }};
-  left: ${props => props.x}px;
-  top: ${props => props.y}px;
-  animation: ${particleFloat} ${props => props.speed || 3}s ease-in-out infinite;
-  animation-delay: ${props => props.delay || 0}s;
+  animation: ${particleFloat} ease-in-out infinite;
 `;
 
-const ThreatWave = styled.div`
+const ThreatWave = styled.div.attrs(props => ({
+  style: {
+    top: `${props.y}px`,
+    animationDuration: `${props.duration || 2}s`,
+    animationDelay: `${props.delay || 0}s`,
+    background: `linear-gradient(90deg, transparent, ${props.color || '#ff0040'}, transparent)`,
+    boxShadow: `0 0 10px ${props.color || '#ff0040'}`
+  }
+}))`
   position: absolute;
   width: 100%;
   height: 4px;
-  background: linear-gradient(90deg, 
-    transparent, 
-    ${props => props.color || '#ff0040'}, 
-    transparent
-  );
-  top: ${props => props.y}px;
-  animation: ${threatWave} ${props => props.duration || 2}s linear infinite;
-  animation-delay: ${props => props.delay || 0}s;
-  box-shadow: 0 0 10px ${props => props.color || '#ff0040'};
+  animation: ${threatWave} linear infinite;
 `;
 
-const EnergyBeam = styled.div`
+const EnergyBeam = styled.div.attrs(props => ({
+  style: {
+    left: `${props.x}px`,
+    top: `${props.y}px`,
+    animationDelay: `${props.delay || 0}s`
+  }
+}))`
   position: absolute;
   width: 200px;
   height: 2px;
@@ -141,46 +151,46 @@ const EnergyBeam = styled.div`
     #00ffff, 
     transparent
   );
-  left: ${props => props.x}px;
-  top: ${props => props.y}px;
   transform-origin: left center;
   animation: ${energyBeam} 1.5s ease-in-out infinite;
-  animation-delay: ${props => props.delay || 0}s;
   box-shadow: 0 0 15px #00ffff;
 `;
 
-const ThreatNode = styled.div`
-  position: absolute;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: ${props => {
-    switch(props.severity) {
-      case 'CRITICAL': return 'radial-gradient(circle, #ff0040, #990025)';
-      case 'HIGH': return 'radial-gradient(circle, #ff6600, #cc5500)';
-      case 'MEDIUM': return 'radial-gradient(circle, #ffff00, #cccc00)';
-      default: return 'radial-gradient(circle, #00ff00, #00cc00)';
-    }
-  }};
-  left: ${props => props.x}px;
-  top: ${props => props.y}px;
-  border: 2px solid ${props => {
-    switch(props.severity) {
-      case 'CRITICAL': return '#ff0040';
-      case 'HIGH': return '#ff6600';
-      case 'MEDIUM': return '#ffff00';
-      default: return '#00ff00';
-    }
-  }};
-  box-shadow: 
-    0 0 20px ${props => {
+const ThreatNode = styled.div.attrs(props => ({
+  style: {
+    left: `${props.x}px`,
+    top: `${props.y}px`,
+    background: (() => {
+      switch(props.severity) {
+        case 'CRITICAL': return 'radial-gradient(circle, #ff0040, #990025)';
+        case 'HIGH': return 'radial-gradient(circle, #ff6600, #cc5500)';
+        case 'MEDIUM': return 'radial-gradient(circle, #ffff00, #cccc00)';
+        default: return 'radial-gradient(circle, #00ff00, #00cc00)';
+      }
+    })(),
+    borderColor: (() => {
+      switch(props.severity) {
+        case 'CRITICAL': return '#ff0040';
+        case 'HIGH': return '#ff6600';
+        case 'MEDIUM': return '#ffff00';
+        default: return '#00ff00';
+      }
+    })(),
+    boxShadow: `0 0 20px ${(() => {
       switch(props.severity) {
         case 'CRITICAL': return 'rgba(255, 0, 64, 0.8)';
         case 'HIGH': return 'rgba(255, 102, 0, 0.8)';
         case 'MEDIUM': return 'rgba(255, 255, 0, 0.8)';
         default: return 'rgba(0, 255, 0, 0.8)';
       }
-    }};
+    })()}`
+  }
+}))`
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid;
   animation: ${quantumPulse} 2s ease-in-out infinite;
   cursor: pointer;
   z-index: 10;
@@ -195,7 +205,7 @@ const ThreatNode = styled.div`
           case 'MEDIUM': return 'rgba(255, 255, 0, 1)';
           default: return 'rgba(0, 255, 0, 1)';
         }
-      }};
+      }} !important;
   }
 `;
 
