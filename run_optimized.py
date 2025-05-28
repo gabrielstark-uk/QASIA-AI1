@@ -70,7 +70,7 @@ def main():
         # Otherwise assume it's a Flask app and run it
         elif hasattr(app, "app"):
             host = os.environ.get('HOST', '0.0.0.0')
-            port = int(os.environ.get('PORT', 3000))
+            port = int(os.environ.get('PORT', 5000))
             debug = os.environ.get('DEBUG', 'True').lower() == 'true'
             app.app.run(host=host, port=port, debug=debug)
         else:

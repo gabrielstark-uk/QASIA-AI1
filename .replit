@@ -13,7 +13,6 @@ run = ["sh", "-c", "./deployment/start.sh"]
 build = ["sh", "-c", "chmod +x ./build-and-deploy.sh && ./build-and-deploy.sh"]
 
 [workflows]
-runButton = "Project"
 
 [[workflows.workflow]]
 name = "Project"
@@ -37,8 +36,7 @@ agentRequireRestartOnSave = false
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "cd backend && python simple_app.py"
-waitForPort = 3000
+args = "python run_optimized.py"
 
 [[workflows.workflow]]
 name = "Frontend React App"
