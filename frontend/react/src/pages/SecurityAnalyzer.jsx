@@ -156,6 +156,27 @@ const SectionContainer = styled.div`
   }
 `;
 
+const AnimatedButton = styled.button`
+  padding: 1rem 2rem;
+  background: ${props => props.active 
+    ? 'linear-gradient(135deg, #22c55e, #16a34a)'
+    : 'linear-gradient(135deg, #3b82f6, #1d4ed8)'};
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: ${props => props.active ? 'not-allowed' : 'pointer'};
+  opacity: ${props => props.active ? 0.9 : 1};
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: 1rem;
+  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+  ${props => props.active && css`animation: ${pulseAnimation} 2s infinite;`}
+`;
+
 const SecurityAnalyzer = () => {
   const [universalNeutralizationStatus, setUniversalNeutralizationStatus] = useState('inactive');
   const [threatData, setThreatData] = useState(null);
@@ -352,33 +373,14 @@ const SecurityAnalyzer = () => {
             gap: '1.5rem',
             marginBottom: '1.5rem'
           }}>
-            <button
+            <AnimatedButton
               onClick={handleUniversalNeutralization}
               disabled={universalNeutralizationStatus === 'active'}
-              style={{
-                padding: '1rem 2rem',
-                background: universalNeutralizationStatus === 'active' 
-                  ? 'linear-gradient(135deg, #22c55e, #16a34a)'
-                  : 'linear-gradient(135deg, #3b82f6, #1d4ed8)',
-                color: 'white',
-                border: 'none',
-                borderRadius: '12px',
-                fontWeight: '600',
-                cursor: universalNeutralizationStatus === 'active' ? 'not-allowed' : 'pointer',
-                opacity: universalNeutralizationStatus === 'active' ? 0.9 : 1,
-                transition: 'all 0.3s ease',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '0.5rem',
-                fontSize: '1rem',
-                boxShadow: '0 8px 20px rgba(59, 130, 246, 0.3)',
-                ...(universalNeutralizationStatus === 'active' ? {animation: `${pulseAnimation} 2s infinite`} : {})
-              }}
+              active={universalNeutralizationStatus === 'active'}
             >
               <FaShieldAlt />
               {universalNeutralizationStatus === 'active' ? 'ACTIVELY MONITORING' : 'ACTIVATE PROTECTION'}
-            </button>
+            </AnimatedButton>
             <div style={{
               padding: '1rem 1.5rem',
               background: 'rgba(59, 130, 246, 0.1)',
