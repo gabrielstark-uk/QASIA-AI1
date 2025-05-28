@@ -184,6 +184,15 @@ const SecurityAnalyzer = () => {
   const [threatHistory, setThreatHistory] = useState([]);
   const [isScanning, setIsScanning] = useState(false);
   const [neutralizedThreats, setNeutralizedThreats] = useState(0);
+  const [auracastStatus, setAuracastStatus] = useState({
+    detectorRunning: false,
+    blockerRunning: false,
+    transmittersDetected: 0,
+    activeBlocks: 0
+  });
+  const [detectedTransmitters, setDetectedTransmitters] = useState([]);
+  const [activeBlocks, setActiveBlocks] = useState([]);
+  const [quickScanInProgress, setQuickScanInProgress] = useState(false);
   
   const securityFunctions = [
     {
