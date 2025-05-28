@@ -310,21 +310,13 @@ except Exception as e:
 
 @app.route('/', methods=['GET'])
 def serve_frontend():
-    """Serve the frontend application"""
+    """Serve the same content as port 3000 for unified display"""
+    import requests
     try:
-        # Check if the dist directory exists
-        frontend_dist_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'frontend/react/dist')
-        if os.path.exists(frontend_dist_path):
-            return send_from_directory(frontend_dist_path, 'index.html')
-        else:
-            # Fall back to redirecting to the Vite development server
-            return jsonify({
-                "status": "development",
-                "message": "Audify AI API is running in development mode, frontend is available at port 3000"
-            })
-    except Exception as e:
-        logger.error(f"Error serving frontend: {str(e)}")
-        return jsonify({"error": str(e)}), 500
+        response = requests.get('http://localhost:3000')
+        return Response(response.content, mimetype='text/html')
+    except:
+        return redirect('http://localhost:3000')
 
 @app.route('/api/health', methods=['GET'])
 def health_check():
