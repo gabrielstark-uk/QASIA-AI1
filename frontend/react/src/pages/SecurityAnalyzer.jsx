@@ -373,7 +373,7 @@ const SecurityAnalyzer = () => {
                 gap: '0.5rem',
                 fontSize: '1rem',
                 boxShadow: '0 8px 20px rgba(59, 130, 246, 0.3)',
-                animation: universalNeutralizationStatus === 'active' ? `${pulseAnimation} 2s infinite` : 'none'
+                ...(universalNeutralizationStatus === 'active' ? {animation: `${pulseAnimation} 2s infinite`} : {})
               }}
             >
               <FaShieldAlt />
