@@ -17,11 +17,14 @@ import {
   FaRegFileAudio, 
   FaHeadphones,
   FaChevronDown,
+  FaWindows,
+  FaApple,
+  FaLinux,
+  FaDownload,
+  FaMobile,
   FaDesktop,
   FaLaptop,
-  FaShieldAlt,
-  FaMusic,
-  FaChartLine
+  FaChevronRight
 } from 'react-icons/fa';
 
 import { 
@@ -29,21 +32,68 @@ import {
   BiAnalyse 
 } from 'react-icons/bi';
 
+import VoiceControlWidget from '../components/VoiceControlWidget';
+
 const pulseAnimation = keyframes`
-  0% { box-shadow: 0 0 0 0 rgba(255, 51, 102, 0.7); }
-  70% { box-shadow: 0 0 0 15px rgba(255, 51, 102, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(255, 51, 102, 0); }
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 51, 102, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 15px rgba(255, 51, 102, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 51, 102, 0);
+  }
 `;
 
 const waveAnimation = keyframes`
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+`;
+
+const goldWaveAnimation = keyframes`
+  0% {
+    transform: translateX(-100%);
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    transform: translateX(100%);
+    background-position: 0% 50%;
+  }
+`;
+
+const sparkleAnimation = keyframes`
+  0% {
+    background-position: 0% 100%;
+    opacity: 0.5;
+  }
+  50% {
+    background-position: 100% 0%;
+    opacity: 1;
+  }
+  100% {
+    background-position: 0% 100%;
+    opacity: 0.5;
+  }
 `;
 
 const floatAnimation = keyframes`
-  0% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
-  100% { transform: translateY(0px); }
+  0% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+  100% {
+    transform: translateY(0px);
+  }
 `;
 
 const Container = styled.div`
@@ -63,15 +113,15 @@ const HeroSection = styled.div`
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 4rem 2rem 6rem;
+  padding: 3.5rem 1.5rem 6.5rem; /* Increased bottom padding */
   background: linear-gradient(135deg, rgba(10, 10, 20, 0.9) 0%, rgba(40, 40, 60, 0.9) 100%);
   border-radius: 24px;
-  margin-bottom: 4rem;
+  margin-bottom: 3rem;
   overflow: hidden;
   backdrop-filter: blur(10px);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(255, 0, 51, 0.3);
   border: 1px solid rgba(255, 51, 102, 0.3);
-  animation: ${floatAnimation} 8s infinite ease-in-out;
+  animation: ${css`${floatAnimation} 8s infinite ease-in-out`};
   
   &::before {
     content: '';
@@ -81,21 +131,26 @@ const HeroSection = styled.div`
     width: 100%;
     height: 100%;
     background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.1), transparent);
-    animation: ${waveAnimation} 3s infinite linear;
+    animation: ${css`${waveAnimation} 3s infinite linear`};
   }
 `;
 
 const HeroContent = styled.div`
   position: relative;
   z-index: 1;
-  max-width: 900px;
+  max-width: 800px;
   margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
 `;
 
 const Title = styled.h1`
-  font-size: 4rem;
+  font-size: 3.5rem;
   margin-bottom: 1.5rem;
-  background: linear-gradient(90deg, #3b82f6 0%, #f59e0b 50%, #ef4444 100%);
+  background: linear-gradient(90deg, #3b82f6 0%, #1e40af 30%, #64748b 70%, #f59e0b 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -115,132 +170,375 @@ const Subtitle = styled.h2`
   font-weight: 500;
   color: rgba(255, 255, 255, 0.9);
   margin-bottom: 2rem;
-  font-size: 1.8rem;
+  font-size: 1.7rem;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
   line-height: 1.4;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.2em;
   text-align: center;
 `;
 
 const HeroDescription = styled.p`
   color: rgba(255, 255, 255, 0.8);
-  font-size: 1.2rem;
+  font-size: 1.1rem;
   line-height: 1.7;
-  margin-bottom: 2rem;
-  max-width: 800px;
+  margin-bottom: 2.5rem;
+  max-width: 700px;
   text-align: center;
   margin-left: auto;
   margin-right: auto;
 `;
 
-const LanguageBanner = styled.div`
+const FeatureList = styled.div`
   display: flex;
-  justify-content: center;
   flex-wrap: wrap;
-  gap: 1rem;
-  margin: 2rem auto 3rem;
-  max-width: 900px;
+  justify-content: center;
+  gap: 1.5rem;
+  margin: 0 auto 2rem;
+  max-width: 700px;
+  text-align: center;
 `;
 
-const LanguageTag = styled.div`
-  background: ${props => {
-    if (props.$language === 'ada') return 'linear-gradient(135deg, #00d4aa, #00b894)';
-    if (props.$language === 'julia') return 'linear-gradient(135deg, #9558b2, #cb5f98)';
-    if (props.$language === 'r') return 'linear-gradient(135deg, #276dc3, #165dab)';
-    if (props.$language === 'cpp') return 'linear-gradient(135deg, #f34b7d, #c73650)';
-    if (props.$language === 'python') return 'linear-gradient(135deg, #3776ab, #ffd43b)';
-    if (props.$language === 'javascript') return 'linear-gradient(135deg, #f7df1e, #f0db4f)';
-    if (props.$language === 'c') return 'linear-gradient(135deg, #a8b9cc, #89a2bb)';
-    return 'linear-gradient(135deg, #64748b, #475569)';
-  }};
-  color: ${props => (props.$language === 'python' || props.$language === 'javascript') ? '#000' : '#fff'};
-  font-size: 0.85rem;
-  font-weight: 700;
-  padding: 0.5rem 1rem;
-  border-radius: 20px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+const FeatureTag = styled.span`
+  color: #3b82f6;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  padding: 0.4rem 1rem;
+  border: 1px solid rgba(59, 130, 246, 0.4);
+  border-radius: 50px;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(245, 158, 11, 0.05));
+  backdrop-filter: blur(10px);
   transition: all 0.3s ease;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  
+  &:hover {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(245, 158, 11, 0.1));
+    border-color: rgba(245, 158, 11, 0.6);
+    color: #f59e0b;
+    transform: translateY(-2px);
+  }
+`;
+
+const ActionButtonsContainer = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+  justify-content: center;
+  
+  @media (max-width: 768px) {
+    flex-direction: column;
+    gap: 1rem;
+    align-items: center;
+  }
+`;
+
+const ActionButton = styled(Link)`
+  display: inline-block;
+  padding: 1rem 2rem;
+  background: ${props => props.$primary ? 
+    'linear-gradient(90deg, #3b82f6, #1e40af, #f59e0b)' : 
+    'linear-gradient(135deg, rgba(30, 64, 175, 0.2), rgba(100, 116, 139, 0.1))'};
+  color: white;
+  border-radius: 50px;
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border: ${props => props.$primary ? 
+    '1px solid rgba(59, 130, 246, 0.6)' : 
+    '1px solid rgba(100, 116, 139, 0.3)'};
+  box-shadow: ${props => props.$primary ? 
+    '0 8px 20px rgba(59, 130, 246, 0.4)' : 
+    '0 8px 20px rgba(0, 0, 0, 0.2)'};
+  min-width: 240px;
+  text-align: center;
   backdrop-filter: blur(10px);
   
   &:hover {
+    transform: translateY(-3px);
+    box-shadow: ${props => props.$primary ? 
+      '0 12px 25px rgba(245, 158, 11, 0.5)' : 
+      '0 12px 25px rgba(59, 130, 246, 0.3)'};
+    background: ${props => props.$primary ? 
+      'linear-gradient(90deg, #1e40af, #3b82f6, #fbbf24)' : 
+      'linear-gradient(135deg, rgba(59, 130, 246, 0.3), rgba(245, 158, 11, 0.1))'};
+  }
+`;
+
+const FeatureCard = styled.div`
+  background: linear-gradient(135deg, rgba(30, 64, 175, 0.1), rgba(100, 116, 139, 0.05));
+  border: 1px solid rgba(59, 130, 246, 0.2);
+  border-radius: 16px;
+  padding: 2rem;
+  backdrop-filter: blur(20px);
+  transition: all 0.3s ease;
+  
+  &:hover {
+    transform: translateY(-5px);
+    border-color: rgba(245, 158, 11, 0.4);
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(245, 158, 11, 0.05));
+    box-shadow: 0 12px 30px rgba(59, 130, 246, 0.2);
+  }
+`;
+
+const FeatureCardTitle = styled.h3`
+  color: #3b82f6;
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  letter-spacing: -0.5px;
+`;
+
+const FeatureCardDescription = styled.p`
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+`;
+
+const FeatureCardTech = styled.div`
+  color: #f59e0b;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+`;
+
+const ScrollIndicator = styled.div`
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  z-index: 20;
+  background-color: rgba(0, 0, 0, 0.4);
+  padding: 8px 15px;
+  border-radius: 20px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  
+  .icon {
+    font-size: 1.5rem;
+    color: rgba(255, 255, 255, 0.7);
+    animation: ${css`${floatAnimation} 2s infinite ease-in-out`};
+    margin-bottom: 3px;
+  }
+  
+  span {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.7);
+    margin-top: 0.5rem;
+    white-space: nowrap;
+  }
+
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.6);
+    transform: translateX(-50%) translateY(-2px);
+  }
+`;
+
+const SectionTitle = styled.h2`
+  text-align: center;
+  margin: 3rem 0 2rem;
+  color: var(--primary-color);
+  font-size: 2.2rem;
+  position: relative;
+  
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 3px;
+    background: linear-gradient(90deg, #FF3B30, #FF2D55);
+    border-radius: 3px;
+  }
+  
+  /* Override the default styles for the MLA section */
+  &#mla-title {
+    &::after {
+      bottom: -30px;
+    }
+  }
+`;
+
+const FeaturesGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 1.5rem;
+  margin: 2.5rem 0;
+  
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+const OldFeatureCard = styled.div`
+  background: linear-gradient(135deg, rgba(30, 64, 175, 0.1), rgba(100, 116, 139, 0.05));
+  border: 1px solid rgba(59, 130, 246, 0.2);
+  border-radius: 16px;
+  padding: 2rem;
+  backdrop-filter: blur(20px);
+  transition: all 0.3s ease;
+  
+  &:hover {
+    transform: translateY(-5px);
+    border-color: rgba(245, 158, 11, 0.4);
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(245, 158, 11, 0.05));
+    box-shadow: 0 12px 30px rgba(59, 130, 246, 0.2);
+  }
+    background: linear-gradient(45deg, transparent, rgba(255, 59, 48, 0.03), transparent);
+    z-index: 0;
+  }
+  
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 0;
+    background: linear-gradient(to bottom, #FF3B30, #FF2D55);
+    transition: height 0.3s ease;
+  }
+  
+  &:hover::after {
+    height: 100%;
+  }
+
+  &:nth-child(odd) {
+    animation-delay: 0.2s;
+  }
+  
+  &:nth-child(even) {
+    animation-delay: 0.4s;
+  }
+`;
+
+const FeatureIcon = styled.div`
+  font-size: 2.5rem;
+  color: var(--primary-color);
+  margin-bottom: 1.5rem;
+  position: relative;
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 51, 102, 0.15);
+  transition: var(--transition-medium);
+  filter: drop-shadow(0 0 8px rgba(255, 51, 102, 0.3));
+  
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    padding: 3px;
+    background: linear-gradient(135deg, #FF3B30, #FF2D55, transparent);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0.6;
+    transition: opacity 0.3s ease;
+  }
+  
+  &::after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    animation: ${css`${pulseAnimation} 2s infinite`};
+  }
+  
+  ${FeatureCard}:hover & {
+    transform: scale(1.1);
+    background: rgba(255, 51, 102, 0.2);
+    
+    &::before {
+      opacity: 1;
+    }
+  }
+`;
+
+const FeatureTitle = styled.h3`
+  color: var(--primary-color);
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+`;
+
+const FeatureDescription = styled.p`
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 1.5rem;
+  font-size: 1rem;
+  line-height: 1.6;
+`;
+
+const FeatureButton = styled(Link)`
+  display: inline-block;
+  padding: 0.6rem 1.5rem;
+  background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+  color: white;
+  border-radius: 50px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 10px rgba(255, 0, 51, 0.3);
+  
+  &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 6px 15px rgba(255, 0, 51, 0.4);
   }
 `;
 
 const TechnologiesSection = styled.div`
   position: relative;
-  padding: 3rem;
+  padding: 2rem;
   background: linear-gradient(135deg, rgba(15, 15, 25, 0.8) 0%, rgba(40, 40, 60, 0.8) 100%);
-  border-radius: 20px;
-  margin: 4rem 0;
-  backdrop-filter: blur(15px);
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 25px rgba(255, 0, 51, 0.2);
-  border: 1px solid rgba(255, 51, 102, 0.2);
-  overflow: hidden;
-  animation: ${floatAnimation} 9s infinite ease-in-out;
-  
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.08), transparent);
-    animation: ${waveAnimation} 5s infinite linear;
-    z-index: 0;
-  }
-`;
-
-const TechnologiesContent = styled.div`
-  position: relative;
-  z-index: 1;
-`;
-
-const TechnologiesTitle = styled.h3`
-  font-size: 2.2rem;
-  color: #ffffff;
-  text-align: center;
-  margin-bottom: 1.5rem;
-  font-weight: 700;
-`;
-
-const TechnologiesSubtitle = styled.p`
-  color: rgba(255, 255, 255, 0.8);
-  font-size: 1.1rem;
-  text-align: center;
-  margin-bottom: 2.5rem;
-  max-width: 600px;
-  margin-left: auto;
-  margin-right: auto;
+  border-radius: 16px;
+  margin: 3rem 0;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--border-color);
+  animation: ${css`${floatAnimation} 7s infinite ease-in-out`};
+  overflow: hidden; /* This constrains the wave animation inside */
+}
 `;
 
 const TechGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
   gap: 1.5rem;
   margin-top: 2rem;
 `;
 
-const TechCard = styled.div`
-  padding: 2rem;
-  background: linear-gradient(135deg, rgba(30, 30, 40, 0.6) 0%, rgba(50, 50, 70, 0.6) 100%);
-  border-radius: 16px;
+const TechItem = styled.div`
+  padding: 1.5rem;
+  background: var(--gradient-card);
+  border-radius: 12px;
   text-align: center;
-  transition: all 0.3s ease;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: var(--transition-medium);
+  border: 1px solid var(--border-light);
   position: relative;
   overflow: hidden;
-  backdrop-filter: blur(20px);
+  backdrop-filter: var(--blur-backdrop);
   
   &:hover {
-    background: linear-gradient(135deg, rgba(40, 40, 50, 0.8) 0%, rgba(60, 60, 80, 0.8) 100%);
+    background: linear-gradient(135deg, rgba(30, 30, 40, 0.8) 0%, rgba(50, 50, 70, 0.8) 100%);
     transform: translateY(-8px);
-    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3), 0 0 20px rgba(255, 51, 102, 0.2);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 51, 102, 0.2);
     border-color: rgba(255, 51, 102, 0.4);
   }
   
@@ -251,14 +549,7 @@ const TechCard = styled.div`
     left: 0;
     width: 100%;
     height: 3px;
-    background: ${props => {
-      if (props.$tech === 'formal') return 'linear-gradient(90deg, #00d4aa, #00b894)';
-      if (props.$tech === 'performance') return 'linear-gradient(90deg, #9558b2, #cb5f98)';
-      if (props.$tech === 'statistical') return 'linear-gradient(90deg, #276dc3, #165dab)';
-      if (props.$tech === 'realtime') return 'linear-gradient(90deg, #f34b7d, #c73650)';
-      if (props.$tech === 'ml') return 'linear-gradient(90deg, #3776ab, #ffd43b)';
-      return 'linear-gradient(90deg, #64748b, #475569)';
-    }};
+    background: linear-gradient(90deg, #FF3B30, #FF2D55);
     transform: scaleX(0);
     transform-origin: left;
     transition: transform 0.3s ease;
@@ -269,134 +560,661 @@ const TechCard = styled.div`
   }
   
   h4 {
-    color: ${props => {
-      if (props.$tech === 'formal') return '#00d4aa';
-      if (props.$tech === 'performance') return '#9558b2';
-      if (props.$tech === 'statistical') return '#276dc3';
-      if (props.$tech === 'realtime') return '#f34b7d';
-      if (props.$tech === 'ml') return '#3776ab';
-      return '#ffffff';
-    }};
-    margin: 1rem 0;
-    font-size: 1.3rem;
+    color: var(--primary-color);
+    margin: 0.8rem 0;
+    font-size: 1.2rem;
     position: relative;
     display: inline-block;
+    
+    &::after {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 2px;
+      bottom: -4px;
+      left: 50%;
+      background: linear-gradient(90deg, #FF3B30, #FF2D55);
+      transition: all 0.3s ease;
+    }
+  }
+  
+  &:hover h4::after {
+    width: 100%;
+    left: 0;
   }
   
   p {
     color: rgba(255, 255, 255, 0.7);
     font-size: 0.95rem;
-    line-height: 1.6;
-    margin-bottom: 1rem;
-  }
-`;
-
-const TechLanguages = styled.div`
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 1rem;
-`;
-
-const MiniLanguageTag = styled.span`
-  background: ${props => {
-    if (props.$language === 'ada') return 'rgba(0, 212, 170, 0.2)';
-    if (props.$language === 'julia') return 'rgba(149, 88, 178, 0.2)';
-    if (props.$language === 'r') return 'rgba(39, 109, 195, 0.2)';
-    if (props.$language === 'cpp') return 'rgba(243, 75, 125, 0.2)';
-    if (props.$language === 'python') return 'rgba(55, 118, 171, 0.2)';
-    if (props.$language === 'javascript') return 'rgba(247, 223, 30, 0.2)';
-    return 'rgba(100, 116, 139, 0.2)';
-  }};
-  color: ${props => {
-    if (props.$language === 'ada') return '#00d4aa';
-    if (props.$language === 'julia') return '#9558b2';
-    if (props.$language === 'r') return '#276dc3';
-    if (props.$language === 'cpp') return '#f34b7d';
-    if (props.$language === 'python') return '#3776ab';
-    if (props.$language === 'javascript') return '#f7df1e';
-    return '#ffffff';
-  }};
-  font-size: 0.7rem;
-  font-weight: 600;
-  padding: 0.2rem 0.5rem;
-  border-radius: 8px;
-  text-transform: uppercase;
-  border: 1px solid ${props => {
-    if (props.$language === 'ada') return 'rgba(0, 212, 170, 0.3)';
-    if (props.$language === 'julia') return 'rgba(149, 88, 178, 0.3)';
-    if (props.$language === 'r') return 'rgba(39, 109, 195, 0.3)';
-    if (props.$language === 'cpp') return 'rgba(243, 75, 125, 0.3)';
-    if (props.$language === 'python') return 'rgba(55, 118, 171, 0.3)';
-    if (props.$language === 'javascript') return 'rgba(247, 223, 30, 0.3)';
-    return 'rgba(100, 116, 139, 0.3)';
-  }};
-`;
-
-const ScrollIndicator = styled.div`
-  position: absolute;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  cursor: pointer;
-  z-index: 20;
-  background-color: rgba(0, 0, 0, 0.4);
-  padding: 10px 20px;
-  border-radius: 25px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  
-  .icon {
-    font-size: 1.5rem;
-    color: rgba(255, 255, 255, 0.7);
-    animation: ${floatAnimation} 2s infinite ease-in-out;
-    margin-bottom: 5px;
+    line-height: 1.5;
   }
   
-  span {
-    font-size: 0.9rem;
-    color: rgba(255, 255, 255, 0.7);
-    white-space: nowrap;
+  &:nth-child(3n+1) {
+    animation-delay: 0.1s;
   }
-
-  &:hover {
-    background-color: rgba(0, 0, 0, 0.6);
-    transform: translateX(-50%) translateY(-2px);
+  
+  &:nth-child(3n+2) {
+    animation-delay: 0.3s;
+  }
+  
+  &:nth-child(3n+3) {
+    animation-delay: 0.5s;
   }
 `;
 
-const CoreFieldsSection = styled.div`
-  margin: 4rem 0;
-`;
-
-const SectionTitle = styled.h2`
-  text-align: center;
-  margin: 0 0 3rem;
-  color: #ffffff;
-  font-size: 2.5rem;
-  font-weight: 700;
+const AdvancedTechSection = styled.div`
   position: relative;
+  padding: 3rem 2rem;
+  background: linear-gradient(135deg, rgba(20, 20, 30, 0.9) 0%, rgba(40, 40, 60, 0.9) 100%);
+  border-radius: 16px;
+  margin: 4rem 0;
+  backdrop-filter: blur(15px);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 25px rgba(255, 0, 51, 0.2);
+  border: 1px solid rgba(255, 51, 102, 0.2);
+  overflow: hidden;
+  animation: ${css`${floatAnimation} 9s infinite ease-in-out`};
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTAwIDAgTDIwMCAxMDAgTDEwMCAyMDAgTDAgMTAwIFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgyNTUsIDUxLCAxMDIsIDAuMSkiIHN0cm9rZS13aWR0aD0iMiIvPjwvc3ZnPg==');
+    opacity: 0.1;
+  }
   
   &::after {
     content: '';
     position: absolute;
-    bottom: -15px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 100px;
-    height: 4px;
-    background: linear-gradient(90deg, #3b82f6, #f59e0b, #ef4444);
-    border-radius: 2px;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.08), transparent);
+    animation: ${css`${waveAnimation} 5s infinite linear`};
+    z-index: 0;
   }
 `;
 
-const CoreFieldsGrid = styled.div`
+const AdvancedTechContent = styled.div`
+  position: relative;
+  z-index: 1;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+const AdvancedTechInfo = styled.div`
+  h3 {
+    font-size: 2rem;
+    color: var(--primary-color);
+    margin-bottom: 1.5rem;
+  }
+  
+  p {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 1.05rem;
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+  }
+`;
+
+const AdvancedFeaturesList = styled.ul`
+  list-style: none;
+  padding: 0;
+`;
+
+const AdvancedFeatureItem = styled.li`
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 2rem;
+  transition: var(--transition-medium);
+  padding: 0.8rem;
+  border-radius: 8px;
+  
+  &:hover {
+    transform: translateY(-5px);
+    background: rgba(255, 59, 48, 0.08);
+  }
+  
+  .icon {
+    font-size: 1.6rem;
+    color: var(--primary-color);
+    min-width: 40px;
+    margin-right: 1rem;
+    margin-top: 0.2rem;
+    filter: drop-shadow(0 0 8px rgba(255, 59, 48, 0.3));
+    transition: transform 0.3s ease;
+  }
+  
+  &:hover .icon {
+    transform: scale(1.2);
+    animation: ${css`${pulseAnimation} 2s infinite`};
+  }
+  
+  .content {
+    h5 {
+      font-size: 1.1rem;
+      color: rgba(255, 255, 255, 0.9);
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      position: relative;
+      display: inline-block;
+      
+      &::after {
+        content: '';
+        position: absolute;
+        bottom: -3px;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: var(--gradient-primary);
+        transition: width 0.3s ease;
+      }
+    }
+    
+    &:hover h5::after {
+      width: 100%;
+    }
+    
+    p {
+      font-size: 0.95rem;
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 0;
+      line-height: 1.6;
+    }
+  }
+`;
+
+// Unified Feature Section Components
+const UnifiedFeatureSection = styled.div`
+  padding: 3rem 1.5rem;
+  margin: 4rem 0;
+  background: linear-gradient(135deg, rgba(15, 15, 25, 0.9) 0%, rgba(40, 40, 60, 0.9) 100%);
+  border-radius: 24px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 25px rgba(255, 0, 51, 0.15);
+  border: 1px solid rgba(255, 51, 102, 0.15);
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.08), transparent);
+    animation: ${css`${waveAnimation} 4s infinite linear`};
+    z-index: 0;
+  }
+`;
+
+const UnifiedFeatureHeader = styled.div`
+  text-align: center;
+  margin-bottom: 3rem;
+  position: relative;
+  z-index: 1;
+`;
+
+const UnifiedFeatureTitle = styled.h2`
+  font-size: 2.5rem;
+  background: linear-gradient(90deg, #FF3B30 0%, #FF2D55 50%, #FF9500 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 1rem;
+  font-weight: 800;
+  
+  @media (max-width: 768px) {
+    font-size: 2rem;
+  }
+`;
+
+const UnifiedFeatureSubtitle = styled.h3`
+  font-size: 1.4rem;
+  color: #FF9500;
+  margin-bottom: 1.2rem;
+  font-weight: 600;
+  
+  @media (max-width: 768px) {
+    font-size: 1.2rem;
+  }
+`;
+
+const UnifiedFeatureDescription = styled.p`
+  font-size: 1.1rem;
+  color: rgba(255, 255, 255, 0.85);
+  max-width: 800px;
+  margin: 0 auto;
+  line-height: 1.7;
+`;
+
+const UnifiedFeatureGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 2rem;
+  position: relative;
+  z-index: 1;
+  
+  @media (max-width: 992px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+const UnifiedFeatureCard = styled.div`
+  background: rgba(30, 30, 40, 0.6);
+  border-radius: 16px;
+  padding: 1.8rem;
+  transition: all 0.3s ease;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  backdrop-filter: blur(10px);
+  position: relative;
+  overflow: hidden;
+  
+  &:hover {
+    transform: translateY(-8px);
+    background: rgba(40, 40, 60, 0.8);
+    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 0, 51, 0.2);
+    border-color: rgba(255, 51, 102, 0.2);
+  }
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3px;
+    height: 0;
+    background: linear-gradient(to bottom, #FF3B30, #FF2D55);
+    transition: height 0.4s ease;
+  }
+  
+  &:hover::before {
+    height: 100%;
+  }
+`;
+
+const UnifiedFeatureContent = styled.div`
+  display: flex;
+  gap: 1.5rem;
+  margin-bottom: auto;
+  flex: 1;
+`;
+
+const UnifiedFeatureIcon = styled.div`
+  font-size: 2rem;
+  color: #FF3B30;
+  min-width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 59, 48, 0.08);
+  border-radius: 10px;
+  transition: all 0.3s ease;
+  
+  ${UnifiedFeatureCard}:hover & {
+    background: rgba(255, 59, 48, 0.15);
+    transform: scale(1.1);
+  }
+`;
+
+const UnifiedFeatureCardTitle = styled.h4`
+  font-size: 1.3rem;
+  color: white;
+  margin-bottom: 0.7rem;
+  font-weight: 600;
+`;
+
+const UnifiedFeatureCardDescription = styled.p`
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 1.2rem;
+  line-height: 1.5;
+`;
+
+const UnifiedTechTags = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+`;
+
+const TechTag = styled.span`
+  display: inline-block;
+  font-size: 0.75rem;
+  padding: 0.2rem 0.6rem;
+  background: rgba(255, 51, 102, 0.1);
+  color: rgba(255, 255, 255, 0.9);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 51, 102, 0.2);
+  transition: all 0.3s ease;
+  
+  ${UnifiedFeatureCard}:hover & {
+    background: rgba(255, 51, 102, 0.2);
+    transform: translateY(-2px);
+  }
+`;
+
+const UnifiedFeatureCardButton = styled(Link)`
+  align-self: flex-start;
+  margin-top: auto;
+  display: inline-block;
+  padding: 0.6rem 1.2rem;
+  background: linear-gradient(90deg, #FF3B30, #FF2D55);
+  color: white;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  text-align: center;
+  
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(255, 0, 51, 0.3);
+  }
+`;
+
+// MLA special card
+const UnifiedMLACard = styled(UnifiedFeatureCard)`
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, rgba(30, 30, 50, 0.8) 0%, rgba(50, 50, 80, 0.8) 100%);
+  border: 1px solid rgba(255, 149, 0, 0.2);
+  
+  &:hover {
+    background: linear-gradient(135deg, rgba(40, 40, 60, 0.8) 0%, rgba(60, 60, 90, 0.8) 100%);
+    border-color: rgba(255, 149, 0, 0.4);
+  }
+  
+  &::before {
+    background: linear-gradient(to bottom, #FF9500, #FFD700);
+  }
+`;
+
+const UnifiedMLAContent = styled.div`
+  width: 100%;
+`;
+
+const UnifiedMLABadge = styled.span`
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  background: linear-gradient(90deg, #FFD700, #FF9500);
+  color: #111;
+  font-weight: 700;
+  font-size: 0.9rem;
+  border-radius: 50px;
+  margin-bottom: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+`;
+
+const UnifiedMLATitle = styled.h4`
+  font-size: 1.8rem;
+  color: #FFD700;
+  margin-bottom: 1rem;
+`;
+
+const UnifiedMLADescription = styled.p`
+  font-size: 1.1rem;
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 2rem;
+  max-width: 800px;
+  line-height: 1.6;
+`;
+
+const UnifiedMLAGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr 1fr;
+  }
+  
+  @media (max-width: 576px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+const UnifiedMLAItem = styled.div`
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 12px;
+  padding: 1.2rem;
+  border: 1px solid rgba(255, 215, 0, 0.1);
+  transition: all 0.3s ease;
+  
+  &:hover {
+    transform: translateY(-5px);
+    background: rgba(255, 215, 0, 0.08);
+    border-color: rgba(255, 215, 0, 0.3);
+  }
+`;
+
+const UnifiedMLAItemTitle = styled.h5`
+  font-size: 1.1rem;
+  color: #FFD700;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+`;
+
+const UnifiedMLAItemDescription = styled.p`
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.8);
+`;
+
+// Pro Plans Banner components
+const ProPlansBanner = styled.div`
+  position: relative;
+  text-align: center;
+  padding: 2.5rem 2rem;
+  margin: 3rem 0;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.15) 0%, rgba(255, 165, 0, 0.15) 100%);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 215, 0, 0.25);
+  border: 1px solid rgba(255, 215, 0, 0.3);
+  animation: ${css`${floatAnimation} 8s infinite ease-in-out`};
+  overflow: hidden;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.1), transparent);
+    animation: ${css`${goldWaveAnimation} 5s infinite linear`};
+    z-index: 0;
+  }
+`;
+
+const ProPlansContent = styled.div`
+  position: relative;
+  z-index: 1;
+  max-width: 800px;
+  margin: 0 auto;
+`;
+
+const ProPlansBadge = styled.div`
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  background: linear-gradient(90deg, #FFD700, #FFA500);
+  color: #111;
+  border-radius: 50px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  box-shadow: 0 4px 10px rgba(255, 215, 0, 0.3);
+`;
+
+const ProPlansTitle = styled.h2`
+  font-size: 2.2rem;
+  color: #FFD700;
+  margin-bottom: 1rem;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+`;
+
+const ProPlansDescription = styled.p`
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 1.1rem;
+  max-width: 600px;
+  margin: 0 auto 1.5rem;
+  line-height: 1.6;
+`;
+
+const ProPlansButton = styled(Link)`
+  display: inline-flex;
+  align-items: center;
+  padding: 0.8rem 1.8rem;
+  background: linear-gradient(90deg, #FFD700, #FFA500);
+  color: #111;
+  border-radius: 50px;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 10px rgba(255, 215, 0, 0.3);
+  
+  .icon {
+    margin-right: 0.5rem;
+    font-size: 0.9rem;
+  }
+  
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(255, 215, 0, 0.4);
+  }
+`;
+
+const CTASection = styled.div`
+  position: relative;
+  text-align: center;
+  padding: 3rem 2rem;
+  margin: 4rem 0 2rem;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255, 59, 48, 0.15) 0%, rgba(255, 45, 85, 0.15) 100%);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 0, 51, 0.2);
+  border: 1px solid rgba(255, 51, 102, 0.2);
+  animation: ${css`${floatAnimation} 10s infinite ease-in-out`};
+  overflow: hidden;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.1), transparent);
+    animation: ${css`${waveAnimation} 6s infinite linear`};
+    z-index: 0;
+  }
+`;
+
+const CTATitle = styled.h2`
+  font-size: 2.2rem;
+  color: white;
+  margin-bottom: 1.5rem;
+  position: relative;
+  z-index: 1;
+`;
+
+const CTADescription = styled.p`
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 1.1rem;
+  max-width: 700px;
+  margin: 0 auto 2rem;
+  line-height: 1.7;
+  position: relative;
+  z-index: 1;
+`;
+
+// Downloadable Client section
+const DownloadSection = styled.div`
+  position: relative;
+  padding: 3rem 2rem;
+  background: linear-gradient(135deg, rgba(25, 25, 35, 0.9) 0%, rgba(45, 45, 65, 0.9) 100%);
+  border-radius: 16px;
+  margin: 4rem 0;
+  backdrop-filter: blur(15px);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 25px rgba(255, 149, 0, 0.2);
+  border: 1px solid rgba(255, 149, 0, 0.2);
+  overflow: hidden;
+  animation: ${css`${floatAnimation} 6s infinite ease-in-out`};
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.15), transparent);
+    animation: ${css`${goldWaveAnimation} 6s infinite linear`};
+    z-index: 0;
+  }
+  
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, rgba(255, 215, 0, 0.1) 5%, transparent 15%, rgba(255, 215, 0, 0.05) 20%);
+    background-size: 200% 200%;
+    animation: ${css`${sparkleAnimation} 8s infinite linear`};
+    z-index: 0;
+  }
+`;
+
+const DownloadContent = styled.div`
+  position: relative;
+  z-index: 1;
+  text-align: center;
+`;
+
+const DownloadTitle = styled.h2`
+  font-size: 2.5rem;
+  margin-bottom: 1.5rem;
+  background: linear-gradient(90deg, #F5CC7F 0%, #FFC857 50%, #FFD700 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
+  font-weight: 800;
+  letter-spacing: -1px;
+`;
+
+const DownloadDescription = styled.p`
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 1.1rem;
+  max-width: 800px;
+  margin: 0 auto 2.5rem;
+  line-height: 1.7;
+`;
+
+const PlatformGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 2rem;
   margin: 2rem 0;
   
@@ -406,211 +1224,133 @@ const CoreFieldsGrid = styled.div`
   }
 `;
 
-const CoreFieldCard = styled.div`
-  background: ${props => {
-    if (props.$field === 'audio') return 'linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(30, 64, 175, 0.05))';
-    if (props.$field === 'enhancement') return 'linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(217, 119, 6, 0.05))';
-    if (props.$field === 'security') return 'linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(220, 38, 38, 0.05))';
-    return 'linear-gradient(135deg, rgba(100, 116, 139, 0.1), rgba(71, 85, 105, 0.05))';
-  }};
-  border: 1px solid ${props => {
-    if (props.$field === 'audio') return 'rgba(59, 130, 246, 0.3)';
-    if (props.$field === 'enhancement') return 'rgba(245, 158, 11, 0.3)';
-    if (props.$field === 'security') return 'rgba(239, 68, 68, 0.3)';
-    return 'rgba(100, 116, 139, 0.3)';
-  }};
-  border-radius: 20px;
-  padding: 2.5rem;
-  backdrop-filter: blur(20px);
-  transition: all 0.3s ease;
+const PlatformCard = styled.div`
   position: relative;
-  overflow: hidden;
+  padding: 2rem 1.5rem;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 215, 0, 0.2);
+  transition: all 0.3s ease;
+  animation: ${css`${floatAnimation} 5s infinite ease-in-out`};
+  animation-delay: ${props => props.$delay || '0s'};
   
   &:hover {
-    transform: translateY(-8px);
-    border-color: ${props => {
-      if (props.$field === 'audio') return 'rgba(59, 130, 246, 0.6)';
-      if (props.$field === 'enhancement') return 'rgba(245, 158, 11, 0.6)';
-      if (props.$field === 'security') return 'rgba(239, 68, 68, 0.6)';
-      return 'rgba(100, 116, 139, 0.6)';
-    }};
-    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3), 0 0 30px ${props => {
-      if (props.$field === 'audio') return 'rgba(59, 130, 246, 0.2)';
-      if (props.$field === 'enhancement') return 'rgba(245, 158, 11, 0.2)';
-      if (props.$field === 'security') return 'rgba(239, 68, 68, 0.2)';
-      return 'rgba(100, 116, 139, 0.2)';
-    }};
-  }
-  
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 4px;
-    background: ${props => {
-      if (props.$field === 'audio') return 'linear-gradient(90deg, #3b82f6, #1e40af)';
-      if (props.$field === 'enhancement') return 'linear-gradient(90deg, #f59e0b, #d97706)';
-      if (props.$field === 'security') return 'linear-gradient(90deg, #ef4444, #dc2626)';
-      return 'linear-gradient(90deg, #64748b, #475569)';
-    }};
-  }
-`;
-
-const FieldIcon = styled.div`
-  font-size: 3rem;
-  color: ${props => {
-    if (props.$field === 'audio') return '#3b82f6';
-    if (props.$field === 'enhancement') return '#f59e0b';
-    if (props.$field === 'security') return '#ef4444';
-    return '#64748b';
-  }};
-  margin-bottom: 1.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  background: ${props => {
-    if (props.$field === 'audio') return 'rgba(59, 130, 246, 0.1)';
-    if (props.$field === 'enhancement') return 'rgba(245, 158, 11, 0.1)';
-    if (props.$field === 'security') return 'rgba(239, 68, 68, 0.1)';
-    return 'rgba(100, 116, 139, 0.1)';
-  }};
-  transition: all 0.3s ease;
-  
-  ${CoreFieldCard}:hover & {
-    transform: scale(1.1);
-    animation: ${pulseAnimation} 2s infinite;
-  }
-`;
-
-const FieldTitle = styled.h3`
-  color: ${props => {
-    if (props.$field === 'audio') return '#3b82f6';
-    if (props.$field === 'enhancement') return '#f59e0b';
-    if (props.$field === 'security') return '#ef4444';
-    return '#64748b';
-  }};
-  font-size: 1.8rem;
-  font-weight: 700;
-  margin-bottom: 0.5rem;
-`;
-
-const FieldSubtitle = styled.h4`
-  color: rgba(255, 255, 255, 0.8);
-  font-size: 1.1rem;
-  font-weight: 500;
-  margin-bottom: 1.5rem;
-  opacity: 0.9;
-`;
-
-const FieldDescription = styled.p`
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 1rem;
-  line-height: 1.6;
-  margin-bottom: 2rem;
-`;
-
-const FeatureList = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 1rem;
-  margin-bottom: 2rem;
-`;
-
-const FeatureItem = styled(Link)`
-  display: flex;
-  align-items: center;
-  padding: 0.8rem 1rem;
-  background: rgba(255, 255, 255, 0.03);
-  border-radius: 12px;
-  text-decoration: none;
-  color: rgba(255, 255, 255, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  transition: all 0.3s ease;
-  font-size: 0.9rem;
-  
-  &:hover {
-    background: ${props => {
-      if (props.$field === 'audio') return 'rgba(59, 130, 246, 0.1)';
-      if (props.$field === 'enhancement') return 'rgba(245, 158, 11, 0.1)';
-      if (props.$field === 'security') return 'rgba(239, 68, 68, 0.1)';
-      return 'rgba(255, 255, 255, 0.1)';
-    }};
-    color: white;
-    transform: translateX(5px);
-    border-color: ${props => {
-      if (props.$field === 'audio') return 'rgba(59, 130, 246, 0.3)';
-      if (props.$field === 'enhancement') return 'rgba(245, 158, 11, 0.3)';
-      if (props.$field === 'security') return 'rgba(239, 68, 68, 0.3)';
-      return 'rgba(255, 255, 255, 0.3)';
-    }};
+    transform: translateY(-10px);
+    background: rgba(255, 215, 0, 0.1);
+    border-color: rgba(255, 215, 0, 0.4);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 215, 0, 0.3);
   }
   
   .icon {
-    margin-right: 0.5rem;
-    font-size: 1rem;
-    color: ${props => {
-      if (props.$field === 'audio') return '#3b82f6';
-      if (props.$field === 'enhancement') return '#f59e0b';
-      if (props.$field === 'security') return '#ef4444';
-      return '#64748b';
-    }};
+    font-size: 3rem;
+    color: #FFD700;
+    margin-bottom: 1.2rem;
+  }
+  
+  h3 {
+    font-size: 1.5rem;
+    color: white;
+    margin-bottom: 0.8rem;
+  }
+  
+  p {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
   }
 `;
 
-const PrimaryButton = styled(Link)`
-  display: inline-block;
-  padding: 1rem 2.5rem;
-  background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 20%, #2563eb 40%, #3b82f6 60%, #FFD700 80%, #FFA500 100%);
-  color: white;
+const DownloadButton = styled.a`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.5rem;
+  background: ${props => props.disabled ? 
+    'linear-gradient(90deg, #888, #666)' : 
+    'linear-gradient(90deg, #F5CC7F, #FFD700)'};
+  color: ${props => props.disabled ? '#DDD' : '#222'};
   border-radius: 50px;
-  font-size: 1rem;
-  font-weight: 700;
+  font-size: 0.9rem;
+  font-weight: 600;
   text-decoration: none;
   transition: all 0.3s ease;
   text-transform: uppercase;
-  letter-spacing: 1px;
-  border: 2px solid rgba(255, 215, 0, 0.4);
-  box-shadow: 0 10px 30px rgba(30, 58, 138, 0.4), 0 0 40px rgba(255, 215, 0, 0.2);
-  text-align: center;
-  backdrop-filter: blur(20px);
-  position: relative;
-  overflow: hidden;
-  
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-    transition: left 0.6s ease;
-  }
+  letter-spacing: 0.5px;
+  box-shadow: ${props => props.disabled ? 
+    '0 4px 10px rgba(100, 100, 100, 0.2)' : 
+    '0 4px 15px rgba(255, 215, 0, 0.3)'};
+  cursor: ${props => props.disabled ? 'not-allowed' : 'pointer'};
+  opacity: ${props => props.disabled ? 0.7 : 1};
   
   &:hover {
-    transform: translateY(-5px) scale(1.02);
-    box-shadow: 0 15px 50px rgba(30, 58, 138, 0.6), 0 0 60px rgba(255, 215, 0, 0.4);
-    border-color: rgba(255, 215, 0, 0.7);
-    filter: brightness(1.2) saturate(1.1);
-    
-    &::before {
-      left: 100%;
-    }
+    transform: ${props => props.disabled ? 'none' : 'translateY(-3px)'};
+    box-shadow: ${props => props.disabled ? 
+      '0 4px 10px rgba(100, 100, 100, 0.2)' : 
+      '0 6px 20px rgba(255, 215, 0, 0.4)'};
+    background: ${props => props.disabled ? 
+      'linear-gradient(90deg, #888, #666)' : 
+      'linear-gradient(90deg, #FFD700, #FFA500)'};
   }
   
-  &:active {
-    transform: translateY(-2px) scale(1.01);
+  .icon {
+    font-size: 1rem;
   }
 `;
 
 const HomePage = () => {
   const [showScrollIndicator, setShowScrollIndicator] = useState(true);
-
+  const [downloadInfo, setDownloadInfo] = useState({
+    windows: [],
+    mac: [],
+    linux: []
+  });
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+  
+  useEffect(() => {
+    // Fetch download information from the backend
+    const fetchDownloadInfo = async () => {
+      try {
+        setIsLoading(true);
+        const response = await axios.get('/api/downloads/info');
+        if (response.data.success) {
+          setDownloadInfo(response.data.downloads);
+        } else {
+          setError("Failed to load download information");
+        }
+      } catch (err) {
+        console.error("Error fetching download info:", err);
+        setError("Error connecting to download server");
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    
+    fetchDownloadInfo();
+  }, []);
+  
+  const getDownloadUrl = (platform) => {
+    const downloads = downloadInfo[platform];
+    if (downloads && downloads.length > 0 && downloads[0].available) {
+      return downloads[0].url;
+    }
+    return "#";
+  };
+  
+  const isDownloadAvailable = (platform) => {
+    const downloads = downloadInfo[platform];
+    return downloads && downloads.length > 0 && downloads[0].available;
+  };
+  
+  const getBuildMessage = (platform) => {
+    const downloads = downloadInfo[platform];
+    if (downloads && downloads.length > 0 && !downloads[0].available) {
+      return downloads[0].message || `Build for ${platform} not available yet`;
+    }
+    return `${platform.charAt(0).toUpperCase() + platform.slice(1)} build in progress...`;
+  };
+  
   useEffect(() => {
     const handleScroll = () => {
       if (window.scrollY > 200) {
@@ -623,233 +1363,454 @@ const HomePage = () => {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
-
+  
   const scrollToFeatures = () => {
-    const featuresSection = document.getElementById('core-fields-section');
+    const featuresSection = document.getElementById('features-section');
     if (featuresSection) {
       featuresSection.scrollIntoView({ behavior: 'smooth' });
     }
   };
-
-  // Three core fields of Audify AI
-  const coreFields = [
-    {
-      id: 'audio-intelligence',
-      field: 'audio',
-      title: 'Audio Intelligence',
-      subtitle: 'Advanced Audio Processing & Analysis',
-      icon: FaMusic,
-      description: 'Professional-grade audio processing with AI-powered transcription, speaker recognition, and voice enhancement using cutting-edge machine learning.',
-      features: [
-        { name: 'AI Transcription', path: '/transcription', icon: FaFileAudio },
-        { name: 'Voice Enhancement', path: '/voice-enhancement', icon: FaMicrophone },
-        { name: 'Speaker Recognition', path: '/speaker-recognition', icon: FaUserTag },
-        { name: 'Audio Restoration', path: '/audio-restoration', icon: FaRegFileAudio },
-        { name: 'Spatial Audio', path: '/spatial-audio', icon: FaCube },
-        { name: 'Emotion Analysis', path: '/emotion-analysis', icon: BiAnalyse }
-      ],
-      primaryAction: { name: 'Explore Audio Intelligence', path: '/audio-processing' }
-    },
-    {
-      id: 'sound-enhancement',
-      field: 'enhancement',
-      title: 'Sound Enhancement',
-      subtitle: 'Professional Audio Engineering',
-      icon: FaHeadphones,
-      description: 'Studio-quality sound processing with noise separation, Dolby Atmos encoding, and environmental sound removal for pristine audio quality.',
-      features: [
-        { name: 'Audio Splitter', path: '/audio-splitter', icon: FaRandom },
-        { name: 'Noise Separator', path: '/ai-noise-separator', icon: FaWaveSquare },
-        { name: 'Environmental Removal', path: '/environmental-sound-removal', icon: FaVolumeUp },
-        { name: 'Dolby Atmos Encoding', path: '/merged-audio-processor', icon: FaHeadphones },
-        { name: 'Real-time Monitoring', path: '/real-time-monitoring', icon: FaBroadcastTower },
-        { name: 'Audio Processing', path: '/merged-audio-processor', icon: BiSolidCategoryAlt }
-      ],
-      primaryAction: { name: 'Try Sound Enhancement', path: '/merged-audio-processor' }
-    },
-    {
-      id: 'security-analysis',
-      field: 'security',
-      title: 'Security Analysis',
-      subtitle: 'Advanced Threat Detection & Defense',
-      icon: FaShieldAlt,
-      description: 'Multi-language security engine with ADA, Julia, R, and C++ processing for comprehensive threat detection and real-time neutralization.',
-      features: [
-        { name: 'Security Analyzer', path: '/security-analyzer', icon: FaRadiation },
-        { name: 'Auracast Blocker', path: '/auracast-blocker', icon: FaBroadcastTower },
-        { name: 'Threat Detection', path: '/auracast-detector', icon: FaWaveSquare },
-        { name: 'System Monitoring', path: '/merged-monitoring-system', icon: FaDesktop },
-        { name: 'Hardware Detection', path: '/real-time-monitoring', icon: FaLaptop },
-        { name: 'Defense Engine', path: '/comprehensive-analysis/live', icon: FaChartLine }
-      ],
-      primaryAction: { name: 'Access Security Suite', path: '/security-analyzer' }
-    }
-  ];
-
+  
   return (
     <Container>
       <HeroSection>
         <HeroContent>
           <Title>AUDIFY AI</Title>
-          <Subtitle>Comprehensive Audio Intelligence Platform</Subtitle>
+          <Subtitle>Quantum-Powered Security & Audio Intelligence Platform</Subtitle>
           <HeroDescription>
-            Revolutionary three-field audio intelligence platform combining advanced audio processing, 
-            professional sound enhancement, and cutting-edge security analysis with multi-language 
-            engine support for enterprise-grade performance.
+            Revolutionary multi-language defense system combining Counter-Dazzler Protection, 
+            Auracast Blocking, and advanced audio processing with ADA formal verification, 
+            Julia high-performance computing, R statistical analysis, and C++ real-time processing.
           </HeroDescription>
           
-          <LanguageBanner>
-            <LanguageTag $language="ada">ADA Formal Verification</LanguageTag>
-            <LanguageTag $language="julia">Julia High-Performance</LanguageTag>
-            <LanguageTag $language="r">R Statistical Analysis</LanguageTag>
-            <LanguageTag $language="cpp">C++ Real-Time</LanguageTag>
-            <LanguageTag $language="python">Python ML/AI</LanguageTag>
-            <LanguageTag $language="javascript">JavaScript Frontend</LanguageTag>
-            <LanguageTag $language="c">C System Level</LanguageTag>
-          </LanguageBanner>
+          <FeatureList style={{ marginBottom: '4rem', display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+            <FeatureTag>Counter-Dazzler Protection</FeatureTag>
+            <FeatureTag>Auracast Blocker</FeatureTag>
+            <FeatureTag>ADA Formal Verification</FeatureTag>
+            <FeatureTag>Julia Computing</FeatureTag>
+            <FeatureTag>R Analytics</FeatureTag>
+            <FeatureTag>C++ Real-Time</FeatureTag>
+          </FeatureList>
           
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem', justifyContent: 'center', maxWidth: '1400px', margin: '0 auto', width: '100%' }}>
-            <PrimaryButton to="/security-analyzer" $field="security">
+            <ActionButton to="/security-analyzer" $primary>
               QUANTUM SECURITY ANALYZER
-            </PrimaryButton>
-            <PrimaryButton to="/auracast-blocker" $field="security">
+            </ActionButton>
+            <ActionButton to="/auracast-blocker" $primary>
               AURACAST DEFENSE SYSTEM
-            </PrimaryButton>
-            <PrimaryButton to="/merged-audio-processor" $field="enhancement">
+            </ActionButton>
+            <ActionButton to="/merged-audio-processor" $primary>
               AUDIO MASTER
-            </PrimaryButton>
-            <PrimaryButton to="/merged-monitoring-system" $field="security">
+            </ActionButton>
+            <ActionButton to="/merged-monitoring-system" $primary>
               MONITORING SYSTEM
-            </PrimaryButton>
-            <PrimaryButton to="/audio-processing" $field="audio">
-              AUDIO INTELLIGENCE
-            </PrimaryButton>
+            </ActionButton>
+            <ActionButton to="/coming-soon" $primary>
+              ADVANCED INTELLIGENCE
+            </ActionButton>
           </div>
         </HeroContent>
         
         {showScrollIndicator && (
           <ScrollIndicator onClick={scrollToFeatures}>
             <FaChevronDown className="icon" />
-            <span>Explore Core Fields</span>
+            <span>Explore Features</span>
           </ScrollIndicator>
         )}
       </HeroSection>
-
-      <TechnologiesSection>
-        <TechnologiesContent>
-          <TechnologiesTitle>Multi-Language Architecture</TechnologiesTitle>
-          <TechnologiesSubtitle>
-            Enterprise-grade performance through strategic language selection for optimal processing domains
-          </TechnologiesSubtitle>
-          
-          <TechGrid>
-            <TechCard $tech="formal">
-              <h4>Formal Verification</h4>
-              <p>
-                Safety-critical processing with mathematical proof systems ensuring 100% correctness 
-                in threat detection algorithms and security protocol validation.
-              </p>
-              <TechLanguages>
-                <MiniLanguageTag $language="ada">ADA</MiniLanguageTag>
-              </TechLanguages>
-            </TechCard>
-            
-            <TechCard $tech="performance">
-              <h4>High-Performance Computing</h4>
-              <p>
-                Parallel numerical processing for real-time signal analysis, matrix operations, 
-                and complex mathematical transformations at unprecedented speeds.
-              </p>
-              <TechLanguages>
-                <MiniLanguageTag $language="julia">Julia</MiniLanguageTag>
-              </TechLanguages>
-            </TechCard>
-            
-            <TechCard $tech="statistical">
-              <h4>Statistical Analysis</h4>
-              <p>
-                Advanced statistical modeling, data analytics, and predictive algorithms for 
-                threat pattern recognition and behavioral analysis.
-              </p>
-              <TechLanguages>
-                <MiniLanguageTag $language="r">R</MiniLanguageTag>
-              </TechLanguages>
-            </TechCard>
-            
-            <TechCard $tech="realtime">
-              <h4>Real-Time Processing</h4>
-              <p>
-                Ultra-low latency audio processing, hardware interfacing, and system-level 
-                optimizations for mission-critical response times.
-              </p>
-              <TechLanguages>
-                <MiniLanguageTag $language="cpp">C++</MiniLanguageTag>
-                <MiniLanguageTag $language="c">C</MiniLanguageTag>
-              </TechLanguages>
-            </TechCard>
-            
-            <TechCard $tech="ml">
-              <h4>Machine Learning & AI</h4>
-              <p>
-                Deep learning models, neural networks, and AI-powered audio intelligence 
-                for transcription, recognition, and adaptive processing.
-              </p>
-              <TechLanguages>
-                <MiniLanguageTag $language="python">Python</MiniLanguageTag>
-              </TechLanguages>
-            </TechCard>
-            
-            <TechCard $tech="interface">
-              <h4>User Interface & Integration</h4>
-              <p>
-                Responsive web interfaces, real-time data visualization, and seamless 
-                integration across all platform components with modern frameworks.
-              </p>
-              <TechLanguages>
-                <MiniLanguageTag $language="javascript">JavaScript</MiniLanguageTag>
-              </TechLanguages>
-            </TechCard>
-          </TechGrid>
-        </TechnologiesContent>
-      </TechnologiesSection>
-
-      <CoreFieldsSection id="core-fields-section">
-        <SectionTitle>Three Core Fields of Audify AI</SectionTitle>
+      
+      {/* Unified Technology & Features Section */}
+      <UnifiedFeatureSection id="features-section">
+        <UnifiedFeatureHeader>
+          <UnifiedFeatureTitle>
+            Quantum Security & Audio Intelligence Platform
+          </UnifiedFeatureTitle>
+          <UnifiedFeatureSubtitle>
+            Revolutionary multi-language defense system with comprehensive threat neutralization
+          </UnifiedFeatureSubtitle>
+          <UnifiedFeatureDescription>
+            Our quantum-powered platform combines Counter-Dazzler Protection, Auracast Blocking, and advanced 
+            audio processing through a sophisticated multi-language architecture featuring ADA formal verification, 
+            Julia high-performance computing, R statistical analysis, and C++ real-time processing.
+          </UnifiedFeatureDescription>
+        </UnifiedFeatureHeader>
         
-        <CoreFieldsGrid>
-          {coreFields.map((field) => (
-            <CoreFieldCard key={field.id} $field={field.field}>
-              <FieldIcon $field={field.field}>
-                <field.icon />
-              </FieldIcon>
+        <UnifiedFeatureGrid>
+          {/* Quantum Security Feature */}
+          <UnifiedFeatureCard>
+            <UnifiedFeatureContent>
+              <UnifiedFeatureIcon>
+                <FaRadiation />
+              </UnifiedFeatureIcon>
+              <div>
+                <UnifiedFeatureCardTitle>Counter-Dazzler Protection System</UnifiedFeatureCardTitle>
+                <UnifiedFeatureCardDescription>
+                  2km radius electromagnetic threat detection and neutralization with 99.7% accuracy using 
+                  ADA formal verification and Julia high-performance computing.
+                </UnifiedFeatureCardDescription>
+                <UnifiedTechTags>
+                  <TechTag>ADA Verification</TechTag>
+                  <TechTag>Julia HPC</TechTag>
+                  <TechTag>C++ Real-Time</TechTag>
+                </UnifiedTechTags>
+              </div>
+            </UnifiedFeatureContent>
+            <UnifiedFeatureCardButton to="/security-analyzer">Activate Defense</UnifiedFeatureCardButton>
+          </UnifiedFeatureCard>
+          
+          {/* Auracast Blocker Feature */}
+          <UnifiedFeatureCard>
+            <UnifiedFeatureContent>
+              <UnifiedFeatureIcon>
+                <FaBroadcastTower />
+              </UnifiedFeatureIcon>
+              <div>
+                <UnifiedFeatureCardTitle>Auracast Defense System</UnifiedFeatureCardTitle>
+                <UnifiedFeatureCardDescription>
+                  Royal Blue & Gold Auracast transmitter detection and blocking with R statistical analysis 
+                  for unauthorized broadcast neutralization within 2km coverage.
+                </UnifiedFeatureCardDescription>
+                <UnifiedTechTags>
+                  <TechTag>R Analytics</TechTag>
+                  <TechTag>Python ML</TechTag>
+                  <TechTag>Royal Blue Protocol</TechTag>
+                </UnifiedTechTags>
+              </div>
+            </UnifiedFeatureContent>
+            <UnifiedFeatureCardButton to="/auracast-blocker">Block Threats</UnifiedFeatureCardButton>
+          </UnifiedFeatureCard>
+          
+          {/* Voice Detection Feature */}
+          <UnifiedFeatureCard>
+            <UnifiedFeatureContent>
+              <UnifiedFeatureIcon>
+                <FaMicrophone />
+              </UnifiedFeatureIcon>
+              <div>
+                <UnifiedFeatureCardTitle>High-Precision Voice Detection</UnifiedFeatureCardTitle>
+                <UnifiedFeatureCardDescription>
+                  Detect and amplify distant human voices with exceptional accuracy in challenging environments 
+                  using multi-language processing optimization.
+                </UnifiedFeatureCardDescription>
+                <UnifiedTechTags>
+                  <TechTag>Python ML</TechTag>
+                  <TechTag>C++ DSP</TechTag>
+                  <TechTag>Julia</TechTag>
+                </UnifiedTechTags>
+              </div>
+            </UnifiedFeatureContent>
+            <UnifiedFeatureCardButton to="/merged-audio-processor">Process Audio</UnifiedFeatureCardButton>
+          </UnifiedFeatureCard>
+          
+          {/* Spectrum Analysis Feature */}
+          <UnifiedFeatureCard>
+            <UnifiedFeatureContent>
+              <UnifiedFeatureIcon>
+                <BiSolidCategoryAlt />
+              </UnifiedFeatureIcon>
+              <div>
+                <UnifiedFeatureCardTitle>Quantum Spectrum Analysis</UnifiedFeatureCardTitle>
+                <UnifiedFeatureCardDescription>
+                  Separate audio into distinct component categories with AI-powered source separation 
+                  and comprehensive threat signature identification.
+                </UnifiedFeatureCardDescription>
+                <UnifiedTechTags>
+                  <TechTag>Multi-Language</TechTag>
+                  <TechTag>Python</TechTag>
+                  <TechTag>C++ SIMD</TechTag>
+                </UnifiedTechTags>
+              </div>
+            </UnifiedFeatureContent>
+            <UnifiedFeatureCardButton to="/enhanced-audio-splitter">Try Now</UnifiedFeatureCardButton>
+          </UnifiedFeatureCard>
+          
+          {/* Feature 3 */}
+          <UnifiedFeatureCard>
+            <UnifiedFeatureContent>
+              <UnifiedFeatureIcon>
+                <FaUserTag />
+              </UnifiedFeatureIcon>
+              <div>
+                <UnifiedFeatureCardTitle>Speaker Recognition</UnifiedFeatureCardTitle>
+                <UnifiedFeatureCardDescription>
+                  Identify and tag different speakers with AI voice fingerprinting and customizable profiles.
+                </UnifiedFeatureCardDescription>
+                <UnifiedTechTags>
+                  <TechTag>Python ML</TechTag>
+                  <TechTag>JavaScript</TechTag>
+                  <TechTag>R Analytics</TechTag>
+                </UnifiedTechTags>
+              </div>
+            </UnifiedFeatureContent>
+            <UnifiedFeatureCardButton to="/merged-audio-processor">Try Now</UnifiedFeatureCardButton>
+          </UnifiedFeatureCard>
+          
+          {/* Feature 4 */}
+          <UnifiedFeatureCard>
+            <UnifiedFeatureContent>
+              <UnifiedFeatureIcon>
+                <FaRadiation />
+              </UnifiedFeatureIcon>
+              <div>
+                <UnifiedFeatureCardTitle>AuraCast Detection & Blocking</UnifiedFeatureCardTitle>
+                <UnifiedFeatureCardDescription>
+                  Proprietary algorithms for detecting, triangulating, and blocking audio transmitters.
+                </UnifiedFeatureCardDescription>
+                <UnifiedTechTags>
+                  <TechTag>C++</TechTag>
+                  <TechTag>Python</TechTag>
+                  <TechTag>Haskell</TechTag>
+                </UnifiedTechTags>
+              </div>
+            </UnifiedFeatureContent>
+            <UnifiedFeatureCardButton to="/merged-monitoring-system">Try Now</UnifiedFeatureCardButton>
+          </UnifiedFeatureCard>
+          
+          {/* Feature 5 */}
+          <UnifiedFeatureCard>
+            <UnifiedFeatureContent>
+              <UnifiedFeatureIcon>
+                <FaCube />
+              </UnifiedFeatureIcon>
+              <div>
+                <UnifiedFeatureCardTitle>Spatial Audio Processing</UnifiedFeatureCardTitle>
+                <UnifiedFeatureCardDescription>
+                  Transform audio into immersive 3D representations with Dolby Atmos encoding.
+                </UnifiedFeatureCardDescription>
+                <UnifiedTechTags>
+                  <TechTag>C++ AVX2</TechTag>
+                  <TechTag>HLSL</TechTag>
+                  <TechTag>Faust</TechTag>
+                </UnifiedTechTags>
+              </div>
+            </UnifiedFeatureContent>
+            <UnifiedFeatureCardButton to="/merged-audio-processor">Try Now</UnifiedFeatureCardButton>
+          </UnifiedFeatureCard>
+          
+          {/* Feature 6 */}
+          <UnifiedFeatureCard>
+            <UnifiedFeatureContent>
+              <UnifiedFeatureIcon>
+                <FaRegFileAudio />
+              </UnifiedFeatureIcon>
+              <div>
+                <UnifiedFeatureCardTitle>Advanced Transcription</UnifiedFeatureCardTitle>
+                <UnifiedFeatureCardDescription>
+                  Convert audio to text with multi-language support and speaker differentiation.
+                </UnifiedFeatureCardDescription>
+                <UnifiedTechTags>
+                  <TechTag>Python</TechTag>
+                  <TechTag>Whisper ML</TechTag>
+                  <TechTag>Julia</TechTag>
+                </UnifiedTechTags>
+              </div>
+            </UnifiedFeatureContent>
+            <UnifiedFeatureCardButton to="/merged-audio-processor">Try Now</UnifiedFeatureCardButton>
+          </UnifiedFeatureCard>
+
+          {/* Feature 7 */}
+          <UnifiedFeatureCard>
+            <UnifiedFeatureContent>
+              <UnifiedFeatureIcon>
+                <BiAnalyse />
+              </UnifiedFeatureIcon>
+              <div>
+                <UnifiedFeatureCardTitle>Adaptive Noise Filtering</UnifiedFeatureCardTitle>
+                <UnifiedFeatureCardDescription>
+                  Dynamic noise reduction that preserves natural voice characteristics in challenging conditions.
+                </UnifiedFeatureCardDescription>
+                <UnifiedTechTags>
+                  <TechTag>DSP</TechTag>
+                  <TechTag>C++</TechTag>
+                  <TechTag>Python ML</TechTag>
+                </UnifiedTechTags>
+              </div>
+            </UnifiedFeatureContent>
+            <UnifiedFeatureCardButton to="/merged-audio-processor">Try Now</UnifiedFeatureCardButton>
+          </UnifiedFeatureCard>
+
+          {/* Feature 8 */}
+          <UnifiedFeatureCard>
+            <UnifiedFeatureContent>
+              <UnifiedFeatureIcon>
+                <FaWaveSquare />
+              </UnifiedFeatureIcon>
+              <div>
+                <UnifiedFeatureCardTitle>Audio Restoration Suite</UnifiedFeatureCardTitle>
+                <UnifiedFeatureCardDescription>
+                  Repair and enhance damaged recordings with AI-powered restoration algorithms.
+                </UnifiedFeatureCardDescription>
+                <UnifiedTechTags>
+                  <TechTag>Python</TechTag>
+                  <TechTag>MATLAB</TechTag>
+                  <TechTag>C++</TechTag>
+                </UnifiedTechTags>
+              </div>
+            </UnifiedFeatureContent>
+            <UnifiedFeatureCardButton to="/audio-restoration">Try Now</UnifiedFeatureCardButton>
+          </UnifiedFeatureCard>
+
+          {/* Feature 9 - Advanced MLA Showcase */}
+          <UnifiedMLACard>
+            <UnifiedMLAContent>
+              <UnifiedMLABadge>Multi-Language Architecture</UnifiedMLABadge>
+              <UnifiedMLATitle>Technology Stack</UnifiedMLATitle>
+              <UnifiedMLADescription>
+                Audify AI combines specialized programming languages to deliver unparalleled performance across all audio processing functions:
+              </UnifiedMLADescription>
               
-              <FieldTitle $field={field.field}>{field.title}</FieldTitle>
-              <FieldSubtitle>{field.subtitle}</FieldSubtitle>
-              <FieldDescription>{field.description}</FieldDescription>
-              
-              <FeatureList>
-                {field.features.map((feature, index) => (
-                  <FeatureItem 
-                    key={index} 
-                    to={feature.path} 
-                    $field={field.field}
-                  >
-                    <feature.icon className="icon" />
-                    {feature.name}
-                  </FeatureItem>
-                ))}
-              </FeatureList>
-              
-              <PrimaryButton 
-                to={field.primaryAction.path} 
-                $field={field.field}
-              >
-                {field.primaryAction.name}
-              </PrimaryButton>
-            </CoreFieldCard>
-          ))}
-        </CoreFieldsGrid>
-      </CoreFieldsSection>
+              <UnifiedMLAGrid>
+                <UnifiedMLAItem>
+                  <UnifiedMLAItemTitle>Python + PyTorch</UnifiedMLAItemTitle>
+                  <UnifiedMLAItemDescription>Machine learning & API layer</UnifiedMLAItemDescription>
+                </UnifiedMLAItem>
+                <UnifiedMLAItem>
+                  <UnifiedMLAItemTitle>C++ & SIMD</UnifiedMLAItemTitle>
+                  <UnifiedMLAItemDescription>Performance-critical DSP operations</UnifiedMLAItemDescription>
+                </UnifiedMLAItem>
+                <UnifiedMLAItem>
+                  <UnifiedMLAItemTitle>JavaScript</UnifiedMLAItemTitle>
+                  <UnifiedMLAItemDescription>Web Audio API & React UI</UnifiedMLAItemDescription>
+                </UnifiedMLAItem>
+                <UnifiedMLAItem>
+                  <UnifiedMLAItemTitle>Julia & R</UnifiedMLAItemTitle>
+                  <UnifiedMLAItemDescription>Scientific computing & statistics</UnifiedMLAItemDescription>
+                </UnifiedMLAItem>
+                <UnifiedMLAItem>
+                  <UnifiedMLAItemTitle>HLSL & GPU</UnifiedMLAItemTitle>
+                  <UnifiedMLAItemDescription>Real-time audio visualization</UnifiedMLAItemDescription>
+                </UnifiedMLAItem>
+                <UnifiedMLAItem>
+                  <UnifiedMLAItemTitle>Electron & Java</UnifiedMLAItemTitle>
+                  <UnifiedMLAItemDescription>Cross-platform desktop app</UnifiedMLAItemDescription>
+                </UnifiedMLAItem>
+              </UnifiedMLAGrid>
+            </UnifiedMLAContent>
+          </UnifiedMLACard>
+        </UnifiedFeatureGrid>
+
+        {/* Voice Control Widget Section */}
+        <VoiceControlWidget />
+        
+      </UnifiedFeatureSection>
+      
+      {/* Desktop Download Section with Gold Wave Effects */}
+      <DownloadSection>
+        <DownloadContent>
+          <DownloadTitle>Download Audify AI for Desktop</DownloadTitle>
+          <DownloadDescription>
+            Experience the full power of Audify AI with our desktop applications. 
+            Get enhanced processing capabilities, offline support, and additional features 
+            not available in the web version.
+          </DownloadDescription>
+          
+          <PlatformGrid>
+            <PlatformCard>
+              <div className="icon">
+                <FaWindows />
+              </div>
+              <h3>Windows</h3>
+              <p>
+                Optimized for Windows 10/11 with full GPU acceleration 
+                for real-time processing and visualization
+              </p>
+              {isLoading ? (
+                <DownloadButton href="#" disabled>
+                  <FaDownload className="icon" /> Loading...
+                </DownloadButton>
+              ) : isDownloadAvailable('windows') ? (
+                <DownloadButton href={getDownloadUrl('windows')}>
+                  <FaDownload className="icon" /> Download for Windows
+                </DownloadButton>
+              ) : (
+                <DownloadButton href="#" disabled title={getBuildMessage('windows')}>
+                  <FaDownload className="icon" /> Coming Soon
+                </DownloadButton>
+              )}
+            </PlatformCard>
+            
+            <PlatformCard $delay="0.2s">
+              <div className="icon">
+                <FaApple />
+              </div>
+              <h3>macOS</h3>
+              <p>
+                Native Apple Silicon support with optimizations for M-series chips 
+                and enhanced Apple audio format handling
+              </p>
+              {isLoading ? (
+                <DownloadButton href="#" disabled>
+                  <FaDownload className="icon" /> Loading...
+                </DownloadButton>
+              ) : isDownloadAvailable('mac') ? (
+                <DownloadButton href={getDownloadUrl('mac')}>
+                  <FaDownload className="icon" /> Download for macOS
+                </DownloadButton>
+              ) : (
+                <DownloadButton href="#" disabled title={getBuildMessage('mac')}>
+                  <FaDownload className="icon" /> Coming Soon
+                </DownloadButton>
+              )}
+            </PlatformCard>
+            
+            <PlatformCard $delay="0.4s">
+              <div className="icon">
+                <FaLinux />
+              </div>
+              <h3>Linux</h3>
+              <p>
+                Compatible with major distributions including Ubuntu, Fedora, and Debian 
+                with access to advanced audio processing APIs
+              </p>
+              {isLoading ? (
+                <DownloadButton href="#" disabled>
+                  <FaDownload className="icon" /> Loading...
+                </DownloadButton>
+              ) : isDownloadAvailable('linux') ? (
+                <DownloadButton href={getDownloadUrl('linux')}>
+                  <FaDownload className="icon" /> Download for Linux
+                </DownloadButton>
+              ) : (
+                <DownloadButton href="#" disabled title={getBuildMessage('linux')}>
+                  <FaDownload className="icon" /> Coming Soon
+                </DownloadButton>
+              )}
+            </PlatformCard>
+          </PlatformGrid>
+        </DownloadContent>
+      </DownloadSection>
+      
+      {/* Pro Plans Banner Section */}
+      <ProPlansBanner>
+        <ProPlansContent>
+          <ProPlansBadge>Premium Access</ProPlansBadge>
+          <ProPlansTitle>Upgrade to Audify AI Pro Plans</ProPlansTitle>
+          <ProPlansDescription>
+            Unlock the full power of Audify AI with our premium subscription plans.
+            Enhanced capabilities, priority processing, and exclusive features.
+          </ProPlansDescription>
+          <ProPlansButton to="/subscription-plans">
+            <FaChevronRight className="icon" /> Explore Pro Plans
+          </ProPlansButton>
+        </ProPlansContent>
+      </ProPlansBanner>
+      
+      <CTASection>
+        <CTATitle>Ready to Transform Your Audio Experience?</CTATitle>
+        <CTADescription>
+          Access the comprehensive suite of professional audio tools in our AUDIO MASTER, 
+          explore the real-time monitoring capabilities, dive deep with Audio Spectrum Decomposition,
+          or try our JavaScript-based client-side audio processing with Web Audio API.
+        </CTADescription>
+        <ActionButtonsContainer style={{ justifyContent: 'center', margin: 0, gap: '1rem', position: 'relative', zIndex: 1 }}>
+          <ActionButton to="/merged-audio-processor" $primary>
+            Get Started Now
+          </ActionButton>
+          <ActionButton to="/javascript-processor">
+            Try JS Audio Processing
+          </ActionButton>
+        </ActionButtonsContainer>
+      </CTASection>
     </Container>
   );
 };
