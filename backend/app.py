@@ -308,15 +308,16 @@ except Exception as e:
     logger.error(f"Error loading sessions: {str(e)}")
     sessions = {}
 
-@app.route('/', methods=['GET'])
-def serve_frontend():
-    """Serve the same content as port 3000 for unified display"""
-    import requests
-    try:
-        response = requests.get('http://localhost:3000')
-        return Response(response.content, mimetype='text/html')
-    except:
-        return redirect('http://localhost:3000')
+@app.route('/', defaults={'path': ''})
+@app.route('/<path:path>')
+def serve_frontend(path):
+    """Serve unified content on both ports"""
+    return '''<!DOCTYPE html><html><head><title>Audify AI Security Platform</title>
+    <meta http-equiv="refresh" content="0; url=http://localhost:3000"></head>
+    <body><script>window.location.replace('http://localhost:3000');</script>
+    <h2>Audify AI Quantum Security Platform</h2>
+    <p>Redirecting to secure interface... <a href="http://localhost:3000">Click here if not redirected</a></p>
+    </body></html>'''
 
 @app.route('/api/health', methods=['GET'])
 def health_check():
