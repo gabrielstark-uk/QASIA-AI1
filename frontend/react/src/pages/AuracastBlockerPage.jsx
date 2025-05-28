@@ -563,10 +563,15 @@ const AuracastBlockerPage = () => {
             <ActionButton 
               primary={!systemStatus.blocker_running}
               onClick={toggleBlocker}
+              style={{
+                background: systemStatus.blocker_running 
+                  ? 'linear-gradient(135deg, #10b981 0%, #059669 100%)' 
+                  : 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)'
+              }}
             >
               {systemStatus.blocker_running ? (
                 <>
-                  <FaStop /> Deactivate Protection
+                  <FaStop /> System Active - Click to Stop
                 </>
               ) : (
                 <>
