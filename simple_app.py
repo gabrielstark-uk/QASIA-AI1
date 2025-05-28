@@ -222,6 +222,110 @@ def threat_history():
         "success_rate": "95.8%"
     })
 
+# Additional Security Control APIs
+@app.route('/api/speakers')
+def speakers():
+    return jsonify({
+        "connected_speakers": [
+            {"id": "sp_001", "name": "Security Alert System", "status": "active", "volume": 75},
+            {"id": "sp_002", "name": "Perimeter Audio", "status": "standby", "volume": 50}
+        ],
+        "total_speakers": 2
+    })
+
+@app.route('/api/transmitters')
+def transmitters():
+    return jsonify({
+        "active_transmitters": [
+            {"id": "tx_sec_001", "type": "security_beacon", "range": "50m", "status": "operational"},
+            {"id": "tx_sec_002", "type": "quantum_shield", "range": "100m", "status": "active"}
+        ],
+        "total_transmitters": 2
+    })
+
+@app.route('/api/intercom/channels')
+def intercom_channels():
+    return jsonify({
+        "channels": [
+            {"id": "ch_001", "name": "Security Command", "active_users": 3, "status": "secure"},
+            {"id": "ch_002", "name": "Emergency Response", "active_users": 1, "status": "standby"}
+        ],
+        "total_channels": 2
+    })
+
+@app.route('/api/monitoring/signal-data')
+def monitoring_signal_data():
+    return jsonify({
+        "signal_strength": 92,
+        "interference_level": "low",
+        "frequency_bands": {
+            "2.4ghz": "clear",
+            "5.8ghz": "monitoring", 
+            "15khz": "protected"
+        },
+        "last_update": "2025-05-28T23:09:00Z"
+    })
+
+@app.route('/api/monitoring/transmitter-strength')
+def monitoring_transmitter_strength():
+    return jsonify({
+        "transmitter_signals": [
+            {"id": "tx_001", "signal_strength": 85, "frequency": "2.4GHz", "quality": "excellent"},
+            {"id": "tx_002", "signal_strength": 72, "frequency": "5.8GHz", "quality": "good"},
+            {"id": "tx_003", "signal_strength": 45, "frequency": "15kHz", "quality": "weak"}
+        ],
+        "average_strength": 67,
+        "strongest_signal": "tx_001",
+        "monitoring_active": True
+    })
+
+# Advanced Defense Action APIs
+@app.route('/api/counter-dazzler/activate', methods=['POST'])
+def activate_counter_dazzler():
+    return jsonify({
+        "status": "activated",
+        "protection_radius": "2km",
+        "activation_time": "2025-05-28T23:09:00Z",
+        "message": "Counter-dazzler protection active"
+    })
+
+@app.route('/api/universal-neutralization/voice-cloning-deactivator', methods=['POST'])
+def activate_voice_cloning_deactivator():
+    return jsonify({
+        "status": "activated",
+        "protection_type": "voice_cloning_neutralization",
+        "coverage": "full_spectrum",
+        "message": "Voice cloning deactivator engaged"
+    })
+
+@app.route('/api/defense/activate-monitoring', methods=['POST'])
+def activate_defense_monitoring():
+    return jsonify({
+        "status": "monitoring_activated",
+        "scan_mode": "continuous",
+        "threat_detection": "enhanced",
+        "message": "Advanced monitoring systems engaged"
+    })
+
+@app.route('/api/auracast/start-detection', methods=['POST'])
+def start_auracast_detection():
+    return jsonify({
+        "status": "detection_started",
+        "scan_range": "extended",
+        "sensitivity": "maximum",
+        "message": "Auracast detection systems active"
+    })
+
+@app.route('/api/auracast/scan-environment', methods=['POST'])
+def scan_auracast_environment():
+    return jsonify({
+        "status": "scan_complete",
+        "threats_detected": 3,
+        "new_transmitters": 1,
+        "scan_duration": "15 seconds",
+        "message": "Environmental scan completed"
+    })
+
 if __name__ == '__main__':
     print("🚀 Starting Ted AI Assistant...")
     app.run(host='0.0.0.0', port=5000, debug=True)
