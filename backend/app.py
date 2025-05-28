@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify, send_file, send_from_directory, Response
+from flask import Flask, request, jsonify, send_file, send_from_directory, Response, redirect
 from flask_cors import CORS
 from werkzeug.utils import secure_filename
 import os
@@ -2263,6 +2263,8 @@ def catch_all_routes(path):
     except Exception as e:
         logger.error(f"Error in catch-all route for path {path}: {str(e)}")
         return jsonify({"error": str(e)}), 500
+
+# Port synchronization - redirect root to frontend
 
 # Production configuration
 if __name__ == '__main__':
