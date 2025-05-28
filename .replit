@@ -37,7 +37,7 @@ agentRequireRestartOnSave = false
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "cd backend && python app.py"
+args = "cd backend && python simple_app.py"
 waitForPort = 3000
 
 [[workflows.workflow]]
