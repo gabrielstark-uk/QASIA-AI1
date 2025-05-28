@@ -48,11 +48,8 @@ const gradientText = keyframes`
   }
 `;
 
-// Styled Components with security analyzer theme
+// Styled Components with more compact design
 const PageContainer = styled.div`
-  min-height: 100vh;
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-  color: #ffffff;
   max-width: 1000px;
   margin: 1rem auto;
   padding: 0 0.8rem;
@@ -63,14 +60,14 @@ const PageTitle = styled.h1`
   font-size: 1.8rem;
   font-weight: 700;
   margin-bottom: 0.3rem;
-  background: linear-gradient(90deg, #3b82f6, #8b5cf6, #fbbf24);
+  background: linear-gradient(90deg, #FF0033, #FF3366, #FF9500);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   animation: ${css`${gradientText} 3s ease infinite`};
   text-align: center;
-  text-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+  text-shadow: 0 0 10px rgba(255, 0, 51, 0.3);
 `;
 
 const PageSubtitle = styled.p`
@@ -90,12 +87,12 @@ const FeatureHighlight = styled.span`
 
 const ContentSection = styled.section`
   margin-bottom: 1.5rem;
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(147, 51, 234, 0.1));
-  border-radius: 12px;
+  background: rgba(16, 18, 27, 0.4);
+  border-radius: 8px;
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(59, 130, 246, 0.3);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 51, 102, 0.1);
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
   padding: 1.2rem;
   position: relative;
   overflow: hidden;
@@ -107,7 +104,7 @@ const ContentSection = styled.section`
     left: 0;
     right: 0;
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.5), transparent);
+    background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.5), transparent);
   }
 `;
 

@@ -5,31 +5,20 @@ import AudioWaveform from '../components/AudioWaveform';
 
 // Styled components
 const Container = styled.div`
-  min-height: 100vh;
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-  color: #ffffff;
   padding: 2rem;
 `;
 
 const Header = styled.div`
-  text-align: center;
   margin-bottom: 2rem;
-  padding: 2rem;
-  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-  border-radius: 16px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
 `;
 
 const Title = styled.h1`
   margin-bottom: 0.5rem;
-  background: linear-gradient(90deg, #ffffff 0%, #fbbf24 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--dark-text);
 `;
 
 const Subtitle = styled.p`
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--medium-text);
   margin-bottom: 1.5rem;
 `;
 
@@ -42,20 +31,19 @@ const Controls = styled.div`
 `;
 
 const Card = styled.div`
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(147, 51, 234, 0.1));
-  border: 1px solid rgba(59, 130, 246, 0.3);
-  border-radius: 12px;
+  background: #FFFFFF;
+  border-radius: var(--border-radius);
   padding: 1.5rem;
   margin-bottom: 1.5rem;
-  backdrop-filter: blur(10px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(0, 0, 0, 0.05);
 `;
 
 const CardTitle = styled.h2`
   font-size: 1.25rem;
   font-weight: 600;
   margin-bottom: 1rem;
-  color: #3b82f6;
+  color: var(--dark-text);
 `;
 
 const StatusContainer = styled.div`

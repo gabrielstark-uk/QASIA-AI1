@@ -6,9 +6,6 @@ import AudioWaveform from '../components/AudioWaveform';
 import PresetManager from '../components/PresetManager';
 
 const Container = styled.div`
-  min-height: 100vh;
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-  color: #ffffff;
   max-width: 1600px;
   margin: 0 auto;
   padding: 2rem;
@@ -17,19 +14,17 @@ const Container = styled.div`
 const PageHeader = styled.div`
   text-align: center;
   padding: 2rem 0;
-  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-  color: white;
+  background: linear-gradient(135deg, rgba(255,255,255,0.8) 0%, rgba(245,245,247,0.8) 100%);
   border-radius: 16px;
   margin-bottom: 2rem;
   backdrop-filter: blur(10px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-  border: 1px solid rgba(59, 130, 246, 0.3);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
 `;
 
 const Title = styled.h1`
   font-size: 2.5rem;
   margin-bottom: 0.5rem;
-  background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 50%, #fbbf24 100%);
+  background: linear-gradient(90deg, #FF3B30 0%, #FF2D55 50%, #FF9500 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -52,27 +47,24 @@ const ContentGrid = styled.div`
 `;
 
 const Card = styled.div`
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(147, 51, 234, 0.1));
-  border: 1px solid rgba(59, 130, 246, 0.3);
+  background: linear-gradient(135deg, rgba(255,59,48,0.1) 0%, rgba(255,149,0,0.1) 100%);
   border-radius: 12px;
   padding: 1.5rem;
   margin-bottom: 1rem;
-  backdrop-filter: blur(10px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
 `;
 
 const UploadZone = styled.div`
-  border: 2px dashed ${props => props.isDragActive ? '#3b82f6' : 'rgba(59, 130, 246, 0.3)'};
+  border: 2px dashed ${props => props.isDragActive ? '#FF3B30' : '#ccc'};
   border-radius: 8px;
   padding: 2rem;
   text-align: center;
   cursor: pointer;
   transition: all 0.3s ease;
-  background: ${props => props.isDragActive ? 'rgba(59, 130, 246, 0.1)' : 'transparent'};
+  background: ${props => props.isDragActive ? 'rgba(255, 59, 48, 0.1)' : 'transparent'};
   
   &:hover {
-    border-color: #3b82f6;
-    background: rgba(59, 130, 246, 0.05);
+    border-color: #FF3B30;
+    background: rgba(255, 59, 48, 0.05);
   }
   
   input {
@@ -81,29 +73,26 @@ const UploadZone = styled.div`
 `;
 
 const Button = styled.button`
-  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  background: linear-gradient(90deg, #FF3B30, #FF9500);
   color: white;
   border: none;
-  border-radius: 12px;
+  border-radius: 50px;
   padding: 0.6rem 1.5rem;
   font-size: 1rem;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.3s ease;
   margin-top: 1rem;
-  box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
   
   &:hover {
+    opacity: 0.9;
     transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
-    background: linear-gradient(135deg, #2563eb, #7c3aed);
   }
   
   &:disabled {
-    background: rgba(100, 116, 139, 0.5);
+    background: #ccc;
     cursor: not-allowed;
     transform: none;
-    box-shadow: none;
   }
 `;
 

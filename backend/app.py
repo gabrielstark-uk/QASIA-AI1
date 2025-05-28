@@ -308,113 +308,16 @@ except Exception as e:
     logger.error(f"Error loading sessions: {str(e)}")
     sessions = {}
 
-# Root route for Ted AI Assistant - WORKING VERSION
-@app.route('/')
-def home():
-    """Root route serves Ted AI Assistant interface"""
-    return '''<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ted AI Assistant - Quantum Security Platform</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; }
-        .container { max-width: 1200px; margin: 0 auto; text-align: center; }
-        .header { margin-bottom: 30px; }
-        .status { background: rgba(255,255,255,0.1); padding: 20px; border-radius: 10px; margin: 20px 0; }
-        .controls { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin: 30px 0; }
-        .btn { padding: 15px 30px; background: #4CAF50; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
-        .btn:hover { background: #45a049; }
-        .btn.danger { background: #f44336; }
-        .btn.danger:hover { background: #da190b; }
-        .status-indicator { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 10px; }
-        .online { background: #4CAF50; }
-        .loading { background: #ff9800; }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h1>🤖 Ted AI Assistant</h1>
-            <h2>Quantum Security Platform</h2>
-            <p>Revolutionary Multi-Language Architecture: ADA + Julia + R + C++</p>
-        </div>
-        
-        <div class="status">
-            <h3><span class="status-indicator online"></span>System Status: OPERATIONAL</h3>
-            <p>✅ Ted AI Assistant Active</p>
-            <p>✅ Multi-Language Security Engine Running</p>
-            <p>✅ Auracast Protection Systems Online</p>
-            <p>✅ Threat Detection & Neutralization Ready</p>
-        </div>
-        
-        <div class="controls">
-            <button class="btn" onclick="window.open('http://localhost:3000', '_blank')">
-                🚀 Launch Full Interface
-            </button>
-            <button class="btn" onclick="testTed()">
-                💬 Test Ted AI
-            </button>
-            <button class="btn" onclick="checkSecurity()">
-                🔒 Security Status
-            </button>
-            <button class="btn danger" onclick="activateBlocker()">
-                🛡️ Activate Auracast Blocker
-            </button>
-        </div>
-        
-        <div id="output" style="background: rgba(0,0,0,0.3); padding: 20px; border-radius: 10px; margin-top: 20px; text-align: left; font-family: monospace; min-height: 100px;">
-            <div>🔥 Ted AI Assistant Ready - Revolutionary quantum security platform operational!</div>
-        </div>
-    </div>
-    
-    <script>
-        function log(message) {
-            document.getElementById('output').innerHTML += '<div>' + new Date().toLocaleTimeString() + ': ' + message + '</div>';
-        }
-        
-        async function testTed() {
-            log('🤖 Testing Ted AI Assistant...');
-            try {
-                const response = await fetch('/api/assistant/ted/status');
-                const data = await response.json();
-                log('✅ Ted AI Status: ' + JSON.stringify(data, null, 2));
-            } catch(e) {
-                log('❌ Error: ' + e.message);
-            }
-        }
-        
-        async function checkSecurity() {
-            log('🔒 Checking security systems...');
-            try {
-                const response = await fetch('/api/defense/system-status');
-                const data = await response.json();
-                log('✅ Security Status: ' + JSON.stringify(data, null, 2));
-            } catch(e) {
-                log('❌ Error: ' + e.message);
-            }
-        }
-        
-        async function activateBlocker() {
-            log('🛡️ Activating Auracast Blocker...');
-            try {
-                const response = await fetch('/api/auracast/start-blocker', {method: 'POST'});
-                const data = await response.json();
-                log('✅ Auracast Blocker: ' + JSON.stringify(data, null, 2));
-            } catch(e) {
-                log('❌ Error: ' + e.message);
-            }
-        }
-        
-        // Auto-test on load
-        setTimeout(() => {
-            log('🔄 System initialized successfully!');
-            testTed();
-        }, 1000);
-    </script>
-</body>
-</html>'''
+@app.route('/', defaults={'path': ''})
+@app.route('/<path:path>')
+def serve_frontend(path):
+    """Serve unified content on both ports"""
+    return '''<!DOCTYPE html><html><head><title>Audify AI Security Platform</title>
+    <meta http-equiv="refresh" content="0; url=http://localhost:3000"></head>
+    <body><script>window.location.replace('http://localhost:3000');</script>
+    <h2>Audify AI Quantum Security Platform</h2>
+    <p>Redirecting to secure interface... <a href="http://localhost:3000">Click here if not redirected</a></p>
+    </body></html>'''
 
 @app.route('/api/health', methods=['GET'])
 def health_check():
@@ -1939,8 +1842,6 @@ def scan_auracast_environment():
     except Exception as e:
         logger.error(f"Environment scan error: {str(e)}")
         return jsonify({"error": str(e)}), 500
-
-# Duplicate route removed - using the one at top of file
 
 @app.route('/api/auracast/start-blocker', methods=['POST'])
 def start_auracast_blocker():
