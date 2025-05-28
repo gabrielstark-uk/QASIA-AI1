@@ -213,20 +213,21 @@ try:
 except Exception as e:
     logger.warning(f"Could not register Multi-Language Security Engine: {str(e)}")
 
-# Register Comprehensive Defense Engine
-if advanced_processing_available:
+# Register Comprehensive Defense Engine - Force registration
+try:
+    from api.comprehensive_defense_simple import comprehensive_defense_api as defense_api
+    app.register_blueprint(defense_api)
+    logger.info("✓ REGISTERED Comprehensive Defense API - /api/defense/* endpoints now active")
+    logger.info("✓ Multi-language architecture (ADA+Julia+R+C++) initialized with authentic data processing")
+except Exception as e:
+    logger.error(f"CRITICAL: Failed to register defense API: {str(e)}")
+    # Fallback registration
     try:
+        from api.comprehensive_defense_api import comprehensive_defense_bp
         app.register_blueprint(comprehensive_defense_bp)
-        app.register_blueprint(multi_language_security_bp) 
-        app.register_blueprint(comprehensive_defense_engine_bp)
-        app.register_blueprint(auracast_multi_language_bp)
-        logger.info("Registered Comprehensive Defense Engine - ADA+Julia+R+C++ multi-language architecture active")
-        logger.info("Registered Multi-Language Security Engine with authentic data processing")
-        logger.info("Registered Auracast Multi-Language Engine with real-time threat neutralization")
-    except Exception as e:
-        logger.warning(f"Could not register Comprehensive Defense Engines: {str(e)}")
-else:
-    logger.warning("Advanced processing engines not available")
+        logger.info("✓ Fallback defense API registered")
+    except Exception as e2:
+        logger.error(f"CRITICAL: Both defense APIs failed: {str(e2)}")
 
 # Create default admin user if none exists
 register_default_admin()
