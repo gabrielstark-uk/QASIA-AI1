@@ -97,6 +97,9 @@ const floatAnimation = keyframes`
 `;
 
 const Container = styled.div`
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  color: #ffffff;
   max-width: 1600px;
   margin: 0 auto;
   padding: 1.5rem;
@@ -113,14 +116,15 @@ const HeroSection = styled.div`
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 3.5rem 1.5rem 6.5rem; /* Increased bottom padding */
-  background: linear-gradient(135deg, rgba(10, 10, 20, 0.9) 0%, rgba(40, 40, 60, 0.9) 100%);
+  padding: 3.5rem 1.5rem 6.5rem;
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  color: white;
   border-radius: 24px;
   margin-bottom: 3rem;
   overflow: hidden;
   backdrop-filter: blur(10px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(255, 0, 51, 0.3);
-  border: 1px solid rgba(255, 51, 102, 0.3);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(59, 130, 246, 0.3);
   animation: ${css`${floatAnimation} 8s infinite ease-in-out`};
   
   &::before {
@@ -130,7 +134,7 @@ const HeroSection = styled.div`
     left: 0;
     width: 100%;
     height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.1), transparent);
+    background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
     animation: ${css`${waveAnimation} 3s infinite linear`};
   }
 `;
@@ -268,17 +272,18 @@ const ActionButton = styled(Link)`
 `;
 
 const FeatureCard = styled.div`
-  background: linear-gradient(135deg, rgba(30, 64, 175, 0.1), rgba(100, 116, 139, 0.05));
-  border: 1px solid rgba(59, 130, 246, 0.2);
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(147, 51, 234, 0.1));
+  border: 1px solid rgba(59, 130, 246, 0.3);
   border-radius: 16px;
   padding: 2rem;
   backdrop-filter: blur(20px);
   transition: all 0.3s ease;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
   
   &:hover {
     transform: translateY(-5px);
-    border-color: rgba(245, 158, 11, 0.4);
-    background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(245, 158, 11, 0.05));
+    border-color: rgba(251, 191, 36, 0.4);
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(251, 191, 36, 0.05));
     box-shadow: 0 12px 30px rgba(59, 130, 246, 0.2);
   }
 `;
