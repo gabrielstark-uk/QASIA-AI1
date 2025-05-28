@@ -48,6 +48,10 @@ from api.audio_restoration_api import audio_restoration_api
 # Import Advanced Processing API for Julia and R integration
 try:
     from api.advanced_processing_api import advanced_processing_bp
+    from api.comprehensive_defense_api import comprehensive_defense_bp
+    from api.multi_language_security_engine import multi_language_security_bp
+    from api.comprehensive_defense_engine import comprehensive_defense_engine_bp
+    from api.auracast_multi_language_engine import auracast_multi_language_bp
     advanced_processing_available = True
 except ImportError:
     advanced_processing_available = False
@@ -210,14 +214,19 @@ except Exception as e:
     logger.warning(f"Could not register Multi-Language Security Engine: {str(e)}")
 
 # Register Comprehensive Defense Engine
-if comprehensive_defense_available:
+if advanced_processing_available:
     try:
         app.register_blueprint(comprehensive_defense_bp)
+        app.register_blueprint(multi_language_security_bp) 
+        app.register_blueprint(comprehensive_defense_engine_bp)
+        app.register_blueprint(auracast_multi_language_bp)
         logger.info("Registered Comprehensive Defense Engine - ADA+Julia+R+C++ multi-language architecture active")
+        logger.info("Registered Multi-Language Security Engine with authentic data processing")
+        logger.info("Registered Auracast Multi-Language Engine with real-time threat neutralization")
     except Exception as e:
-        logger.warning(f"Could not register Comprehensive Defense Engine: {str(e)}")
+        logger.warning(f"Could not register Comprehensive Defense Engines: {str(e)}")
 else:
-    logger.warning("Comprehensive Defense Engine not available")
+    logger.warning("Advanced processing engines not available")
 
 # Create default admin user if none exists
 register_default_admin()
