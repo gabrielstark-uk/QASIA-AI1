@@ -565,12 +565,7 @@ const FeatureItem = styled(Link)`
 const PrimaryButton = styled(Link)`
   display: inline-block;
   padding: 1rem 2.5rem;
-  background: ${props => {
-    if (props.$field === 'audio') return 'linear-gradient(90deg, #3b82f6, #1e40af)';
-    if (props.$field === 'enhancement') return 'linear-gradient(90deg, #f59e0b, #d97706)';
-    if (props.$field === 'security') return 'linear-gradient(90deg, #ef4444, #dc2626)';
-    return 'linear-gradient(90deg, #64748b, #475569)';
-  }};
+  background: linear-gradient(135deg, #1e3a8a 0%, #3730a3 15%, #6366f1 30%, #8b5cf6 45%, #a855f7 60%, #c026d3 75%, #FFD700 90%, #FFA500 100%);
   color: white;
   border-radius: 50px;
   font-size: 1rem;
@@ -579,29 +574,37 @@ const PrimaryButton = styled(Link)`
   transition: all 0.3s ease;
   text-transform: uppercase;
   letter-spacing: 1px;
-  border: 1px solid ${props => {
-    if (props.$field === 'audio') return 'rgba(59, 130, 246, 0.6)';
-    if (props.$field === 'enhancement') return 'rgba(245, 158, 11, 0.6)';
-    if (props.$field === 'security') return 'rgba(239, 68, 68, 0.6)';
-    return 'rgba(100, 116, 139, 0.6)';
-  }};
-  box-shadow: 0 8px 20px ${props => {
-    if (props.$field === 'audio') return 'rgba(59, 130, 246, 0.3)';
-    if (props.$field === 'enhancement') return 'rgba(245, 158, 11, 0.3)';
-    if (props.$field === 'security') return 'rgba(239, 68, 68, 0.3)';
-    return 'rgba(100, 116, 139, 0.3)';
-  }};
+  border: 2px solid rgba(255, 215, 0, 0.4);
+  box-shadow: 0 10px 30px rgba(30, 58, 138, 0.4), 0 0 40px rgba(255, 215, 0, 0.2);
   text-align: center;
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(20px);
+  position: relative;
+  overflow: hidden;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transition: left 0.6s ease;
+  }
   
   &:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 12px 30px ${props => {
-      if (props.$field === 'audio') return 'rgba(59, 130, 246, 0.4)';
-      if (props.$field === 'enhancement') return 'rgba(245, 158, 11, 0.4)';
-      if (props.$field === 'security') return 'rgba(239, 68, 68, 0.4)';
-      return 'rgba(100, 116, 139, 0.4)';
-    }};
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 0 15px 50px rgba(30, 58, 138, 0.6), 0 0 60px rgba(255, 215, 0, 0.4);
+    border-color: rgba(255, 215, 0, 0.7);
+    filter: brightness(1.2) saturate(1.1);
+    
+    &::before {
+      left: 100%;
+    }
+  }
+  
+  &:active {
+    transform: translateY(-2px) scale(1.01);
   }
 `;
 
