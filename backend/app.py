@@ -65,6 +65,14 @@ except ImportError:
     comprehensive_defense_available = False
     logger.warning("Could not import Comprehensive Defense API blueprint")
 
+# Import Maximum Security Defense API
+try:
+    from api.maximum_security_defense import maximum_security_api
+    maximum_security_available = True
+except ImportError:
+    maximum_security_available = False
+    logger.warning("Could not import Maximum Security Defense API blueprint")
+
 # Import Ted AI assistant API
 try:
     from api.ted_api import ted_api
