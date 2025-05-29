@@ -24,7 +24,8 @@ import {
   FaSignal, 
   FaLightbulb, 
   FaBolt,
-  FaDatabase
+  FaDatabase,
+  FaMapMarkerAlt
 } from 'react-icons/fa';
 
 // Homepage-style animations
@@ -194,6 +195,17 @@ const SecurityAnalyzer = () => {
   const [detectedTransmitters, setDetectedTransmitters] = useState([]);
   const [activeBlocks, setActiveBlocks] = useState([]);
   const [quickScanInProgress, setQuickScanInProgress] = useState(false);
+  
+  // GPS Precision Detection States
+  const [precisionDetectionActive, setPrecisionDetectionActive] = useState(false);
+  const [detectedDevices, setDetectedDevices] = useState([]);
+  const [gpsCoordinates, setGpsCoordinates] = useState({
+    latitude: 0.0,
+    longitude: 0.0,
+    altitude: 0.0,
+    scanRadius: 1000
+  });
+  const [precisionScanInProgress, setPrecisionScanInProgress] = useState(false);
   
   const securityFunctions = [
     {
@@ -439,6 +451,87 @@ const SecurityAnalyzer = () => {
     }
   };
 
+  // GPS Precision Detection Functions
+  const performPrecisionDetection = async () => {
+    setPrecisionScanInProgress(true);
+    try {
+      const response = await fetch('/api/precision/detect-all-threats', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          latitude: gpsCoordinates.latitude,
+          longitude: gpsCoordinates.longitude,
+          altitude: gpsCoordinates.altitude,
+          scan_radius: gpsCoordinates.scanRadius
+        })
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        setDetectedDevices(data.detections || []);
+        console.log(`GPS Precision Detection Complete! Found ${data.total_devices_detected} devices`);
+      }
+    } catch (error) {
+      console.error('Precision detection failed:', error);
+    } finally {
+      setPrecisionScanInProgress(false);
+    }
+  };
+
+  const detectElectromagneticDevices = async () => {
+    setPrecisionScanInProgress(true);
+    try {
+      const response = await fetch('/api/precision/detect-electromagnetic', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          latitude: gpsCoordinates.latitude,
+          longitude: gpsCoordinates.longitude,
+          altitude: gpsCoordinates.altitude,
+          scan_radius: gpsCoordinates.scanRadius
+        })
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        const emDevices = data.detections || [];
+        setDetectedDevices(prev => [...prev, ...emDevices]);
+        console.log(`Found ${data.devices_detected} electromagnetic devices with 1mm GPS precision`);
+      }
+    } catch (error) {
+      console.error('EM detection failed:', error);
+    } finally {
+      setPrecisionScanInProgress(false);
+    }
+  };
+
+  const detectDazzlerDevices = async () => {
+    setPrecisionScanInProgress(true);
+    try {
+      const response = await fetch('/api/precision/detect-dazzlers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          latitude: gpsCoordinates.latitude,
+          longitude: gpsCoordinates.longitude,
+          altitude: gpsCoordinates.altitude,
+          max_range: gpsCoordinates.scanRadius
+        })
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        const dazzlerDevices = data.detections || [];
+        setDetectedDevices(prev => [...prev, ...dazzlerDevices]);
+        console.log(`Found ${data.devices_detected} dazzler devices with millimeter precision`);
+      }
+    } catch (error) {
+      console.error('Dazzler detection failed:', error);
+    } finally {
+      setPrecisionScanInProgress(false);
+    }
+  };
+
   const disableBlock = async (blockId) => {
     try {
       await fetch(`/api/auracast/disable-block/${blockId}`, {
@@ -663,6 +756,248 @@ const SecurityAnalyzer = () => {
           }}>
             <QuantumThreatVisualization />
           </div>
+        </div>
+      </SectionContainer>
+
+      {/* GPS Precision Detection Section */}
+      <SectionContainer>
+        <div style={{position: 'relative', zIndex: 1}}>
+          <h3 style={{ 
+            color: '#3b82f6',
+            margin: '0 0 1.5rem 0',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+            fontSize: '1.4rem',
+            fontWeight: '700',
+            textAlign: 'center',
+            justifyContent: 'center'
+          }}>
+            <FaMapMarkerAlt />
+            GPS Precision Detection (1mm Accuracy)
+          </h3>
+          
+          {/* GPS Coordinates Input */}
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+            gap: '1rem',
+            marginBottom: '1.5rem',
+            padding: '1.5rem',
+            background: 'rgba(59, 130, 246, 0.05)',
+            borderRadius: '12px',
+            border: '1px solid rgba(59, 130, 246, 0.2)'
+          }}>
+            <div>
+              <label style={{color: '#3b82f6', fontSize: '0.9rem', fontWeight: '600', marginBottom: '0.5rem', display: 'block'}}>
+                Latitude
+              </label>
+              <input
+                type="number"
+                step="0.000001"
+                value={gpsCoordinates.latitude}
+                onChange={(e) => setGpsCoordinates(prev => ({...prev, latitude: parseFloat(e.target.value) || 0}))}
+                style={{
+                  width: '100%',
+                  padding: '0.75rem',
+                  background: 'rgba(255, 255, 255, 0.1)',
+                  border: '1px solid rgba(59, 130, 246, 0.3)',
+                  borderRadius: '8px',
+                  color: 'white',
+                  fontSize: '0.9rem'
+                }}
+                placeholder="0.000000"
+              />
+            </div>
+            <div>
+              <label style={{color: '#3b82f6', fontSize: '0.9rem', fontWeight: '600', marginBottom: '0.5rem', display: 'block'}}>
+                Longitude
+              </label>
+              <input
+                type="number"
+                step="0.000001"
+                value={gpsCoordinates.longitude}
+                onChange={(e) => setGpsCoordinates(prev => ({...prev, longitude: parseFloat(e.target.value) || 0}))}
+                style={{
+                  width: '100%',
+                  padding: '0.75rem',
+                  background: 'rgba(255, 255, 255, 0.1)',
+                  border: '1px solid rgba(59, 130, 246, 0.3)',
+                  borderRadius: '8px',
+                  color: 'white',
+                  fontSize: '0.9rem'
+                }}
+                placeholder="0.000000"
+              />
+            </div>
+            <div>
+              <label style={{color: '#3b82f6', fontSize: '0.9rem', fontWeight: '600', marginBottom: '0.5rem', display: 'block'}}>
+                Altitude (m)
+              </label>
+              <input
+                type="number"
+                value={gpsCoordinates.altitude}
+                onChange={(e) => setGpsCoordinates(prev => ({...prev, altitude: parseFloat(e.target.value) || 0}))}
+                style={{
+                  width: '100%',
+                  padding: '0.75rem',
+                  background: 'rgba(255, 255, 255, 0.1)',
+                  border: '1px solid rgba(59, 130, 246, 0.3)',
+                  borderRadius: '8px',
+                  color: 'white',
+                  fontSize: '0.9rem'
+                }}
+                placeholder="0"
+              />
+            </div>
+            <div>
+              <label style={{color: '#3b82f6', fontSize: '0.9rem', fontWeight: '600', marginBottom: '0.5rem', display: 'block'}}>
+                Scan Radius (m)
+              </label>
+              <input
+                type="number"
+                value={gpsCoordinates.scanRadius}
+                onChange={(e) => setGpsCoordinates(prev => ({...prev, scanRadius: parseFloat(e.target.value) || 1000}))}
+                style={{
+                  width: '100%',
+                  padding: '0.75rem',
+                  background: 'rgba(255, 255, 255, 0.1)',
+                  border: '1px solid rgba(59, 130, 246, 0.3)',
+                  borderRadius: '8px',
+                  color: 'white',
+                  fontSize: '0.9rem'
+                }}
+                placeholder="1000"
+              />
+            </div>
+          </div>
+
+          {/* Precision Detection Buttons */}
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+            gap: '1rem',
+            marginBottom: '1.5rem'
+          }}>
+            <button
+              onClick={performPrecisionDetection}
+              disabled={precisionScanInProgress}
+              style={{
+                padding: '1rem 1.5rem',
+                background: precisionScanInProgress 
+                  ? 'linear-gradient(135deg, #f59e0b, #d97706)'
+                  : 'linear-gradient(135deg, #8b5cf6, #7c3aed)',
+                color: 'white',
+                border: 'none',
+                borderRadius: '12px',
+                fontWeight: '600',
+                cursor: precisionScanInProgress ? 'not-allowed' : 'pointer',
+                transition: 'all 0.3s ease',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '0.5rem',
+                fontSize: '0.9rem'
+              }}
+            >
+              <FaSearch />
+              {precisionScanInProgress ? 'SCANNING...' : 'DETECT ALL THREATS'}
+            </button>
+            
+            <button
+              onClick={detectElectromagneticDevices}
+              disabled={precisionScanInProgress}
+              style={{
+                padding: '1rem 1.5rem',
+                background: precisionScanInProgress 
+                  ? 'linear-gradient(135deg, #f59e0b, #d97706)'
+                  : 'linear-gradient(135deg, #ef4444, #dc2626)',
+                color: 'white',
+                border: 'none',
+                borderRadius: '12px',
+                fontWeight: '600',
+                cursor: precisionScanInProgress ? 'not-allowed' : 'pointer',
+                transition: 'all 0.3s ease',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '0.5rem',
+                fontSize: '0.9rem'
+              }}
+            >
+              <FaBolt />
+              EM DEVICES
+            </button>
+            
+            <button
+              onClick={detectDazzlerDevices}
+              disabled={precisionScanInProgress}
+              style={{
+                padding: '1rem 1.5rem',
+                background: precisionScanInProgress 
+                  ? 'linear-gradient(135deg, #f59e0b, #d97706)'
+                  : 'linear-gradient(135deg, #f59e0b, #d97706)',
+                color: 'white',
+                border: 'none',
+                borderRadius: '12px',
+                fontWeight: '600',
+                cursor: precisionScanInProgress ? 'not-allowed' : 'pointer',
+                transition: 'all 0.3s ease',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '0.5rem',
+                fontSize: '0.9rem'
+              }}
+            >
+              <FaEye />
+              DAZZLER DEVICES
+            </button>
+          </div>
+
+          {/* Detected Devices Display */}
+          {detectedDevices.length > 0 && (
+            <div style={{
+              padding: '1.5rem',
+              background: 'rgba(139, 92, 246, 0.05)',
+              borderRadius: '12px',
+              border: '1px solid rgba(139, 92, 246, 0.2)'
+            }}>
+              <h4 style={{
+                color: '#8b5cf6',
+                margin: '0 0 1rem 0',
+                fontSize: '1.1rem',
+                fontWeight: '600'
+              }}>
+                Detected Devices ({detectedDevices.length}) - GPS Precision Map
+              </h4>
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+                gap: '1rem'
+              }}>
+                {detectedDevices.map((device, index) => (
+                  <div key={index} style={{
+                    padding: '1rem',
+                    background: 'rgba(255, 255, 255, 0.05)',
+                    borderRadius: '8px',
+                    border: '1px solid rgba(255, 255, 255, 0.1)'
+                  }}>
+                    <div style={{color: 'rgba(255, 255, 255, 0.9)', fontWeight: '600', marginBottom: '0.5rem'}}>
+                      {device.device_type || 'Unknown Device'}
+                    </div>
+                    <div style={{fontSize: '0.8rem', color: 'rgba(255, 255, 255, 0.7)'}}>
+                      GPS: {device.latitude?.toFixed(6)}, {device.longitude?.toFixed(6)}
+                      <br />
+                      Altitude: {device.altitude}m | Range: {device.estimated_range}m
+                      <br />
+                      Confidence: {(device.confidence_score * 100).toFixed(1)}%
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </SectionContainer>
 
