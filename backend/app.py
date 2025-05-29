@@ -2215,6 +2215,24 @@ def get_active_jammers():
             "message": f"Server error: {str(e)}"
         }), 500
 
+# Root route to serve the application
+@app.route('/')
+def index():
+    """Root route that serves the Security Analyzer application"""
+    return jsonify({
+        "application": "Audify AI Quantum Security Platform",
+        "status": "operational",
+        "frontend_url": "http://localhost:3000",
+        "security_analyzer": "/security-analyzer",
+        "api_status": "active",
+        "capabilities": [
+            "Multi-language threat detection",
+            "GPS precision location",
+            "Real-time monitoring", 
+            "Universal neutralization"
+        ]
+    })
+
 # Real-time monitoring blueprint should already be registered above if available
 
 # API endpoints for the merged monitoring system
