@@ -116,6 +116,15 @@ class AdvancedDefenseMatrix:
                 'range_meters': 3000,
                 'active': True,
                 'neutralization_success_rate': 0.97
+            },
+            'tsunami_siren_override': {
+                'target_frequencies': [20, 20000],  # Full audio spectrum override
+                'override_power': 1500.0,  # High power for audio takeover
+                'range_meters': 5000,
+                'active': True,
+                'override_success_rate': 0.99,
+                'siren_frequency': 1000,  # 1kHz tsunami warning tone
+                'duration_seconds': 30
             }
         }
         logger.info("Interference destructors armed - Aggressive neutralization protocols ready")
