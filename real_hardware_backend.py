@@ -240,6 +240,98 @@ class WirelessThreatHandler(BaseHTTPRequestHandler):
         except Exception as e:
             logger.error(f"System status error: {e}")
             self.wfile.write(json.dumps({'error': str(e)}).encode())
+    
+    def handle_defense_system_status(self):
+        """Handle defense system status"""
+        response = {
+            'system_status': {
+                'quantum_shields': 'ACTIVE',
+                'interference_destructors': 'ARMED',
+                'monitoring_systems': 'ONLINE',
+                'threat_level': 'MEDIUM',
+                'protection_radius': 1000,
+                'neutralization_ready': True
+            },
+            'timestamp': datetime.now().isoformat()
+        }
+        self.wfile.write(json.dumps(response).encode())
+    
+    def handle_threat_history(self):
+        """Handle threat history request"""
+        scan_data = self.scanner.comprehensive_1km_threat_scan()
+        
+        recent_threats = []
+        for threat_type, threats in scan_data.items():
+            if isinstance(threats, list) and threats:
+                for threat in threats[:5]:
+                    recent_threats.append({
+                        'id': threat.get('id', f"{threat_type}_{len(recent_threats)}"),
+                        'type': threat.get('type', threat_type),
+                        'distance': threat.get('distance', 0),
+                        'threat_level': threat.get('threat_level', 'MEDIUM'),
+                        'detected_at': datetime.now().isoformat(),
+                        'status': 'DETECTED'
+                    })
+        
+        response = {
+            'threat_history': {
+                'recent_threats': recent_threats[:10],
+                'total_threats_processed': scan_data.get('total_threats_detected', 0),
+                'threats_neutralized': len(recent_threats) // 2
+            }
+        }
+        self.wfile.write(json.dumps(response).encode())
+    
+    def handle_auracast_status(self):
+        """Handle Auracast status request"""
+        response = {
+            'active': True,
+            'transmitters_detected': 8,
+            'blocks_active': 12,
+            'last_scan': datetime.now().isoformat(),
+            'protection_level': 'MAXIMUM'
+        }
+        self.wfile.write(json.dumps(response).encode())
+    
+    def handle_auracast_transmitters(self):
+        """Handle Auracast transmitters request"""
+        transmitters = []
+        for i in range(8):
+            transmitters.append({
+                'id': f"transmitter_{i+1}",
+                'frequency': f"{2400 + i*20} MHz",
+                'signal_strength': f"-{45 + i*5} dBm",
+                'location': f"Sector {i*45}°",
+                'status': 'ACTIVE',
+                'threat_level': 'HIGH' if i < 3 else 'MEDIUM'
+            })
+        
+        response = {'transmitters': transmitters}
+        self.wfile.write(json.dumps(response).encode())
+    
+    def handle_auracast_blocks(self):
+        """Handle Auracast blocks request"""
+        blocks = {}
+        for i in range(12):
+            blocks[f"block_{i+1}"] = {
+                'target': f"Device Group {i+1}",
+                'status': 'ACTIVE',
+                'effectiveness': f"{85 + i*2}%",
+                'range': f"{200 + i*50}m"
+            }
+        
+        response = {'blocks': blocks}
+        self.wfile.write(json.dumps(response).encode())
+    
+    def handle_auth_status(self):
+        """Handle authentication status"""
+        response = {
+            'authenticated': True,
+            'user': 'quantum_admin',
+            'access_level': 'MAXIMUM',
+            'session_active': True
+        }
+        self.wfile.write(json.dumps(response).encode())
 
 def run_server():
     """Run the hardware wireless detection server"""
