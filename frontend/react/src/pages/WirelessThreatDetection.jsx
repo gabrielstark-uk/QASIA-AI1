@@ -331,6 +331,7 @@ const WirelessThreatDetection = () => {
   const [userLocation, setUserLocation] = useState({ latitude: 51.383314, longitude: 0.501061 });
   const [sirenActive, setSirenActive] = useState(false);
   const [neutralizationReady, setNeutralizationReady] = useState(false);
+  const [selectedSong, setSelectedSong] = useState('');
 
   useEffect(() => {
     // Get user's current location
@@ -503,9 +504,50 @@ const WirelessThreatDetection = () => {
       <Header>
         <Title>📡 Wireless Threat Detection</Title>
         <Subtitle>
-          Multi-language wireless scanning system using Rust, Ada, Julia & R for radioactive thermal signature detection within 500m radius
+          Enhanced 1KM range laser weapon detection with music transmission neutralization capabilities
         </Subtitle>
       </Header>
+
+      <EnhancedFeatureContainer>
+        <FeatureTitle>🎯 Enhanced 1KM Laser Weapon Detection & Music Neutralization</FeatureTitle>
+        <FeatureGrid>
+          <FeatureCard>
+            <FaBolt style={{ color: '#00ffff', fontSize: '2rem', marginBottom: '0.5rem' }} />
+            <h4>1000m Range</h4>
+            <p>Extended detection radius for all laser-based weapons</p>
+          </FeatureCard>
+          <FeatureCard>
+            <FaExclamationTriangle style={{ color: '#ff6b6b', fontSize: '2rem', marginBottom: '0.5rem' }} />
+            <h4>All Laser Types</h4>
+            <p>Dazzlers, cannons, targeting systems, rangefinders, beam weapons</p>
+          </FeatureCard>
+          <FeatureCard>
+            <FaVolumeUp style={{ color: '#ffd700', fontSize: '2rem', marginBottom: '0.5rem' }} />
+            <h4>Music Arsenal</h4>
+            <p>Transmit disruptive audio to neutralize threat sources</p>
+          </FeatureCard>
+        </FeatureGrid>
+        
+        <MusicArsenal>
+          <h4 style={{ color: '#ffd700', marginBottom: '1rem', textAlign: 'center' }}>🎵 Music Neutralization Arsenal</h4>
+          <div style={{ textAlign: 'center' }}>
+            <MusicButton onClick={() => setSelectedSong('barbie_girl')}>
+              🎀 Barbie Girl by Aqua (2.4GHz)
+            </MusicButton>
+            <MusicButton onClick={() => setSelectedSong('thot_shit')}>
+              🔥 Thot Shit by Megan Thee Stallion (5GHz)
+            </MusicButton>
+            <MusicButton onClick={() => setSelectedSong('wap')}>
+              💎 WAP by Cardi B (Dual-Band)
+            </MusicButton>
+          </div>
+          {selectedSong && (
+            <p style={{ color: '#ffd700', marginTop: '1rem', textAlign: 'center', fontWeight: 'bold' }}>
+              🎯 Selected: {selectedSong.replace('_', ' ').toUpperCase()} - Ready for maximum volume transmission
+            </p>
+          )}
+        </MusicArsenal>
+      </EnhancedFeatureContainer>
 
       <MainGrid>
         <Section>
@@ -536,7 +578,7 @@ const WirelessThreatDetection = () => {
             </SectionTitle>
             <CoordinateText>LAT: {userLocation.latitude.toFixed(6)}</CoordinateText>
             <CoordinateText>LON: {userLocation.longitude.toFixed(6)}</CoordinateText>
-            <CoordinateText>SCAN RADIUS: 500.0m</CoordinateText>
+            <CoordinateText>SCAN RADIUS: 1000.0m (1KM ENHANCED)</CoordinateText>
           </LocationDisplay>
 
           <SirenStatus $active={sirenActive}>
