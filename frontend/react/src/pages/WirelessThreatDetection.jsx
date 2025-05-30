@@ -6,7 +6,8 @@ import { FaSearch, FaExclamationTriangle, FaBolt, FaShieldAlt, FaMapMarkerAlt, F
 const Container = styled.div`
   min-height: 100vh;
   padding: 2rem;
-  background: transparent;
+  background: ${globalTheme.colors.background};
+  position: relative;
 `;
 
 const Header = styled.div`
@@ -136,15 +137,17 @@ const StatusText = styled.span`
 `;
 
 const ThreatCard = styled.div`
-  background: rgba(255, 71, 87, 0.1);
-  border: 1px solid #ff4757;
+  background: ${globalTheme.colors.cardBackground};
+  border: 1px solid ${globalTheme.colors.primaryGold};
   border-radius: ${globalTheme.borderRadius.medium};
   padding: 1.5rem;
   margin-bottom: 1rem;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 15px rgba(212, 175, 55, 0.1);
 `;
 
 const ThreatType = styled.h3`
-  color: #ff4757;
+  color: ${globalTheme.colors.primaryGold};
   margin: 0 0 1rem 0;
   font-size: 1.3rem;
   display: flex;
@@ -159,11 +162,12 @@ const ThreatDetail = styled.p`
 `;
 
 const LocationDisplay = styled.div`
-  background: rgba(0, 0, 0, 0.4);
+  background: ${globalTheme.colors.cardBackground};
   border: 1px solid ${globalTheme.colors.border};
   border-radius: ${globalTheme.borderRadius.medium};
   padding: 1rem;
   margin: 1rem 0;
+  backdrop-filter: blur(10px);
 `;
 
 const CoordinateText = styled.p`
@@ -174,11 +178,12 @@ const CoordinateText = styled.p`
 `;
 
 const ScanProgress = styled.div`
-  background: rgba(0, 0, 0, 0.4);
+  background: ${globalTheme.colors.cardBackground};
   border: 1px solid ${globalTheme.colors.border};
   border-radius: ${globalTheme.borderRadius.medium};
   padding: 1rem;
   margin: 1rem 0;
+  backdrop-filter: blur(10px);
 `;
 
 const ProgressText = styled.p`
@@ -188,16 +193,17 @@ const ProgressText = styled.p`
 `;
 
 const SirenStatus = styled.div`
-  background: ${props => props.$active ? 'rgba(255, 71, 87, 0.2)' : 'rgba(0, 0, 0, 0.4)'};
+  background: ${props => props.$active ? 'rgba(255, 71, 87, 0.2)' : globalTheme.colors.cardBackground};
   border: 1px solid ${props => props.$active ? '#ff4757' : globalTheme.colors.border};
   border-radius: ${globalTheme.borderRadius.medium};
   padding: 1rem;
   margin: 1rem 0;
   text-align: center;
+  backdrop-filter: blur(10px);
 `;
 
 const SirenText = styled.p`
-  color: ${props => props.$active ? '#ff4757' : globalTheme.colors.textSecondary};
+  color: ${props => props.$active ? '#ff4757' : globalTheme.colors.primaryGold};
   margin: 0;
   font-weight: bold;
   font-size: 1.1rem;
