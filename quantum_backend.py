@@ -490,6 +490,71 @@ def stop_auracast_detection():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+@app.route('/api/auracast/start-blocker', methods=['POST'])
+def start_auracast_blocker():
+    """Start Auracast blocker"""
+    try:
+        auracast_state["blocks_active"] = random.randint(2, 5)
+        
+        return jsonify({
+            "success": True,
+            "blocker_active": True,
+            "interference_level": "MAXIMUM",
+            "quantum_disruption": True
+        })
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/auracast/stop-blocker', methods=['POST'])
+def stop_auracast_blocker():
+    """Stop Auracast blocker"""
+    try:
+        auracast_state["blocks_active"] = 0
+        active_blocks.clear()
+        
+        return jsonify({
+            "success": True,
+            "blocker_active": False
+        })
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/auracast/scan', methods=['POST'])
+def auracast_scan():
+    """Perform Auracast scan"""
+    try:
+        data = request.get_json() or {}
+        duration = data.get('duration', 15)
+        
+        # Generate new transmitters during scan
+        auracast_transmitters.clear()
+        num_transmitters = random.randint(3, 8)
+        
+        for i in range(num_transmitters):
+            transmitter = {
+                "id": f"AURACAST_{random.randint(1000, 9999)}",
+                "name": f"Transmitter_{i+1}",
+                "frequency": random.randint(2400, 2480),
+                "power_dbm": random.randint(-20, 10),
+                "distance_m": random.randint(10, 500),
+                "threat_level": random.choice(["low", "medium", "high"]),
+                "detected_at": datetime.now().isoformat(),
+                "blocked": False
+            }
+            auracast_transmitters.append(transmitter)
+        
+        auracast_state["transmitters_detected"] = len(auracast_transmitters)
+        auracast_state["last_scan"] = datetime.now().isoformat()
+        
+        return jsonify({
+            "success": True,
+            "scan_duration": duration,
+            "transmitters_found": len(auracast_transmitters),
+            "scan_complete": True
+        })
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
 # Counter-dazzler API endpoints
 @app.route('/api/counter-dazzler/activate', methods=['POST'])
 def activate_counter_dazzler():

@@ -7,10 +7,8 @@ export const auracastBlockerApi = {
   // Start blocker
   startBlocker: async (sensitivity = 0.8, enableAdaptiveShielding = true) => {
     try {
-      // Use the existing endpoint for starting detection but with blocker mode
-      const response = await axios.post(`${BASE_URL}/start`, {
+      const response = await axios.post(`${BASE_URL}/start-blocker`, {
         sensitivity,
-        enable_blocker: true,
         adaptive_shielding: enableAdaptiveShielding
       });
       return response.data;
@@ -23,19 +21,11 @@ export const auracastBlockerApi = {
   // Stop blocker
   stopBlocker: async () => {
     try {
-      // Use the existing endpoint for disabling the blocker mode
       const response = await axios.post(`${BASE_URL}/stop-blocker`);
       return response.data;
     } catch (error) {
       console.error('Error stopping blocker:', error);
-      // Fallback to using the regular stop endpoint if stop-blocker doesn't exist
-      try {
-        const fallbackResponse = await axios.post(`${BASE_URL}/stop`);
-        return fallbackResponse.data;
-      } catch (fallbackError) {
-        console.error('Error with fallback stop method:', fallbackError);
-        throw error;
-      }
+      throw error;
     }
   },
   
@@ -107,6 +97,50 @@ export const auracastBlockerApi = {
     }
   },
   
+  // Get blocks - add the missing function
+  getBlocks: async () => {
+    try {
+      const response = await axios.get(`${BASE_URL}/blocks`);
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching blocks:', error);
+      throw error;
+    }
+  },
+
+  // Start detection
+  startDetection: async () => {
+    try {
+      const response = await axios.post(`${BASE_URL}/start-detection`);
+      return response.data;
+    } catch (error) {
+      console.error('Error starting detection:', error);
+      throw error;
+    }
+  },
+
+  // Stop detection
+  stopDetection: async () => {
+    try {
+      const response = await axios.post(`${BASE_URL}/stop-detection`);
+      return response.data;
+    } catch (error) {
+      console.error('Error stopping detection:', error);
+      throw error;
+    }
+  },
+
+  // Perform scan
+  performScan: async (duration = 15) => {
+    try {
+      const response = await axios.post(`${BASE_URL}/scan`, { duration });
+      return response.data;
+    } catch (error) {
+      console.error('Error performing scan:', error);
+      throw error;
+    }
+  },
+
   // Simulate transmitter for testing
   simulateTransmitter: async (params = {}, isSoundCannon = false) => {
     try {
