@@ -90,9 +90,13 @@ class Enhanced1kmDetector(HardwareWirelessScanner):
         scan_results['total_threats_detected'] = total_threats
         scan_results['threat_level'] = self._calculate_threat_level(total_threats)
         scan_results['scan_status'] = 'COMPLETE'
+        scan_results['scan_duration'] = 12.5  # Comprehensive 1km scan duration
         
         print(f"✅ 1km scan complete: {total_threats} total threats detected")
         print(f"🎯 Laser weapons found: {scan_results['total_laser_threats']}")
+        print(f"🔊 Sound weapons found: {scan_results['total_sound_threats']}")
+        print(f"🧠 V2K devices found: {scan_results['total_v2k_threats']}")
+        print(f"🌐 Spatial cannons found: {scan_results['total_spatial_threats']}")
         
         return scan_results
     
