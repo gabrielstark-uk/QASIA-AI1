@@ -22,11 +22,23 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "Frontend React App"
+args = "Backend API Server"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "Quantum Backend"
+args = "Frontend React App"
+
+[[workflows.workflow]]
+name = "Backend API Server"
+author = "agent"
+
+[workflows.workflow.metadata]
+agentRequireRestartOnSave = false
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python run_optimized.py"
+waitForPort = 5000
 
 [[workflows.workflow]]
 name = "Frontend React App"
@@ -39,15 +51,6 @@ agentRequireRestartOnSave = false
 task = "shell.exec"
 args = "cd frontend/react && npx vite --port 3000 --host"
 waitForPort = 3000
-
-[[workflows.workflow]]
-name = "Quantum Backend"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "python quantum_backend.py"
-waitForPort = 5000
 
 [[ports]]
 localPort = 3000

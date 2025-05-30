@@ -56,7 +56,7 @@ const StatusItem = styled.div`
 
   svg {
     margin-right: 0.5rem;
-    color: ${props => props.$active ? '#4CD964' : '#FF3B30'};
+    color: ${props => props.active ? '#4CD964' : '#FF3B30'};
   }
 `;
 
@@ -74,7 +74,7 @@ const ButtonsRow = styled.div`
 `;
 
 const Button = styled.button`
-  background: ${props => props.$primary ? 'var(--gradient-royal-blue)' : 'rgba(0, 0, 0, 0.3)'};
+  background: ${props => props.primary ? 'var(--gradient-royal-blue)' : 'rgba(0, 0, 0, 0.3)'};
   color: #fff;
   border: none;
   border-radius: 4px;
@@ -86,7 +86,7 @@ const Button = styled.button`
   transition: all 0.3s ease;
   
   &:hover {
-    background: ${props => props.$primary ? 'var(--gradient-royal-blue-hover)' : 'rgba(0, 0, 0, 0.4)'};
+    background: ${props => props.primary ? 'var(--gradient-royal-blue-hover)' : 'rgba(0, 0, 0, 0.4)'};
     transform: translateY(-2px);
   }
   
@@ -170,8 +170,8 @@ const Tabs = styled.div`
 
 const Tab = styled.div`
   padding: 0.5rem 1rem;
-  color: ${props => props.$active ? '#fff' : 'rgba(255, 255, 255, 0.5)'};
-  font-weight: ${props => props.$active ? 'bold' : 'normal'};
+  color: ${props => props.active ? '#fff' : 'rgba(255, 255, 255, 0.5)'};
+  font-weight: ${props => props.active ? 'bold' : 'normal'};
   cursor: pointer;
   position: relative;
   
@@ -182,7 +182,7 @@ const Tab = styled.div`
     left: 0;
     width: 100%;
     height: 2px;
-    background: ${props => props.$active ? 'var(--gradient-royal-blue)' : 'transparent'};
+    background: ${props => props.active ? 'var(--gradient-royal-blue)' : 'transparent'};
     transition: all 0.3s ease;
   }
   
@@ -198,7 +198,8 @@ const LoadingSpinner = styled.div`
   border: 2px solid rgba(255, 255, 255, 0.3);
   border-radius: 50%;
   border-top-color: #fff;
-  animation: spin 1s ease-in-out infinite;
+  animation: spin 1s linear infinite;
+  margin-right: 0.5rem;
   
   @keyframes spin {
     to { transform: rotate(360deg); }
@@ -207,13 +208,14 @@ const LoadingSpinner = styled.div`
 
 const NoTransmitters = styled.div`
   text-align: center;
-  padding: 2rem;
+  padding: 2rem 0;
   color: rgba(255, 255, 255, 0.5);
-  font-size: 0.9rem;
+  font-style: italic;
 `;
 
-const AuracastBlocker = () => {
-  const [status, setStatus] = useState({
+function AuracastBlocker() {
+  const [activeTab, setActiveTab] = useState('transmitters');
+  const [status, setStatus] = useState({ 
     detectorRunning: false,
     blockerRunning: false,
     transmittersDetected: 0,
@@ -221,9 +223,9 @@ const AuracastBlocker = () => {
   });
   const [transmitters, setTransmitters] = useState([]);
   const [blocks, setBlocks] = useState([]);
-  const [activeTab, setActiveTab] = useState('transmitters');
-  const [loading, setLoading] = useState({
-    transmitters: false,
+  const [loading, setLoading] = useState({ 
+    status: false, 
+    transmitters: false, 
     blocks: false,
     startDetector: false,
     stopDetector: false,
@@ -251,16 +253,16 @@ const AuracastBlocker = () => {
   }, []);
   
   const fetchStatus = async () => {
+    setLoading(prev => ({ ...prev, status: true }));
     try {
       const response = await auracastBlockerApi.getStatus();
-      setStatus({
-        detectorRunning: response.active || false,
-        blockerRunning: response.blocks_active > 0,
-        transmittersDetected: response.transmitters_detected || 0,
-        activeBlocks: response.blocks_active || 0
-      });
+      setStatus(response);
+      setError(null);
     } catch (err) {
       console.error('Error fetching status:', err);
+      setError('Failed to load Auracast status');
+    } finally {
+      setLoading(prev => ({ ...prev, status: false }));
     }
   };
   
@@ -296,11 +298,12 @@ const AuracastBlocker = () => {
       await fetchTransmitters();
     } catch (err) {
       console.error('Error starting detection:', err);
+      setError('Failed to start detection');
     } finally {
       setLoading(prev => ({ ...prev, startDetector: false }));
     }
   };
-
+  
   const stopDetection = async () => {
     setLoading(prev => ({ ...prev, stopDetector: true }));
     try {
@@ -308,80 +311,117 @@ const AuracastBlocker = () => {
       await fetchStatus();
     } catch (err) {
       console.error('Error stopping detection:', err);
+      setError('Failed to stop detection');
     } finally {
       setLoading(prev => ({ ...prev, stopDetector: false }));
     }
   };
-
+  
   const startBlocker = async () => {
     setLoading(prev => ({ ...prev, startBlocker: true }));
     try {
-      await auracastBlockerApi.startBlocker();
+      await auracastBlockerApi.startBlocker({
+        auto_block: true,
+        sensitivity: 0.7
+      });
       await fetchStatus();
-      await fetchBlocks();
     } catch (err) {
       console.error('Error starting blocker:', err);
+      setError('Failed to start blocker');
     } finally {
       setLoading(prev => ({ ...prev, startBlocker: false }));
     }
   };
-
+  
   const stopBlocker = async () => {
     setLoading(prev => ({ ...prev, stopBlocker: true }));
     try {
       await auracastBlockerApi.stopBlocker();
       await fetchStatus();
-      await fetchBlocks();
     } catch (err) {
       console.error('Error stopping blocker:', err);
+      setError('Failed to stop blocker');
     } finally {
       setLoading(prev => ({ ...prev, stopBlocker: false }));
     }
   };
-
-  const startScan = async () => {
-    setScanInProgress(true);
-    setLoading(prev => ({ ...prev, scan: true }));
+  
+  const blockTransmitter = async (transmitterId) => {
     try {
-      await auracastBlockerApi.performScan(15);
-      
-      setTimeout(async () => {
-        await fetchTransmitters();
-        await fetchBlocks();
-        setScanInProgress(false);
-      }, 15000);
+      await auracastBlockerApi.blockTransmitter({
+        transmitter_id: transmitterId,
+        block_type: 'adaptive', // Using advanced blocking method
+        duration: null // Indefinite duration
+      });
+      await fetchBlocks();
+      await fetchStatus();
     } catch (err) {
-      console.error('Error performing scan:', err);
+      console.error('Error blocking transmitter:', err);
+      setError('Failed to block transmitter');
+    }
+  };
+  
+  const disableBlock = async (blockId) => {
+    try {
+      await auracastBlockerApi.disableBlock(blockId);
+      await fetchBlocks();
+      await fetchStatus();
+    } catch (err) {
+      console.error('Error disabling block:', err);
+      setError('Failed to disable block');
+    }
+  };
+  
+  const startScan = async () => {
+    setLoading(prev => ({ ...prev, scan: true }));
+    setScanInProgress(true);
+    try {
+      await auracastBlockerApi.scanEnvironment({ duration: 15 });
+      
+      // Poll for transmitters during scan
+      let scanInterval = setInterval(async () => {
+        await fetchTransmitters();
+      }, 2000);
+      
+      // End scan after 15 seconds
+      setTimeout(() => {
+        clearInterval(scanInterval);
+        setScanInProgress(false);
+        setLoading(prev => ({ ...prev, scan: false }));
+        fetchTransmitters();
+      }, 16000);
+      
+    } catch (err) {
+      console.error('Error starting scan:', err);
+      setError('Failed to start scan');
       setScanInProgress(false);
-    } finally {
       setLoading(prev => ({ ...prev, scan: false }));
     }
   };
-
+  
   return (
     <BlockerContainer>
       <BlockerHeader>
         <Title>
-          <FaShieldAlt />
-          AURACAST DEFENSE SYSTEM
+          <FaShieldAlt /> Auracast Blocker
           <Slogan>UNPRECEDENTED TECHNOLOGY</Slogan>
         </Title>
       </BlockerHeader>
       
       <Status>
-        <StatusItem $active={status.detectorRunning}>
+        <StatusItem active={status.detectorRunning}>
           {status.detectorRunning ? <FaPlay /> : <FaStop />}
           Detector: {status.detectorRunning ? 'Running' : 'Stopped'}
         </StatusItem>
-        <StatusItem $active={status.blockerRunning}>
+        <StatusItem active={status.blockerRunning}>
           {status.blockerRunning ? <FaShieldAlt /> : <FaLock />}
           Blocker: {status.blockerRunning ? 'Active' : 'Inactive'}
         </StatusItem>
-        <StatusItem $active={status.transmittersDetected > 0}>
+        <StatusItem active={status.transmittersDetected > 0}>
           <FaRadiation />
           Transmitters: {status.transmittersDetected}
         </StatusItem>
-        <StatusItem $active={status.activeBlocks > 0}>
+        <StatusItem active={status.activeBlocks > 0}>
           <FaLock />
           Active Blocks: {status.activeBlocks}
         </StatusItem>
@@ -395,7 +435,7 @@ const AuracastBlocker = () => {
       
       <ButtonsRow>
         {!status.detectorRunning ? (
-          <Button $primary onClick={startDetection} disabled={loading.startDetector}>
+          <Button primary onClick={startDetection} disabled={loading.startDetector}>
             {loading.startDetector ? <LoadingSpinner /> : <FaPlay />}
             Start Detection
           </Button>
@@ -407,7 +447,7 @@ const AuracastBlocker = () => {
         )}
         
         {!status.blockerRunning ? (
-          <Button $primary onClick={startBlocker} disabled={loading.startBlocker}>
+          <Button primary onClick={startBlocker} disabled={loading.startBlocker}>
             {loading.startBlocker ? <LoadingSpinner /> : <FaShieldAlt />}
             Activate Blocker
           </Button>
@@ -426,13 +466,13 @@ const AuracastBlocker = () => {
       
       <Tabs>
         <Tab 
-          $active={activeTab === 'transmitters'} 
+          active={activeTab === 'transmitters'} 
           onClick={() => setActiveTab('transmitters')}
         >
           Detected Transmitters
         </Tab>
         <Tab 
-          $active={activeTab === 'blocks'} 
+          active={activeTab === 'blocks'} 
           onClick={() => setActiveTab('blocks')}
         >
           Active Blocks
@@ -460,13 +500,14 @@ const AuracastBlocker = () => {
               <TransmitterInfo>
                 <div className="name">{transmitter.name}</div>
                 <div className="details">
-                  {transmitter.frequency}MHz • {transmitter.power_dbm}dBm • {transmitter.distance_m}m
+                  Type: {transmitter.type} | 
+                  Signal: {transmitter.signal_strength.toFixed(3)} | 
+                  Band: {transmitter.frequency_band}
                 </div>
               </TransmitterInfo>
               <TransmitterActions>
-                <Button onClick={() => auracastBlockerApi.blockTransmitter(transmitter.id)}>
-                  <FaLock />
-                  Block
+                <Button primary onClick={() => blockTransmitter(transmitter.id)}>
+                  <FaShieldAlt /> Block
                 </Button>
               </TransmitterActions>
             </TransmitterItem>
@@ -482,29 +523,38 @@ const AuracastBlocker = () => {
             </div>
           )}
           
-          {!loading.blocks && blocks.length === 0 && (
+          {!loading.blocks && Object.values(blocks).length === 0 && (
             <NoTransmitters>
-              <FaShieldAlt style={{ fontSize: '2rem', opacity: 0.3, marginBottom: '1rem' }} /><br />
+              <FaLock style={{ fontSize: '2rem', opacity: 0.3, marginBottom: '1rem' }} /><br />
               No active blocks<br />
-              <small>Activate blocker to start interference</small>
+              <small>Block transmitters to see them here</small>
             </NoTransmitters>
           )}
           
-          {blocks.map(block => (
-            <BlockItem key={block.id}>
-              <div>
-                <span className="block-type">{block.block_type}</span>
-                Target: {block.target_id}
-              </div>
-              <div style={{ color: '#4CD964' }}>
-                {block.effectiveness}% Effective
-              </div>
+          {Object.entries(blocks).map(([blockId, block]) => (
+            <BlockItem key={blockId}>
+              <TransmitterInfo>
+                <div className="name">
+                  <span className="block-type">{block.block_type}</span>
+                  {block.transmitter_name || block.frequency_band}
+                </div>
+                <div className="details">
+                  {block.transmitter_type && `Type: ${block.transmitter_type} | `}
+                  {block.frequency_band && `Band: ${block.frequency_band} | `}
+                  Duration: {block.end_time ? `${Math.round((block.end_time - block.start_time))}s` : 'Indefinite'}
+                </div>
+              </TransmitterInfo>
+              <TransmitterActions>
+                <Button onClick={() => disableBlock(blockId)}>
+                  <FaUnlock /> Disable
+                </Button>
+              </TransmitterActions>
             </BlockItem>
           ))}
         </BlockList>
       )}
     </BlockerContainer>
   );
-};
+}
 
 export default AuracastBlocker;

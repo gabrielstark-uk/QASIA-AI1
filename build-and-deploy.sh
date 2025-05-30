@@ -5,19 +5,16 @@
 cd "$(dirname "$0")"
 
 echo "Building frontend for production..."
-# Generate package-lock.json first, then build
-cd frontend/react && npm install && npm run build
+# Use --no-audit and --no-fund to reduce npm output and speed up installation
+cd frontend/react && npm ci --production --no-audit --no-fund && npm run build
 cd ../..
 
-# Clean up node_modules and large files to reduce size
+# Clean up node_modules to reduce size
 echo "Cleaning up node_modules to reduce size..."
 rm -rf frontend/react/node_modules
-rm -rf node_modules
-rm -rf .git  # Remove git history to save space
-rm -rf attached_assets  # Remove large asset files
-rm -rf backend/temp  # Remove temporary files
-find . -name "*.log" -delete  # Remove log files
-find . -name "__pycache__" -type d -exec rm -rf {} + 2>/dev/null || true
+rm -rf node_modules/electron  # Remove electron package which is very large
+rm -rf node_modules/app-builder-bin # Remove another large package
+rm -rf node_modules/electron-winstaller # Remove another large package
 
 # Create optimized deployment directory structure
 echo "Creating deployment directory structure..."
@@ -32,10 +29,13 @@ if [ -d "backend" ]; then
   mkdir -p deployment/backend/utils
   mkdir -p deployment/backend/config
   
-  # Copy only essential files that exist
-  [ -f "backend/app.py" ] && cp backend/app.py deployment/backend/
-  [ -f "backend/app_wrapper.py" ] && cp backend/app_wrapper.py deployment/backend/
-  [ -f "backend/audio_restoration.py" ] && cp backend/audio_restoration.py deployment/backend/
+  # Copy only essential files
+  cp backend/app.py deployment/backend/
+  cp backend/app_wrapper.py deployment/backend/
+  cp backend/audio_processor.py deployment/backend/
+  cp backend/audio_splitter.py deployment/backend/
+  cp backend/audio_restoration.py deployment/backend/
+  cp backend/transcription.py deployment/backend/
   cp -r backend/api/audio_*.py deployment/backend/api/
   cp -r backend/api/auth_*.py deployment/backend/api/
   cp -r backend/api/payment_*.py deployment/backend/api/
@@ -64,9 +64,9 @@ if [ -d "frontend/react/dist" ]; then
   cp frontend/react/dist/index.html deployment/frontend/dist/
   mkdir -p deployment/frontend/dist/assets
   
-  # Copy minified JS and CSS files if they exist, skip source maps
-  [ -f frontend/react/dist/assets/*.js ] && cp frontend/react/dist/assets/*.js deployment/frontend/dist/assets/ 2>/dev/null || true
-  [ -f frontend/react/dist/assets/*.css ] && cp frontend/react/dist/assets/*.css deployment/frontend/dist/assets/ 2>/dev/null || true
+  # Copy minified JS and CSS files, skip source maps
+  cp frontend/react/dist/assets/*.js deployment/frontend/dist/assets/
+  cp frontend/react/dist/assets/*.css deployment/frontend/dist/assets/
   rm -f deployment/frontend/dist/assets/*.map
   
   # Copy essential images, fonts, and other assets
