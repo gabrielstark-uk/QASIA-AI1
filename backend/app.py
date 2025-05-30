@@ -299,16 +299,7 @@ def serve_static(filename):
         return response
     return send_from_directory(directory, filename)
 
-# SPA route handler to redirect all non-API paths to the React app
-@app.route('/', defaults={'path': ''})
-@app.route('/<path:path>')
-def catch_all(path):
-    # Exclude API routes since they're handled by the API endpoints
-    if path.startswith('api/'):
-        return jsonify({"error": "API endpoint not found"}), 404
-
-    # For all other routes, redirect to the React app
-    return send_from_directory(REACT_BUILD_DIR, 'index.html')
+# Frontend routing handler
 
 # Session data storage
 # Using a more permanent solution with file-based sessions
@@ -335,10 +326,14 @@ except Exception as e:
 @app.route('/<path:path>')
 def serve_frontend(path):
     """Serve unified content on both ports"""
-    return '''<!DOCTYPE html><html><head><title>Audify AI Security Platform</title>
+    # Exclude API routes
+    if path.startswith('api/'):
+        return jsonify({"error": "API endpoint not found"}), 404
+    
+    return '''<!DOCTYPE html><html><head><title>Quantum Security Platform</title>
     <meta http-equiv="refresh" content="0; url=http://localhost:3000"></head>
     <body><script>window.location.replace('http://localhost:3000');</script>
-    <h2>Audify AI Quantum Security Platform</h2>
+    <h2>Quantum Security Platform</h2>
     <p>Redirecting to secure interface... <a href="http://localhost:3000">Click here if not redirected</a></p>
     </body></html>'''
 
