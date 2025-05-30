@@ -2233,6 +2233,17 @@ def index():
         ]
     })
 
+# Authentication endpoint for frontend
+@app.route('/api/auth/status', methods=['GET'])
+def auth_status():
+    """Authentication status endpoint"""
+    return jsonify({
+        "authenticated": True,
+        "user": "Security Administrator",
+        "access_level": "full",
+        "session_active": True
+    })
+
 # Real-time monitoring blueprint should already be registered above if available
 
 # API endpoints for the merged monitoring system

@@ -17,7 +17,7 @@ import EmotionAnalysisPage from './pages/EmotionAnalysisPage';
 import AudioProcessingPage from './pages/AudioProcessingPage';
 import EnvironmentalSoundRemovalPage from './pages/EnvironmentalSoundRemovalPage';
 import AudioRestorationPage from './pages/AudioRestorationPage';
-import SecurityAnalyzer from './pages/SecurityAnalyzerFixed';
+import SecurityAnalyzer from './pages/SecurityAnalyzer';
 import QuantumVisualization from './pages/QuantumVisualization';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
