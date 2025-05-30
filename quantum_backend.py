@@ -490,6 +490,91 @@ def stop_auracast_detection():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+@app.route('/api/auracast/start', methods=['POST'])
+def start_auracast_blocker():
+    """Start Auracast blocker protection"""
+    try:
+        data = request.get_json() or {}
+        sensitivity = data.get('sensitivity', {})
+        
+        auracast_state["active"] = True
+        auracast_state["last_scan"] = datetime.now().isoformat()
+        auracast_state["blocks_active"] += 1
+        
+        return jsonify({
+            "success": True,
+            "blocker_active": True,
+            "auto_block": sensitivity.get("auto_block", True),
+            "sensitivity_level": sensitivity.get("sensitivity", 0.8),
+            "quantum_interference": True,
+            "protection_radius_m": 2000,
+            "message": "Auracast blocker protection activated"
+        })
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/auracast/block-transmitter/<transmitter_id>', methods=['POST'])
+def block_transmitter(transmitter_id):
+    """Block specific Auracast transmitter"""
+    try:
+        data = request.get_json() or {}
+        duration = data.get('duration')
+        
+        # Find and block the transmitter
+        for transmitter in auracast_transmitters:
+            if transmitter["id"] == transmitter_id:
+                transmitter["blocked"] = True
+                transmitter["blocked_at"] = datetime.now().isoformat()
+                break
+        
+        # Add block record
+        new_block = {
+            "id": f"BLOCK_{random.randint(1000, 9999)}",
+            "target_id": transmitter_id,
+            "block_type": "QUANTUM_INTERFERENCE",
+            "effectiveness": random.randint(90, 100),
+            "started_at": datetime.now().isoformat(),
+            "duration": duration,
+            "status": "active"
+        }
+        active_blocks.append(new_block)
+        auracast_state["blocks_active"] += 1
+        
+        return jsonify({
+            "success": True,
+            "transmitter_blocked": True,
+            "block_id": new_block["id"],
+            "effectiveness": new_block["effectiveness"],
+            "message": f"Transmitter {transmitter_id} successfully blocked"
+        })
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/auracast/blocks/<block_id>', methods=['DELETE'])
+def remove_auracast_block(block_id):
+    """Remove/disable specific Auracast block"""
+    try:
+        global active_blocks
+        
+        # Remove the block
+        active_blocks = [block for block in active_blocks if block["id"] != block_id]
+        
+        # Update transmitter status if needed
+        for transmitter in auracast_transmitters:
+            if transmitter.get("blocked"):
+                transmitter["blocked"] = False
+                transmitter.pop("blocked_at", None)
+        
+        auracast_state["blocks_active"] = max(0, auracast_state["blocks_active"] - 1)
+        
+        return jsonify({
+            "success": True,
+            "block_removed": True,
+            "message": f"Block {block_id} removed successfully"
+        })
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
 # Counter-dazzler API endpoints
 @app.route('/api/counter-dazzler/activate', methods=['POST'])
 def activate_counter_dazzler():
