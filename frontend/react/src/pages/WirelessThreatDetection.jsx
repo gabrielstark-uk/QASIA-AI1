@@ -6,7 +6,7 @@ import { FaSearch, FaExclamationTriangle, FaBolt, FaShieldAlt, FaMapMarkerAlt, F
 const Container = styled.div`
   min-height: 100vh;
   padding: 2rem;
-  background: ${globalTheme.colors.background};
+  background: linear-gradient(135deg, #0a0a14 0%, #1a1a2e 50%, #16213e 100%);
   position: relative;
 `;
 
@@ -16,20 +16,36 @@ const Header = styled.div`
 `;
 
 const Title = styled.h1`
+  position: relative;
+  z-index: 1;
   font-size: 3.5rem;
-  background: linear-gradient(45deg, ${globalTheme.colors.primaryGold}, ${globalTheme.colors.particleGlow});
+  margin-bottom: 1.5rem;
+  background: linear-gradient(90deg, #3b82f6 0%, #1d4ed8 50%, #f59e0b 100%);
   -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
   background-clip: text;
-  margin-bottom: 1rem;
-  text-shadow: 0 0 30px rgba(212, 175, 55, 0.3);
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 5px 15px rgba(59, 130, 246, 0.5);
+  font-weight: 900;
+  letter-spacing: -1px;
+  text-transform: uppercase;
+  text-align: center;
+  
+  @media (max-width: 768px) {
+    font-size: 2.8rem;
+  }
 `;
 
-const Subtitle = styled.p`
-  font-size: 1.3rem;
-  color: ${globalTheme.colors.textSecondary};
-  max-width: 800px;
-  margin: 0 auto;
+const Subtitle = styled.h2`
+  position: relative;
+  z-index: 1;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 2rem;
+  font-size: 1.7rem;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  line-height: 1.4;
+  letter-spacing: 0.2em;
+  text-align: center;
 `;
 
 const MainGrid = styled.div`
@@ -49,11 +65,15 @@ const MainGrid = styled.div`
 `;
 
 const Section = styled.div`
-  background: ${globalTheme.colors.cardBackground};
-  border: 1px solid ${globalTheme.colors.border};
-  border-radius: ${globalTheme.borderRadius.large};
-  padding: 2rem;
+  background: linear-gradient(135deg, rgba(10, 10, 20, 0.9) 0%, rgba(40, 40, 60, 0.9) 100%);
+  border-radius: 24px;
+  padding: 2.5rem;
+  margin-bottom: 3rem;
   backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(59, 130, 246, 0.2);
+  border: 1px solid rgba(59, 130, 246, 0.2);
+  position: relative;
+  overflow: hidden;
 `;
 
 const FullWidthSection = styled(Section)`
@@ -61,32 +81,39 @@ const FullWidthSection = styled(Section)`
 `;
 
 const SectionTitle = styled.h2`
-  color: ${globalTheme.colors.primaryGold};
+  color: #3b82f6;
   margin-bottom: 1.5rem;
   font-size: 1.6rem;
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  font-weight: 600;
 `;
 
 const ScanButton = styled.button`
-  background: ${props => props.$scanning ? 
-    `linear-gradient(45deg, #ff4757, #ff3838)` : 
-    `linear-gradient(45deg, ${globalTheme.colors.primaryGold}, ${globalTheme.colors.particleDark})`};
+  padding: 1rem 2rem;
+  background: ${props => props.$scanning 
+    ? 'linear-gradient(135deg, #22c55e, #16a34a)'
+    : 'linear-gradient(135deg, #3b82f6, #1d4ed8)'};
   color: white;
   border: none;
-  padding: 1.5rem 3rem;
-  border-radius: ${globalTheme.borderRadius.medium};
-  font-weight: bold;
-  font-size: 1.2rem;
-  cursor: pointer;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: ${props => props.$scanning ? 'not-allowed' : 'pointer'};
+  opacity: ${props => props.$scanning ? 0.9 : 1};
   transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: 1rem;
+  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
   width: 100%;
   margin-bottom: 2rem;
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(212, 175, 55, 0.3);
+    box-shadow: 0 10px 25px rgba(59, 130, 246, 0.4);
   }
 
   &:disabled {
