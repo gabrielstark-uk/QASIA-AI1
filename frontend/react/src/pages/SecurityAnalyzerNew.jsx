@@ -170,6 +170,15 @@ const SecurityAnalyzer = () => {
   const [detectedThreats, setDetectedThreats] = useState([]);
   const [scanInProgress, setScanInProgress] = useState(false);
   const [threatHistory, setThreatHistory] = useState([]);
+  
+  // Auracast states
+  const [auracastTransmitters, setAuracastTransmitters] = useState([]);
+  const [auracastBlocks, setAuracastBlocks] = useState([]);
+  const [auracastStatus, setAuracastStatus] = useState({
+    active: false,
+    transmitters_detected: 0,
+    blocks_active: 0
+  });
 
   // Fetch system status
   useEffect(() => {
@@ -201,6 +210,40 @@ const SecurityAnalyzer = () => {
     };
 
     fetchHistory();
+  }, []);
+
+  // Fetch Auracast data
+  useEffect(() => {
+    const fetchAuracastData = async () => {
+      try {
+        const [statusRes, transmittersRes, blocksRes] = await Promise.all([
+          fetch('/api/auracast/status'),
+          fetch('/api/auracast/transmitters'),
+          fetch('/api/auracast/blocks')
+        ]);
+        
+        if (statusRes.ok) {
+          const statusData = await statusRes.json();
+          setAuracastStatus(statusData);
+        }
+        
+        if (transmittersRes.ok) {
+          const transmittersData = await transmittersRes.json();
+          setAuracastTransmitters(transmittersData.transmitters || []);
+        }
+        
+        if (blocksRes.ok) {
+          const blocksData = await blocksRes.json();
+          setAuracastBlocks(blocksData.blocks || []);
+        }
+      } catch (error) {
+        console.log('Loading Auracast data...');
+      }
+    };
+
+    fetchAuracastData();
+    const interval = setInterval(fetchAuracastData, 10000);
+    return () => clearInterval(interval);
   }, []);
 
   const activateProtection = async () => {
@@ -324,6 +367,90 @@ const SecurityAnalyzer = () => {
     }
   };
 
+  // Auracast Blocker Functions
+  const startAuracastBlocker = async () => {
+    try {
+      const response = await fetch('/api/auracast/start-blocker', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ protection_mode: 'MAXIMUM' })
+      });
+      
+      if (response.ok) {
+        const result = await response.json();
+        console.log('Auracast blocker activated:', result);
+        setAuracastStatus(prev => ({ ...prev, active: true }));
+      }
+    } catch (error) {
+      console.error('Auracast blocker activation failed:', error);
+    }
+  };
+
+  const stopAuracastBlocker = async () => {
+    try {
+      const response = await fetch('/api/auracast/stop-blocker', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      
+      if (response.ok) {
+        const result = await response.json();
+        console.log('Auracast blocker deactivated:', result);
+        setAuracastStatus(prev => ({ ...prev, active: false }));
+      }
+    } catch (error) {
+      console.error('Auracast blocker deactivation failed:', error);
+    }
+  };
+
+  const blockAllTransmitters = async () => {
+    try {
+      const response = await fetch('/api/auracast/block-all', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      
+      if (response.ok) {
+        const result = await response.json();
+        console.log(`Blocked ${result.blocked_count} transmitters`);
+      }
+    } catch (error) {
+      console.error('Mass block failed:', error);
+    }
+  };
+
+  const blockTransmitter = async (transmitterId) => {
+    try {
+      const response = await fetch(`/api/auracast/block-transmitter/${transmitterId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      
+      if (response.ok) {
+        const result = await response.json();
+        console.log(`Transmitter ${transmitterId} blocked:`, result);
+      }
+    } catch (error) {
+      console.error('Block transmitter failed:', error);
+    }
+  };
+
+  const unblockTransmitter = async (transmitterId) => {
+    try {
+      const response = await fetch(`/api/auracast/unblock-transmitter/${transmitterId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      
+      if (response.ok) {
+        const result = await response.json();
+        console.log(`Transmitter ${transmitterId} unblocked:`, result);
+      }
+    } catch (error) {
+      console.error('Unblock transmitter failed:', error);
+    }
+  };
+
   return (
     <Container>
       <Header>
@@ -432,6 +559,104 @@ const SecurityAnalyzer = () => {
           </ResultsArea>
         </Panel>
       )}
+
+      {/* Auracast Blocker Section */}
+      <Panel>
+        <PanelTitle>
+          <FaRadiation />
+          Auracast Blocker System
+          <StatusIndicator active={auracastStatus.active} />
+        </PanelTitle>
+        
+        <div>
+          <p>Blocker Status: {auracastStatus.active ? 'ACTIVE' : 'INACTIVE'}</p>
+          <p>Transmitters Detected: {auracastTransmitters.length}</p>
+          <p>Active Blocks: {auracastBlocks.length}</p>
+          <p>Quantum Interference: {auracastStatus.active ? 'ENABLED' : 'DISABLED'}</p>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', margin: '1rem 0' }}>
+          <Button 
+            onClick={auracastStatus.active ? stopAuracastBlocker : startAuracastBlocker}
+            variant={auracastStatus.active ? 'danger' : 'default'}
+          >
+            {auracastStatus.active ? <FaStop /> : <FaPlay />}
+            {auracastStatus.active ? 'Stop Blocker' : 'Start Blocker'}
+          </Button>
+
+          <Button onClick={blockAllTransmitters}>
+            <FaBan />
+            Block All Transmitters
+          </Button>
+        </div>
+
+        {/* Detected Transmitters */}
+        {auracastTransmitters.length > 0 && (
+          <ResultsArea>
+            <h4 style={{ color: '#00FFFF', marginBottom: '1rem' }}>Detected Auracast Transmitters</h4>
+            {auracastTransmitters.map((transmitter, index) => (
+              <div key={index} style={{
+                background: transmitter.blocked ? 'rgba(255, 0, 51, 0.1)' : 'rgba(255, 255, 0, 0.1)',
+                border: `1px solid ${transmitter.blocked ? 'rgba(255, 0, 51, 0.3)' : 'rgba(255, 255, 0, 0.3)'}`,
+                borderRadius: '8px',
+                padding: '1rem',
+                margin: '0.5rem 0',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center'
+              }}>
+                <div>
+                  <strong>{transmitter.name}</strong> - {transmitter.id}
+                  <br />
+                  Frequency: {transmitter.frequency}MHz | Power: {transmitter.power_dbm}dBm
+                  <br />
+                  Distance: {transmitter.distance_m}m | Threat Level: {transmitter.threat_level}
+                  <br />
+                  Status: {transmitter.blocked ? 'BLOCKED' : 'ACTIVE'}
+                </div>
+                <div>
+                  <Button
+                    onClick={() => transmitter.blocked ? 
+                      unblockTransmitter(transmitter.id) : 
+                      blockTransmitter(transmitter.id)
+                    }
+                    variant={transmitter.blocked ? 'default' : 'danger'}
+                    style={{ minWidth: '120px' }}
+                  >
+                    {transmitter.blocked ? 'Unblock' : 'Block'}
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </ResultsArea>
+        )}
+
+        {/* Active Blocks */}
+        {auracastBlocks.length > 0 && (
+          <div style={{ marginTop: '1rem' }}>
+            <h4 style={{ color: '#00FFFF', marginBottom: '1rem' }}>Active Quantum Interference Blocks</h4>
+            <ResultsArea>
+              {auracastBlocks.map((block, index) => (
+                <div key={index} style={{
+                  background: 'rgba(0, 255, 0, 0.1)',
+                  border: '1px solid rgba(0, 255, 0, 0.3)',
+                  borderRadius: '8px',
+                  padding: '1rem',
+                  margin: '0.5rem 0'
+                }}>
+                  <strong>Block {block.id}</strong>
+                  <br />
+                  Target: {block.target_id} | Type: {block.block_type}
+                  <br />
+                  Effectiveness: {block.effectiveness}% | Status: {block.status}
+                  <br />
+                  Started: {new Date(block.started_at).toLocaleString()}
+                </div>
+              ))}
+            </ResultsArea>
+          </div>
+        )}
+      </Panel>
 
       {/* Threat History */}
       {threatHistory.length > 0 && (
