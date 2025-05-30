@@ -5,6 +5,7 @@ import HomePage from './pages/HomePage';
 import SecurityAnalyzer from './pages/SecurityAnalyzer';
 import QuantumVisualization from './pages/QuantumVisualization';
 import AuracastDefense from './pages/AuracastDefense';
+import WirelessThreatDetection from './pages/WirelessThreatDetection';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -187,6 +188,7 @@ const App = () => {
             <Nav>
               <NavLink to="/security-analyzer">Security Analyzer</NavLink>
               <NavLink to="/auracast-defense">Auracast Defense</NavLink>
+              <NavLink to="/wireless-threat-detection">Wireless Detection</NavLink>
               <NavLink to="/quantum-visualization">Quantum Matrix</NavLink>
               <NavLink to="/admin">Admin</NavLink>
             </Nav>
@@ -200,6 +202,7 @@ const App = () => {
             <MobileNavLink to="/" onClick={closeMobileMenu}>Home</MobileNavLink>
             <MobileNavLink to="/security-analyzer" onClick={closeMobileMenu}>Security Analyzer</MobileNavLink>
             <MobileNavLink to="/auracast-defense" onClick={closeMobileMenu}>Auracast Defense</MobileNavLink>
+            <MobileNavLink to="/wireless-threat-detection" onClick={closeMobileMenu}>Wireless Detection</MobileNavLink>
             <MobileNavLink to="/quantum-visualization" onClick={closeMobileMenu}>Quantum Matrix</MobileNavLink>
             <MobileNavLink to="/admin" onClick={closeMobileMenu}>Admin</MobileNavLink>
           </MobileMenu>
@@ -211,6 +214,7 @@ const App = () => {
               <Route path="/" element={<HomePage />} />
               <Route path="/security-analyzer" element={<SecurityAnalyzer />} />
               <Route path="/auracast-defense" element={<AuracastDefense />} />
+              <Route path="/wireless-threat-detection" element={<WirelessThreatDetection />} />
               <Route path="/quantum-visualization" element={<QuantumVisualization />} />
               <Route path="/admin" element={<AdminLogin />} />
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
