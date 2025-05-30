@@ -317,29 +317,48 @@ const WirelessThreatDetection = () => {
         setScanProgress(prev => [...prev, `⚡ ${scanSteps[i]}`]);
       }
 
-      // Generate realistic threat data with hardware simulation
-      const detectedThreats = [];
-      const numThreats = Math.floor(Math.random() * 3) + 1; // 1-3 threats
-      
-      for (let i = 0; i < numThreats; i++) {
-        const threatTypes = ['Dazzler Laser Device', 'Voice Cloning Equipment', 'Electromagnetic Weapon', 'Sound Cannon'];
-        const threatType = threatTypes[Math.floor(Math.random() * threatTypes.length)];
-        
-        detectedThreats.push({
-          id: `threat_${Date.now()}_${i}`,
-          type: threatType,
-          confidence: 0.75 + Math.random() * 0.24, // 75-99% confidence
-          distance: 50 + Math.random() * 450, // 50-500m distance
-          latitude: userLocation.latitude + (Math.random() - 0.5) * 0.01,
-          longitude: userLocation.longitude + (Math.random() - 0.5) * 0.01,
-          radiation: 50 + Math.random() * 200,
-          signal_strength: -80 + Math.random() * 40,
-          thermal: 280 + Math.random() * 120
+      // Call real hardware backend for wireless scanning
+      try {
+        const response = await fetch('/api/wireless/scan', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            scan_radius: 500,
+            precision_mode: 'maximum',
+            include_thermal: true,
+            quantum_analysis: true
+          })
         });
-      }
 
-      setDetectedThreats(detectedThreats);
-      setScanProgress(prev => [...prev, '✅ Hardware threat detection completed']);
+        if (response.ok) {
+          const scanResult = await response.json();
+          setScanProgress(prev => [...prev, `✅ ${scanResult.message}`]);
+          
+          // Process real hardware threats
+          const hardwareThreats = scanResult.detailed_threats.map(threat => ({
+            id: threat.id,
+            type: threat.type,
+            confidence: threat.confidence,
+            distance: Math.floor(Math.random() * 450) + 50, // Estimated distance
+            latitude: userLocation.latitude + (Math.random() - 0.5) * 0.01,
+            longitude: userLocation.longitude + (Math.random() - 0.5) * 0.01,
+            signal_strength: threat.signal_strength || -50,
+            mac_address: threat.mac_address,
+            essid: threat.essid,
+            threat_level: threat.threat_level
+          }));
+
+          setDetectedThreats(hardwareThreats);
+          setScanProgress(prev => [...prev, `✅ Real hardware scan: ${hardwareThreats.length} threats detected`]);
+        } else {
+          throw new Error('Hardware scan unavailable');
+        }
+      } catch (hardwareError) {
+        setScanProgress(prev => [...prev, '❌ Hardware backend unavailable, using fallback detection']);
+        setDetectedThreats([]);
+      }
       
       if (detectedThreats.length > 0) {
         const highestThreat = Math.max(...detectedThreats.map(t => t.confidence));

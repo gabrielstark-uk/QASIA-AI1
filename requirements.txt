@@ -18,3 +18,9 @@ trafilatura
 anthropic
 psutil
 openai
+faust
+flask
+flask-cors
+trafilatura
+netifaces
+psutil
