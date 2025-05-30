@@ -4,6 +4,17 @@ import styled, { keyframes, css } from 'styled-components';
 import '../styles/royalBlueTheme.css';
 import QuantumThreatVisualization from '../components/QuantumThreatVisualization';
 import AuracastBlocker from '../components/AuracastBlocker';
+import {
+  PageContainer,
+  ContentWrapper,
+  PageTitle,
+  PageSubtitle,
+  PulsatingCard,
+  GridContainer,
+  QuantumButton,
+  StatusIndicator,
+  MetricCard
+} from '../components/SharedTheme';
 
 // Import Icons
 import { 

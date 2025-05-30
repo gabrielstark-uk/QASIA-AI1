@@ -1,53 +1,19 @@
 import React, { useState, useRef, useCallback } from 'react';
 import styled from 'styled-components';
 import { FaUpload, FaPlay, FaPause, FaDownload, FaVolumeUp, FaMicrophone, FaEye, FaCog } from 'react-icons/fa';
+import {
+  PageContainer,
+  ContentWrapper,
+  PageTitle,
+  PageSubtitle,
+  PulsatingCard,
+  GridContainer,
+  QuantumButton,
+  StatusIndicator
+} from '../components/SharedTheme';
 
-const PageContainer = styled.div`
-  min-height: 100vh;
-  background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #16213e 100%);
-  padding: 2rem;
-  color: white;
-`;
-
-const Header = styled.div`
-  text-align: center;
-  margin-bottom: 3rem;
-`;
-
-const Title = styled.h1`
-  font-size: 2.5rem;
-  background: linear-gradient(90deg, #00FFFF, #FFD700);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  margin-bottom: 1rem;
-`;
-
-const Subtitle = styled.p`
-  font-size: 1.2rem;
-  color: rgba(255, 255, 255, 0.8);
-  max-width: 800px;
-  margin: 0 auto;
-`;
-
-const ControlGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-  gap: 2rem;
-  max-width: 1400px;
-  margin: 0 auto;
-`;
-
-const ControlPanel = styled.div`
-  background: rgba(0, 0, 0, 0.4);
-  border: 1px solid rgba(0, 255, 255, 0.3);
-  border-radius: 15px;
-  padding: 2rem;
-  backdrop-filter: blur(10px);
-  transition: all 0.3s ease;
-
-  &:hover {
-    border-color: rgba(0, 255, 255, 0.6);
+const ControlPanel = styled(PulsatingCard)`
+  text-align: left;
     box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
   }
 `;

@@ -192,7 +192,6 @@ const App = () => {
               <NavLink to="/auracast-defense">Auracast Defense</NavLink>
               <NavLink to="/wireless-threat-detection">Wireless Detection</NavLink>
               <NavLink to="/quantum-visualization">Quantum Matrix</NavLink>
-              <NavLink to="/admin">Admin</NavLink>
             </Nav>
 
             <MobileMenuButton onClick={toggleMobileMenu}>
@@ -231,6 +230,10 @@ const App = () => {
             <FooterLogo to="/">Q A S I A Platform</FooterLogo>
             <Copyright>
               © 2025 Quantum Security Platform. Advanced threat detection and neutralization.
+              <br />
+              <Link to="/admin" style={{ color: 'rgba(255, 255, 255, 0.6)', textDecoration: 'none', fontSize: '0.8rem' }}>
+                System Administration
+              </Link>
             </Copyright>
           </FooterContent>
         </Footer>

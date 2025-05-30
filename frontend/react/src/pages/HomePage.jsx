@@ -7,7 +7,13 @@ import {
   FaMapMarkerAlt, 
   FaSearch,
   FaRadiation,
-  FaChevronRight
+  FaChevronRight,
+  FaMicrophone,
+  FaWaveSquare,
+  FaRocket,
+  FaEye,
+  FaBroadcastTower,
+  FaCog
 } from 'react-icons/fa';
 
 // Animations
@@ -98,6 +104,7 @@ const FeatureCard = styled.div`
   padding: 2rem;
   text-align: center;
   transition: all 0.3s ease;
+  animation: ${pulseGlow} 4s ease-in-out infinite;
 
   &:hover {
     border-color: rgba(0, 255, 255, 0.5);
@@ -201,36 +208,58 @@ const HomePage = () => {
       </HeroSection>
 
       <FeaturesGrid>
-        <FeatureCard>
+        <FeatureCard as={Link} to="/audio-master">
           <FeatureIcon>
-            <FaMapMarkerAlt />
+            <FaMicrophone />
           </FeatureIcon>
-          <FeatureTitle>GPS Precision Detection</FeatureTitle>
+          <FeatureTitle>Audio Master</FeatureTitle>
           <FeatureDescription>
-            Locate threats with 1mm GPS accuracy using quantum-enhanced positioning
-            and multi-language processing for unprecedented precision.
+            Advanced quantum audio processing with voice enhancement, noise reduction,
+            and spatial audio capabilities for professional-grade sound analysis.
           </FeatureDescription>
         </FeatureCard>
 
-        <FeatureCard>
+        <FeatureCard as={Link} to="/security-analyzer">
+          <FeatureIcon>
+            <FaShieldAlt />
+          </FeatureIcon>
+          <FeatureTitle>Security Analyzer</FeatureTitle>
+          <FeatureDescription>
+            Real-time threat detection and analysis with 1mm GPS precision,
+            covering electromagnetic, optical, and acoustic threat vectors.
+          </FeatureDescription>
+        </FeatureCard>
+
+        <FeatureCard as={Link} to="/auracast-defense">
+          <FeatureIcon>
+            <FaBroadcastTower />
+          </FeatureIcon>
+          <FeatureTitle>Auracast Defense</FeatureTitle>
+          <FeatureDescription>
+            Complete protection against Auracast interference with tsunami siren
+            override capabilities and 10-meter radius device neutralization.
+          </FeatureDescription>
+        </FeatureCard>
+
+        <FeatureCard as={Link} to="/wireless-threat-detection">
           <FeatureIcon>
             <FaSearch />
           </FeatureIcon>
-          <FeatureTitle>Real-Time Scanning</FeatureTitle>
+          <FeatureTitle>Wireless Detection</FeatureTitle>
           <FeatureDescription>
-            Continuous monitoring of electromagnetic, optical, and acoustic threats
-            with instant detection and automated neutralization protocols.
+            Hardware-based wireless threat scanning using real network interfaces
+            for authentic detection of dazzlers, voice cloning, and EM weapons.
           </FeatureDescription>
         </FeatureCard>
 
-        <FeatureCard>
+        <FeatureCard as={Link} to="/quantum-visualization">
           <FeatureIcon>
-            <FaBolt />
+            <FaRocket />
           </FeatureIcon>
-          <FeatureTitle>Quantum Neutralization</FeatureTitle>
+          <FeatureTitle>Quantum Matrix</FeatureTitle>
           <FeatureDescription>
-            Advanced threat neutralization using quantum disruption technology
-            with 100% effectiveness and zero latency response times.
+            Advanced quantum threat visualization with real-time matrix displays,
+            particle effects, and immersive threat environment mapping.
           </FeatureDescription>
         </FeatureCard>
 
@@ -238,10 +267,10 @@ const HomePage = () => {
           <FeatureIcon>
             <FaRadiation />
           </FeatureIcon>
-          <FeatureTitle>Multi-Language Processing</FeatureTitle>
+          <FeatureTitle>Multi-Language Engine</FeatureTitle>
           <FeatureDescription>
-            Powered by ADA, Julia, R, and C++ for safety-critical formal verification
-            and high-performance quantum security analysis.
+            Powered by ADA, Julia, R, C++, Java, and Rust for safety-critical
+            formal verification and high-performance quantum security processing.
           </FeatureDescription>
         </FeatureCard>
       </FeaturesGrid>
