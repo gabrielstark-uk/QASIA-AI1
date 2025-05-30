@@ -70,10 +70,10 @@ const WaveLayer = styled.div`
     rgba(212, 175, 55, 0.08) 70%,
     transparent 100%
   );
-  animation: ${waveFlow} ${props => props.flowDuration}s infinite linear;
-  animation-delay: ${props => props.flowDelay}s;
-  top: ${props => props.topPosition}%;
-  transform: skewY(${props => props.skewAngle}deg);
+  animation: ${waveFlow} ${props => props.$flowDuration}s infinite linear;
+  animation-delay: ${props => props.$flowDelay}s;
+  top: ${props => props.$topPosition}%;
+  transform: skewY(${props => props.$skewAngle}deg);
 `;
 
 const ParticleContainer = styled.div`
@@ -84,15 +84,15 @@ const ParticleContainer = styled.div`
 
 const Particle = styled.div`
   position: absolute;
-  width: ${props => props.particleSize}px;
-  height: ${props => props.particleSize}px;
+  width: ${props => props.$particleSize}px;
+  height: ${props => props.$particleSize}px;
   background: radial-gradient(circle, #D4AF37, #F7DC6F);
   border-radius: 50%;
-  left: ${props => props.xPosition}%;
-  top: ${props => props.yPosition}%;
+  left: ${props => props.$xPosition}%;
+  top: ${props => props.$yPosition}%;
   animation: 
-    ${particleFloat} ${props => props.floatDuration}s infinite ease-in-out ${props => props.animationDelay}s,
-    ${particleGlow} ${props => props.glowDuration}s infinite ease-in-out ${props => props.animationDelay}s;
+    ${particleFloat} ${props => props.$floatDuration}s infinite ease-in-out ${props => props.$animationDelay}s,
+    ${particleGlow} ${props => props.$glowDuration}s infinite ease-in-out ${props => props.$animationDelay}s;
 `;
 
 const ElectrifiedBackground = () => {
@@ -122,10 +122,10 @@ const ElectrifiedBackground = () => {
       {waves.map(wave => (
         <WaveLayer
           key={`wave-${wave.id}`}
-          flowDuration={wave.flowDuration}
-          flowDelay={wave.flowDelay}
-          skewAngle={wave.skewAngle}
-          topPosition={wave.topPosition}
+          $flowDuration={wave.flowDuration}
+          $flowDelay={wave.flowDelay}
+          $skewAngle={wave.skewAngle}
+          $topPosition={wave.topPosition}
         />
       ))}
       
@@ -134,12 +134,12 @@ const ElectrifiedBackground = () => {
         {particles.map(particle => (
           <Particle
             key={`particle-${particle.id}`}
-            xPosition={particle.xPosition}
-            yPosition={particle.yPosition}
-            particleSize={particle.particleSize}
-            floatDuration={particle.floatDuration}
-            glowDuration={particle.glowDuration}
-            animationDelay={particle.animationDelay}
+            $xPosition={particle.xPosition}
+            $yPosition={particle.yPosition}
+            $particleSize={particle.particleSize}
+            $floatDuration={particle.floatDuration}
+            $glowDuration={particle.glowDuration}
+            $animationDelay={particle.animationDelay}
           />
         ))}
       </ParticleContainer>
