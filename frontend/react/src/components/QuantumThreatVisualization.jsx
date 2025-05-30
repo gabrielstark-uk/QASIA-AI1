@@ -161,7 +161,7 @@ const ThreatNode = styled.div.attrs(props => ({
     left: `${props.x}px`,
     top: `${props.y}px`,
     background: (() => {
-      switch(props.severity) {
+      switch(props.$severity) {
         case 'CRITICAL': return 'radial-gradient(circle, #ff0040, #990025)';
         case 'HIGH': return 'radial-gradient(circle, #ff6600, #cc5500)';
         case 'MEDIUM': return 'radial-gradient(circle, #ffff00, #cccc00)';
@@ -169,7 +169,7 @@ const ThreatNode = styled.div.attrs(props => ({
       }
     })(),
     borderColor: (() => {
-      switch(props.severity) {
+      switch(props.$severity) {
         case 'CRITICAL': return '#ff0040';
         case 'HIGH': return '#ff6600';
         case 'MEDIUM': return '#ffff00';
@@ -177,7 +177,7 @@ const ThreatNode = styled.div.attrs(props => ({
       }
     })(),
     boxShadow: `0 0 20px ${(() => {
-      switch(props.severity) {
+      switch(props.$severity) {
         case 'CRITICAL': return 'rgba(255, 0, 64, 0.8)';
         case 'HIGH': return 'rgba(255, 102, 0, 0.8)';
         case 'MEDIUM': return 'rgba(255, 255, 0, 0.8)';
@@ -199,7 +199,7 @@ const ThreatNode = styled.div.attrs(props => ({
     transform: scale(1.2);
     box-shadow: 
       0 0 30px ${props => {
-        switch(props.severity) {
+        switch(props.$severity) {
           case 'CRITICAL': return 'rgba(255, 0, 64, 1)';
           case 'HIGH': return 'rgba(255, 102, 0, 1)';
           case 'MEDIUM': return 'rgba(255, 255, 0, 1)';
@@ -427,7 +427,7 @@ const QuantumThreatVisualization = ({ threatData, onThreatSelect }) => {
           key={threat.id}
           x={threat.x}
           y={threat.y}
-          severity={threat.severity}
+          $severity={threat.severity}
           onClick={(e) => {
             e.stopPropagation();
             handleThreatClick(threat, e);

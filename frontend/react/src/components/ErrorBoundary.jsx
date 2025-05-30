@@ -80,7 +80,7 @@ const ErrorDetails = styled.div`
   text-align: left;
   max-width: 100%;
   overflow-x: auto;
-  display: ${props => props.show ? 'block' : 'none'};
+  display: ${props => props.$show ? 'block' : 'none'};
 `;
 
 class ErrorBoundary extends React.Component {
@@ -149,7 +149,7 @@ class ErrorBoundary extends React.Component {
             <Button secondary as={Link} to="/">Go to Home</Button>
           </ErrorActions>
           
-          <ErrorDetails show={this.state.showDetails}>
+          <ErrorDetails $show={this.state.showDetails}>
             <p><strong>Error:</strong> {this.state.error && this.state.error.toString()}</p>
             <p><strong>Stack:</strong> {this.state.errorInfo && this.state.errorInfo.componentStack}</p>
           </ErrorDetails>
