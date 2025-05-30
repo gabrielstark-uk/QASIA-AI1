@@ -416,9 +416,18 @@ class AdvancedDefenseMatrix:
             'threat_type': threat.threat_type,
             'location': threat.location,
             'destructor_used': result['destructor'],
-            'energy_applied': result['energy_applied'],
+            'energy_applied': result.get('energy_applied', result.get('override_power', 0)),
             'neutralization_status': 'PERMANENTLY_DISABLED'
         }
+        
+        # Add tsunami siren specific logging
+        if result['destructor'] == 'tsunami_siren_override':
+            log_entry.update({
+                'devices_overridden': result.get('devices_overridden', 0),
+                'volume_db': result.get('volume_db', 0),
+                'tsunami_siren_active': True,
+                'unstoppable_mode': result.get('unstoppable', False)
+            })
         
         self.neutralization_history.append(log_entry)
         

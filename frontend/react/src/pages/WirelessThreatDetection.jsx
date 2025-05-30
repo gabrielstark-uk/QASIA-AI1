@@ -284,7 +284,7 @@ const WirelessThreatDetection = () => {
       }
 
       // Call the backend API for real scanning
-      const response = await fetch('/api/wireless/scan', {
+      const response = await fetch('http://127.0.0.1:5001/api/wireless/scan', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -361,7 +361,7 @@ const WirelessThreatDetection = () => {
     
     try {
       // Call backend neutralization API
-      const response = await fetch('/api/wireless/neutralize', {
+      const response = await fetch('http://localhost:5001/api/wireless/neutralize', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
