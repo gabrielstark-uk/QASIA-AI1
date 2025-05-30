@@ -1,22 +1,14 @@
 import React from 'react';
 import styled, { keyframes } from 'styled-components';
 
-// Animation for electrified sand particles
+// Clean animation for electrified sand particles
 const particleFloat = keyframes`
   0% {
     transform: translateY(0px) translateX(0px);
     opacity: 0.3;
   }
-  25% {
-    transform: translateY(-20px) translateX(10px);
-    opacity: 0.7;
-  }
   50% {
-    transform: translateY(-10px) translateX(-5px);
-    opacity: 0.5;
-  }
-  75% {
-    transform: translateY(-30px) translateX(15px);
+    transform: translateY(-15px) translateX(8px);
     opacity: 0.8;
   }
   100% {
@@ -25,30 +17,32 @@ const particleFloat = keyframes`
   }
 `;
 
+// Clean wave flow animation
 const waveFlow = keyframes`
   0% {
-    transform: translateX(-100%) scaleY(1);
-    opacity: 0.2;
+    transform: translateX(-100%);
+    opacity: 0.1;
   }
   50% {
-    transform: translateX(50%) scaleY(1.2);
-    opacity: 0.4;
+    transform: translateX(50%);
+    opacity: 0.3;
   }
   100% {
-    transform: translateX(200%) scaleY(1);
-    opacity: 0.2;
+    transform: translateX(200%);
+    opacity: 0.1;
   }
 `;
 
-const electricPulse = keyframes`
+// Subtle glow effect for particles
+const particleGlow = keyframes`
   0% {
-    box-shadow: 0 0 5px rgba(212, 175, 55, 0.2);
+    box-shadow: 0 0 3px rgba(212, 175, 55, 0.2);
   }
   50% {
-    box-shadow: 0 0 20px rgba(212, 175, 55, 0.4), 0 0 30px rgba(247, 220, 111, 0.2);
+    box-shadow: 0 0 8px rgba(247, 220, 111, 0.4);
   }
   100% {
-    box-shadow: 0 0 5px rgba(212, 175, 55, 0.2);
+    box-shadow: 0 0 3px rgba(212, 175, 55, 0.2);
   }
 `;
 
@@ -67,20 +61,19 @@ const BackgroundContainer = styled.div`
 const WaveLayer = styled.div`
   position: absolute;
   width: 200%;
-  height: 100%;
+  height: 30%;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(212, 175, 55, 0.1) 25%,
-    rgba(247, 220, 111, 0.15) 50%,
-    rgba(212, 175, 55, 0.1) 75%,
+    rgba(212, 175, 55, 0.08) 30%,
+    rgba(247, 220, 111, 0.12) 50%,
+    rgba(212, 175, 55, 0.08) 70%,
     transparent 100%
   );
-  animation: ${waveFlow} ${props => props.$duration || 15}s infinite linear;
-  animation-delay: ${props => props.$delay || 0}s;
-  transform: skewY(${props => props.$skew || 2}deg);
-  top: ${props => props.$top || 0}%;
-  height: ${props => props.$height || 100}%;
+  animation: ${waveFlow} ${props => props.flowDuration}s infinite linear;
+  animation-delay: ${props => props.flowDelay}s;
+  top: ${props => props.topPosition}%;
+  transform: skewY(${props => props.skewAngle}deg);
 `;
 
 const ParticleContainer = styled.div`
@@ -91,51 +84,48 @@ const ParticleContainer = styled.div`
 
 const Particle = styled.div`
   position: absolute;
-  width: ${props => props.$size || 2}px;
-  height: ${props => props.$size || 2}px;
+  width: ${props => props.particleSize}px;
+  height: ${props => props.particleSize}px;
   background: radial-gradient(circle, #D4AF37, #F7DC6F);
   border-radius: 50%;
-  left: ${props => props.$x || 0}%;
-  top: ${props => props.$y || 0}%;
+  left: ${props => props.xPosition}%;
+  top: ${props => props.yPosition}%;
   animation: 
-    ${particleFloat} ${props => props.$duration || 8}s infinite ease-in-out,
-    ${electricPulse} ${props => props.$pulseDuration || 3}s infinite ease-in-out;
-  animation-delay: ${props => props.$delay || 0}s;
+    ${particleFloat} ${props => props.floatDuration}s infinite ease-in-out ${props => props.animationDelay}s,
+    ${particleGlow} ${props => props.glowDuration}s infinite ease-in-out ${props => props.animationDelay}s;
 `;
 
 const ElectrifiedBackground = () => {
-  // Generate particles for electrified sand effect
-  const particles = Array.from({ length: 50 }, (_, i) => ({
+  // Generate fewer particles for cleaner effect
+  const particles = Array.from({ length: 40 }, (_, i) => ({
     id: i,
-    x: Math.random() * 100,
-    y: Math.random() * 100,
-    size: Math.random() * 3 + 1,
-    duration: Math.random() * 10 + 6,
-    pulseDuration: Math.random() * 4 + 2,
-    delay: Math.random() * 8,
+    xPosition: Math.random() * 100,
+    yPosition: Math.random() * 100,
+    particleSize: Math.random() * 2 + 1,
+    floatDuration: Math.random() * 8 + 6,
+    glowDuration: Math.random() * 3 + 2,
+    animationDelay: Math.random() * 6,
   }));
 
-  // Generate wave layers
-  const waves = Array.from({ length: 5 }, (_, i) => ({
+  // Generate cleaner wave layers
+  const waves = Array.from({ length: 3 }, (_, i) => ({
     id: i,
-    duration: 15 + i * 5,
-    delay: i * 3,
-    skew: (i % 2 === 0 ? 1 : -1) * (Math.random() * 3 + 1),
-    top: Math.random() * 80,
-    height: Math.random() * 40 + 20,
+    flowDuration: 20 + i * 8,
+    flowDelay: i * 4,
+    skewAngle: (i % 2 === 0 ? 1 : -1) * (Math.random() * 2 + 0.5),
+    topPosition: 20 + i * 25,
   }));
 
   return (
     <BackgroundContainer>
-      {/* Wave layers */}
+      {/* White-gold wave layers */}
       {waves.map(wave => (
         <WaveLayer
           key={`wave-${wave.id}`}
-          $duration={wave.duration}
-          $delay={wave.delay}
-          $skew={wave.skew}
-          $top={wave.top}
-          $height={wave.height}
+          flowDuration={wave.flowDuration}
+          flowDelay={wave.flowDelay}
+          skewAngle={wave.skewAngle}
+          topPosition={wave.topPosition}
         />
       ))}
       
@@ -144,12 +134,12 @@ const ElectrifiedBackground = () => {
         {particles.map(particle => (
           <Particle
             key={`particle-${particle.id}`}
-            $x={particle.x}
-            $y={particle.y}
-            $size={particle.size}
-            $duration={particle.duration}
-            $pulseDuration={particle.pulseDuration}
-            $delay={particle.delay}
+            xPosition={particle.xPosition}
+            yPosition={particle.yPosition}
+            particleSize={particle.particleSize}
+            floatDuration={particle.floatDuration}
+            glowDuration={particle.glowDuration}
+            animationDelay={particle.animationDelay}
           />
         ))}
       </ParticleContainer>
