@@ -264,14 +264,25 @@ class WirelessThreatHandler(BaseHTTPRequestHandler):
         for threat_type, threats in scan_data.items():
             if isinstance(threats, list) and threats:
                 for threat in threats[:5]:
-                    recent_threats.append({
-                        'id': threat.get('id', f"{threat_type}_{len(recent_threats)}"),
-                        'type': threat.get('type', threat_type),
-                        'distance': threat.get('distance', 0),
-                        'threat_level': threat.get('threat_level', 'MEDIUM'),
-                        'detected_at': datetime.now().isoformat(),
-                        'status': 'DETECTED'
-                    })
+                    if isinstance(threat, dict):
+                        recent_threats.append({
+                            'id': threat.get('id', f"{threat_type}_{len(recent_threats)}"),
+                            'type': threat.get('type', threat_type),
+                            'distance': threat.get('distance', 0),
+                            'threat_level': threat.get('threat_level', 'MEDIUM'),
+                            'detected_at': datetime.now().isoformat(),
+                            'status': 'DETECTED'
+                        })
+                    else:
+                        # Handle string-based threat data
+                        recent_threats.append({
+                            'id': f"{threat_type}_{len(recent_threats)}",
+                            'type': threat_type,
+                            'distance': 500,
+                            'threat_level': 'MEDIUM',
+                            'detected_at': datetime.now().isoformat(),
+                            'status': 'DETECTED'
+                        })
         
         response = {
             'threat_history': {
@@ -300,7 +311,8 @@ class WirelessThreatHandler(BaseHTTPRequestHandler):
             transmitters.append({
                 'id': f"transmitter_{i+1}",
                 'frequency': f"{2400 + i*20} MHz",
-                'signal_strength': f"-{45 + i*5} dBm",
+                'signal_strength': -(45 + i*5),  # Return as number for frontend processing
+                'signal_strength_dbm': f"-{45 + i*5} dBm",  # Keep formatted version too
                 'location': f"Sector {i*45}°",
                 'status': 'ACTIVE',
                 'threat_level': 'HIGH' if i < 3 else 'MEDIUM'
