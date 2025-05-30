@@ -5,6 +5,7 @@ import '../styles/royalBlueTheme.css';
 import QuantumThreatVisualization from '../components/QuantumThreatVisualization';
 import AuracastBlocker from '../components/AuracastBlocker';
 import AuracastDefenseSystem from '../components/AuracastDefenseSystem';
+import AuracastDetector from './AuracastDetector';
 
 // Import Icons
 import { 
@@ -1310,7 +1311,7 @@ const SecurityAnalyzer = () => {
             with military-grade precision and quantum interference capabilities.
           </div>
           
-          <AuracastDefenseSystem />
+          <AuracastDetector />
         </div>
       </SectionContainer>
     </Container>
