@@ -657,12 +657,12 @@ def scan_auracast_environment():
         auracast_state["last_scan"] = datetime.now().isoformat()
         auracast_state["transmitters_detected"] = len(auracast_transmitters)
         
-        logger.info(f"Environmental scan completed: {len(detected_transmitters)} transmitters detected")
+        logger.info(f"Environmental scan completed: {len(auracast_transmitters)} transmitters detected")
         
         return jsonify({
             "success": True,
             "scan_duration": scan_duration,
-            "transmitters_found": len(detected_transmitters),
+            "transmitters_found": len(auracast_transmitters),
             "new_transmitters": 2,
             "scan_timestamp": auracast_state["last_scan"]
         })
@@ -695,8 +695,8 @@ def simulate_auracast_transmitter():
             }
         }
         
-        detected_transmitters.append(transmitter)
-        auracast_state["transmitters_detected"] = len(detected_transmitters)
+        auracast_transmitters.append(transmitter)
+        auracast_state["transmitters_detected"] = len(auracast_transmitters)
         
         logger.info(f"Simulated {'sound cannon' if is_sound_cannon else 'transmitter'}: {transmitter['id']}")
         
