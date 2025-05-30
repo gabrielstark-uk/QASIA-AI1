@@ -41,8 +41,8 @@ agentRequireRestartOnSave = false
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "cd frontend/react && npx vite --port 3000 --host"
-waitForPort = 3000
+args = "cd frontend/react && npm run dev"
+waitForPort = 5000
 
 [[workflows.workflow]]
 name = "Quantum Backend"

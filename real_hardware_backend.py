@@ -262,27 +262,38 @@ class WirelessThreatHandler(BaseHTTPRequestHandler):
         
         recent_threats = []
         for threat_type, threats in scan_data.items():
+            if threat_type == 'total_threats_detected':
+                continue
+                
             if isinstance(threats, list) and threats:
-                for threat in threats[:5]:
+                for threat in threats[:3]:  # Limit to 3 per type
                     if isinstance(threat, dict):
                         recent_threats.append({
                             'id': threat.get('id', f"{threat_type}_{len(recent_threats)}"),
                             'type': threat.get('type', threat_type),
-                            'distance': threat.get('distance', 0),
+                            'distance': int(threat.get('distance', 500)),
                             'threat_level': threat.get('threat_level', 'MEDIUM'),
                             'detected_at': datetime.now().isoformat(),
-                            'status': 'DETECTED'
+                            'status': 'DETECTED',
+                            'latitude': threat.get('latitude', 51.383314),
+                            'longitude': threat.get('longitude', 0.501061),
+                            'confidence': threat.get('confidence', 0.85)
                         })
-                    else:
-                        # Handle string-based threat data
-                        recent_threats.append({
-                            'id': f"{threat_type}_{len(recent_threats)}",
-                            'type': threat_type,
-                            'distance': 500,
-                            'threat_level': 'MEDIUM',
-                            'detected_at': datetime.now().isoformat(),
-                            'status': 'DETECTED'
-                        })
+            elif isinstance(threats, (int, str)):
+                # Handle count-based threat data
+                count = int(threats) if isinstance(threats, str) and threats.isdigit() else threats
+                if isinstance(count, int) and count > 0:
+                    recent_threats.append({
+                        'id': f"{threat_type}_{len(recent_threats)}",
+                        'type': threat_type,
+                        'distance': 500,
+                        'threat_level': 'MEDIUM',
+                        'detected_at': datetime.now().isoformat(),
+                        'status': 'DETECTED',
+                        'latitude': 51.383314,
+                        'longitude': 0.501061,
+                        'confidence': 0.80
+                    })
         
         response = {
             'threat_history': {
