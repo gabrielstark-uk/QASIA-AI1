@@ -188,10 +188,10 @@ const HomePage = () => {
   return (
     <Container>
       <HeroSection>
-        <Title>Quantum Security Platform</Title>
+        <Title>QUANTUM AUDIO & SECURITY INTELLIGENCE AI</Title>
         <Subtitle>
-          Advanced quantum threat detection and neutralization system with 
-          millimeter-precision GPS tracking and real-time protection.
+          Advanced quantum audio processing and security intelligence platform with 
+          millimeter-precision threat detection, voice enhancement, and real-time neutralization.
         </Subtitle>
         <CTAButton to="/security-analyzer">
           <FaShieldAlt />
