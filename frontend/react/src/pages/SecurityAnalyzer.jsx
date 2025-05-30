@@ -451,59 +451,6 @@ const SecurityAnalyzer = () => {
     }
   };
 
-  // Get User's Current Location Function
-  const getUserLocation = async () => {
-    if (!navigator.geolocation) {
-      alert('Geolocation is not supported by this browser.');
-      return;
-    }
-
-    const options = {
-      enableHighAccuracy: true,
-      timeout: 10000,
-      maximumAge: 0
-    };
-
-    try {
-      const position = await new Promise((resolve, reject) => {
-        navigator.geolocation.getCurrentPosition(resolve, reject, options);
-      });
-
-      const { latitude, longitude, altitude } = position.coords;
-      
-      setGpsCoordinates({
-        latitude: parseFloat(latitude.toFixed(6)),
-        longitude: parseFloat(longitude.toFixed(6)),
-        altitude: altitude ? parseFloat(altitude.toFixed(1)) : 0,
-        scanRadius: gpsCoordinates.scanRadius
-      });
-
-      console.log(`Location acquired: ${latitude.toFixed(6)}, ${longitude.toFixed(6)}`);
-      alert(`Location successfully acquired!\nLatitude: ${latitude.toFixed(6)}\nLongitude: ${longitude.toFixed(6)}\nAccuracy: ${position.coords.accuracy}m`);
-      
-    } catch (error) {
-      let errorMessage = 'Unable to get your location. ';
-      
-      switch(error.code) {
-        case error.PERMISSION_DENIED:
-          errorMessage += 'Location access was denied. Please enable location permissions for this site.';
-          break;
-        case error.POSITION_UNAVAILABLE:
-          errorMessage += 'Location information is unavailable.';
-          break;
-        case error.TIMEOUT:
-          errorMessage += 'Location request timed out.';
-          break;
-        default:
-          errorMessage += 'An unknown error occurred.';
-          break;
-      }
-      
-      alert(errorMessage);
-      console.error('Geolocation error:', error);
-    }
-  };
-
   // GPS Precision Detection Functions
   const performPrecisionDetection = async () => {
     setPrecisionScanInProgress(true);
@@ -923,40 +870,6 @@ const SecurityAnalyzer = () => {
                 placeholder="1000"
               />
             </div>
-          </div>
-
-          {/* Get Location Button */}
-          <div style={{ marginBottom: '1.5rem' }}>
-            <button
-              onClick={getUserLocation}
-              style={{
-                padding: '1rem 1.5rem',
-                background: 'linear-gradient(135deg, #10b981, #059669)',
-                color: 'white',
-                border: 'none',
-                borderRadius: '12px',
-                fontWeight: '600',
-                cursor: 'pointer',
-                transition: 'all 0.3s ease',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '0.5rem',
-                fontSize: '0.9rem',
-                width: '100%'
-              }}
-              onMouseEnter={(e) => {
-                e.target.style.transform = 'translateY(-2px)';
-                e.target.style.boxShadow = '0 8px 20px rgba(16, 185, 129, 0.4)';
-              }}
-              onMouseLeave={(e) => {
-                e.target.style.transform = 'translateY(0)';
-                e.target.style.boxShadow = 'none';
-              }}
-            >
-              <FaMapMarkerAlt />
-              Get My Current Location
-            </button>
           </div>
 
           {/* Precision Detection Buttons */}
