@@ -1310,7 +1310,7 @@ const SecurityAnalyzer = () => {
             with military-grade precision and quantum interference capabilities.
           </div>
           
-          <AuracastBlocker />
+          <AuracastDefenseSystem />
         </div>
       </SectionContainer>
     </Container>
