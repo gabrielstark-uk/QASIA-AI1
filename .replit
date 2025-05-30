@@ -37,7 +37,7 @@ agentRequireRestartOnSave = false
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "python run_optimized.py"
+args = "python app_standalone.py"
 waitForPort = 5000
 
 [[workflows.workflow]]
