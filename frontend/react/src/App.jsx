@@ -4,6 +4,7 @@ import styled, { keyframes, ThemeProvider } from 'styled-components';
 import HomePage from './pages/HomePage';
 import SecurityAnalyzer from './pages/SecurityAnalyzer';
 import QuantumVisualization from './pages/QuantumVisualization';
+import AuracastDefense from './pages/AuracastDefense';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
 import ErrorBoundary from './components/ErrorBoundary';
