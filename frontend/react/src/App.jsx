@@ -30,6 +30,7 @@ import PaymentPage from './pages/PaymentPage';
 import TedAIAssistant from './components/TedAIAssistant';
 import JavaScriptAudioProcessor from './components/JavaScriptAudioProcessor';
 import ErrorBoundary from './components/ErrorBoundary';
+import QuantumAudioSecurityHub from './pages/QuantumAudioSecurityHub';
 import './styles/index.css';
 
 // Styled Components
@@ -277,12 +278,10 @@ const App = () => {
             </Logo>
 
             <Nav>
+              <NavLink to="/quantum-audio-security" style={{ color: "#00f5ff", fontWeight: "700" }}>QUANTUM AUDIO AI</NavLink>
               <NavLink to="/merged-audio-processor">AUDIO MASTER</NavLink>
-              <NavLink to="/audio-processing">Audio Processing</NavLink>
-              <NavLink to="/audio-splitter">A S D</NavLink>
-              <NavLink to="/environmental-sound-removal">E S R</NavLink>
-              <NavLink to="/merged-monitoring-system">Monitoring System</NavLink>
               <NavLink to="/security-analyzer" style={{ color: "#FF9500" }}>SECURITY ANALYZER</NavLink>
+              <NavLink to="/merged-monitoring-system">Monitoring System</NavLink>
               <NavLink to="/quantum-visualization" style={{ color: "#00FFFF" }}>QUANTUM MATRIX</NavLink>
               <NavLink to="/auracast-blocker" style={{ color: "#FF3B30" }}>AURACAST BLOCKER</NavLink>
             </Nav>
@@ -294,12 +293,10 @@ const App = () => {
 
           <MobileMenu $isOpen={isMobileMenuOpen}>
             <MobileNavLink to="/" onClick={closeMobileMenu}>Home</MobileNavLink>
+            <MobileNavLink to="/quantum-audio-security" onClick={closeMobileMenu} style={{ color: "#00f5ff", fontWeight: "700" }}>QUANTUM AUDIO AI</MobileNavLink>
             <MobileNavLink to="/merged-audio-processor" onClick={closeMobileMenu}>AUDIO MASTER</MobileNavLink>
-            <MobileNavLink to="/audio-processing" onClick={closeMobileMenu}>Audio Processing</MobileNavLink>
-            <MobileNavLink to="/audio-splitter" onClick={closeMobileMenu}>A S D</MobileNavLink>
-            <MobileNavLink to="/environmental-sound-removal" onClick={closeMobileMenu}>E S R</MobileNavLink>
-            <MobileNavLink to="/merged-monitoring-system" onClick={closeMobileMenu}>Monitoring System</MobileNavLink>
             <MobileNavLink to="/security-analyzer" onClick={closeMobileMenu} style={{ color: "#FF9500" }}>SECURITY ANALYZER</MobileNavLink>
+            <MobileNavLink to="/merged-monitoring-system" onClick={closeMobileMenu}>Monitoring System</MobileNavLink>
             <MobileNavLink to="/quantum-visualization" onClick={closeMobileMenu} style={{ color: "#00FFFF" }}>QUANTUM MATRIX</MobileNavLink>
             <MobileNavLink to="/auracast-blocker" onClick={closeMobileMenu} style={{ color: "#FF3B30" }}>AURACAST BLOCKER</MobileNavLink>
           </MobileMenu>
@@ -344,6 +341,11 @@ const App = () => {
               <Route path="/security-analyzer" element={
                 <ErrorBoundary>
                   <SecurityAnalyzer />
+                </ErrorBoundary>
+              } />
+              <Route path="/quantum-audio-security" element={
+                <ErrorBoundary>
+                  <QuantumAudioSecurityHub />
                 </ErrorBoundary>
               } />
               <Route path="/quantum-visualization" element={
