@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import styled, { keyframes, css } from 'styled-components';
 import '../styles/royalBlueTheme.css';
 import QuantumThreatVisualization from '../components/QuantumThreatVisualization';
+import AuracastBlocker from '../components/AuracastBlocker';
 
 // Import Icons
 import { 
@@ -1273,6 +1274,42 @@ const SecurityAnalyzer = () => {
               </div>
             </div>
           )}
+        </div>
+      </SectionContainer>
+
+      {/* Auracast Defense System */}
+      <SectionContainer>
+        <div style={{position: 'relative', zIndex: 1}}>
+          <h3 style={{ 
+            color: '#3b82f6',
+            margin: '0 0 1.5rem 0',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+            fontSize: '1.4rem',
+            fontWeight: '700',
+            textAlign: 'center',
+            justifyContent: 'center'
+          }}>
+            <FaBroadcastTower />
+            Auracast Defense System
+          </h3>
+          <div style={{
+            padding: '1.5rem',
+            background: 'rgba(59, 130, 246, 0.05)',
+            borderRadius: '12px',
+            border: '1px solid rgba(59, 130, 246, 0.2)',
+            fontSize: '0.95rem',
+            color: 'rgba(255, 255, 255, 0.8)',
+            lineHeight: '1.6',
+            marginBottom: '1.5rem'
+          }}>
+            <strong>Unprecedented Technology:</strong> Advanced Auracast transmitter detection and blocking system. 
+            Protects against unwanted audio transmissions, sound cannons, and unauthorized Auracast broadcasts 
+            with military-grade precision and quantum interference capabilities.
+          </div>
+          
+          <AuracastBlocker />
         </div>
       </SectionContainer>
     </Container>
