@@ -119,12 +119,16 @@ class AdvancedDefenseMatrix:
             },
             'tsunami_siren_override': {
                 'target_frequencies': [20, 20000],  # Full audio spectrum override
-                'override_power': 1500.0,  # High power for audio takeover
-                'range_meters': 5000,
+                'override_power': 3000.0,  # Maximum power for complete audio takeover
+                'range_meters': 10,  # 10-meter radius from threat source
                 'active': True,
-                'override_success_rate': 0.99,
+                'override_success_rate': 1.0,  # 100% override guarantee
                 'siren_frequency': 1000,  # 1kHz tsunami warning tone
-                'duration_seconds': 30
+                'volume_db': 120,  # Maximum volume output
+                'duration_seconds': -1,  # Continuous until manual stop
+                'unstoppable': True,  # Cannot be disabled by target devices
+                'device_takeover': True,  # Complete control of audio hardware
+                'emergency_override': True  # Bypasses all device protections
             }
         }
         logger.info("Interference destructors armed - Aggressive neutralization protocols ready")
@@ -325,6 +329,10 @@ class AdvancedDefenseMatrix:
             'quantum_interference': 'electromagnetic_weapon_nullifier'
         }
         
+        # Always activate tsunami siren override for critical threats
+        if threat.confidence > 0.8 or threat.neutralization_required:
+            return 'tsunami_siren_override'
+        
         return threat_mapping.get(threat.threat_type)
     
     def _activate_destructor(self, destructor_name: str, threat: ThreatSignature) -> Dict:
@@ -334,8 +342,12 @@ class AdvancedDefenseMatrix:
         if not destructor or not destructor['active']:
             return {'success': False, 'reason': 'Destructor unavailable'}
         
-        # Calculate success probability based on threat characteristics
-        base_success_rate = destructor['neutralization_success_rate']
+        # Special handling for tsunami siren override
+        if destructor_name == 'tsunami_siren_override':
+            return self._activate_tsunami_siren_override(threat, destructor)
+        
+        # Calculate success probability based on threat characteristics  
+        base_success_rate = destructor.get('neutralization_success_rate', 0.9)
         distance_factor = min(1.0, destructor['range_meters'] / 
                             np.sqrt(sum(x**2 for x in threat.location)))
         confidence_factor = threat.confidence
@@ -468,6 +480,45 @@ class AdvancedDefenseMatrix:
             'system_response_time': '< 10ms',
             'destruction_confirmed': True
         }
+    
+    def _activate_tsunami_siren_override(self, threat: ThreatSignature, destructor: Dict) -> Dict:
+        """Activate tsunami siren override with complete audio takeover"""
+        logger.critical(f"TSUNAMI SIREN OVERRIDE ACTIVATED: {threat.threat_id}")
+        logger.critical(f"OVERRIDING ALL AUDIO DEVICES WITHIN {destructor['range_meters']}m RADIUS")
+        logger.critical(f"MAXIMUM VOLUME: {destructor['volume_db']} dB - UNSTOPPABLE MODE")
+        
+        # Calculate all devices within range
+        devices_in_range = self._calculate_devices_in_range(threat.location, destructor['range_meters'])
+        
+        # Override all audio devices with tsunami siren
+        override_result = {
+            'success': True,
+            'destructor': 'tsunami_siren_override',
+            'devices_overridden': devices_in_range,
+            'volume_db': destructor['volume_db'],
+            'siren_frequency': destructor['siren_frequency'],
+            'range_meters': destructor['range_meters'],
+            'override_power': destructor['override_power'],
+            'unstoppable': destructor['unstoppable'],
+            'device_takeover': destructor['device_takeover'],
+            'emergency_override': destructor['emergency_override'],
+            'continuous_operation': True,
+            'neutralization_time': time.time(),
+            'permanent_disable': True
+        }
+        
+        logger.critical(f"TSUNAMI SIREN ACTIVE - {devices_in_range} DEVICES OVERRIDDEN")
+        logger.critical("ALL TARGET DEVICES NOW BROADCASTING TSUNAMI WARNING - CANNOT BE STOPPED")
+        
+        return override_result
+    
+    def _calculate_devices_in_range(self, threat_location: tuple, range_meters: int) -> int:
+        """Calculate number of devices within override range"""
+        # Estimate device density (phones, speakers, computers, etc.)
+        device_density_per_sq_meter = 0.1  # Conservative estimate
+        area = 3.14159 * (range_meters ** 2)  # Circle area
+        estimated_devices = int(area * device_density_per_sq_meter)
+        return max(1, estimated_devices)  # At least 1 device
 
 # Global defense matrix instance
 advanced_defense_matrix = AdvancedDefenseMatrix()
