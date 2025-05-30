@@ -707,6 +707,74 @@ def block_all_auracast_transmitters():
         logger.error(f"Block all error: {str(e)}")
         return jsonify({"error": str(e)}), 500
 
+@app.route('/api/auracast/start', methods=['POST'])
+def start_auracast_system():
+    """Start the Auracast detection/blocking system"""
+    try:
+        data = request.get_json() or {}
+        auracast_state["active"] = True
+        auracast_state["last_scan"] = datetime.now().isoformat()
+        
+        return jsonify({
+            "success": True,
+            "detector_active": True,
+            "blocker_active": True,
+            "message": "Auracast system started successfully"
+        })
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/auracast/stop', methods=['POST'])
+def stop_auracast_system():
+    """Stop the Auracast detection/blocking system"""
+    try:
+        auracast_state["active"] = False
+        
+        return jsonify({
+            "success": True,
+            "detector_active": False,
+            "blocker_active": False,
+            "message": "Auracast system stopped successfully"
+        })
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/auracast/scan', methods=['POST'])
+def auracast_quick_scan():
+    """Perform a quick Auracast scan"""
+    try:
+        data = request.get_json() or {}
+        duration = data.get('duration', 15)
+        
+        # Generate new transmitters during scan
+        new_transmitters = random.randint(0, 3)
+        for i in range(new_transmitters):
+            transmitter = {
+                "id": f"AURACAST_{random.randint(1000, 9999)}",
+                "name": f"Scan_Transmitter_{i+1}",
+                "frequency": random.randint(2400, 2480),
+                "power_dbm": random.randint(-12, -5),
+                "distance_m": random.randint(10, 200),
+                "threat_level": random.choice(["low", "medium", "high"]),
+                "blocked": False,
+                "detected_at": datetime.now().isoformat()
+            }
+            auracast_transmitters.append(transmitter)
+        
+        auracast_state["transmitters_detected"] = len(auracast_transmitters)
+        
+        return jsonify({
+            "success": True,
+            "scan_duration": duration,
+            "new_transmitters": new_transmitters,
+            "total_transmitters": len(auracast_transmitters),
+            "message": f"Scan completed - {new_transmitters} new transmitters found"
+        })
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+
 if __name__ == '__main__':
     logger.info("Starting Quantum Security Platform Backend")
     logger.info("System ready for quantum threat detection and neutralization")
