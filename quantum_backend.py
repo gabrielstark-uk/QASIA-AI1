@@ -843,4 +843,4 @@ def activate_maximum_wireless_protection():
 if __name__ == '__main__':
     logger.info("Starting Quantum Security Platform Backend")
     logger.info("System ready for quantum threat detection and neutralization")
-    app.run(host='0.0.0.0', port=5001, debug=True)
+    app.run(host='0.0.0.0', port=5002, debug=True)

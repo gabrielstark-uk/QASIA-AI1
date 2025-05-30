@@ -1,4 +1,6 @@
 import styled, { keyframes } from 'styled-components';
+import { useEffect, useRef } from 'react';
+import quantumAnimationEngine from '../utils/AnimationEngine';
 
 // Shared animations
 export const pulseGlow = keyframes`
@@ -83,7 +85,7 @@ export const PageSubtitle = styled.p`
   margin-right: auto;
 `;
 
-// Shared card component with pulsating effect
+// Enhanced pulsating card with multi-language animation support
 export const PulsatingCard = styled.div`
   background: rgba(255, 255, 255, 0.05);
   backdrop-filter: blur(10px);
@@ -92,11 +94,36 @@ export const PulsatingCard = styled.div`
   padding: 2rem;
   transition: all 0.3s ease;
   animation: ${pulseGlow} 4s ease-in-out infinite;
+  position: relative;
+  overflow: hidden;
 
   &:hover {
     border-color: rgba(0, 255, 255, 0.5);
     transform: translateY(-5px);
     animation-duration: 2s;
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+      45deg,
+      transparent 30%,
+      rgba(0, 255, 255, 0.1) 50%,
+      transparent 70%
+    );
+    animation: ${wavePattern} 6s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  & > * {
+    position: relative;
+    z-index: 1;
   }
 `;
 
@@ -197,3 +224,47 @@ export const MetricCard = styled(PulsatingCard)`
     font-size: 1rem;
   }
 `;
+
+// Enhanced Quantum Animation Hook with Multi-Language Support
+export const useQuantumAnimation = (options = {}) => {
+  const elementRef = useRef(null);
+  const animationIdRef = useRef(null);
+
+  useEffect(() => {
+    if (elementRef.current && quantumAnimationEngine) {
+      // Initialize enhanced animation with Julia mathematical precision
+      animationIdRef.current = quantumAnimationEngine.createPulsatingAnimation(
+        elementRef.current,
+        {
+          intensity: 1.2,
+          frequency: 0.6,
+          colorWave: true,
+          quantumEffect: true,
+          precision: 'julia', // Use Julia for mathematical precision
+          ...options
+        }
+      );
+
+      console.log('🔮 Enhanced quantum animation initialized with Julia precision');
+    }
+
+    return () => {
+      if (animationIdRef.current && quantumAnimationEngine) {
+        quantumAnimationEngine.stopAnimation(animationIdRef.current);
+      }
+    };
+  }, [options]);
+
+  return elementRef;
+};
+
+// Enhanced Pulsating Card Component with integrated animation engine
+export const EnhancedPulsatingCard = ({ children, animationOptions = {}, ...props }) => {
+  const animationRef = useQuantumAnimation(animationOptions);
+
+  return (
+    <PulsatingCard ref={animationRef} {...props}>
+      {children}
+    </PulsatingCard>
+  );
+};
