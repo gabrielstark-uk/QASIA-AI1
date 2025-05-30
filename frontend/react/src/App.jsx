@@ -239,9 +239,9 @@ const App = () => {
 
         <Footer>
           <FooterContent>
-            <FooterLogo to="/">⚡ Quantum Security Platform</FooterLogo>
+            <FooterLogo to="/">🎵 Audify AI</FooterLogo>
             <Copyright>
-              © 2025 Quantum Security Platform. Advanced threat detection and neutralization.
+              © 2025 Audify AI. Professional-grade audio intelligence and processing.
             </Copyright>
           </FooterContent>
         </Footer>
