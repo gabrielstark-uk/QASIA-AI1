@@ -6,6 +6,15 @@ import SecurityAnalyzer from './pages/SecurityAnalyzer';
 import QuantumVisualization from './pages/QuantumVisualization';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
+// Complete Audify AI Feature Suite
+import AuracastDetector from './pages/AuracastDetector';
+import AudioProcessingPage from './pages/AudioProcessingPage';
+import AudioRestorationPage from './pages/AudioRestorationPage';
+import VoiceEnhancement from './pages/VoiceEnhancement';
+import SpeakerRecognition from './pages/SpeakerRecognition';
+import AudioSplitter from './pages/AudioSplitter';
+import Transcription from './pages/Transcription';
+import SpatialAudio from './pages/SpatialAudio';
 import ErrorBoundary from './components/ErrorBoundary';
 import './styles/index.css';
 
@@ -179,6 +188,10 @@ const App = () => {
 
             <Nav>
               <NavLink to="/security-analyzer">Security Analyzer</NavLink>
+              <NavLink to="/auracast-defense">Auracast Defense</NavLink>
+              <NavLink to="/audio-processing">Audio Processing</NavLink>
+              <NavLink to="/voice-enhancement">Voice Enhancement</NavLink>
+              <NavLink to="/transcription">Transcription</NavLink>
               <NavLink to="/quantum-visualization">Quantum Matrix</NavLink>
               <NavLink to="/admin">Admin</NavLink>
             </Nav>
@@ -191,6 +204,10 @@ const App = () => {
           <MobileMenu $isOpen={isMobileMenuOpen}>
             <MobileNavLink to="/" onClick={closeMobileMenu}>Home</MobileNavLink>
             <MobileNavLink to="/security-analyzer" onClick={closeMobileMenu}>Security Analyzer</MobileNavLink>
+            <MobileNavLink to="/auracast-defense" onClick={closeMobileMenu}>Auracast Defense</MobileNavLink>
+            <MobileNavLink to="/audio-processing" onClick={closeMobileMenu}>Audio Processing</MobileNavLink>
+            <MobileNavLink to="/voice-enhancement" onClick={closeMobileMenu}>Voice Enhancement</MobileNavLink>
+            <MobileNavLink to="/transcription" onClick={closeMobileMenu}>Transcription</MobileNavLink>
             <MobileNavLink to="/quantum-visualization" onClick={closeMobileMenu}>Quantum Matrix</MobileNavLink>
             <MobileNavLink to="/admin" onClick={closeMobileMenu}>Admin</MobileNavLink>
           </MobileMenu>
@@ -201,6 +218,14 @@ const App = () => {
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/security-analyzer" element={<SecurityAnalyzer />} />
+              <Route path="/auracast-defense" element={<AuracastDetector />} />
+              <Route path="/audio-processing" element={<AudioProcessingPage />} />
+              <Route path="/audio-restoration" element={<AudioRestorationPage />} />
+              <Route path="/voice-enhancement" element={<VoiceEnhancement />} />
+              <Route path="/speaker-recognition" element={<SpeakerRecognition />} />
+              <Route path="/audio-splitter" element={<AudioSplitter />} />
+              <Route path="/transcription" element={<Transcription />} />
+              <Route path="/spatial-audio" element={<SpatialAudio />} />
               <Route path="/quantum-visualization" element={<QuantumVisualization />} />
               <Route path="/admin" element={<AdminLogin />} />
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
