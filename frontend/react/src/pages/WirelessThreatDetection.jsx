@@ -389,10 +389,14 @@ const WirelessThreatDetection = () => {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            scan_radius: 500,
+            scan_radius: 1000,
             precision_mode: 'maximum',
             include_thermal: true,
-            quantum_analysis: true
+            quantum_analysis: true,
+            enhanced_1km_detection: true,
+            include_sound_cannons: true,
+            include_v2k_speakers: true,
+            include_spatially_encoded_cannons: true
           })
         });
 

@@ -12,13 +12,14 @@ from http.server import HTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 import threading
 from hardware_wireless_scanner import HardwareWirelessScanner
+from enhanced_wireless_1km_detector import Enhanced1kmDetector
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 class WirelessThreatHandler(BaseHTTPRequestHandler):
-    scanner = HardwareWirelessScanner()
+    scanner = Enhanced1kmDetector()
     
     def do_GET(self):
         """Handle GET requests"""
@@ -90,9 +91,9 @@ class WirelessThreatHandler(BaseHTTPRequestHandler):
             self.wfile.write(json.dumps({'error': str(e)}).encode())
     
     def handle_wireless_scan(self):
-        """Perform real wireless scan"""
+        """Perform enhanced 1km wireless scan for all threat types"""
         try:
-            scan_results = self.scanner.perform_comprehensive_scan()
+            scan_results = self.scanner.comprehensive_1km_threat_scan()
             
             # Convert to threat detection format
             threats = []

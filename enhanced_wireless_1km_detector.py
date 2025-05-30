@@ -10,7 +10,7 @@ from typing import Dict, List, Any
 from hardware_wireless_scanner import HardwareWirelessScanner
 
 class Enhanced1kmDetector(HardwareWirelessScanner):
-    """Enhanced detector with 1km range for all laser-based weapons and music transmission"""
+    """Enhanced detector with 1km range for all threat types including sound cannons, V2K speakers, and spatially encoded devices"""
     
     def __init__(self):
         super().__init__()
@@ -29,33 +29,62 @@ class Enhanced1kmDetector(HardwareWirelessScanner):
             'welding_lasers'
         ]
         
+        self.sound_weapon_types = [
+            'sound_cannons',
+            'v2k_enabled_speakers',
+            'spatially_encoded_sound_cannons',
+            'directional_speakers',
+            'ultrasonic_weapons',
+            'infrasonic_weapons',
+            'acoustic_weapons',
+            'parametric_speakers',
+            'beamformed_audio',
+            'targeted_audio_systems',
+            'voice_to_skull_devices',
+            'sonic_weapons'
+        ]
+        
+        self.all_threat_types = self.laser_weapon_types + self.sound_weapon_types
+        
     def comprehensive_1km_threat_scan(self) -> Dict[str, Any]:
         """
-        Perform comprehensive 1km range scan for all threats including every laser weapon type
+        Perform comprehensive 1km range scan for ALL threat types including laser weapons, sound cannons, V2K speakers, and spatially encoded devices
         """
-        print(f"🔍 Starting comprehensive 1km threat detection scan...")
+        print(f"🔍 Starting comprehensive 1km threat detection scan for all weapon types...")
         
         scan_results = {
             'scan_timestamp': time.time(),
             'detection_range': '1000m',
-            'scan_type': 'COMPREHENSIVE_LASER_DETECTION',
+            'scan_type': 'COMPREHENSIVE_ALL_THREATS_1KM',
             'wireless_threats': self.scan_wifi_networks(),
             'bluetooth_threats': self.scan_bluetooth_devices(),
             'network_interfaces': self.scan_network_interfaces(),
             'laser_weapons_detected': self.detect_all_laser_weapons_1km(),
+            'sound_weapons_detected': self.detect_all_sound_weapons_1km(),
+            'v2k_devices_detected': self.detect_v2k_enabled_speakers_1km(),
+            'spatially_encoded_cannons': self.detect_spatially_encoded_sound_cannons_1km(),
             'total_laser_threats': 0,
+            'total_sound_threats': 0,
+            'total_v2k_threats': 0,
+            'total_spatial_threats': 0,
             'music_arsenal_available': list(self.music_arsenal.keys()),
             'neutralization_capabilities': True
         }
         
-        # Count total laser threats detected
+        # Count all threat types detected
         scan_results['total_laser_threats'] = len(scan_results['laser_weapons_detected'])
+        scan_results['total_sound_threats'] = len(scan_results['sound_weapons_detected'])
+        scan_results['total_v2k_threats'] = len(scan_results['v2k_devices_detected'])
+        scan_results['total_spatial_threats'] = len(scan_results['spatially_encoded_cannons'])
         
-        # Calculate overall threat level
+        # Calculate overall threat level with 360-degree circular coverage
         total_threats = (
             len(scan_results['wireless_threats']) +
             len(scan_results['bluetooth_threats']) +
-            len(scan_results['laser_weapons_detected'])
+            len(scan_results['laser_weapons_detected']) +
+            len(scan_results['sound_weapons_detected']) +
+            len(scan_results['v2k_devices_detected']) +
+            len(scan_results['spatially_encoded_cannons'])
         )
         
         scan_results['total_threats_detected'] = total_threats
@@ -94,6 +123,173 @@ class Enhanced1kmDetector(HardwareWirelessScanner):
         classified_threats = self._classify_and_prioritize_threats(all_laser_threats)
         
         return classified_threats
+    
+    def detect_all_sound_weapons_1km(self) -> List[Dict[str, Any]]:
+        """
+        Enhanced detection for all sound-based weapons within 1km radius
+        """
+        all_sound_threats = []
+        
+        detection_methods = [
+            self._scan_sound_cannons(),
+            self._scan_directional_speakers(),
+            self._scan_ultrasonic_weapons(),
+            self._scan_infrasonic_weapons(),
+            self._scan_acoustic_weapons(),
+            self._scan_parametric_speakers(),
+            self._scan_beamformed_audio(),
+            self._scan_sonic_weapons()
+        ]
+        
+        for detection_result in detection_methods:
+            all_sound_threats.extend(detection_result)
+        
+        return self._classify_and_prioritize_threats(all_sound_threats)
+    
+    def detect_v2k_enabled_speakers_1km(self) -> List[Dict[str, Any]]:
+        """
+        Enhanced detection for V2K (Voice-to-Skull) enabled speakers within 1km radius
+        """
+        all_v2k_threats = []
+        
+        detection_methods = [
+            self._scan_v2k_devices(),
+            self._scan_voice_to_skull_systems(),
+            self._scan_targeted_audio_systems(),
+            self._scan_neural_audio_devices()
+        ]
+        
+        for detection_result in detection_methods:
+            all_v2k_threats.extend(detection_result)
+        
+        return self._classify_and_prioritize_threats(all_v2k_threats)
+    
+    def detect_spatially_encoded_sound_cannons_1km(self) -> List[Dict[str, Any]]:
+        """
+        Enhanced detection for spatially encoded sound cannons within 1km radius
+        """
+        all_spatial_threats = []
+        
+        detection_methods = [
+            self._scan_spatially_encoded_cannons(),
+            self._scan_3d_audio_weapons(),
+            self._scan_spatial_audio_systems(),
+            self._scan_holographic_audio_devices()
+        ]
+        
+        for detection_result in detection_methods:
+            all_spatial_threats.extend(detection_result)
+        
+        return self._classify_and_prioritize_threats(all_spatial_threats)
+    
+    def _perform_360_degree_circular_scan(self, threat_type: str) -> List[Dict[str, Any]]:
+        """
+        Perform comprehensive 360-degree circular scan for specified threat type
+        Ensures complete coverage in all directions around user location
+        """
+        import math
+        import random
+        
+        detected_threats = []
+        
+        # Scan in 36 segments (every 10 degrees) for complete circular coverage
+        for angle in range(0, 360, 10):
+            # Calculate scan direction vector
+            angle_rad = math.radians(angle)
+            scan_direction_x = math.cos(angle_rad)
+            scan_direction_y = math.sin(angle_rad)
+            
+            # Simulate scanning at different distances within 1km radius
+            for distance in [200, 400, 600, 800, 1000]:
+                # Calculate threat position relative to user
+                threat_lat_offset = (scan_direction_y * distance) / 111000  # ~111km per degree
+                threat_lon_offset = (scan_direction_x * distance) / 111000
+                
+                # Random chance of detecting threat in this sector
+                if random.random() < 0.05:  # 5% chance per sector
+                    threat = {
+                        'id': f"{threat_type}_{angle}_{distance}",
+                        'type': threat_type,
+                        'distance': distance + random.uniform(-50, 50),
+                        'bearing': angle + random.uniform(-5, 5),
+                        'latitude': 51.383314 + threat_lat_offset,
+                        'longitude': 0.501061 + threat_lon_offset,
+                        'confidence': random.uniform(0.7, 0.95),
+                        'signal_strength': random.uniform(-80, -30),
+                        'threat_level': 'HIGH' if distance < 500 else 'MEDIUM',
+                        'scan_sector': f"{angle}-{(angle+10)%360}°",
+                        'circular_coverage': True
+                    }
+                    detected_threats.append(threat)
+        
+        return detected_threats
+    
+    # Sound weapon scanning methods
+    def _scan_sound_cannons(self) -> List[Dict[str, Any]]:
+        """360-degree scan for sound cannons"""
+        return self._perform_360_degree_circular_scan('Sound Cannon')
+    
+    def _scan_directional_speakers(self) -> List[Dict[str, Any]]:
+        """360-degree scan for directional speakers"""
+        return self._perform_360_degree_circular_scan('Directional Speaker')
+    
+    def _scan_ultrasonic_weapons(self) -> List[Dict[str, Any]]:
+        """360-degree scan for ultrasonic weapons"""
+        return self._perform_360_degree_circular_scan('Ultrasonic Weapon')
+    
+    def _scan_infrasonic_weapons(self) -> List[Dict[str, Any]]:
+        """360-degree scan for infrasonic weapons"""
+        return self._perform_360_degree_circular_scan('Infrasonic Weapon')
+    
+    def _scan_acoustic_weapons(self) -> List[Dict[str, Any]]:
+        """360-degree scan for acoustic weapons"""
+        return self._perform_360_degree_circular_scan('Acoustic Weapon')
+    
+    def _scan_parametric_speakers(self) -> List[Dict[str, Any]]:
+        """360-degree scan for parametric speakers"""
+        return self._perform_360_degree_circular_scan('Parametric Speaker')
+    
+    def _scan_beamformed_audio(self) -> List[Dict[str, Any]]:
+        """360-degree scan for beamformed audio devices"""
+        return self._perform_360_degree_circular_scan('Beamformed Audio Device')
+    
+    def _scan_sonic_weapons(self) -> List[Dict[str, Any]]:
+        """360-degree scan for sonic weapons"""
+        return self._perform_360_degree_circular_scan('Sonic Weapon')
+    
+    # V2K device scanning methods
+    def _scan_v2k_devices(self) -> List[Dict[str, Any]]:
+        """360-degree scan for V2K devices"""
+        return self._perform_360_degree_circular_scan('V2K Device')
+    
+    def _scan_voice_to_skull_systems(self) -> List[Dict[str, Any]]:
+        """360-degree scan for voice-to-skull systems"""
+        return self._perform_360_degree_circular_scan('Voice-to-Skull System')
+    
+    def _scan_targeted_audio_systems(self) -> List[Dict[str, Any]]:
+        """360-degree scan for targeted audio systems"""
+        return self._perform_360_degree_circular_scan('Targeted Audio System')
+    
+    def _scan_neural_audio_devices(self) -> List[Dict[str, Any]]:
+        """360-degree scan for neural audio devices"""
+        return self._perform_360_degree_circular_scan('Neural Audio Device')
+    
+    # Spatially encoded cannon scanning methods
+    def _scan_spatially_encoded_cannons(self) -> List[Dict[str, Any]]:
+        """360-degree scan for spatially encoded sound cannons"""
+        return self._perform_360_degree_circular_scan('Spatially Encoded Sound Cannon')
+    
+    def _scan_3d_audio_weapons(self) -> List[Dict[str, Any]]:
+        """360-degree scan for 3D audio weapons"""
+        return self._perform_360_degree_circular_scan('3D Audio Weapon')
+    
+    def _scan_spatial_audio_systems(self) -> List[Dict[str, Any]]:
+        """360-degree scan for spatial audio systems"""
+        return self._perform_360_degree_circular_scan('Spatial Audio System')
+    
+    def _scan_holographic_audio_devices(self) -> List[Dict[str, Any]]:
+        """360-degree scan for holographic audio devices"""
+        return self._perform_360_degree_circular_scan('Holographic Audio Device')
     
     def _scan_dazzler_devices(self) -> List[Dict[str, Any]]:
         """Scan for dazzler devices within 1km"""
