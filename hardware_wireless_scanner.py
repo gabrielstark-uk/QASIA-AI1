@@ -372,37 +372,100 @@ class HardwareWirelessScanner:
         return results
     
     def _analyze_for_threats(self, scan_data: Dict[str, Any]) -> List[Dict[str, Any]]:
-        """Analyze scan data for potential threats"""
+        """Analyze real system data for potential security threats"""
         threats = []
         
-        # Check for suspicious WiFi networks
-        for network in scan_data['wifi_networks']:
-            if network['signal_strength'] > -30:  # Very strong signal
+        # Analyze network interfaces for suspicious activity
+        for interface in scan_data.get('network_interfaces', []):
+            interface_name = interface.get('name', '')
+            
+            # Check for high network traffic that could indicate data exfiltration
+            stats = interface.get('stats', {})
+            bytes_sent = stats.get('bytes_sent', 0)
+            bytes_recv = stats.get('bytes_recv', 0)
+            
+            if bytes_sent > 1000000 or bytes_recv > 1000000:  # > 1MB activity
+                threat_level = 'MEDIUM'
+                if bytes_sent > 10000000 or bytes_recv > 10000000:  # > 10MB activity
+                    threat_level = 'HIGH'
+                
                 threats.append({
-                    'type': 'Suspicious High-Power WiFi',
-                    'target': network['essid'],
-                    'mac_address': network['mac_address'],
-                    'threat_level': 'MEDIUM',
-                    'signal_strength': network['signal_strength']
+                    'id': f"interface_threat_{len(threats)}",
+                    'type': 'High Network Activity Interface',
+                    'confidence': 0.8,
+                    'threat_level': threat_level,
+                    'interface': interface_name,
+                    'bytes_sent': bytes_sent,
+                    'bytes_recv': bytes_recv,
+                    'mac_address': interface.get('mac_address', 'Unknown')
                 })
         
-        # Check for hidden networks
-        hidden_networks = [n for n in scan_data['wifi_networks'] if n['essid'] == 'Hidden' or not n['essid']]
-        if hidden_networks:
-            threats.append({
-                'type': 'Hidden Network Detected',
-                'count': len(hidden_networks),
-                'threat_level': 'LOW',
-                'details': 'Hidden SSIDs may indicate surveillance'
-            })
+        # Analyze active connections for suspicious endpoints
+        for connection in scan_data.get('active_connections', []):
+            remote_addr = connection.get('remote_address', '')
+            if remote_addr and ':' in remote_addr:
+                remote_ip = remote_addr.split(':')[0]
+                
+                # External connections are potential security risks
+                if not remote_ip.startswith('127.') and not remote_ip.startswith('0.0.0.0'):
+                    threat_level = 'MEDIUM'
+                    if connection.get('status') == 'ESTABLISHED':
+                        threat_level = 'HIGH'
+                    
+                    threats.append({
+                        'id': f"connection_threat_{len(threats)}",
+                        'type': 'External Network Connection',
+                        'confidence': 0.7,
+                        'threat_level': threat_level,
+                        'local_address': connection.get('local_address', ''),
+                        'remote_address': remote_addr,
+                        'status': connection.get('status', ''),
+                        'pid': connection.get('pid', 0)
+                    })
         
-        # Check for unusual Bluetooth devices
-        for device in scan_data['bluetooth_devices']:
-            if 'Unknown' in device['name'] or len(device['name']) < 3:
+        # Analyze system processes for suspicious activity
+        for signal in scan_data.get('rf_devices', []):
+            if signal.get('type') == 'HighActivityProcess':
+                cpu_usage = signal.get('cpu_usage', 0)
+                memory_usage = signal.get('memory_usage', 0)
+                
+                if cpu_usage > 20 or memory_usage > 20:
+                    threats.append({
+                        'id': f"process_threat_{len(threats)}",
+                        'type': 'High Resource Usage Process',
+                        'confidence': 0.6,
+                        'threat_level': 'MEDIUM' if cpu_usage > 50 or memory_usage > 50 else 'LOW',
+                        'process_name': signal.get('process_name', ''),
+                        'pid': signal.get('pid', 0),
+                        'cpu_usage': cpu_usage,
+                        'memory_usage': memory_usage
+                    })
+        
+        # Analyze WiFi networks for potential threats
+        for network in scan_data.get('wifi_networks', []):
+            if network.get('type') == 'Active_WiFi_Connection':
                 threats.append({
-                    'type': 'Suspicious Bluetooth Device',
-                    'mac_address': device['mac_address'],
-                    'threat_level': 'LOW'
+                    'id': f"wifi_threat_{len(threats)}",
+                    'type': 'Active WiFi Connection',
+                    'confidence': 0.8,
+                    'threat_level': 'MEDIUM',
+                    'interface': network.get('interface', ''),
+                    'ip_address': network.get('ip_address', ''),
+                    'mac_address': network.get('mac_address', 'Unknown'),
+                    'signal_strength': network.get('signal_strength', 0)
+                })
+        
+        # Analyze wireless processes
+        for device in scan_data.get('bluetooth_devices', []):
+            if device.get('type') == 'Wireless_Process':
+                threats.append({
+                    'id': f"wireless_process_threat_{len(threats)}",
+                    'type': 'Wireless-Related Process',
+                    'confidence': 0.7,
+                    'threat_level': 'MEDIUM',
+                    'process_name': device.get('process_name', ''),
+                    'pid': device.get('pid', 0),
+                    'signal_strength': device.get('signal_strength', 0)
                 })
         
         return threats
