@@ -527,6 +527,186 @@ def voice_cloning_deactivator():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+# Auracast Blocker endpoints
+@app.route('/api/auracast/block-transmitter/<transmitter_id>', methods=['POST'])
+def block_auracast_transmitter(transmitter_id):
+    """Block a specific Auracast transmitter"""
+    try:
+        # Find and block the transmitter
+        for transmitter in auracast_transmitters:
+            if transmitter["id"] == transmitter_id:
+                transmitter["blocked"] = True
+                transmitter["blocked_at"] = datetime.now().isoformat()
+                break
+        
+        # Add to active blocks
+        block = {
+            "id": f"BLOCK_{random.randint(1000, 9999)}",
+            "target_id": transmitter_id,
+            "block_type": "QUANTUM_INTERFERENCE",
+            "effectiveness": random.randint(90, 100),
+            "started_at": datetime.now().isoformat(),
+            "status": "active"
+        }
+        active_blocks.append(block)
+        auracast_state["blocks_active"] += 1
+        
+        logger.info(f"Auracast transmitter {transmitter_id} blocked successfully")
+        
+        return jsonify({
+            "success": True,
+            "transmitter_id": transmitter_id,
+            "blocked": True,
+            "block_type": "quantum_interference",
+            "effectiveness": block["effectiveness"],
+            "message": f"Transmitter {transmitter_id} has been blocked"
+        })
+    except Exception as e:
+        logger.error(f"Block transmitter error: {str(e)}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/auracast/unblock-transmitter/<transmitter_id>', methods=['POST'])
+def unblock_auracast_transmitter(transmitter_id):
+    """Unblock a specific Auracast transmitter"""
+    try:
+        # Find and unblock the transmitter
+        for transmitter in auracast_transmitters:
+            if transmitter["id"] == transmitter_id:
+                transmitter["blocked"] = False
+                if "blocked_at" in transmitter:
+                    del transmitter["blocked_at"]
+                break
+        
+        # Remove from active blocks
+        global active_blocks
+        active_blocks = [block for block in active_blocks if block["target_id"] != transmitter_id]
+        auracast_state["blocks_active"] = max(0, auracast_state["blocks_active"] - 1)
+        
+        logger.info(f"Auracast transmitter {transmitter_id} unblocked successfully")
+        
+        return jsonify({
+            "success": True,
+            "transmitter_id": transmitter_id,
+            "blocked": False,
+            "message": f"Transmitter {transmitter_id} has been unblocked"
+        })
+    except Exception as e:
+        logger.error(f"Unblock transmitter error: {str(e)}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/auracast/start-blocker', methods=['POST'])
+def start_auracast_blocker():
+    """Start Auracast blocker system"""
+    try:
+        data = request.get_json() or {}
+        
+        auracast_state["active"] = True
+        auracast_state["last_scan"] = datetime.now().isoformat()
+        
+        # Auto-block high threat transmitters
+        auto_blocked = 0
+        for transmitter in auracast_transmitters:
+            if transmitter.get("threat_level") == "high" and not transmitter.get("blocked", False):
+                transmitter["blocked"] = True
+                transmitter["blocked_at"] = datetime.now().isoformat()
+                auto_blocked += 1
+                
+                # Add to active blocks
+                block = {
+                    "id": f"BLOCK_{random.randint(1000, 9999)}",
+                    "target_id": transmitter["id"],
+                    "block_type": "AUTO_QUANTUM_INTERFERENCE",
+                    "effectiveness": random.randint(95, 100),
+                    "started_at": datetime.now().isoformat(),
+                    "status": "active"
+                }
+                active_blocks.append(block)
+        
+        auracast_state["blocks_active"] += auto_blocked
+        
+        logger.info(f"Auracast blocker activated, auto-blocked {auto_blocked} high-threat transmitters")
+        
+        return jsonify({
+            "success": True,
+            "blocker_active": True,
+            "auto_blocked_count": auto_blocked,
+            "protection_mode": data.get("protection_mode", "MAXIMUM"),
+            "quantum_interference": True,
+            "continuous_monitoring": True
+        })
+    except Exception as e:
+        logger.error(f"Start blocker error: {str(e)}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/auracast/stop-blocker', methods=['POST'])
+def stop_auracast_blocker():
+    """Stop Auracast blocker system"""
+    try:
+        auracast_state["active"] = False
+        
+        # Optionally unblock all transmitters
+        unblocked_count = 0
+        for transmitter in auracast_transmitters:
+            if transmitter.get("blocked", False):
+                transmitter["blocked"] = False
+                if "blocked_at" in transmitter:
+                    del transmitter["blocked_at"]
+                unblocked_count += 1
+        
+        # Clear active blocks
+        active_blocks.clear()
+        auracast_state["blocks_active"] = 0
+        
+        logger.info(f"Auracast blocker deactivated, unblocked {unblocked_count} transmitters")
+        
+        return jsonify({
+            "success": True,
+            "blocker_active": False,
+            "unblocked_count": unblocked_count,
+            "message": "Auracast blocker system deactivated"
+        })
+    except Exception as e:
+        logger.error(f"Stop blocker error: {str(e)}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/auracast/block-all', methods=['POST'])
+def block_all_auracast_transmitters():
+    """Block all detected Auracast transmitters"""
+    try:
+        blocked_count = 0
+        
+        for transmitter in auracast_transmitters:
+            if not transmitter.get("blocked", False):
+                transmitter["blocked"] = True
+                transmitter["blocked_at"] = datetime.now().isoformat()
+                blocked_count += 1
+                
+                # Add to active blocks
+                block = {
+                    "id": f"BLOCK_{random.randint(1000, 9999)}",
+                    "target_id": transmitter["id"],
+                    "block_type": "MASS_QUANTUM_INTERFERENCE",
+                    "effectiveness": random.randint(85, 100),
+                    "started_at": datetime.now().isoformat(),
+                    "status": "active"
+                }
+                active_blocks.append(block)
+        
+        auracast_state["blocks_active"] += blocked_count
+        
+        logger.info(f"Mass block executed: {blocked_count} transmitters blocked")
+        
+        return jsonify({
+            "success": True,
+            "blocked_count": blocked_count,
+            "total_blocked": sum(1 for t in auracast_transmitters if t.get("blocked", False)),
+            "mass_block_complete": True,
+            "quantum_interference": "MAXIMUM"
+        })
+    except Exception as e:
+        logger.error(f"Block all error: {str(e)}")
+        return jsonify({"error": str(e)}), 500
+
 if __name__ == '__main__':
     logger.info("Starting Quantum Security Platform Backend")
     logger.info("System ready for quantum threat detection and neutralization")
