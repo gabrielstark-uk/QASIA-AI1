@@ -506,7 +506,7 @@ function AuracastBlocker() {
                 </div>
               </TransmitterInfo>
               <TransmitterActions>
-                <Button primary onClick={() => blockTransmitter(transmitter.id)}>
+                <Button $primary onClick={() => blockTransmitter(transmitter.id)}>
                   <FaShieldAlt /> Block
                 </Button>
               </TransmitterActions>
