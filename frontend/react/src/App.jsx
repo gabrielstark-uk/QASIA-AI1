@@ -183,7 +183,7 @@ const App = () => {
         <Header>
           <NavContainer>
             <Logo to="/">
-              ⚡ Quantum Security
+              Q A S I A
             </Logo>
 
             <Nav>
@@ -228,7 +228,7 @@ const App = () => {
 
         <Footer>
           <FooterContent>
-            <FooterLogo to="/">⚡ Quantum Security Platform</FooterLogo>
+            <FooterLogo to="/">Q A S I A Platform</FooterLogo>
             <Copyright>
               © 2025 Quantum Security Platform. Advanced threat detection and neutralization.
             </Copyright>
