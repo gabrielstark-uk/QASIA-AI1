@@ -500,9 +500,10 @@ function AuracastBlocker() {
               <TransmitterInfo>
                 <div className="name">{transmitter.name}</div>
                 <div className="details">
-                  Type: {transmitter.type} | 
-                  Signal: {transmitter.signal_strength.toFixed(3)} | 
-                  Band: {transmitter.frequency_band}
+                  Frequency: {transmitter.frequency}MHz | 
+                  Power: {transmitter.power_dbm}dBm | 
+                  Distance: {transmitter.distance_m}m | 
+                  Threat: {transmitter.threat_level}
                 </div>
               </TransmitterInfo>
               <TransmitterActions>
