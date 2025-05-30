@@ -141,41 +141,6 @@ export const auracastBlockerApi = {
     }
   },
 
-  // Block transmitter
-  blockTransmitter: async (transmitterId, duration = null) => {
-    try {
-      const response = await axios.post(`${BASE_URL}/block-transmitter/${transmitterId}`, { 
-        duration 
-      });
-      return response.data;
-    } catch (error) {
-      console.error('Error blocking transmitter:', error);
-      throw error;
-    }
-  },
-
-  // Disable block
-  disableBlock: async (blockId) => {
-    try {
-      const response = await axios.delete(`${BASE_URL}/blocks/${blockId}`);
-      return response.data;
-    } catch (error) {
-      console.error('Error disabling block:', error);
-      throw error;
-    }
-  },
-
-  // Scan environment
-  scanEnvironment: async (params = {}) => {
-    try {
-      const response = await axios.post(`${BASE_URL}/scan`, params);
-      return response.data;
-    } catch (error) {
-      console.error('Error scanning environment:', error);
-      throw error;
-    }
-  },
-
   // Simulate transmitter for testing
   simulateTransmitter: async (params = {}, isSoundCannon = false) => {
     try {
