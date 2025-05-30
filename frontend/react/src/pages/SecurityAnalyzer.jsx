@@ -4,6 +4,7 @@ import styled, { keyframes, css } from 'styled-components';
 import '../styles/royalBlueTheme.css';
 import QuantumThreatVisualization from '../components/QuantumThreatVisualization';
 import AuracastBlocker from '../components/AuracastBlocker';
+import AuracastDefenseSystem from '../components/AuracastDefenseSystem';
 
 // Import Icons
 import { 

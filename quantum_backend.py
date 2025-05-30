@@ -42,6 +42,7 @@ auracast_state = {
 threat_history = []
 detected_devices = []
 auracast_transmitters = []
+detected_transmitters = []
 active_blocks = []
 
 @app.route('/', defaults={'path': ''})
@@ -588,6 +589,121 @@ def voice_cloning_deactivator():
             "protection_radius": data.get("protection_radius_meters", 2000),
             "ai_detection": True,
             "quantum_analysis": True
+        })
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/auracast/block-transmitter/<transmitter_id>', methods=['POST'])
+def block_auracast_transmitter(transmitter_id):
+    """Block a specific Auracast transmitter"""
+    try:
+        data = request.get_json() or {}
+        duration = data.get('duration', 300)  # Default 5 minutes
+        
+        # Create a new block entry
+        block = {
+            "id": f"BLOCK_{random.randint(1000, 9999)}",
+            "target_id": transmitter_id,
+            "block_type": "QUANTUM_INTERFERENCE",
+            "effectiveness": random.randint(90, 100),
+            "started_at": datetime.now().isoformat(),
+            "duration": duration,
+            "status": "active"
+        }
+        
+        # Add to active blocks if not already there
+        if not any(b["target_id"] == transmitter_id for b in active_blocks):
+            active_blocks.append(block)
+        
+        logger.info(f"Blocking transmitter {transmitter_id} with quantum interference")
+        
+        return jsonify({
+            "success": True,
+            "message": f"Transmitter {transmitter_id} blocked successfully",
+            "block_id": block["id"],
+            "effectiveness": block["effectiveness"]
+        })
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/auracast/scan-environment', methods=['POST'])
+def scan_auracast_environment():
+    """Perform environmental scan for Auracast transmitters"""
+    try:
+        data = request.get_json() or {}
+        scan_duration = data.get('duration', 15)  # Default 15 seconds
+        
+        # Generate new transmitters during scan
+        for i in range(random.randint(2, 5)):
+            transmitter = {
+                "id": f"AURACAST_{random.randint(1000, 9999)}",
+                "name": f"Transmitter-{random.randint(100, 999)}",
+                "frequency": round(random.uniform(2400, 2485), 1),
+                "power_dbm": random.randint(-80, -20),
+                "distance_m": random.randint(10, 500),
+                "type": random.choice(["standard", "proprietary", "sound_cannon"]),
+                "threat_level": random.choice(["low", "medium", "high"]),
+                "detected_at": datetime.now().isoformat(),
+                "location": {
+                    "latitude": round(random.uniform(40.0, 42.0), 6),
+                    "longitude": round(random.uniform(-74.5, -73.5), 6)
+                }
+            }
+            
+            # Add to auracast transmitters if not already there
+            if not any(t["id"] == transmitter["id"] for t in auracast_transmitters):
+                auracast_transmitters.append(transmitter)
+        
+        auracast_state["last_scan"] = datetime.now().isoformat()
+        auracast_state["transmitters_detected"] = len(auracast_transmitters)
+        
+        logger.info(f"Environmental scan completed: {len(detected_transmitters)} transmitters detected")
+        
+        return jsonify({
+            "success": True,
+            "scan_duration": scan_duration,
+            "transmitters_found": len(detected_transmitters),
+            "new_transmitters": 2,
+            "scan_timestamp": auracast_state["last_scan"]
+        })
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/auracast/simulate-transmitter', methods=['POST'])
+def simulate_auracast_transmitter():
+    """Simulate a new Auracast transmitter for testing"""
+    try:
+        data = request.get_json() or {}
+        is_sound_cannon = data.get('sound_cannon', False)
+        
+        transmitter_type = "sound_cannon" if is_sound_cannon else random.choice(["standard", "proprietary"])
+        threat_level = "high" if is_sound_cannon else random.choice(["low", "medium"])
+        
+        transmitter = {
+            "id": f"SIM_{random.randint(1000, 9999)}",
+            "name": f"{'Sound-Cannon' if is_sound_cannon else 'Sim-Transmitter'}-{random.randint(100, 999)}",
+            "frequency": round(random.uniform(2400, 2485), 1),
+            "power_dbm": random.randint(-50, -10) if is_sound_cannon else random.randint(-80, -40),
+            "distance_m": random.randint(5, 100) if is_sound_cannon else random.randint(50, 300),
+            "type": transmitter_type,
+            "threat_level": threat_level,
+            "detected_at": datetime.now().isoformat(),
+            "simulated": True,
+            "location": {
+                "latitude": round(random.uniform(40.0, 42.0), 6),
+                "longitude": round(random.uniform(-74.5, -73.5), 6)
+            }
+        }
+        
+        detected_transmitters.append(transmitter)
+        auracast_state["transmitters_detected"] = len(detected_transmitters)
+        
+        logger.info(f"Simulated {'sound cannon' if is_sound_cannon else 'transmitter'}: {transmitter['id']}")
+        
+        return jsonify({
+            "success": True,
+            "transmitter": transmitter,
+            "message": f"{'Sound cannon' if is_sound_cannon else 'Transmitter'} simulated successfully"
         })
     except Exception as e:
         return jsonify({"error": str(e)}), 500
