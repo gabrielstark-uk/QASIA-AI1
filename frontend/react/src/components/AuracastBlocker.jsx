@@ -198,8 +198,7 @@ const LoadingSpinner = styled.div`
   border: 2px solid rgba(255, 255, 255, 0.3);
   border-radius: 50%;
   border-top-color: #fff;
-  animation: spin 1s linear infinite;
-  margin-right: 0.5rem;
+  animation: spin 1s ease-in-out infinite;
   
   @keyframes spin {
     to { transform: rotate(360deg); }
@@ -208,14 +207,13 @@ const LoadingSpinner = styled.div`
 
 const NoTransmitters = styled.div`
   text-align: center;
-  padding: 2rem 0;
+  padding: 2rem;
   color: rgba(255, 255, 255, 0.5);
-  font-style: italic;
+  font-size: 0.9rem;
 `;
 
-function AuracastBlocker() {
-  const [activeTab, setActiveTab] = useState('transmitters');
-  const [status, setStatus] = useState({ 
+const AuracastBlocker = () => {
+  const [status, setStatus] = useState({
     detectorRunning: false,
     blockerRunning: false,
     transmittersDetected: 0,
@@ -223,9 +221,9 @@ function AuracastBlocker() {
   });
   const [transmitters, setTransmitters] = useState([]);
   const [blocks, setBlocks] = useState([]);
-  const [loading, setLoading] = useState({ 
-    status: false, 
-    transmitters: false, 
+  const [activeTab, setActiveTab] = useState('transmitters');
+  const [loading, setLoading] = useState({
+    transmitters: false,
     blocks: false,
     startDetector: false,
     stopDetector: false,
@@ -253,16 +251,16 @@ function AuracastBlocker() {
   }, []);
   
   const fetchStatus = async () => {
-    setLoading(prev => ({ ...prev, status: true }));
     try {
       const response = await auracastBlockerApi.getStatus();
-      setStatus(response);
-      setError(null);
+      setStatus({
+        detectorRunning: response.active || false,
+        blockerRunning: response.blocks_active > 0,
+        transmittersDetected: response.transmitters_detected || 0,
+        activeBlocks: response.blocks_active || 0
+      });
     } catch (err) {
       console.error('Error fetching status:', err);
-      setError('Failed to load Auracast status');
-    } finally {
-      setLoading(prev => ({ ...prev, status: false }));
     }
   };
   
@@ -298,12 +296,11 @@ function AuracastBlocker() {
       await fetchTransmitters();
     } catch (err) {
       console.error('Error starting detection:', err);
-      setError('Failed to start detection');
     } finally {
       setLoading(prev => ({ ...prev, startDetector: false }));
     }
   };
-  
+
   const stopDetection = async () => {
     setLoading(prev => ({ ...prev, stopDetector: true }));
     try {
@@ -311,99 +308,62 @@ function AuracastBlocker() {
       await fetchStatus();
     } catch (err) {
       console.error('Error stopping detection:', err);
-      setError('Failed to stop detection');
     } finally {
       setLoading(prev => ({ ...prev, stopDetector: false }));
     }
   };
-  
+
   const startBlocker = async () => {
     setLoading(prev => ({ ...prev, startBlocker: true }));
     try {
-      await auracastBlockerApi.startBlocker({
-        auto_block: true,
-        sensitivity: 0.7
-      });
+      await auracastBlockerApi.startBlocker();
       await fetchStatus();
+      await fetchBlocks();
     } catch (err) {
       console.error('Error starting blocker:', err);
-      setError('Failed to start blocker');
     } finally {
       setLoading(prev => ({ ...prev, startBlocker: false }));
     }
   };
-  
+
   const stopBlocker = async () => {
     setLoading(prev => ({ ...prev, stopBlocker: true }));
     try {
       await auracastBlockerApi.stopBlocker();
       await fetchStatus();
+      await fetchBlocks();
     } catch (err) {
       console.error('Error stopping blocker:', err);
-      setError('Failed to stop blocker');
     } finally {
       setLoading(prev => ({ ...prev, stopBlocker: false }));
     }
   };
-  
-  const blockTransmitter = async (transmitterId) => {
-    try {
-      await auracastBlockerApi.blockTransmitter({
-        transmitter_id: transmitterId,
-        block_type: 'adaptive', // Using advanced blocking method
-        duration: null // Indefinite duration
-      });
-      await fetchBlocks();
-      await fetchStatus();
-    } catch (err) {
-      console.error('Error blocking transmitter:', err);
-      setError('Failed to block transmitter');
-    }
-  };
-  
-  const disableBlock = async (blockId) => {
-    try {
-      await auracastBlockerApi.disableBlock(blockId);
-      await fetchBlocks();
-      await fetchStatus();
-    } catch (err) {
-      console.error('Error disabling block:', err);
-      setError('Failed to disable block');
-    }
-  };
-  
+
   const startScan = async () => {
-    setLoading(prev => ({ ...prev, scan: true }));
     setScanInProgress(true);
+    setLoading(prev => ({ ...prev, scan: true }));
     try {
-      await auracastBlockerApi.scanEnvironment({ duration: 15 });
+      await auracastBlockerApi.performScan(15);
       
-      // Poll for transmitters during scan
-      let scanInterval = setInterval(async () => {
+      setTimeout(async () => {
         await fetchTransmitters();
-      }, 2000);
-      
-      // End scan after 15 seconds
-      setTimeout(() => {
-        clearInterval(scanInterval);
+        await fetchBlocks();
         setScanInProgress(false);
-        setLoading(prev => ({ ...prev, scan: false }));
-        fetchTransmitters();
-      }, 16000);
-      
+      }, 15000);
     } catch (err) {
-      console.error('Error starting scan:', err);
-      setError('Failed to start scan');
+      console.error('Error performing scan:', err);
       setScanInProgress(false);
+    } finally {
       setLoading(prev => ({ ...prev, scan: false }));
     }
   };
-  
+
   return (
     <BlockerContainer>
       <BlockerHeader>
         <Title>
-          <FaShieldAlt /> Auracast Blocker
+          <FaShieldAlt />
+          AURACAST DEFENSE SYSTEM
           <Slogan>UNPRECEDENTED TECHNOLOGY</Slogan>
         </Title>
       </BlockerHeader>
@@ -500,14 +460,13 @@ function AuracastBlocker() {
               <TransmitterInfo>
                 <div className="name">{transmitter.name}</div>
                 <div className="details">
-                  Type: {transmitter.type} | 
-                  Signal: {transmitter.signal_strength.toFixed(3)} | 
-                  Band: {transmitter.frequency_band}
+                  {transmitter.frequency}MHz • {transmitter.power_dbm}dBm • {transmitter.distance_m}m
                 </div>
               </TransmitterInfo>
               <TransmitterActions>
-                <Button primary onClick={() => blockTransmitter(transmitter.id)}>
-                  <FaShieldAlt /> Block
+                <Button onClick={() => auracastBlockerApi.blockTransmitter(transmitter.id)}>
+                  <FaLock />
+                  Block
                 </Button>
               </TransmitterActions>
             </TransmitterItem>
@@ -523,38 +482,29 @@ function AuracastBlocker() {
             </div>
           )}
           
-          {!loading.blocks && Object.values(blocks).length === 0 && (
+          {!loading.blocks && blocks.length === 0 && (
             <NoTransmitters>
-              <FaLock style={{ fontSize: '2rem', opacity: 0.3, marginBottom: '1rem' }} /><br />
+              <FaShieldAlt style={{ fontSize: '2rem', opacity: 0.3, marginBottom: '1rem' }} /><br />
               No active blocks<br />
-              <small>Block transmitters to see them here</small>
+              <small>Activate blocker to start interference</small>
             </NoTransmitters>
           )}
           
-          {Object.entries(blocks).map(([blockId, block]) => (
-            <BlockItem key={blockId}>
-              <TransmitterInfo>
-                <div className="name">
-                  <span className="block-type">{block.block_type}</span>
-                  {block.transmitter_name || block.frequency_band}
-                </div>
-                <div className="details">
-                  {block.transmitter_type && `Type: ${block.transmitter_type} | `}
-                  {block.frequency_band && `Band: ${block.frequency_band} | `}
-                  Duration: {block.end_time ? `${Math.round((block.end_time - block.start_time))}s` : 'Indefinite'}
-                </div>
-              </TransmitterInfo>
-              <TransmitterActions>
-                <Button onClick={() => disableBlock(blockId)}>
-                  <FaUnlock /> Disable
-                </Button>
-              </TransmitterActions>
+          {blocks.map(block => (
+            <BlockItem key={block.id}>
+              <div>
+                <span className="block-type">{block.block_type}</span>
+                Target: {block.target_id}
+              </div>
+              <div style={{ color: '#4CD964' }}>
+                {block.effectiveness}% Effective
+              </div>
             </BlockItem>
           ))}
         </BlockList>
       )}
     </BlockerContainer>
   );
-}
+};
 
 export default AuracastBlocker;
