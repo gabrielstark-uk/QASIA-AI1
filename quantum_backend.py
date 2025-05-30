@@ -18,7 +18,7 @@ try:
     DEFENSE_MATRIX_AVAILABLE = True
 except ImportError:
     DEFENSE_MATRIX_AVAILABLE = False
-    logger.warning("Advanced Defense Matrix not available")
+    print("Advanced Defense Matrix not available")
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -843,4 +843,5 @@ def activate_maximum_wireless_protection():
 if __name__ == '__main__':
     logger.info("Starting Quantum Security Platform Backend")
     logger.info("System ready for quantum threat detection and neutralization")
-    app.run(host='0.0.0.0', port=5002, debug=True)
+    # Use port 5003 to avoid conflicts with Hardware Backend (5001) and workflow expectations
+    app.run(host='0.0.0.0', port=5003, debug=True)

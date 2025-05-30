@@ -40,6 +40,18 @@ class WirelessThreatHandler(BaseHTTPRequestHandler):
             self.handle_wireless_scan()
         elif path == '/api/security/system-status':
             self.handle_system_status()
+        elif path == '/api/defense/system-status':
+            self.handle_defense_system_status()
+        elif path == '/api/defense/threat-history':
+            self.handle_threat_history()
+        elif path == '/api/auracast/status':
+            self.handle_auracast_status()
+        elif path == '/api/auracast/transmitters':
+            self.handle_auracast_transmitters()
+        elif path == '/api/auracast/blocks':
+            self.handle_auracast_blocks()
+        elif path == '/api/auth/status':
+            self.handle_auth_status()
         else:
             self.wfile.write(json.dumps({'error': 'Endpoint not found'}).encode())
     
