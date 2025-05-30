@@ -273,8 +273,8 @@ const App = () => {
         <Header>
           <NavContainer>
             <Logo to="/">
-              <img src="/logo.svg" alt="Audify AI Logo" style={{ width: '32px', height: '32px', marginRight: '8px' }} />
-              Audify AI
+              <img src="/logo.svg" alt="Quantum Audio & Security Intelligence AI Logo" style={{ width: '32px', height: '32px', marginRight: '8px' }} />
+              Quantum Audio & Security Intelligence AI
             </Logo>
 
             <Nav>
@@ -413,8 +413,8 @@ const App = () => {
         <Footer>
           <FooterContent>
             <FooterLogo to="/">
-              <img src="/logo.svg" alt="Audify AI Logo" style={{ width: '24px', height: '24px', marginRight: '8px', verticalAlign: 'middle' }} />
-              Audify AI
+              <img src="/logo.svg" alt="Quantum Audio & Security Intelligence AI Logo" style={{ width: '24px', height: '24px', marginRight: '8px', verticalAlign: 'middle' }} />
+              Quantum Audio & Security Intelligence AI
             </FooterLogo>
 
             <FooterLinks>
@@ -428,7 +428,7 @@ const App = () => {
               <Link to="/admin/login" style={{ opacity: 0.6 }}>Admin</Link>
             </FooterLinks>
 
-            <Copyright>© {new Date().getFullYear()} Audify AI</Copyright>
+            <Copyright>© {new Date().getFullYear()} Quantum Audio & Security Intelligence AI</Copyright>
           </FooterContent>
         </Footer>
       </AppContainer>

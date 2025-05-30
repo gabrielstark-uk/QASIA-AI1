@@ -37,7 +37,7 @@ agentRequireRestartOnSave = false
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "python quantum_backend.py"
+args = "python quantum_core.py"
 waitForPort = 5000
 
 [[workflows.workflow]]
