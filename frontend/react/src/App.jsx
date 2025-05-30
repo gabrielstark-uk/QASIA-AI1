@@ -1,97 +1,65 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
-import styled, { keyframes, css } from 'styled-components';
+import styled, { keyframes } from 'styled-components';
 import HomePage from './pages/HomePage';
 import SecurityAnalyzer from './pages/SecurityAnalyzer';
 import QuantumVisualization from './pages/QuantumVisualization';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
-import DatabaseManager from './pages/DatabaseManager';
-import SubscriptionPlans from './pages/SubscriptionPlans';
-import SubscriptionConfirmation from './pages/SubscriptionConfirmation';
-import PaymentPage from './pages/PaymentPage';
-import TedAIAssistant from './components/TedAIAssistant';
 import ErrorBoundary from './components/ErrorBoundary';
 import './styles/index.css';
+
+// Animations
+const pulseGlow = keyframes`
+  0% { box-shadow: 0 0 5px rgba(0, 255, 255, 0.5); }
+  50% { box-shadow: 0 0 20px rgba(0, 255, 255, 0.8); }
+  100% { box-shadow: 0 0 5px rgba(0, 255, 255, 0.5); }
+`;
 
 // Styled Components
 const AppContainer = styled.div`
   min-height: 100vh;
-  background: var(--gradient-main);
-  background-attachment: fixed;
-  display: flex;
-  flex-direction: column;
+  background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+  color: white;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 `;
 
 const Header = styled.header`
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(15px);
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2), 0 0 10px rgba(255, 0, 51, 0.3);
-  border-bottom: 1px solid rgba(255, 51, 102, 0.3);
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(0, 255, 255, 0.2);
+  padding: 1rem 0;
   position: sticky;
   top: 0;
-  z-index: 100;
+  z-index: 1000;
 `;
 
 const NavContainer = styled.div`
-  max-width: 1600px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 0 2rem;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  height: 70px;
+  justify-content: space-between;
+  padding: 0 2rem;
 `;
 
 const Logo = styled(Link)`
-  font-size: 1.3rem;
+  font-size: 1.5rem;
   font-weight: 700;
   text-decoration: none;
-  background: linear-gradient(90deg, #FF0033, #FF3366);
+  background: linear-gradient(90deg, #00FFFF, #0080FF);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  text-shadow: 0 0 10px rgba(255, 0, 51, 0.5);
-`;
-
-const LogoIcon = styled.div`
-  width: 28px;
-  height: 28px;
-  background: linear-gradient(45deg, #FF0033, #FF3366);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  font-size: 16px;
-  box-shadow: 0 0 10px rgba(255, 0, 51, 0.7);
-  position: relative;
-  overflow: hidden;
-
-  &:before {
-    content: '';
-    position: absolute;
-    width: 16px;
-    height: 16px;
-    background: white;
-    border-radius: 4px;
-    transform: rotate(45deg) scale(0.8);
-  }
-
-  svg {
-    position: relative;
-    z-index: 2;
-  }
 `;
 
 const Nav = styled.nav`
   display: flex;
-  gap: 1.5rem;
+  gap: 2rem;
+  align-items: center;
 
   @media (max-width: 768px) {
     display: none;
@@ -100,33 +68,18 @@ const Nav = styled.nav`
 
 const NavLink = styled(Link)`
   text-decoration: none;
-  color: var(--light-text);
+  color: rgba(255, 255, 255, 0.8);
   font-weight: 500;
-  font-size: 0.9rem;
-  padding: 0.5rem 0;
-  position: relative;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-
-  &:after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 0;
-    height: 2px;
-    background: linear-gradient(90deg, #FF0033, #FF3366);
-    transition: width 0.3s ease, box-shadow 0.3s ease;
-  }
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  border: 1px solid transparent;
 
   &:hover {
-    color: #ffffff;
-    text-shadow: 0 0 5px rgba(255, 0, 51, 0.5);
-  }
-
-  &:hover:after {
-    width: 100%;
-    box-shadow: 0 0 8px rgba(255, 0, 51, 0.8);
+    color: #00FFFF;
+    border-color: rgba(0, 255, 255, 0.3);
+    background: rgba(0, 255, 255, 0.1);
+    animation: ${pulseGlow} 2s infinite;
   }
 `;
 
@@ -134,9 +87,9 @@ const MobileMenuButton = styled.button`
   display: none;
   background: none;
   border: none;
-  cursor: pointer;
+  color: white;
   font-size: 1.5rem;
-  color: var(--light-text);
+  cursor: pointer;
 
   @media (max-width: 768px) {
     display: block;
@@ -144,96 +97,63 @@ const MobileMenuButton = styled.button`
 `;
 
 const MobileMenu = styled.div`
-  position: fixed;
-  top: 70px;
+  display: none;
+  position: absolute;
+  top: 100%;
   left: 0;
   right: 0;
-  background: rgba(0, 0, 0, 0.9);
-  backdrop-filter: blur(15px);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3), 0 0 15px rgba(255, 0, 51, 0.3);
-  border-bottom: 1px solid rgba(255, 51, 102, 0.3);
+  background: rgba(0, 0, 0, 0.95);
+  backdrop-filter: blur(20px);
   padding: 1rem;
-  display: ${props => props.$isOpen ? 'flex' : 'none'};
-  flex-direction: column;
-  gap: 1rem;
-  z-index: 99;
+  border-bottom: 1px solid rgba(0, 255, 255, 0.2);
+
+  @media (max-width: 768px) {
+    display: ${props => props.$isOpen ? 'block' : 'none'};
+  }
 `;
 
 const MobileNavLink = styled(Link)`
+  display: block;
   text-decoration: none;
-  color: var(--light-text);
-  font-weight: 500;
-  padding: 0.8rem;
-  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.8);
+  padding: 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   transition: all 0.3s ease;
-  text-transform: uppercase;
-  letter-spacing: 1px;
 
   &:hover {
-    background: rgba(255, 0, 51, 0.2);
-    transform: translateX(5px);
-    color: #ffffff;
-    text-shadow: 0 0 5px rgba(255, 0, 51, 0.5);
+    color: #00FFFF;
+    background: rgba(0, 255, 255, 0.1);
   }
 `;
 
 const Footer = styled.footer`
   background: rgba(0, 0, 0, 0.8);
-  backdrop-filter: blur(15px);
+  border-top: 1px solid rgba(0, 255, 255, 0.2);
   padding: 2rem 0;
+  text-align: center;
   margin-top: auto;
-  box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.2), 0 0 10px rgba(255, 0, 51, 0.2);
-  border-top: 1px solid rgba(255, 51, 102, 0.2);
 `;
 
 const FooterContent = styled.div`
-  max-width: 1600px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 0 2rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-
-  @media (max-width: 768px) {
-    flex-direction: column;
-    gap: 1rem;
-    text-align: center;
-  }
 `;
 
 const FooterLogo = styled(Link)`
   font-size: 1.2rem;
   font-weight: 700;
   text-decoration: none;
-  background: linear-gradient(90deg, #FF0033, #FF3366);
+  background: linear-gradient(90deg, #00FFFF, #0080FF);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-`;
-
-const FooterLinks = styled.div`
-  display: flex;
-  gap: 1.5rem;
-
-  a {
-    text-decoration: none;
-    color: var(--light-text);
-    font-size: 0.9rem;
-    transition: all 0.3s ease;
-
-    &:hover {
-      color: #ffffff;
-      text-shadow: 0 0 5px rgba(255, 0, 51, 0.7);
-      transform: translateY(-2px);
-    }
-  }
 `;
 
 const Copyright = styled.div`
   color: rgba(255, 255, 255, 0.6);
-  font-size: 0.8rem;
+  font-size: 0.9rem;
+  margin-top: 1rem;
 `;
 
 // Main App Component
@@ -250,18 +170,17 @@ const App = () => {
 
   return (
     <Router>
-      <AppContainer className="app-container">
+      <AppContainer>
         <Header>
           <NavContainer>
             <Logo to="/">
-              <img src="/logo.svg" alt="Quantum Security Platform Logo" style={{ width: '32px', height: '32px', marginRight: '8px' }} />
-              Quantum Security
+              ⚡ Quantum Security
             </Logo>
 
             <Nav>
-              <NavLink to="/security-analyzer" style={{ color: "#FF9500" }}>SECURITY ANALYZER</NavLink>
-              <NavLink to="/quantum-visualization" style={{ color: "#00FFFF" }}>QUANTUM MATRIX</NavLink>
-              <NavLink to="/admin" style={{ color: "#9D4EDD" }}>ADMIN</NavLink>
+              <NavLink to="/security-analyzer">Security Analyzer</NavLink>
+              <NavLink to="/quantum-visualization">Quantum Matrix</NavLink>
+              <NavLink to="/admin">Admin</NavLink>
             </Nav>
 
             <MobileMenuButton onClick={toggleMobileMenu}>
@@ -271,95 +190,30 @@ const App = () => {
 
           <MobileMenu $isOpen={isMobileMenuOpen}>
             <MobileNavLink to="/" onClick={closeMobileMenu}>Home</MobileNavLink>
-            <MobileNavLink to="/security-analyzer" onClick={closeMobileMenu} style={{ color: "#FF9500" }}>SECURITY ANALYZER</MobileNavLink>
-            <MobileNavLink to="/quantum-visualization" onClick={closeMobileMenu} style={{ color: "#00FFFF" }}>QUANTUM MATRIX</MobileNavLink>
-            <MobileNavLink to="/admin" onClick={closeMobileMenu} style={{ color: "#9D4EDD" }}>ADMIN</MobileNavLink>
+            <MobileNavLink to="/security-analyzer" onClick={closeMobileMenu}>Security Analyzer</MobileNavLink>
+            <MobileNavLink to="/quantum-visualization" onClick={closeMobileMenu}>Quantum Matrix</MobileNavLink>
+            <MobileNavLink to="/admin" onClick={closeMobileMenu}>Admin</MobileNavLink>
           </MobileMenu>
         </Header>
-
-        {/* Add Ted AI Assistant */}
-        <TedAIAssistant />
 
         <main>
           <ErrorBoundary>
             <Routes>
               <Route path="/" element={<HomePage />} />
-              <Route path="/security-analyzer" element={
-                <ErrorBoundary>
-                  <SecurityAnalyzer />
-                </ErrorBoundary>
-              } />
-              <Route path="/quantum-visualization" element={
-                <ErrorBoundary>
-                  <QuantumVisualization />
-                </ErrorBoundary>
-              } />
-              <Route path="/architecture" element={
-                <div className="architecture-container">
-                  <React.Suspense fallback={<div>Loading architecture details...</div>}>
-                    {React.createElement(React.lazy(() => import('./pages/ArchitecturePage')))}
-                  </React.Suspense>
-                </div>
-              } />
-              <Route path="/comprehensive-analysis/:sessionId" element={
-                <ErrorBoundary>
-                  <ComprehensiveAnalysis />
-                </ErrorBoundary>
-              } />
-
-              {/* JavaScript Audio Processing */}
-              <Route path="/javascript-processor" element={
-                <ErrorBoundary>
-                  <div style={{ maxWidth: "1600px", margin: "2rem auto", padding: "0 1rem" }}>
-                    <JavaScriptAudioProcessor />
-                  </div>
-                </ErrorBoundary>
-              } />
-
-              {/* Subscription Routes */}
-              <Route path="/subscription-plans" element={
-                <ErrorBoundary>
-                  <SubscriptionPlans />
-                </ErrorBoundary>
-              } />
-              <Route path="/subscription-confirmation" element={
-                <ErrorBoundary>
-                  <SubscriptionConfirmation />
-                </ErrorBoundary>
-              } />
-              <Route path="/payment" element={
-                <ErrorBoundary>
-                  <PaymentPage />
-                </ErrorBoundary>
-              } />
-
-              {/* Admin Routes */}
+              <Route path="/security-analyzer" element={<SecurityAnalyzer />} />
+              <Route path="/quantum-visualization" element={<QuantumVisualization />} />
+              <Route path="/admin" element={<AdminLogin />} />
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
-              <Route path="/admin/login" element={<AdminLogin />} />
-              <Route path="/admin/database" element={<DatabaseManager />} />
             </Routes>
           </ErrorBoundary>
         </main>
 
         <Footer>
           <FooterContent>
-            <FooterLogo to="/">
-              <img src="/logo.svg" alt="Audify AI Logo" style={{ width: '24px', height: '24px', marginRight: '8px', verticalAlign: 'middle' }} />
-              Audify AI
-            </FooterLogo>
-
-            <FooterLinks>
-              <Link to="/merged-audio-processor">AUDIO MASTER</Link>
-              <Link to="/audio-processing">Audio Processing</Link>
-              <Link to="/audio-splitter">A S D</Link>
-              <Link to="/environmental-sound-removal">E S R</Link>
-              <Link to="/merged-monitoring-system">Monitoring System</Link>
-              <Link to="/auracast-blocker" style={{ color: "#FF3B30" }}>AURACAST BLOCKER</Link>
-              <Link to="/subscription-plans" style={{ color: "#FFD700" }}>Pro Plans</Link>
-              <Link to="/admin/login" style={{ opacity: 0.6 }}>Admin</Link>
-            </FooterLinks>
-
-            <Copyright>© {new Date().getFullYear()} Audify AI</Copyright>
+            <FooterLogo to="/">⚡ Quantum Security Platform</FooterLogo>
+            <Copyright>
+              © 2025 Quantum Security Platform. Advanced threat detection and neutralization.
+            </Copyright>
           </FooterContent>
         </Footer>
       </AppContainer>
