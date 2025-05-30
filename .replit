@@ -26,7 +26,7 @@ args = "Frontend React App"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "Quantum Backend"
+args = "Original Backend"
 
 [[workflows.workflow]]
 name = "Frontend React App"
@@ -41,12 +41,12 @@ args = "cd frontend/react && npx vite --port 3000 --host"
 waitForPort = 3000
 
 [[workflows.workflow]]
-name = "Quantum Backend"
+name = "Original Backend"
 author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "python quantum_backend.py"
+args = "cd backend && python app.py"
 waitForPort = 5000
 
 [[ports]]
