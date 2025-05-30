@@ -186,6 +186,7 @@ const App = () => {
 
             <Nav>
               <NavLink to="/security-analyzer">Security Analyzer</NavLink>
+              <NavLink to="/auracast-defense">Auracast Defense</NavLink>
               <NavLink to="/quantum-visualization">Quantum Matrix</NavLink>
               <NavLink to="/admin">Admin</NavLink>
             </Nav>
@@ -198,6 +199,7 @@ const App = () => {
           <MobileMenu $isOpen={isMobileMenuOpen}>
             <MobileNavLink to="/" onClick={closeMobileMenu}>Home</MobileNavLink>
             <MobileNavLink to="/security-analyzer" onClick={closeMobileMenu}>Security Analyzer</MobileNavLink>
+            <MobileNavLink to="/auracast-defense" onClick={closeMobileMenu}>Auracast Defense</MobileNavLink>
             <MobileNavLink to="/quantum-visualization" onClick={closeMobileMenu}>Quantum Matrix</MobileNavLink>
             <MobileNavLink to="/admin" onClick={closeMobileMenu}>Admin</MobileNavLink>
           </MobileMenu>
@@ -208,6 +210,7 @@ const App = () => {
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/security-analyzer" element={<SecurityAnalyzer />} />
+              <Route path="/auracast-defense" element={<AuracastDefense />} />
               <Route path="/quantum-visualization" element={<QuantumVisualization />} />
               <Route path="/admin" element={<AdminLogin />} />
               <Route path="/admin/dashboard" element={<AdminDashboard />} />

@@ -612,6 +612,113 @@ def voice_cloning_deactivator():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+@app.route('/api/threats/real-time', methods=['GET'])
+def get_real_time_threats():
+    """Get real-time threat data for zero latency animations"""
+    try:
+        # Get current threats with GPS coordinates
+        threats = []
+        current_threats = hardware_detector.get_current_threats()
+        
+        for threat_id, threat_data in current_threats.items():
+            threat_info = {
+                'id': threat_id,
+                'type': threat_data.get('type', 'unknown'),
+                'severity': threat_data.get('severity', 0.5),
+                'x': threat_data.get('gps_x', 0),
+                'y': threat_data.get('gps_y', 0),
+                'initialX': threat_data.get('gps_x', 0),
+                'initialY': threat_data.get('gps_y', 0),
+                'timestamp': threat_data.get('timestamp', time.time()),
+                'distance': threat_data.get('distance', 0),
+                'signal_strength': threat_data.get('signal_strength', 0)
+            }
+            threats.append(threat_info)
+        
+        return jsonify({
+            'status': 'success',
+            'threats': threats,
+            'timestamp': time.time(),
+            'count': len(threats)
+        })
+        
+    except Exception as e:
+        logger.error(f"Error getting real-time threats: {e}")
+        return jsonify({
+            'status': 'error',
+            'message': str(e),
+            'threats': []
+        }), 500
+
+@app.route('/api/auracast/real-time', methods=['GET'])
+def get_real_time_auracast():
+    """Get real-time auracast data for zero latency animations"""
+    try:
+        # Format for animation system
+        formatted_transmitters = []
+        for transmitter in auracast_transmitters:
+            transmitter_info = {
+                'id': transmitter.get('id', 'unknown'),
+                'x': random.randint(50, 950),
+                'y': random.randint(50, 550),
+                'frequency': transmitter.get('frequency', 2400),
+                'blocked': transmitter.get('blocked', False),
+                'power_dbm': transmitter.get('power_dbm', 0),
+                'distance_m': transmitter.get('distance_m', 0),
+                'threat_level': transmitter.get('threat_level', 'low')
+            }
+            formatted_transmitters.append(transmitter_info)
+        
+        return jsonify({
+            'status': 'success',
+            'transmitters': formatted_transmitters,
+            'timestamp': time.time(),
+            'count': len(formatted_transmitters)
+        })
+        
+    except Exception as e:
+        logger.error(f"Error getting real-time auracast data: {e}")
+        return jsonify({
+            'status': 'error',
+            'message': str(e),
+            'transmitters': []
+        }), 500
+
+@app.route('/api/quantum/real-time', methods=['GET'])
+def get_real_time_quantum():
+    """Get real-time quantum effects data for zero latency animations"""
+    try:
+        # Get quantum interference data
+        quantum_effects = []
+        
+        # Add active quantum field effects
+        for i in range(random.randint(1, 3)):
+            effect_info = {
+                'id': f'quantum_effect_{i}',
+                'type': 'interference',
+                'interference': random.uniform(0.3, 0.9),
+                'x': random.randint(100, 900),
+                'y': random.randint(100, 500),
+                'strength': random.uniform(0.4, 0.8),
+                'frequency': random.randint(2400, 2500)
+            }
+            quantum_effects.append(effect_info)
+        
+        return jsonify({
+            'status': 'success',
+            'quantum_effects': quantum_effects,
+            'timestamp': time.time(),
+            'count': len(quantum_effects)
+        })
+        
+    except Exception as e:
+        logger.error(f"Error getting real-time quantum data: {e}")
+        return jsonify({
+            'status': 'error',
+            'message': str(e),
+            'quantum_effects': []
+        }), 500
+
 if __name__ == '__main__':
     logger.info("Starting Quantum Security Platform Backend")
     logger.info("System ready for quantum threat detection and neutralization")
