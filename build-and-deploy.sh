@@ -6,15 +6,25 @@ cd "$(dirname "$0")"
 
 echo "Building frontend for production..."
 # Use --no-audit and --no-fund to reduce npm output and speed up installation
-cd frontend/react && npm ci --production --no-audit --no-fund && npm run build
+cd frontend/react && npm install --production --no-audit --no-fund && npm run build
 cd ../..
 
 # Clean up node_modules to reduce size
 echo "Cleaning up node_modules to reduce size..."
 rm -rf frontend/react/node_modules
-rm -rf node_modules/electron  # Remove electron package which is very large
-rm -rf node_modules/app-builder-bin # Remove another large package
-rm -rf node_modules/electron-winstaller # Remove another large package
+rm -rf node_modules/electron*  # Remove all electron packages
+rm -rf node_modules/app-builder*
+rm -rf node_modules/@electron*
+rm -rf node_modules/dmg-builder
+rm -rf node_modules/app-builder-lib
+# Remove large development dependencies
+rm -rf node_modules/.cache
+rm -rf node_modules/.vite
+rm -rf frontend/react/.vite
+# Remove unnecessary files
+find . -name "*.map" -type f -delete
+find . -name "*.log" -type f -delete
+find . -name ".DS_Store" -type f -delete
 
 # Create optimized deployment directory structure
 echo "Creating deployment directory structure..."

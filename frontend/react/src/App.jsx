@@ -6,6 +6,7 @@ import SecurityAnalyzer from './pages/SecurityAnalyzer';
 import QuantumVisualization from './pages/QuantumVisualization';
 import AuracastDefense from './pages/AuracastDefense';
 import WirelessThreatDetection from './pages/WirelessThreatDetection';
+import AudioMaster from './pages/AudioMaster';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -186,6 +187,7 @@ const App = () => {
             </Logo>
 
             <Nav>
+              <NavLink to="/audio-master">Audio Master</NavLink>
               <NavLink to="/security-analyzer">Security Analyzer</NavLink>
               <NavLink to="/auracast-defense">Auracast Defense</NavLink>
               <NavLink to="/wireless-threat-detection">Wireless Detection</NavLink>
@@ -200,6 +202,7 @@ const App = () => {
 
           <MobileMenu $isOpen={isMobileMenuOpen}>
             <MobileNavLink to="/" onClick={closeMobileMenu}>Home</MobileNavLink>
+            <MobileNavLink to="/audio-master" onClick={closeMobileMenu}>Audio Master</MobileNavLink>
             <MobileNavLink to="/security-analyzer" onClick={closeMobileMenu}>Security Analyzer</MobileNavLink>
             <MobileNavLink to="/auracast-defense" onClick={closeMobileMenu}>Auracast Defense</MobileNavLink>
             <MobileNavLink to="/wireless-threat-detection" onClick={closeMobileMenu}>Wireless Detection</MobileNavLink>
@@ -212,6 +215,7 @@ const App = () => {
           <ErrorBoundary>
             <Routes>
               <Route path="/" element={<HomePage />} />
+              <Route path="/audio-master" element={<AudioMaster />} />
               <Route path="/security-analyzer" element={<SecurityAnalyzer />} />
               <Route path="/auracast-defense" element={<AuracastDefense />} />
               <Route path="/wireless-threat-detection" element={<WirelessThreatDetection />} />
