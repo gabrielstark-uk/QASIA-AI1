@@ -56,7 +56,7 @@ const StatusItem = styled.div`
 
   svg {
     margin-right: 0.5rem;
-    color: ${props => props.active ? '#4CD964' : '#FF3B30'};
+    color: ${props => props.$active ? '#4CD964' : '#FF3B30'};
   }
 `;
 
@@ -74,7 +74,7 @@ const ButtonsRow = styled.div`
 `;
 
 const Button = styled.button`
-  background: ${props => props.primary ? 'var(--gradient-royal-blue)' : 'rgba(0, 0, 0, 0.3)'};
+  background: ${props => props.$primary ? 'var(--gradient-royal-blue)' : 'rgba(0, 0, 0, 0.3)'};
   color: #fff;
   border: none;
   border-radius: 4px;
@@ -86,7 +86,7 @@ const Button = styled.button`
   transition: all 0.3s ease;
   
   &:hover {
-    background: ${props => props.primary ? 'var(--gradient-royal-blue-hover)' : 'rgba(0, 0, 0, 0.4)'};
+    background: ${props => props.$primary ? 'var(--gradient-royal-blue-hover)' : 'rgba(0, 0, 0, 0.4)'};
     transform: translateY(-2px);
   }
   
@@ -170,8 +170,8 @@ const Tabs = styled.div`
 
 const Tab = styled.div`
   padding: 0.5rem 1rem;
-  color: ${props => props.active ? '#fff' : 'rgba(255, 255, 255, 0.5)'};
-  font-weight: ${props => props.active ? 'bold' : 'normal'};
+  color: ${props => props.$active ? '#fff' : 'rgba(255, 255, 255, 0.5)'};
+  font-weight: ${props => props.$active ? 'bold' : 'normal'};
   cursor: pointer;
   position: relative;
   
@@ -182,7 +182,7 @@ const Tab = styled.div`
     left: 0;
     width: 100%;
     height: 2px;
-    background: ${props => props.active ? 'var(--gradient-royal-blue)' : 'transparent'};
+    background: ${props => props.$active ? 'var(--gradient-royal-blue)' : 'transparent'};
     transition: all 0.3s ease;
   }
   
@@ -409,19 +409,19 @@ function AuracastBlocker() {
       </BlockerHeader>
       
       <Status>
-        <StatusItem active={status.detectorRunning}>
+        <StatusItem $active={status.detectorRunning}>
           {status.detectorRunning ? <FaPlay /> : <FaStop />}
           Detector: {status.detectorRunning ? 'Running' : 'Stopped'}
         </StatusItem>
-        <StatusItem active={status.blockerRunning}>
+        <StatusItem $active={status.blockerRunning}>
           {status.blockerRunning ? <FaShieldAlt /> : <FaLock />}
           Blocker: {status.blockerRunning ? 'Active' : 'Inactive'}
         </StatusItem>
-        <StatusItem active={status.transmittersDetected > 0}>
+        <StatusItem $active={status.transmittersDetected > 0}>
           <FaRadiation />
           Transmitters: {status.transmittersDetected}
         </StatusItem>
-        <StatusItem active={status.activeBlocks > 0}>
+        <StatusItem $active={status.activeBlocks > 0}>
           <FaLock />
           Active Blocks: {status.activeBlocks}
         </StatusItem>
@@ -435,7 +435,7 @@ function AuracastBlocker() {
       
       <ButtonsRow>
         {!status.detectorRunning ? (
-          <Button primary onClick={startDetection} disabled={loading.startDetector}>
+          <Button $primary onClick={startDetection} disabled={loading.startDetector}>
             {loading.startDetector ? <LoadingSpinner /> : <FaPlay />}
             Start Detection
           </Button>
@@ -447,7 +447,7 @@ function AuracastBlocker() {
         )}
         
         {!status.blockerRunning ? (
-          <Button primary onClick={startBlocker} disabled={loading.startBlocker}>
+          <Button $primary onClick={startBlocker} disabled={loading.startBlocker}>
             {loading.startBlocker ? <LoadingSpinner /> : <FaShieldAlt />}
             Activate Blocker
           </Button>
@@ -466,13 +466,13 @@ function AuracastBlocker() {
       
       <Tabs>
         <Tab 
-          active={activeTab === 'transmitters'} 
+          $active={activeTab === 'transmitters'} 
           onClick={() => setActiveTab('transmitters')}
         >
           Detected Transmitters
         </Tab>
         <Tab 
-          active={activeTab === 'blocks'} 
+          $active={activeTab === 'blocks'} 
           onClick={() => setActiveTab('blocks')}
         >
           Active Blocks
