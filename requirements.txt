@@ -18,3 +18,5 @@ trafilatura
 anthropic
 psutil
 openai
+flask
+flask-cors

@@ -500,13 +500,14 @@ function AuracastBlocker() {
               <TransmitterInfo>
                 <div className="name">{transmitter.name}</div>
                 <div className="details">
-                  Type: {transmitter.type} | 
-                  Signal: {transmitter.signal_strength.toFixed(3)} | 
-                  Band: {transmitter.frequency_band}
+                  Frequency: {transmitter.frequency}MHz | 
+                  Power: {transmitter.power_dbm}dBm | 
+                  Distance: {transmitter.distance_m}m | 
+                  Threat: {transmitter.threat_level}
                 </div>
               </TransmitterInfo>
               <TransmitterActions>
-                <Button primary onClick={() => blockTransmitter(transmitter.id)}>
+                <Button $primary onClick={() => blockTransmitter(transmitter.id)}>
                   <FaShieldAlt /> Block
                 </Button>
               </TransmitterActions>
@@ -523,7 +524,7 @@ function AuracastBlocker() {
             </div>
           )}
           
-          {!loading.blocks && Object.values(blocks).length === 0 && (
+          {!loading.blocks && (!blocks || blocks.length === 0) && (
             <NoTransmitters>
               <FaLock style={{ fontSize: '2rem', opacity: 0.3, marginBottom: '1rem' }} /><br />
               No active blocks<br />
@@ -531,21 +532,21 @@ function AuracastBlocker() {
             </NoTransmitters>
           )}
           
-          {Object.entries(blocks).map(([blockId, block]) => (
-            <BlockItem key={blockId}>
+          {blocks && blocks.map && blocks.map((block) => (
+            <BlockItem key={block.id}>
               <TransmitterInfo>
                 <div className="name">
                   <span className="block-type">{block.block_type}</span>
-                  {block.transmitter_name || block.frequency_band}
+                  {block.target_id}
                 </div>
                 <div className="details">
-                  {block.transmitter_type && `Type: ${block.transmitter_type} | `}
-                  {block.frequency_band && `Band: ${block.frequency_band} | `}
-                  Duration: {block.end_time ? `${Math.round((block.end_time - block.start_time))}s` : 'Indefinite'}
+                  Effectiveness: {block.effectiveness}% | 
+                  Status: {block.status} | 
+                  Started: {new Date(block.started_at).toLocaleTimeString()}
                 </div>
               </TransmitterInfo>
               <TransmitterActions>
-                <Button onClick={() => disableBlock(blockId)}>
+                <Button onClick={() => disableBlock(block.id)}>
                   <FaUnlock /> Disable
                 </Button>
               </TransmitterActions>
