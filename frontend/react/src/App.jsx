@@ -7,6 +7,7 @@ import QuantumVisualization from './pages/QuantumVisualization';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
 import ErrorBoundary from './components/ErrorBoundary';
+import ElectrifiedBackground from './components/ElectrifiedBackground';
 import { globalTheme } from './styles/globalTheme';
 import './styles/index.css';
 
@@ -20,9 +21,11 @@ const pulseGlow = keyframes`
 // Styled Components
 const AppContainer = styled.div`
   min-height: 100vh;
-  background: ${props => props.theme.colors.mainGradient};
+  background: transparent;
   color: ${props => props.theme.colors.textPrimary};
   font-family: ${props => props.theme.typography.fontFamily};
+  position: relative;
+  z-index: 1;
 `;
 
 const Header = styled.header`
@@ -172,6 +175,7 @@ const App = () => {
   return (
     <ThemeProvider theme={globalTheme}>
       <Router>
+        <ElectrifiedBackground />
         <AppContainer>
         <Header>
           <NavContainer>

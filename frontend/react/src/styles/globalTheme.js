@@ -1,15 +1,21 @@
 export const globalTheme = {
   colors: {
-    // Primary colors from HomePage
+    // Primary colors with white-gold accent
     primary: '#00FFFF',
-    primaryGlow: 'rgba(0, 255, 255, 0.3)',
+    primaryGold: '#D4AF37',
+    primaryGlow: 'rgba(212, 175, 55, 0.3)',
     secondary: '#0080FF',
     tertiary: '#FF9500',
     
-    // Background gradients
-    mainGradient: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
-    cardGradient: 'linear-gradient(145deg, rgba(0, 0, 0, 0.2) 0%, rgba(0, 255, 255, 0.1) 100%)',
+    // Deep black background with electrified sand particle effects
+    mainGradient: 'radial-gradient(ellipse at center, #000000 0%, #111111 50%, #000000 100%)',
+    cardGradient: 'linear-gradient(145deg, rgba(0, 0, 0, 0.8) 0%, rgba(212, 175, 55, 0.05) 100%)',
     royalBlueGradient: 'linear-gradient(135deg, #3B82F6 0%, #1E40AF 100%)',
+    
+    // Electrified sand particle colors
+    particleBase: '#D4AF37',
+    particleGlow: '#F7DC6F',
+    particleDark: '#B8860B',
     
     // Status colors
     success: '#4CD964',
@@ -20,11 +26,12 @@ export const globalTheme = {
     textPrimary: '#FFFFFF',
     textSecondary: 'rgba(255, 255, 255, 0.8)',
     textMuted: 'rgba(255, 255, 255, 0.5)',
+    textGold: '#D4AF37',
     
-    // UI elements
-    border: 'rgba(255, 255, 255, 0.1)',
-    cardBackground: 'rgba(0, 0, 0, 0.2)',
-    inputBackground: 'rgba(0, 0, 0, 0.3)',
+    // UI elements with white-gold theme
+    border: 'rgba(212, 175, 55, 0.15)',
+    cardBackground: 'rgba(0, 0, 0, 0.85)',
+    inputBackground: 'rgba(0, 0, 0, 0.6)',
   },
   
   shadows: {
