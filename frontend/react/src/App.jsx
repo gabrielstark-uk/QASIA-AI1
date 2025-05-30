@@ -1,12 +1,13 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
-import styled, { keyframes } from 'styled-components';
+import styled, { keyframes, ThemeProvider } from 'styled-components';
 import HomePage from './pages/HomePage';
 import SecurityAnalyzer from './pages/SecurityAnalyzer';
 import QuantumVisualization from './pages/QuantumVisualization';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
 import ErrorBoundary from './components/ErrorBoundary';
+import { globalTheme } from './styles/globalTheme';
 import './styles/index.css';
 
 // Animations
@@ -19,19 +20,19 @@ const pulseGlow = keyframes`
 // Styled Components
 const AppContainer = styled.div`
   min-height: 100vh;
-  background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
-  color: white;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: ${props => props.theme.colors.mainGradient};
+  color: ${props => props.theme.colors.textPrimary};
+  font-family: ${props => props.theme.typography.fontFamily};
 `;
 
 const Header = styled.header`
-  background: rgba(0, 0, 0, 0.8);
+  background: ${props => props.theme.colors.cardBackground};
   backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(0, 255, 255, 0.2);
-  padding: 1rem 0;
+  border-bottom: 1px solid ${props => props.theme.colors.border};
+  padding: ${props => props.theme.spacing.md} 0;
   position: sticky;
   top: 0;
-  z-index: 1000;
+  z-index: ${props => props.theme.zIndex.sticky};
 `;
 
 const NavContainer = styled.div`
@@ -169,8 +170,9 @@ const App = () => {
   };
 
   return (
-    <Router>
-      <AppContainer>
+    <ThemeProvider theme={globalTheme}>
+      <Router>
+        <AppContainer>
         <Header>
           <NavContainer>
             <Logo to="/">
@@ -216,8 +218,9 @@ const App = () => {
             </Copyright>
           </FooterContent>
         </Footer>
-      </AppContainer>
-    </Router>
+        </AppContainer>
+      </Router>
+    </ThemeProvider>
   );
 };
 

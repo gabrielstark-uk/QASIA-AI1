@@ -282,9 +282,10 @@ function AuracastBlocker() {
     setLoading(prev => ({ ...prev, blocks: true }));
     try {
       const response = await auracastBlockerApi.getBlocks();
-      setBlocks(response.blocks || []);
+      setBlocks(response || {});
     } catch (err) {
       console.error('Error fetching blocks:', err);
+      setBlocks({});
     } finally {
       setLoading(prev => ({ ...prev, blocks: false }));
     }

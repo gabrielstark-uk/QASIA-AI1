@@ -119,6 +119,29 @@ export const auracastBlockerApi = {
       console.error('Error simulating transmitter:', error);
       throw error;
     }
+  },
+  
+  // Get active blocks
+  getBlocks: async () => {
+    try {
+      const response = await axios.get(`${BASE_URL}/blocks`);
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching blocks:', error);
+      // Return empty blocks object as fallback
+      return {};
+    }
+  },
+  
+  // Disable block
+  disableBlock: async (blockId) => {
+    try {
+      const response = await axios.delete(`${BASE_URL}/blocks/${blockId}`);
+      return response.data;
+    } catch (error) {
+      console.error('Error disabling block:', error);
+      throw error;
+    }
   }
 };
 
