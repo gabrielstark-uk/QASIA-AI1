@@ -5,17 +5,12 @@ import styled, { keyframes, css } from 'styled-components';
 
 // Import Icons
 import { 
-  FaMicrophone, 
-  FaRandom, 
-  FaFileAudio, 
-  FaVolumeUp, 
-  FaCube, 
-  FaUserTag, 
   FaRadiation, 
   FaBroadcastTower, 
-  FaWaveSquare, 
-  FaRegFileAudio, 
-  FaHeadphones,
+  FaShieldAlt,
+  FaBolt,
+  FaMapMarkerAlt,
+  FaSearch,
   FaChevronDown,
   FaWindows,
   FaApple,
@@ -31,8 +26,6 @@ import {
   BiSolidCategoryAlt, 
   BiAnalyse 
 } from 'react-icons/bi';
-
-import VoiceControlWidget from '../components/VoiceControlWidget';
 
 const pulseAnimation = keyframes`
   0% {

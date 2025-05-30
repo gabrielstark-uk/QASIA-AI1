@@ -2,33 +2,15 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import styled, { keyframes, css } from 'styled-components';
 import HomePage from './pages/HomePage';
-import VoiceEnhancement from './pages/VoiceEnhancement';
-import AudioSplitter from './pages/AudioSplitter';
-import EnhancedAudioSplitter from './pages/EnhancedAudioSplitter';
-import Transcription from './pages/Transcription';
-import AINoiseSeperator from './pages/AINoiseSeperator';
-import RealTimeMonitoring from './pages/RealTimeMonitoring';
-import SpatialAudio from './pages/SpatialAudio';
-import SpeakerRecognition from './pages/SpeakerRecognition';
-import ComprehensiveAnalysis from './pages/ComprehensiveAnalysis';
-import AuracastDetector from './pages/AuracastDetector';
-import AuracastBlockerPage from './pages/AuracastBlockerPage';
-import EmotionAnalysisPage from './pages/EmotionAnalysisPage';
-import AudioProcessingPage from './pages/AudioProcessingPage';
-import EnvironmentalSoundRemovalPage from './pages/EnvironmentalSoundRemovalPage';
-import AudioRestorationPage from './pages/AudioRestorationPage';
 import SecurityAnalyzer from './pages/SecurityAnalyzer';
 import QuantumVisualization from './pages/QuantumVisualization';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
 import DatabaseManager from './pages/DatabaseManager';
-import MergedAudioProcessor from './pages/MergedAudioProcessor';
-import MergedMonitoringSystem from './pages/MergedMonitoringSystem';
 import SubscriptionPlans from './pages/SubscriptionPlans';
 import SubscriptionConfirmation from './pages/SubscriptionConfirmation';
 import PaymentPage from './pages/PaymentPage';
 import TedAIAssistant from './components/TedAIAssistant';
-import JavaScriptAudioProcessor from './components/JavaScriptAudioProcessor';
 import ErrorBoundary from './components/ErrorBoundary';
 import './styles/index.css';
 
@@ -272,19 +254,14 @@ const App = () => {
         <Header>
           <NavContainer>
             <Logo to="/">
-              <img src="/logo.svg" alt="Audify AI Logo" style={{ width: '32px', height: '32px', marginRight: '8px' }} />
-              Audify AI
+              <img src="/logo.svg" alt="Quantum Security Platform Logo" style={{ width: '32px', height: '32px', marginRight: '8px' }} />
+              Quantum Security
             </Logo>
 
             <Nav>
-              <NavLink to="/merged-audio-processor">AUDIO MASTER</NavLink>
-              <NavLink to="/audio-processing">Audio Processing</NavLink>
-              <NavLink to="/audio-splitter">A S D</NavLink>
-              <NavLink to="/environmental-sound-removal">E S R</NavLink>
-              <NavLink to="/merged-monitoring-system">Monitoring System</NavLink>
               <NavLink to="/security-analyzer" style={{ color: "#FF9500" }}>SECURITY ANALYZER</NavLink>
               <NavLink to="/quantum-visualization" style={{ color: "#00FFFF" }}>QUANTUM MATRIX</NavLink>
-              <NavLink to="/auracast-blocker" style={{ color: "#FF3B30" }}>AURACAST BLOCKER</NavLink>
+              <NavLink to="/admin" style={{ color: "#9D4EDD" }}>ADMIN</NavLink>
             </Nav>
 
             <MobileMenuButton onClick={toggleMobileMenu}>
@@ -294,14 +271,9 @@ const App = () => {
 
           <MobileMenu $isOpen={isMobileMenuOpen}>
             <MobileNavLink to="/" onClick={closeMobileMenu}>Home</MobileNavLink>
-            <MobileNavLink to="/merged-audio-processor" onClick={closeMobileMenu}>AUDIO MASTER</MobileNavLink>
-            <MobileNavLink to="/audio-processing" onClick={closeMobileMenu}>Audio Processing</MobileNavLink>
-            <MobileNavLink to="/audio-splitter" onClick={closeMobileMenu}>A S D</MobileNavLink>
-            <MobileNavLink to="/environmental-sound-removal" onClick={closeMobileMenu}>E S R</MobileNavLink>
-            <MobileNavLink to="/merged-monitoring-system" onClick={closeMobileMenu}>Monitoring System</MobileNavLink>
             <MobileNavLink to="/security-analyzer" onClick={closeMobileMenu} style={{ color: "#FF9500" }}>SECURITY ANALYZER</MobileNavLink>
             <MobileNavLink to="/quantum-visualization" onClick={closeMobileMenu} style={{ color: "#00FFFF" }}>QUANTUM MATRIX</MobileNavLink>
-            <MobileNavLink to="/auracast-blocker" onClick={closeMobileMenu} style={{ color: "#FF3B30" }}>AURACAST BLOCKER</MobileNavLink>
+            <MobileNavLink to="/admin" onClick={closeMobileMenu} style={{ color: "#9D4EDD" }}>ADMIN</MobileNavLink>
           </MobileMenu>
         </Header>
 
@@ -312,35 +284,6 @@ const App = () => {
           <ErrorBoundary>
             <Routes>
               <Route path="/" element={<HomePage />} />
-              <Route path="/voice-enhancement" element={<VoiceEnhancement />} />
-              <Route path="/audio-splitter" element={<EnhancedAudioSplitter />} />
-              <Route path="/transcription" element={<Transcription />} />
-              <Route path="/ai-noise-separator" element={<AINoiseSeperator />} />
-              <Route path="/spatial-audio" element={<SpatialAudio />} />
-              <Route path="/real-time-monitoring" element={<RealTimeMonitoring />} />
-              <Route path="/speaker-recognition" element={<SpeakerRecognition />} />
-              <Route path="/auracast-detector" element={<AuracastDetector />} />
-              <Route path="/auracast-blocker" element={<AuracastBlockerPage />} />
-              <Route path="/audio-processing" element={
-                <ErrorBoundary>
-                  <AudioProcessingPage />
-                </ErrorBoundary>
-              } />
-              <Route path="/emotion-analysis" element={
-                <ErrorBoundary>
-                  <EmotionAnalysisPage />
-                </ErrorBoundary>
-              } />
-              <Route path="/environmental-sound-removal" element={
-                <ErrorBoundary>
-                  <EnvironmentalSoundRemovalPage />
-                </ErrorBoundary>
-              } />
-              <Route path="/audio-restoration" element={
-                <ErrorBoundary>
-                  <AudioRestorationPage />
-                </ErrorBoundary>
-              } />
               <Route path="/security-analyzer" element={
                 <ErrorBoundary>
                   <SecurityAnalyzer />
@@ -349,16 +292,6 @@ const App = () => {
               <Route path="/quantum-visualization" element={
                 <ErrorBoundary>
                   <QuantumVisualization />
-                </ErrorBoundary>
-              } />
-              <Route path="/merged-audio-processor" element={
-                <ErrorBoundary>
-                  <MergedAudioProcessor />
-                </ErrorBoundary>
-              } />
-              <Route path="/merged-monitoring-system" element={
-                <ErrorBoundary>
-                  <MergedMonitoringSystem />
                 </ErrorBoundary>
               } />
               <Route path="/architecture" element={
