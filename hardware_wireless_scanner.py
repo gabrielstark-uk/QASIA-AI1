@@ -16,11 +16,34 @@ from typing import Dict, List, Any, Optional
 import logging
 
 class HardwareWirelessScanner:
-    """Real hardware wireless scanning using system tools"""
+    """Real hardware wireless scanning using system tools - Enhanced for 1km range laser weapon detection"""
     
     def __init__(self):
         self.logger = logging.getLogger(__name__)
         self.scan_results = []
+        self.laser_weapon_signatures = {
+            'dazzler_devices': ['laser_dazzler', 'optical_disruptor', 'light_weapon'],
+            'laser_weapons': ['laser_cannon', 'directed_energy', 'beam_weapon', 'laser_rifle'],
+            'targeting_systems': ['laser_designator', 'range_finder', 'target_illuminator'],
+            'industrial_lasers': ['cutting_laser', 'welding_laser', 'marking_laser']
+        }
+        self.music_arsenal = {
+            'barbie_girl': {
+                'title': 'Barbie Girl by Aqua',
+                'frequency': '2.4GHz',
+                'power_level': 'maximum'
+            },
+            'thot_shit': {
+                'title': 'Thot Shit by Megan Thee Stallion',
+                'frequency': '5GHz',
+                'power_level': 'maximum'
+            },
+            'wap': {
+                'title': 'WAP by Cardi B',
+                'frequency': 'dual_band',
+                'power_level': 'maximum'
+            }
+        }
         
     def scan_wifi_networks(self) -> List[Dict[str, Any]]:
         """Scan for actual network interfaces and connections"""
