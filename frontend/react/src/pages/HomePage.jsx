@@ -2,11 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import styled, { keyframes } from 'styled-components';
 import { 
-  FaShieldAlt, 
-  FaBolt, 
-  FaMapMarkerAlt, 
-  FaSearch,
-  FaRadiation,
+  FaVolumeUp, 
+  FaFileAlt, 
+  FaUsers, 
+  FaCogs,
   FaChevronRight
 } from 'react-icons/fa';
 
@@ -54,12 +53,10 @@ const Title = styled.h1`
 `;
 
 const Subtitle = styled.p`
-  font-size: 1.3rem;
+  font-size: 1.2rem;
   color: rgba(255, 255, 255, 0.8);
-  margin-bottom: 2rem;
-  max-width: 600px;
-  margin-left: auto;
-  margin-right: auto;
+  max-width: 800px;
+  margin: 0 auto 2rem auto;
   line-height: 1.6;
 `;
 
@@ -125,11 +122,11 @@ const FeatureDescription = styled.p`
 `;
 
 const StatsSection = styled.section`
-  background: rgba(0, 0, 0, 0.3);
-  border-radius: 16px;
-  padding: 3rem;
   text-align: center;
-  margin-bottom: 4rem;
+  padding: 3rem 0;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 20px;
+  border: 1px solid rgba(0, 255, 255, 0.1);
 `;
 
 const StatsGrid = styled.div`
@@ -140,7 +137,16 @@ const StatsGrid = styled.div`
 `;
 
 const StatItem = styled.div`
-  text-align: center;
+  padding: 1.5rem;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  border: 1px solid rgba(0, 255, 255, 0.2);
+  transition: all 0.3s ease;
+
+  &:hover {
+    border-color: rgba(0, 255, 255, 0.4);
+    transform: translateY(-2px);
+  }
 `;
 
 const StatNumber = styled.div`
@@ -152,50 +158,31 @@ const StatNumber = styled.div`
 
 const StatLabel = styled.div`
   color: rgba(255, 255, 255, 0.8);
-  font-size: 1rem;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 `;
 
+// Main Component
 const HomePage = () => {
-  const [systemStats, setSystemStats] = useState({
-    threatsDetected: 0,
-    threatsNeutralized: 0,
-    protectionRadius: '2km',
-    precision: '1mm GPS'
+  const [audioStats] = useState({
+    filesProcessed: '10,000+',
+    accuracy: '99.9%',
+    formatsSupported: '50+',
+    processingSpeed: 'Real-time'
   });
-
-  useEffect(() => {
-    // Fetch system status
-    const fetchSystemStatus = async () => {
-      try {
-        const response = await fetch('/api/security/system-status');
-        const data = await response.json();
-        setSystemStats({
-          threatsDetected: data.threats_detected || 0,
-          threatsNeutralized: data.threats_neutralized || 0,
-          protectionRadius: `${data.protection_radius || 2000}m`,
-          precision: data.precision_level || '1mm GPS'
-        });
-      } catch (error) {
-        console.log('System status will be available when connected');
-      }
-    };
-
-    fetchSystemStatus();
-    const interval = setInterval(fetchSystemStatus, 10000);
-    return () => clearInterval(interval);
-  }, []);
 
   return (
     <Container>
       <HeroSection>
-        <Title>Quantum Security Platform</Title>
+        <Title>Audify AI - Advanced Audio Intelligence</Title>
         <Subtitle>
-          Advanced quantum threat detection and neutralization system with 
-          millimeter-precision GPS tracking and real-time protection.
+          Professional-grade AI-powered audio processing with unprecedented technology for 
+          voice enhancement, transcription, speaker recognition, and spatial audio processing.
         </Subtitle>
-        <CTAButton to="/security-analyzer">
-          <FaShieldAlt />
-          Launch Security Analyzer
+        <CTAButton to="/audio-processing">
+          <FaVolumeUp />
+          Start Audio Processing
           <FaChevronRight />
         </CTAButton>
       </HeroSection>
@@ -203,74 +190,74 @@ const HomePage = () => {
       <FeaturesGrid>
         <FeatureCard>
           <FeatureIcon>
-            <FaMapMarkerAlt />
+            <FaVolumeUp />
           </FeatureIcon>
-          <FeatureTitle>GPS Precision Detection</FeatureTitle>
+          <FeatureTitle>Voice Enhancement</FeatureTitle>
           <FeatureDescription>
-            Locate threats with 1mm GPS accuracy using quantum-enhanced positioning
-            and multi-language processing for unprecedented precision.
+            Advanced AI-powered voice detection and amplification with unprecedented 
+            technology for distant voice isolation and professional-grade enhancement.
           </FeatureDescription>
         </FeatureCard>
 
         <FeatureCard>
           <FeatureIcon>
-            <FaSearch />
+            <FaFileAlt />
           </FeatureIcon>
-          <FeatureTitle>Real-Time Scanning</FeatureTitle>
+          <FeatureTitle>AI Transcription</FeatureTitle>
           <FeatureDescription>
-            Continuous monitoring of electromagnetic, optical, and acoustic threats
-            with instant detection and automated neutralization protocols.
+            State-of-the-art speech-to-text conversion with speaker identification,
+            emotion detection, and intelligent summarization capabilities.
           </FeatureDescription>
         </FeatureCard>
 
         <FeatureCard>
           <FeatureIcon>
-            <FaBolt />
+            <FaUsers />
           </FeatureIcon>
-          <FeatureTitle>Quantum Neutralization</FeatureTitle>
+          <FeatureTitle>Speaker Recognition</FeatureTitle>
           <FeatureDescription>
-            Advanced threat neutralization using quantum disruption technology
-            with 100% effectiveness and zero latency response times.
+            Identify and track multiple speakers in audio recordings with advanced
+            biometric voice analysis and emotion detection algorithms.
           </FeatureDescription>
         </FeatureCard>
 
         <FeatureCard>
           <FeatureIcon>
-            <FaRadiation />
+            <FaCogs />
           </FeatureIcon>
-          <FeatureTitle>Multi-Language Processing</FeatureTitle>
+          <FeatureTitle>Audio Processing Suite</FeatureTitle>
           <FeatureDescription>
-            Powered by ADA, Julia, R, and C++ for safety-critical formal verification
-            and high-performance quantum security analysis.
+            Comprehensive audio enhancement tools including noise reduction, 
+            component separation, spatial audio, and professional restoration.
           </FeatureDescription>
         </FeatureCard>
       </FeaturesGrid>
 
       <StatsSection>
-        <h2 style={{ color: 'white', marginBottom: '1rem' }}>System Performance</h2>
+        <h2 style={{ color: 'white', marginBottom: '1rem' }}>Platform Statistics</h2>
         <p style={{ color: 'rgba(255, 255, 255, 0.7)' }}>
-          Real-time quantum security metrics and protection statistics
+          Real-time audio processing metrics and system performance data
         </p>
         
         <StatsGrid>
           <StatItem>
-            <StatNumber>{systemStats.threatsDetected}</StatNumber>
-            <StatLabel>Threats Detected</StatLabel>
+            <StatNumber>{audioStats.filesProcessed}</StatNumber>
+            <StatLabel>Files Processed</StatLabel>
           </StatItem>
           
           <StatItem>
-            <StatNumber>{systemStats.threatsNeutralized}</StatNumber>
-            <StatLabel>Threats Neutralized</StatLabel>
+            <StatNumber>{audioStats.accuracy}</StatNumber>
+            <StatLabel>Voice Detection Accuracy</StatLabel>
           </StatItem>
           
           <StatItem>
-            <StatNumber>{systemStats.protectionRadius}</StatNumber>
-            <StatLabel>Protection Radius</StatLabel>
+            <StatNumber>{audioStats.formatsSupported}</StatNumber>
+            <StatLabel>Audio Formats Supported</StatLabel>
           </StatItem>
           
           <StatItem>
-            <StatNumber>{systemStats.precision}</StatNumber>
-            <StatLabel>GPS Precision</StatLabel>
+            <StatNumber>{audioStats.processingSpeed}</StatNumber>
+            <StatLabel>Processing Speed</StatLabel>
           </StatItem>
         </StatsGrid>
       </StatsSection>

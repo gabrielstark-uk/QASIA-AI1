@@ -183,17 +183,19 @@ const App = () => {
         <Header>
           <NavContainer>
             <Logo to="/">
-              ⚡ Quantum Security
+              🎵 Audify AI
             </Logo>
 
             <Nav>
-              <NavLink to="/security-analyzer">Security Analyzer</NavLink>
-              <NavLink to="/auracast-defense">Auracast Defense</NavLink>
               <NavLink to="/audio-processing">Audio Processing</NavLink>
               <NavLink to="/voice-enhancement">Voice Enhancement</NavLink>
               <NavLink to="/transcription">Transcription</NavLink>
-              <NavLink to="/quantum-visualization">Quantum Matrix</NavLink>
-              <NavLink to="/admin">Admin</NavLink>
+              <NavLink to="/speaker-recognition">Speaker Recognition</NavLink>
+              <NavLink to="/audio-splitter">Audio Splitter</NavLink>
+              <NavLink to="/spatial-audio">Spatial Audio</NavLink>
+              <NavLink to="/audio-restoration">Audio Restoration</NavLink>
+              <NavLink to="/auracast-defense">Auracast Defense</NavLink>
+              <NavLink to="/security-analyzer">Security Monitor</NavLink>
             </Nav>
 
             <MobileMenuButton onClick={toggleMobileMenu}>
@@ -203,13 +205,15 @@ const App = () => {
 
           <MobileMenu $isOpen={isMobileMenuOpen}>
             <MobileNavLink to="/" onClick={closeMobileMenu}>Home</MobileNavLink>
-            <MobileNavLink to="/security-analyzer" onClick={closeMobileMenu}>Security Analyzer</MobileNavLink>
-            <MobileNavLink to="/auracast-defense" onClick={closeMobileMenu}>Auracast Defense</MobileNavLink>
             <MobileNavLink to="/audio-processing" onClick={closeMobileMenu}>Audio Processing</MobileNavLink>
             <MobileNavLink to="/voice-enhancement" onClick={closeMobileMenu}>Voice Enhancement</MobileNavLink>
             <MobileNavLink to="/transcription" onClick={closeMobileMenu}>Transcription</MobileNavLink>
-            <MobileNavLink to="/quantum-visualization" onClick={closeMobileMenu}>Quantum Matrix</MobileNavLink>
-            <MobileNavLink to="/admin" onClick={closeMobileMenu}>Admin</MobileNavLink>
+            <MobileNavLink to="/speaker-recognition" onClick={closeMobileMenu}>Speaker Recognition</MobileNavLink>
+            <MobileNavLink to="/audio-splitter" onClick={closeMobileMenu}>Audio Splitter</MobileNavLink>
+            <MobileNavLink to="/spatial-audio" onClick={closeMobileMenu}>Spatial Audio</MobileNavLink>
+            <MobileNavLink to="/audio-restoration" onClick={closeMobileMenu}>Audio Restoration</MobileNavLink>
+            <MobileNavLink to="/auracast-defense" onClick={closeMobileMenu}>Auracast Defense</MobileNavLink>
+            <MobileNavLink to="/security-analyzer" onClick={closeMobileMenu}>Security Monitor</MobileNavLink>
           </MobileMenu>
         </Header>
 
