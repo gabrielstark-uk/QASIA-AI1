@@ -284,12 +284,12 @@ const AuracastDefense = () => {
         <Section>
           <SectionTitle>Detected Transmitters</SectionTitle>
           <TransmitterList>
-            {transmitters.length === 0 ? (
+            {(!transmitters || transmitters.length === 0) ? (
               <div style={{ textAlign: 'center', color: globalTheme.colors.textSecondary, padding: '2rem' }}>
                 No transmitters detected
               </div>
             ) : (
-              transmitters.map(transmitter => (
+              (Array.isArray(transmitters) ? transmitters : []).map(transmitter => (
                 <TransmitterItem key={transmitter.id}>
                   <TransmitterInfo>
                     <TransmitterName>{transmitter.name}</TransmitterName>
@@ -315,12 +315,12 @@ const AuracastDefense = () => {
         <Section>
           <SectionTitle>Active Quantum Blocks</SectionTitle>
           <TransmitterList>
-            {blocks.length === 0 ? (
+            {(!blocks || blocks.length === 0) ? (
               <div style={{ textAlign: 'center', color: globalTheme.colors.textSecondary, padding: '2rem' }}>
                 No active blocks
               </div>
             ) : (
-              blocks.map(block => (
+              (Array.isArray(blocks) ? blocks : []).map(block => (
                 <TransmitterItem key={block.id}>
                   <TransmitterInfo>
                     <TransmitterName>Block ID: {block.id}</TransmitterName>
