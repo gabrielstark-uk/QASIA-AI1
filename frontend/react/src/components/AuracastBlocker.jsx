@@ -436,7 +436,7 @@ function AuracastBlocker() {
       
       <ButtonsRow>
         {!status.detectorRunning ? (
-          <Button $primary onClick={startDetection} disabled={loading.startDetector}>
+          <Button $primary="true" onClick={startDetection} disabled={loading.startDetector}>
             {loading.startDetector ? <LoadingSpinner /> : <FaPlay />}
             Start Detection
           </Button>
@@ -448,7 +448,7 @@ function AuracastBlocker() {
         )}
         
         {!status.blockerRunning ? (
-          <Button $primary onClick={startBlocker} disabled={loading.startBlocker}>
+          <Button $primary="true" onClick={startBlocker} disabled={loading.startBlocker}>
             {loading.startBlocker ? <LoadingSpinner /> : <FaShieldAlt />}
             Activate Blocker
           </Button>
@@ -510,7 +510,7 @@ function AuracastBlocker() {
                 </div>
               </TransmitterInfo>
               <TransmitterActions>
-                <Button $primary onClick={() => blockTransmitter(transmitter.id)}>
+                <Button $primary="true" onClick={() => blockTransmitter(transmitter.id)}>
                   <FaShieldAlt /> Block
                 </Button>
               </TransmitterActions>
