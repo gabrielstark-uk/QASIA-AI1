@@ -13,6 +13,7 @@ from urllib.parse import urlparse, parse_qs
 import threading
 from hardware_wireless_scanner import HardwareWirelessScanner
 from enhanced_wireless_1km_detector import Enhanced1kmDetector
+from maximum_defense_coordinator import MaximumDefenseCoordinator, get_defense_coordinator
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -52,6 +53,10 @@ class WirelessThreatHandler(BaseHTTPRequestHandler):
             self.handle_auracast_blocks()
         elif path == '/api/auth/status':
             self.handle_auth_status()
+        elif path == '/api/defense/activate-maximum':
+            self.handle_activate_maximum_defense()
+        elif path == '/api/defense/coordination-status':
+            self.handle_coordination_status()
         else:
             self.wfile.write(json.dumps({'error': 'Endpoint not found'}).encode())
     

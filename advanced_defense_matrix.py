@@ -48,6 +48,10 @@ class AdvancedDefenseMatrix:
     def __init__(self):
         self.active_threats = {}
         self.defense_protocols = {}
+        self.maximum_defense_mode = True
+        self.all_systems_coordinated = True
+        self.enhanced_1km_coverage = True
+        self.real_time_neutralization = True
         self.neutralization_history = []
         self.quantum_shields_active = False
         self.interference_destructors = {}
