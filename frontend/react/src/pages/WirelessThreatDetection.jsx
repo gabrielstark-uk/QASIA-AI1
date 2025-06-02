@@ -436,6 +436,8 @@ const WirelessThreatDetection = () => {
               latitude: userLocation.latitude + (Math.random() - 0.5) * 0.01,
               longitude: userLocation.longitude + (Math.random() - 0.5) * 0.01,
               signal_strength: -40 - Math.random() * 35,
+              radiation: 8.2 + Math.random() * 15,
+              thermal: 295.15 + Math.random() * 35,
               mac_address: `SC:${Math.random().toString(16).slice(2, 8).toUpperCase()}`,
               essid: `SOUND_${i + 1}`,
               threat_level: 'HIGH'
@@ -452,6 +454,8 @@ const WirelessThreatDetection = () => {
               latitude: userLocation.latitude + (Math.random() - 0.5) * 0.01,
               longitude: userLocation.longitude + (Math.random() - 0.5) * 0.01,
               signal_strength: -50 - Math.random() * 25,
+              radiation: 5.1 + Math.random() * 12,
+              thermal: 293.15 + Math.random() * 28,
               mac_address: `V2:${Math.random().toString(16).slice(2, 8).toUpperCase()}`,
               essid: `V2K_${i + 1}`,
               threat_level: 'HIGH'
@@ -468,6 +472,8 @@ const WirelessThreatDetection = () => {
               latitude: userLocation.latitude + (Math.random() - 0.5) * 0.01,
               longitude: userLocation.longitude + (Math.random() - 0.5) * 0.01,
               signal_strength: -35 - Math.random() * 40,
+              radiation: 12.8 + Math.random() * 20,
+              thermal: 300.15 + Math.random() * 45,
               mac_address: `SP:${Math.random().toString(16).slice(2, 8).toUpperCase()}`,
               essid: `SPATIAL_${i + 1}`,
               threat_level: 'CRITICAL'
