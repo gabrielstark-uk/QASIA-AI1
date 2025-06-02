@@ -506,6 +506,56 @@ class WirelessThreatHandler(BaseHTTPRequestHandler):
             logger.error(f"Monitoring activation error: {e}")
             self.wfile.write(json.dumps({'error': str(e)}).encode())
 
+    def handle_nasa_satellite_image(self):
+        """Handle NASA satellite imagery requests"""
+        try:
+            # Parse query parameters
+            parsed_url = urlparse(self.path)
+            params = parse_qs(parsed_url.query)
+            
+            lat = float(params.get('lat', [40.7128])[0])
+            lng = float(params.get('lng', [-74.0060])[0])
+            
+            # Get NASA API key from environment
+            nasa_api_key = os.environ.get('NASA_API_KEY')
+            if not nasa_api_key:
+                response = {
+                    'error': 'NASA API key not configured',
+                    'status': 'error'
+                }
+                self.wfile.write(json.dumps(response).encode())
+                return
+            
+            # Request satellite imagery from NASA
+            nasa_url = f"https://api.nasa.gov/planetary/earth/imagery?lon={lng}&lat={lat}&dim=0.1&api_key={nasa_api_key}"
+            
+            # Make request to NASA API
+            nasa_response = requests.get(nasa_url, timeout=10)
+            
+            if nasa_response.status_code == 200:
+                response = {
+                    'status': 'success',
+                    'url': nasa_url,
+                    'coordinates': {'lat': lat, 'lng': lng},
+                    'source': 'NASA Earth Imagery API',
+                    'timestamp': datetime.now().isoformat()
+                }
+            else:
+                response = {
+                    'error': f'NASA API error: {nasa_response.status_code}',
+                    'status': 'error'
+                }
+            
+            self.wfile.write(json.dumps(response).encode())
+            
+        except Exception as e:
+            logger.error(f"NASA satellite image error: {e}")
+            response = {
+                'error': str(e),
+                'status': 'error'
+            }
+            self.wfile.write(json.dumps(response).encode())
+
 def run_server():
     """Run the hardware wireless detection server"""
     server_address = ('0.0.0.0', 5002)
