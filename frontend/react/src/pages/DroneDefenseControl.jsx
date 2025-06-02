@@ -5,7 +5,7 @@ import {
   FaMapMarkerAlt, 
   FaShieldAlt, 
   FaSearch,
-  FaRadar,
+  FaCircle,
   FaBolt,
   FaWifi,
   FaLock
@@ -307,7 +307,7 @@ const DroneDefenseControl = () => {
       <MainGrid>
         <ControlPanel>
           <SectionTitle>
-            <FaRadar />
+            <FaCircle />
             Drone Detection Radar
           </SectionTitle>
           

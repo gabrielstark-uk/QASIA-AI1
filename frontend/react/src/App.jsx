@@ -12,6 +12,7 @@ import SecurityAuthentication from './pages/SecurityAuthentication';
 import AudioMaster from './pages/AudioMaster';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
+import DroneDefenseControl from './pages/DroneDefenseControl';
 import ErrorBoundary from './components/ErrorBoundary';
 import ElectrifiedBackground from './components/ElectrifiedBackground';
 import { globalTheme } from './styles/globalTheme';
@@ -227,8 +228,7 @@ const App = () => {
               <NavLink to="/wireless-threat-detection">Wireless Detection</NavLink>
               <NavLink to="/3d-visualization">3D Visualization</NavLink>
               <NavLink to="/advanced-visualization">Advanced Mapping</NavLink>
-              <NavLink to="/admin">Administrator</NavLink>
-              <NavLink onClick={handleLogout} style={{cursor: 'pointer'}}>Security Reset</NavLink>
+              <NavLink to="/drone-defense">Drone Defense</NavLink>
             </Nav>
 
             <MobileMenuButton onClick={toggleMobileMenu}>
@@ -244,8 +244,7 @@ const App = () => {
             <MobileNavLink to="/wireless-threat-detection" onClick={closeMobileMenu}>Wireless Detection</MobileNavLink>
             <MobileNavLink to="/3d-visualization" onClick={closeMobileMenu}>3D Visualization</MobileNavLink>
             <MobileNavLink to="/advanced-visualization" onClick={closeMobileMenu}>Advanced Mapping</MobileNavLink>
-            <MobileNavLink to="/admin" onClick={closeMobileMenu}>Administrator</MobileNavLink>
-            <MobileNavLink onClick={handleLogout} style={{cursor: 'pointer'}}>Security Reset</MobileNavLink>
+            <MobileNavLink to="/drone-defense" onClick={closeMobileMenu}>Drone Defense</MobileNavLink>
           </MobileMenu>
         </Header>
 
@@ -259,6 +258,7 @@ const App = () => {
               <Route path="/wireless-threat-detection" element={<WirelessThreatDetection />} />
               <Route path="/3d-visualization" element={<ThreatVisualization3D />} />
               <Route path="/advanced-visualization" element={<AdvancedVisualization />} />
+              <Route path="/drone-defense" element={<DroneDefenseControl />} />
               <Route path="/admin" element={<AdminLogin />} />
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
             </Routes>
@@ -271,9 +271,17 @@ const App = () => {
             <Copyright>
               © 2025 Quantum Security Platform. Advanced threat detection and neutralization.
               <br />
-              <Link to="/admin" style={{ color: 'rgba(255, 255, 255, 0.6)', textDecoration: 'none', fontSize: '0.8rem' }}>
-                System Administration
-              </Link>
+              <div style={{ marginTop: '1rem', display: 'flex', gap: '2rem', justifyContent: 'center' }}>
+                <Link to="/admin" style={{ color: 'rgba(255, 255, 255, 0.6)', textDecoration: 'none', fontSize: '0.8rem' }}>
+                  Administrator
+                </Link>
+                <span 
+                  onClick={handleLogout} 
+                  style={{ color: 'rgba(255, 255, 255, 0.6)', cursor: 'pointer', fontSize: '0.8rem' }}
+                >
+                  Security Reset
+                </span>
+              </div>
             </Copyright>
           </FooterContent>
         </Footer>
