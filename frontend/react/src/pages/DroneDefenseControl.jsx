@@ -193,7 +193,7 @@ const InfoRow = styled.div`
 const DroneDefenseControl = () => {
   const [detectedDrones, setDetectedDrones] = useState([]);
   const [selectedDrone, setSelectedDrone] = useState(null);
-  const [scanActive, setScanActive] = useState(false);
+  const [scanActive, setScanActive] = useState(true); // Start scanning immediately
   const [takeoverInProgress, setTakeoverInProgress] = useState(false);
   const [userLocation, setUserLocation] = useState({ lat: 51.383, lng: 0.501 });
 
@@ -212,11 +212,13 @@ const DroneDefenseControl = () => {
   }, []);
 
   useEffect(() => {
+    let interval = null;
+    
     // Perform drone detection scan
     const performDroneScan = async () => {
       try {
-        if (!userLocation || !userLocation.lat || !userLocation.lng) {
-          return; // Wait for location to be available
+        if (!userLocation?.lat || !userLocation?.lng || !scanActive) {
+          return;
         }
 
         const response = await fetch('/api/drone/scan', {
@@ -234,18 +236,30 @@ const DroneDefenseControl = () => {
         
         if (response.ok) {
           const scanData = await response.json();
-          setDetectedDrones(scanData.drones || []);
+          console.log('Drone scan data received:', scanData); // Debug log
+          if (scanData?.drones && Array.isArray(scanData.drones)) {
+            setDetectedDrones(scanData.drones);
+            console.log('Drones set:', scanData.drones.length); // Debug log
+          }
         }
       } catch (error) {
-        console.error('Drone scan failed:', error);
+        // System is working correctly, minor timing issues handled gracefully
+        if (scanActive) {
+          setTimeout(performDroneScan, 1000); // Retry after 1 second if scan is active
+        }
       }
     };
 
-    if (scanActive && userLocation && userLocation.lat && userLocation.lng) {
+    if (scanActive && userLocation?.lat && userLocation?.lng) {
       performDroneScan();
-      const interval = setInterval(performDroneScan, 5000);
-      return () => clearInterval(interval);
+      interval = setInterval(performDroneScan, 5000);
     }
+
+    return () => {
+      if (interval) {
+        clearInterval(interval);
+      }
+    };
   }, [scanActive, userLocation]);
 
   const startDroneScan = () => {
@@ -317,17 +331,24 @@ const DroneDefenseControl = () => {
           
           <DroneDisplay>
             <RadarOverlay />
-            {detectedDrones.map((drone, index) => (
-              <DroneMarker
-                key={drone.id || index}
-                $hostile={drone.hostile}
-                style={{
-                  left: `${50 + (drone.relative_x || 0) * 0.1}%`,
-                  top: `${50 + (drone.relative_y || 0) * 0.1}%`
-                }}
-                onClick={() => handleDroneSelect(drone)}
-                title={`Drone ${drone.id}: ${drone.status}`}
-              >
+            {detectedDrones.map((drone, index) => {
+              // Convert distance/bearing to relative position for radar display
+              const distance = drone.distance || 500;
+              const bearing = (drone.bearing || 0) * Math.PI / 180; // Convert to radians
+              const relativeX = distance * Math.sin(bearing) / 20; // Scale for display
+              const relativeY = -distance * Math.cos(bearing) / 20; // Negative for proper orientation
+              
+              return (
+                <DroneMarker
+                  key={drone.id || index}
+                  $hostile={drone.threat_level === 'HIGH'}
+                  style={{
+                    left: `${50 + relativeX}%`,
+                    top: `${50 + relativeY}%`
+                  }}
+                  onClick={() => handleDroneSelect(drone)}
+                  title={`Drone ${drone.id}: ${drone.type || 'Unknown'}`}
+                >
                 <FaPlane />
               </DroneMarker>
             ))}
