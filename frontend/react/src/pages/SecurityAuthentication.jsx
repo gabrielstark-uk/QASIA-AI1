@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styled from 'styled-components';
 import { globalTheme } from '../styles/globalTheme';
-import { FaFingerprint, FaEye, FaLock, FaShieldAlt, FaCog, FaKey, FaQrcode, FaUsb, FaBlockchain, FaCheck, FaTimes } from 'react-icons/fa';
+import { FaFingerprint, FaEye, FaLock, FaShieldAlt, FaCog, FaKey, FaQrcode, FaUsb, FaLink, FaCheck, FaTimes } from 'react-icons/fa';
 
 const Container = styled.div`
   min-height: 100vh;
@@ -463,7 +463,7 @@ const SecurityAuthentication = ({ onAuthenticated }) => {
             </ConfigSection>
 
             <ConfigSection>
-              <h4><FaBlockchain /> Blockchain Integration</h4>
+              <h4><FaLink /> Blockchain Integration</h4>
               <InputGroup>
                 <label>Network Type</label>
                 <select 
@@ -524,7 +524,7 @@ const SecurityAuthentication = ({ onAuthenticated }) => {
             Quantum Encryption: {authMethods.quantum.active ? 'ACTIVE' : 'INACTIVE'}
           </StatusIndicator>
           <StatusIndicator $status={authMethods.blockchain.active ? 'active' : 'inactive'}>
-            <FaBlockchain />
+            <FaLink />
             Blockchain: {authMethods.blockchain.active ? 'VERIFIED' : 'PENDING'}
           </StatusIndicator>
         </SecurityStatus>

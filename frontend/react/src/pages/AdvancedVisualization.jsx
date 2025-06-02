@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styled from 'styled-components';
 import { globalTheme } from '../styles/globalTheme';
-import { FaMapMarkerAlt, FaBolt, FaSearch, FaShieldAlt, FaEye, FaSatellite, FaCube, FaGlobe, FaThermometerHalf, FaMobile, FaCamera, FaLayerGroup } from 'react-icons/fa';
+import { FaMapMarkerAlt, FaBolt, FaSearch, FaShieldAlt, FaEye, FaSatellite, FaCube, FaGlobe, FaThermometerHalf, FaMobile, FaCamera, FaLayerGroup, FaLink } from 'react-icons/fa';
 
 const Container = styled.div`
   min-height: 100vh;
