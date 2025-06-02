@@ -251,7 +251,27 @@ const ThreatVisualization3D = () => {
   const [selectedThreat, setSelectedThreat] = useState(null);
   const [threatData, setThreatData] = useState([]);
   const [mapCenter, setMapCenter] = useState({ lat: 40.7128, lng: -74.0060 });
+  const [satelliteImageUrl, setSatelliteImageUrl] = useState(null);
   const mapRef = useRef(null);
+
+  // Load NASA satellite imagery
+  useEffect(() => {
+    const loadNASAImagery = async () => {
+      try {
+        const response = await fetch(`/api/nasa/satellite-image?lat=${mapCenter.lat}&lng=${mapCenter.lng}`);
+        if (response.ok) {
+          const data = await response.json();
+          setSatelliteImageUrl(data.url);
+        }
+      } catch (error) {
+        console.error('Error loading NASA satellite imagery:', error);
+      }
+    };
+
+    if (viewMode === 'satellite') {
+      loadNASAImagery();
+    }
+  }, [mapCenter, viewMode]);
 
   useEffect(() => {
     // Generate realistic threat data with GPS coordinates

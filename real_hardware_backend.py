@@ -7,6 +7,8 @@ Uses actual system wireless interfaces for threat detection
 import json
 import logging
 import time
+import os
+import requests
 from datetime import datetime
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
@@ -47,6 +49,8 @@ class WirelessThreatHandler(BaseHTTPRequestHandler):
             self.handle_threat_history()
         elif path == '/api/auracast/status':
             self.handle_auracast_status()
+        elif path == '/api/nasa/satellite-image':
+            self.handle_nasa_satellite_image()
         elif path == '/api/auracast/transmitters':
             self.handle_auracast_transmitters()
         elif path == '/api/auracast/blocks':

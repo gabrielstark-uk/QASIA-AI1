@@ -49,7 +49,7 @@ export default defineConfig(({ command, mode }) => {
       // Proxy API requests to the Flask backend
       proxy: {
         '/api': {
-          target: 'http://localhost:5001',
+          target: 'http://localhost:5002',
           changeOrigin: true,
           secure: false,
           ws: true,  // Support WebSockets
