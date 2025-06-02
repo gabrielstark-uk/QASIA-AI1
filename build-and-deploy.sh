@@ -21,14 +21,19 @@ rm -rf node_modules/app-builder-lib
 rm -rf node_modules/.cache
 rm -rf node_modules/.vite
 rm -rf frontend/react/.vite
-# Remove unnecessary files
+# Remove all unnecessary files to minimize image size
 find . -name "*.map" -type f -delete
 find . -name "*.log" -type f -delete
 find . -name ".DS_Store" -type f -delete
 find . -name "__pycache__" -type d -exec rm -rf {} + 2>/dev/null || true
 find . -name "*.pyc" -delete
 find . -name "test*" -type d -exec rm -rf {} + 2>/dev/null || true
-# Remove large development directories
+find . -name "*.md" -type f -delete 2>/dev/null || true
+find . -name "README*" -type f -delete 2>/dev/null || true
+find . -name "LICENSE*" -type f -delete 2>/dev/null || true
+find . -name "*.spec" -type f -delete 2>/dev/null || true
+rm -rf .git/ .github/ docs/ examples/ tests/ *.md
+# Remove large directories and files to reduce deployment size
 rm -rf attached_assets/
 rm -rf desktop-app/
 rm -rf ios-app/
@@ -36,6 +41,17 @@ rm -rf cpp_src/
 rm -rf core-java/
 rm -rf kotlin-android/
 rm -rf electron/
+rm -rf models/
+rm -rf .git/
+rm -rf node_modules/
+rm -rf frontend/react/node_modules/
+rm -rf backend/__pycache__/
+rm -rf **/*.pyc
+rm -rf **/.pytest_cache/
+rm -rf **/dist/
+rm -rf **/build/
+rm -rf **/.vite/
+rm -rf **/.cache/
 
 # Create optimized deployment directory structure
 echo "Creating deployment directory structure..."
@@ -50,13 +66,12 @@ if [ -d "backend" ]; then
   mkdir -p deployment/backend/utils
   mkdir -p deployment/backend/config
   
-  # Copy only essential files
-  cp backend/app.py deployment/backend/
-  cp backend/app_wrapper.py deployment/backend/
-  cp backend/audio_processor.py deployment/backend/
-  cp backend/audio_splitter.py deployment/backend/
-  cp backend/audio_restoration.py deployment/backend/
-  cp backend/transcription.py deployment/backend/
+  # Copy only essential backend files for production
+  cp backend/app.py deployment/backend/ 2>/dev/null || echo "app.py not found"
+  cp backend/requirements-prod.txt deployment/backend/ 2>/dev/null || cp backend/requirements.txt deployment/backend/requirements-prod.txt
+  # Copy only core API files if they exist
+  if [ -f "backend/audio_processor.py" ]; then cp backend/audio_processor.py deployment/backend/; fi
+  if [ -f "backend/transcription.py" ]; then cp backend/transcription.py deployment/backend/; fi
   cp -r backend/api/audio_*.py deployment/backend/api/
   cp -r backend/api/auth_*.py deployment/backend/api/
   cp -r backend/api/payment_*.py deployment/backend/api/

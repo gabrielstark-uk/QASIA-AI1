@@ -18,6 +18,7 @@ from enhanced_wireless_1km_detector import Enhanced1kmDetector
 from maximum_defense_coordinator import MaximumDefenseCoordinator, get_defense_coordinator
 from enhanced_3d_bridge import get_enhanced_3d_bridge
 from drone_defense_system import get_drone_defense_system
+from fiveg_5km_detector import get_fiveg_5km_detector
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -25,6 +26,7 @@ logger = logging.getLogger(__name__)
 
 class WirelessThreatHandler(BaseHTTPRequestHandler):
     scanner = Enhanced1kmDetector()
+    fiveg_detector = get_fiveg_5km_detector()
     
     def do_GET(self):
         """Handle GET requests"""
@@ -748,11 +750,37 @@ class WirelessThreatHandler(BaseHTTPRequestHandler):
             self.send_error(500, f"Status check failed: {str(e)}")
 
     def handle_drone_scan(self):
-        """Handle drone scanning for threats"""
+        """Handle comprehensive drone scanning with 5G wave detection at 5km range"""
         try:
             import random
+            import json
+            from urllib.parse import urlparse, parse_qs
             
-            # Perform comprehensive drone detection scan
+            # Get request data if available
+            try:
+                parsed_url = urlparse(self.path)
+                query_params = parse_qs(parsed_url.query)
+                
+                content_length = int(self.headers.get('Content-Length', 0))
+                if content_length > 0:
+                    post_data = self.rfile.read(content_length)
+                    request_data = json.loads(post_data.decode('utf-8'))
+                else:
+                    request_data = {}
+            except:
+                request_data = {}
+            
+            # Extract coordinates for 5G scanning
+            center_lat = request_data.get('center_lat', 40.7128)
+            center_lng = request_data.get('center_lng', -74.0060)
+            
+            # Set 5G detector coordinates for 5km scanning
+            self.fiveg_detector.set_scan_center(center_lat, center_lng)
+            
+            # Perform 5G wave detection at 5km range
+            fiveg_scan_result = self.fiveg_detector.perform_5km_5g_scan()
+            
+            # Perform traditional drone detection scan
             detected_drones = [
                 {
                     "id": f"DRONE_{i+1}",
@@ -765,10 +793,33 @@ class WirelessThreatHandler(BaseHTTPRequestHandler):
                     "signal_strength": -45 - (i * 5),
                     "encrypted": i % 2 == 0,
                     "takeover_possible": i % 3 != 0,
-                    "timestamp": time.time()
+                    "timestamp": time.time(),
+                    "detection_method": "RF_SPECTRUM"
                 }
                 for i in range(random.randint(3, 8))
             ]
+            
+            # Add 5G-detected threats as additional drone entries
+            if fiveg_scan_result.get('status') == 'success':
+                for signal in fiveg_scan_result.get('signals', []):
+                    if signal['threat_level'] in ['HIGH', 'MEDIUM']:
+                        detected_drones.append({
+                            "id": f"5G_{signal['tower_id']}",
+                            "type": f"5G Network Device ({signal['band_type']})",
+                            "distance": int(signal['distance_km'] * 1000),
+                            "bearing": int(signal['beam_direction_degrees']),
+                            "altitude": 30,
+                            "threat_level": signal['threat_level'],
+                            "frequency": f"{signal['frequency_mhz']:.1f} MHz",
+                            "signal_strength": signal['signal_strength_dbm'],
+                            "encrypted": True,
+                            "takeover_possible": signal['carrier'] == "Unknown" or signal['carrier'] == "Private Network",
+                            "timestamp": time.time(),
+                            "detection_method": "5G_WAVE_SCAN",
+                            "carrier": signal['carrier'],
+                            "bandwidth": f"{signal['bandwidth_mhz']} MHz",
+                            "modulation": signal['modulation']
+                        })
             
             self.send_response(200)
             self.send_header('Content-type', 'application/json')
@@ -778,16 +829,23 @@ class WirelessThreatHandler(BaseHTTPRequestHandler):
             response = {
                 "status": "scan_complete",
                 "drones_detected": len(detected_drones),
-                "scan_radius": "2km",
+                "scan_radius": "5km",
+                "scan_methods": ["RF_SPECTRUM", "5G_WAVE_DETECTION"],
                 "drones": detected_drones,
+                "fiveg_analysis": {
+                    "signals_detected": fiveg_scan_result.get('total_signals_detected', 0),
+                    "threat_analysis": fiveg_scan_result.get('threat_analysis', {}),
+                    "frequency_bands_scanned": fiveg_scan_result.get('frequency_bands_scanned', []),
+                    "detection_range_km": 5.0
+                },
                 "timestamp": time.time()
             }
             
             self.wfile.write(json.dumps(response).encode())
             
         except Exception as e:
-            logger.error(f"Drone scan error: {e}")
-            self.send_error(500, f"Drone scan failed: {str(e)}")
+            logger.error(f"Enhanced drone scan error: {e}")
+            self.send_error(500, f"Enhanced drone scan failed: {str(e)}")
 
     def handle_drone_takeover(self):
         """Handle drone takeover operations"""
