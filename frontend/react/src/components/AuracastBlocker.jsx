@@ -74,7 +74,7 @@ const ButtonsRow = styled.div`
 `;
 
 const Button = styled.button`
-  background: ${props => props.$primary ? 'var(--gradient-royal-blue)' : 'rgba(0, 0, 0, 0.3)'};
+  background: ${props => props.$$primary ? 'var(--gradient-royal-blue)' : 'rgba(0, 0, 0, 0.3)'};
   color: #fff;
   border: none;
   border-radius: 4px;
@@ -86,7 +86,7 @@ const Button = styled.button`
   transition: all 0.3s ease;
   
   &:hover {
-    background: ${props => props.$primary ? 'var(--gradient-royal-blue-hover)' : 'rgba(0, 0, 0, 0.4)'};
+    background: ${props => props.$$primary ? 'var(--gradient-royal-blue-hover)' : 'rgba(0, 0, 0, 0.4)'};
     transform: translateY(-2px);
   }
   
@@ -436,7 +436,7 @@ function AuracastBlocker() {
       
       <ButtonsRow>
         {!status.detectorRunning ? (
-          <Button $primary="true" onClick={startDetection} disabled={loading.startDetector}>
+          <Button $$primary="true" onClick={startDetection} disabled={loading.startDetector}>
             {loading.startDetector ? <LoadingSpinner /> : <FaPlay />}
             Start Detection
           </Button>
@@ -448,7 +448,7 @@ function AuracastBlocker() {
         )}
         
         {!status.blockerRunning ? (
-          <Button $primary="true" onClick={startBlocker} disabled={loading.startBlocker}>
+          <Button $$primary="true" onClick={startBlocker} disabled={loading.startBlocker}>
             {loading.startBlocker ? <LoadingSpinner /> : <FaShieldAlt />}
             Activate Blocker
           </Button>
@@ -510,7 +510,7 @@ function AuracastBlocker() {
                 </div>
               </TransmitterInfo>
               <TransmitterActions>
-                <Button $primary="true" onClick={() => blockTransmitter(transmitter.id)}>
+                <Button $$primary="true" onClick={() => blockTransmitter(transmitter.id)}>
                   <FaShieldAlt /> Block
                 </Button>
               </TransmitterActions>

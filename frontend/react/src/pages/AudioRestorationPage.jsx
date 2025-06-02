@@ -12,7 +12,7 @@ const PageDescription = styled.p`
   line-height: 1.6;
   margin-bottom: 2rem;
   max-width: 800px;
-  color: ${({ $$isDarkMode }) => $$isDarkMode ? 'var(--color-text-light-secondary)' : 'var(--color-text-dark-secondary)'};
+  color: ${({ $$$isDarkMode }) => $$$isDarkMode ? 'var(--color-text-light-secondary)' : 'var(--color-text-dark-secondary)'};
 `;
 
 const FeaturesList = styled.ul`
@@ -27,7 +27,7 @@ const FeaturesList = styled.ul`
 const FeatureItem = styled.li`
   display: flex;
   align-items: center;
-  color: ${({ $$isDarkMode }) => $$isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
+  color: ${({ $$$isDarkMode }) => $$$isDarkMode ? 'var(--color-text-light)' : 'var(--color-text-dark)'};
   
   &::before {
     content: '✓';
@@ -53,22 +53,22 @@ const AudioRestorationPage = () => {
         icon={<FiSettings />}
       />
       
-      <PageDescription $$isDarkMode={darkMode}>
+      <PageDescription $$$isDarkMode={darkMode}>
         Restore damaged audio to pristine quality with our advanced audio restoration suite.
         Our AI-powered tools can remove noise, clicks, pops, hiss, and other common audio artifacts,
         repair missing frequencies, and optimize dynamic range for professional-quality results.
       </PageDescription>
       
       <FeaturesList>
-        <FeatureItem $$isDarkMode={darkMode}>Advanced Noise Reduction</FeatureItem>
-        <FeatureItem $$isDarkMode={darkMode}>Click & Pop Removal</FeatureItem>
-        <FeatureItem $$isDarkMode={darkMode}>Hiss Reduction</FeatureItem>
-        <FeatureItem $$isDarkMode={darkMode}>Crackle Removal</FeatureItem>
-        <FeatureItem $$isDarkMode={darkMode}>Hum Removal (50/60Hz)</FeatureItem>
-        <FeatureItem $$isDarkMode={darkMode}>Bandwidth Extension</FeatureItem>
-        <FeatureItem $$isDarkMode={darkMode}>Dynamic Range Optimization</FeatureItem>
-        <FeatureItem $$isDarkMode={darkMode}>Spectral Repair</FeatureItem>
-        <FeatureItem $$isDarkMode={darkMode}>Phase Correction</FeatureItem>
+        <FeatureItem $$$isDarkMode={darkMode}>Advanced Noise Reduction</FeatureItem>
+        <FeatureItem $$$isDarkMode={darkMode}>Click & Pop Removal</FeatureItem>
+        <FeatureItem $$$isDarkMode={darkMode}>Hiss Reduction</FeatureItem>
+        <FeatureItem $$$isDarkMode={darkMode}>Crackle Removal</FeatureItem>
+        <FeatureItem $$$isDarkMode={darkMode}>Hum Removal (50/60Hz)</FeatureItem>
+        <FeatureItem $$$isDarkMode={darkMode}>Bandwidth Extension</FeatureItem>
+        <FeatureItem $$$isDarkMode={darkMode}>Dynamic Range Optimization</FeatureItem>
+        <FeatureItem $$$isDarkMode={darkMode}>Spectral Repair</FeatureItem>
+        <FeatureItem $$$isDarkMode={darkMode}>Phase Correction</FeatureItem>
       </FeaturesList>
       
       <AudioRestorationSuite />

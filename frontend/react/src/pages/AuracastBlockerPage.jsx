@@ -561,7 +561,7 @@ const AuracastBlockerPage = () => {
               </StatusText>
             </StatusIndicator>
             <ActionButton 
-              primary={!systemStatus.blocker_running}
+              $primary={!systemStatus.blocker_running}
               onClick={toggleBlocker}
               style={{
                 background: systemStatus.blocker_running 
@@ -593,7 +593,7 @@ const AuracastBlockerPage = () => {
               </StatusText>
             </StatusIndicator>
             <ActionButton 
-              primary={!monitoring}
+              $primary={!monitoring}
               onClick={activateMonitoring}
             >
               <FaSearch /> Activate Monitoring
