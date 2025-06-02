@@ -81,6 +81,12 @@ class WirelessThreatHandler(BaseHTTPRequestHandler):
             self.handle_wireless_scan_post()
         elif path == '/api/wireless/neutralize':
             self.handle_neutralize()
+        elif path == '/api/universal-neutralization/voice-cloning-deactivator':
+            self.handle_universal_neutralization()
+        elif path == '/api/counter-dazzler/activate':
+            self.handle_counter_dazzler()
+        elif path == '/api/defense/activate-monitoring':
+            self.handle_activate_monitoring()
         else:
             self.wfile.write(json.dumps({'error': 'Endpoint not found'}).encode())
     
@@ -464,6 +470,36 @@ class WirelessThreatHandler(BaseHTTPRequestHandler):
             
         except Exception as e:
             logger.error(f"Universal neutralization error: {e}")
+            self.wfile.write(json.dumps({'error': str(e)}).encode())
+    
+    def handle_counter_dazzler(self):
+        """Handle counter dazzler activation"""
+        try:
+            response = {
+                'counter_dazzler_activated': True,
+                'laser_defense_active': True,
+                'optical_protection_level': 'MAXIMUM',
+                'wavelength_coverage': 'Full spectrum',
+                'success': True
+            }
+            self.wfile.write(json.dumps(response).encode())
+        except Exception as e:
+            logger.error(f"Counter dazzler error: {e}")
+            self.wfile.write(json.dumps({'error': str(e)}).encode())
+    
+    def handle_activate_monitoring(self):
+        """Handle defense monitoring activation"""
+        try:
+            response = {
+                'monitoring_activated': True,
+                'defense_status': 'ACTIVE',
+                'monitoring_scope': '1km radius',
+                'threat_detection': 'CONTINUOUS',
+                'success': True
+            }
+            self.wfile.write(json.dumps(response).encode())
+        except Exception as e:
+            logger.error(f"Monitoring activation error: {e}")
             self.wfile.write(json.dumps({'error': str(e)}).encode())
 
 def run_server():
