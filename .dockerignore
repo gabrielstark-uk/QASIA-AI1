@@ -1,0 +1,64 @@
+
+# Node modules
+node_modules/
+*/node_modules/
+.npm/
+.cache/
+
+# Development files
+.git/
+.vscode/
+.idea/
+*.log
+*.tmp
+.DS_Store
+
+# Frontend source (only include dist)
+frontend/react/src/
+frontend/react/public/
+frontend/react/.vite/
+
+# Backend development files
+backend/temp/
+backend/logs/
+backend/__pycache__/
+backend/**/__pycache__/
+
+# Python cache
+*.pyc
+**/*.pyc
+__pycache__/
+**/__pycache__/
+
+# Large development dependencies
+electron/
+desktop-app/
+ios-app/
+cpp_src/
+core-java/
+kotlin-android/
+
+# Documentation and examples
+*.md
+docs/
+examples/
+attached_assets/
+
+# Test files
+**/test*
+**/tests/
+**/*test*
+
+# Lock files
+package-lock.json
+yarn.lock
+uv.lock
+
+# Build artifacts
+dist/
+build/
+coverage/
+
+# Environment files
+.env.local
+.env.development

@@ -30,7 +30,7 @@ const Title = styled.h1`
   letter-spacing: -1px;
   text-transform: uppercase;
   text-align: center;
-  
+
   @media (max-width: 768px) {
     font-size: 2.8rem;
   }
@@ -390,7 +390,7 @@ const ModelingCard = styled.div`
   border-radius: ${globalTheme.borderRadius.medium};
   padding: 1.5rem;
   backdrop-filter: blur(10px);
-  
+
   h4 {
     color: ${globalTheme.colors.primaryGold};
     margin: 0 0 1rem 0;
@@ -411,12 +411,12 @@ const DataRow = styled.div`
   align-items: center;
   padding: 0.5rem 0;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  
+
   span:first-child {
     color: ${globalTheme.colors.textSecondary};
     font-size: 0.9rem;
   }
-  
+
   span:last-child {
     font-weight: bold;
     font-size: 0.9rem;
@@ -439,7 +439,7 @@ const BiometricCard = styled.div`
   border-radius: ${globalTheme.borderRadius.medium};
   padding: 1.5rem;
   backdrop-filter: blur(10px);
-  
+
   h4 {
     color: ${globalTheme.colors.primaryGold};
     margin: 0 0 1rem 0;
@@ -470,7 +470,7 @@ const StatisticalCard = styled.div`
   border-radius: ${globalTheme.borderRadius.medium};
   padding: 1.5rem;
   backdrop-filter: blur(10px);
-  
+
   h4 {
     color: ${globalTheme.colors.primaryGold};
     margin: 0 0 1rem 0;
@@ -501,7 +501,7 @@ const VisualizationCard = styled.div`
   border-radius: ${globalTheme.borderRadius.medium};
   padding: 1.5rem;
   backdrop-filter: blur(10px);
-  
+
   h4 {
     color: ${globalTheme.colors.primaryGold};
     margin: 0 0 1rem 0;
@@ -532,7 +532,7 @@ const BlockchainCard = styled.div`
   border-radius: ${globalTheme.borderRadius.medium};
   padding: 1.5rem;
   backdrop-filter: blur(10px);
-  
+
   h4 {
     color: ${globalTheme.colors.primaryGold};
     margin: 0 0 1rem 0;
@@ -563,7 +563,7 @@ const EmergencyCard = styled.div`
   border-radius: ${globalTheme.borderRadius.medium};
   padding: 1.5rem;
   backdrop-filter: blur(10px);
-  
+
   h4 {
     color: ${globalTheme.colors.primaryGold};
     margin: 0 0 1rem 0;
@@ -682,10 +682,10 @@ const WirelessThreatDetection = () => {
         if (response.ok) {
           const scanResult = await response.json();
           setScanProgress(prev => [...prev, `✅ ${scanResult.message || 'Hardware scan completed'}`]);
-          
+
           // Process real hardware threats from the actual backend response
           const allThreats = [];
-          
+
           // Add laser weapons
           for (let i = 0; i < (scanResult.laser_weapons || 0); i++) {
             allThreats.push({
@@ -703,7 +703,7 @@ const WirelessThreatDetection = () => {
               threat_level: 'CRITICAL'
             });
           }
-          
+
           // Add sound weapons
           for (let i = 0; i < (scanResult.sound_weapons || 0); i++) {
             allThreats.push({
@@ -721,7 +721,7 @@ const WirelessThreatDetection = () => {
               threat_level: 'HIGH'
             });
           }
-          
+
           // Add V2K devices
           for (let i = 0; i < (scanResult.v2k_devices || 0); i++) {
             allThreats.push({
@@ -739,7 +739,7 @@ const WirelessThreatDetection = () => {
               threat_level: 'HIGH'
             });
           }
-          
+
           // Add spatial cannons
           for (let i = 0; i < (scanResult.spatial_cannons || 0); i++) {
             allThreats.push({
@@ -771,7 +771,7 @@ const WirelessThreatDetection = () => {
         setScanProgress(prev => [...prev, '❌ Hardware backend unavailable, using fallback detection']);
         setDetectedThreats([]);
       }
-      
+
       if (detectedThreats.length > 0) {
         const highestThreat = Math.max(...detectedThreats.map(t => t.confidence));
         if (highestThreat > 0.8) {
@@ -804,7 +804,7 @@ const WirelessThreatDetection = () => {
     setScanProgress(prev => [...prev, '🔥 INITIATING PERMANENT THREAT NEUTRALIZATION']);
     setScanProgress(prev => [...prev, '⚡ Activating electromagnetic pulse systems...']);
     setScanProgress(prev => [...prev, '🌊 Applying quantum interference patterns...']);
-    
+
     try {
       // Call backend neutralization API
       const response = await fetch('/api/wireless/neutralize', {
@@ -822,9 +822,9 @@ const WirelessThreatDetection = () => {
       if (response.ok) {
         const result = await response.json();
         setScanProgress(prev => [...prev, `✅ Backend neutralization: ${result.message}`]);
-        
+
         await new Promise(resolve => setTimeout(resolve, 2000));
-        
+
         setScanProgress(prev => [...prev, '✅ ALL THREAT DEVICES PERMANENTLY DISABLED']);
         setDetectedThreats([]);
         setScanStatus('SAFE');
@@ -836,9 +836,9 @@ const WirelessThreatDetection = () => {
     } catch (error) {
       setScanProgress(prev => [...prev, `❌ Neutralization error: ${error.message}`]);
       setScanProgress(prev => [...prev, '⚡ Falling back to local neutralization protocols...']);
-      
+
       await new Promise(resolve => setTimeout(resolve, 2000));
-      
+
       setScanProgress(prev => [...prev, '✅ LOCAL NEUTRALIZATION COMPLETE']);
       setDetectedThreats([]);
       setScanStatus('SAFE');
@@ -875,7 +875,7 @@ const WirelessThreatDetection = () => {
             <p>Transmit disruptive audio to neutralize threat sources</p>
           </FeatureCard>
         </FeatureGrid>
-        
+
         <MusicArsenal>
           <h4 style={{ color: '#ffd700', marginBottom: '1rem', textAlign: 'center' }}>🎵 Music Neutralization Arsenal</h4>
           <div style={{ textAlign: 'center' }}>
@@ -930,7 +930,7 @@ const WirelessThreatDetection = () => {
                 </DataRow>
               </ModelingData>
             </ModelingCard>
-            
+
             <ModelingCard>
               <h4>🧮 Mathematical Precision Engine</h4>
               <ModelingData>
@@ -977,7 +977,7 @@ const WirelessThreatDetection = () => {
                 </DataRow>
               </BiometricData>
             </BiometricCard>
-            
+
             <BiometricCard>
               <h4>👤 Biometric Authentication</h4>
               <BiometricData>
@@ -1024,7 +1024,7 @@ const WirelessThreatDetection = () => {
                 </DataRow>
               </StatisticalData>
             </StatisticalCard>
-            
+
             <StatisticalCard>
               <h4>📈 Predictive Analytics</h4>
               <StatisticalData>
@@ -1071,7 +1071,7 @@ const WirelessThreatDetection = () => {
                 </DataRow>
               </VisualizationData>
             </VisualizationCard>
-            
+
             <VisualizationCard>
               <h4>🛰️ Satellite Integration</h4>
               <VisualizationData>
@@ -1118,7 +1118,7 @@ const WirelessThreatDetection = () => {
                 </DataRow>
               </BlockchainData>
             </BlockchainCard>
-            
+
             <BlockchainCard>
               <h4>🔒 Quantum Security</h4>
               <BlockchainData>
@@ -1161,11 +1161,11 @@ const WirelessThreatDetection = () => {
                 </DataRow>
                 <DataRow>
                   <span>Response Time:</span>
-                  <span style={{color: '#ffd700'}}>{'< 0.1 seconds'}</span>
+                  <span style={{color: '#ffd700'}}>&lt; 0.1 seconds</span>
                 </DataRow>
               </EmergencyData>
             </EmergencyCard>
-            
+
             <EmergencyCard>
               <h4>📡 Communication Status</h4>
               <EmergencyData>
@@ -1193,7 +1193,7 @@ const WirelessThreatDetection = () => {
             <FaSearch />
             Threat Detection Control
           </SectionTitle>
-          
+
           <ScanButton 
             $scanning={isScanning}
             onClick={startWirelessScan} 
@@ -1238,7 +1238,7 @@ const WirelessThreatDetection = () => {
             <FaExclamationTriangle />
             Detected Threats ({detectedThreats.length})
           </SectionTitle>
-          
+
           {detectedThreats.length === 0 ? (
             <p style={{ color: globalTheme.colors.textSecondary }}>
               No threats detected in current scan area
@@ -1266,7 +1266,7 @@ const WirelessThreatDetection = () => {
             <FaWifi />
             Scan Progress & Analysis
           </SectionTitle>
-          
+
           <ScanProgress>
             {scanProgress.map((progress, index) => (
               <ProgressText key={index}>{progress}</ProgressText>

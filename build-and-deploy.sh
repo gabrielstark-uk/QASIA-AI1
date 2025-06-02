@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 
 echo "Building frontend for production..."
 # Use --no-audit and --no-fund to reduce npm output and speed up installation
-cd frontend/react && npm install --production --no-audit --no-fund && npm run build
+cd frontend/react && npm ci --only=production --no-audit --no-fund && npm run build
 cd ../..
 
 # Clean up node_modules to reduce size
@@ -25,6 +25,17 @@ rm -rf frontend/react/.vite
 find . -name "*.map" -type f -delete
 find . -name "*.log" -type f -delete
 find . -name ".DS_Store" -type f -delete
+find . -name "__pycache__" -type d -exec rm -rf {} + 2>/dev/null || true
+find . -name "*.pyc" -delete
+find . -name "test*" -type d -exec rm -rf {} + 2>/dev/null || true
+# Remove large development directories
+rm -rf attached_assets/
+rm -rf desktop-app/
+rm -rf ios-app/
+rm -rf cpp_src/
+rm -rf core-java/
+rm -rf kotlin-android/
+rm -rf electron/
 
 # Create optimized deployment directory structure
 echo "Creating deployment directory structure..."
