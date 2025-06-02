@@ -227,12 +227,12 @@ const App = () => {
               <NavLink to="/wireless-threat-detection">Wireless Detection</NavLink>
               <NavLink to="/3d-visualization">3D Visualization</NavLink>
               <NavLink to="/advanced-visualization">Advanced Mapping</NavLink>
-              <NavLink to="/quantum-visualization">Quantum Matrix</NavLink>
-              <NavLink onClick={handleLogout} style={{cursor: 'pointer'}}>🔒 Security Reset</NavLink>
+              <NavLink to="/admin">Administrator</NavLink>
+              <NavLink onClick={handleLogout} style={{cursor: 'pointer'}}>Security Reset</NavLink>
             </Nav>
 
             <MobileMenuButton onClick={toggleMobileMenu}>
-              {isMobileMenuOpen ? '✕' : '☰'}
+              {isMobileMenuOpen ? 'X' : 'MENU'}
             </MobileMenuButton>
           </NavContainer>
 
@@ -244,9 +244,8 @@ const App = () => {
             <MobileNavLink to="/wireless-threat-detection" onClick={closeMobileMenu}>Wireless Detection</MobileNavLink>
             <MobileNavLink to="/3d-visualization" onClick={closeMobileMenu}>3D Visualization</MobileNavLink>
             <MobileNavLink to="/advanced-visualization" onClick={closeMobileMenu}>Advanced Mapping</MobileNavLink>
-            <MobileNavLink to="/quantum-visualization" onClick={closeMobileMenu}>Quantum Matrix</MobileNavLink>
-            <MobileNavLink onClick={handleLogout} style={{cursor: 'pointer'}}>🔒 Security Reset</MobileNavLink>
-            <MobileNavLink to="/admin" onClick={closeMobileMenu}>Admin</MobileNavLink>
+            <MobileNavLink to="/admin" onClick={closeMobileMenu}>Administrator</MobileNavLink>
+            <MobileNavLink onClick={handleLogout} style={{cursor: 'pointer'}}>Security Reset</MobileNavLink>
           </MobileMenu>
         </Header>
 
@@ -260,7 +259,6 @@ const App = () => {
               <Route path="/wireless-threat-detection" element={<WirelessThreatDetection />} />
               <Route path="/3d-visualization" element={<ThreatVisualization3D />} />
               <Route path="/advanced-visualization" element={<AdvancedVisualization />} />
-              <Route path="/quantum-visualization" element={<QuantumVisualization />} />
               <Route path="/admin" element={<AdminLogin />} />
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
             </Routes>

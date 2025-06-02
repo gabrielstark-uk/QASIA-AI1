@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import styled, { keyframes } from 'styled-components';
+import QuantumVisualization from './QuantumVisualization';
 import { 
   FaShieldAlt, 
   FaBolt, 
