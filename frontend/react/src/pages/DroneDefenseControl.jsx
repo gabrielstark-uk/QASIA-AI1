@@ -215,6 +215,10 @@ const DroneDefenseControl = () => {
     // Perform drone detection scan
     const performDroneScan = async () => {
       try {
+        if (!userLocation || !userLocation.lat || !userLocation.lng) {
+          return; // Wait for location to be available
+        }
+
         const response = await fetch('/api/drone/scan', {
           method: 'POST',
           headers: {
@@ -237,7 +241,7 @@ const DroneDefenseControl = () => {
       }
     };
 
-    if (scanActive) {
+    if (scanActive && userLocation && userLocation.lat && userLocation.lng) {
       performDroneScan();
       const interval = setInterval(performDroneScan, 5000);
       return () => clearInterval(interval);
