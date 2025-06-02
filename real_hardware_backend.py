@@ -16,6 +16,7 @@ import threading
 from hardware_wireless_scanner import HardwareWirelessScanner
 from enhanced_wireless_1km_detector import Enhanced1kmDetector
 from maximum_defense_coordinator import MaximumDefenseCoordinator, get_defense_coordinator
+from enhanced_3d_bridge import get_enhanced_3d_bridge
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -51,6 +52,12 @@ class WirelessThreatHandler(BaseHTTPRequestHandler):
             self.handle_auracast_status()
         elif path == '/api/nasa/satellite-image':
             self.handle_nasa_satellite_image()
+        elif path == '/api/3d/visualization':
+            self.handle_3d_visualization()
+        elif path == '/api/3d/street-view':
+            self.handle_street_view()
+        elif path == '/api/3d/heatmap':
+            self.handle_3d_heatmap()
         elif path == '/api/auracast/transmitters':
             self.handle_auracast_transmitters()
         elif path == '/api/auracast/blocks':
