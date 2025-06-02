@@ -8,9 +8,10 @@ packages = ["alsa-lib", "cairo", "cargo", "ffmpeg", "ffmpeg-full", "freetype", "
 REPLIT_DISABLE_PACKAGE_LAYER = "1"
 
 [deployment]
-deploymentTarget = "autoscale"
+deploymentTarget = "gce"
 run = ["sh", "-c", "cd deployment && python -c 'import os; os.environ[\"FLASK_ENV\"]=\"production\"; exec(open(\"run_production.py\").read())'"]
 build = ["sh", "-c", "chmod +x ./build-and-deploy.sh && ./build-and-deploy.sh"]
+ignorePorts = true
 
 [workflows]
 runButton = "Project"

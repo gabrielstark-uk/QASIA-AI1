@@ -137,8 +137,8 @@ const DroneMarker = styled.div`
 `;
 
 const ThreatPanel = styled.div`
-  background: ${globalTheme.colors.background.medium};
-  border: 1px solid ${globalTheme.colors.border.primary};
+  background: ${globalTheme.colors.cardBackground};
+  border: 1px solid ${globalTheme.colors.border};
   border-radius: 12px;
   padding: 1.5rem;
 `;
@@ -149,11 +149,11 @@ const ThreatList = styled.div`
 `;
 
 const ThreatItem = styled.div`
-  background: ${globalTheme.colors.background.dark};
+  background: ${globalTheme.colors.inputBackground};
   border: 1px solid ${props => 
-    props.$threatLevel === 'HIGH' ? globalTheme.colors.status.error :
-    props.$threatLevel === 'MEDIUM' ? globalTheme.colors.status.warning :
-    globalTheme.colors.status.success
+    props.$threatLevel === 'HIGH' ? globalTheme.colors.danger :
+    props.$threatLevel === 'MEDIUM' ? globalTheme.colors.warning :
+    globalTheme.colors.success
   };
   border-radius: 8px;
   padding: 1rem;
@@ -162,7 +162,7 @@ const ThreatItem = styled.div`
   transition: all 0.3s ease;
   
   &:hover {
-    border-color: ${globalTheme.colors.primary.main};
+    border-color: ${globalTheme.colors.primary};
     animation: ${pulseGlow} 1s ease-in-out infinite;
   }
 `;
@@ -176,7 +176,7 @@ const ThreatHeader = styled.div`
 
 const ThreatId = styled.span`
   font-weight: 600;
-  color: ${globalTheme.colors.primary.main};
+  color: ${globalTheme.colors.primary};
 `;
 
 const ThreatLevel = styled.span`
@@ -185,20 +185,20 @@ const ThreatLevel = styled.span`
   font-size: 0.75rem;
   font-weight: 600;
   background: ${props => 
-    props.$level === 'HIGH' ? globalTheme.colors.status.error :
-    props.$level === 'MEDIUM' ? globalTheme.colors.status.warning :
-    globalTheme.colors.status.success
+    props.$level === 'HIGH' ? globalTheme.colors.danger :
+    props.$level === 'MEDIUM' ? globalTheme.colors.warning :
+    globalTheme.colors.success
   };
 `;
 
 const ThreatDetails = styled.div`
   font-size: 0.9rem;
-  color: ${globalTheme.colors.text.secondary};
+  color: ${globalTheme.colors.textSecondary};
   line-height: 1.4;
 `;
 
 const TakeoverButton = styled.button`
-  background: linear-gradient(135deg, ${globalTheme.colors.primary.main}, ${globalTheme.colors.accent.electric});
+  background: linear-gradient(135deg, ${globalTheme.colors.primary}, ${globalTheme.colors.secondary});
   border: none;
   color: white;
   padding: 0.75rem 1.5rem;
@@ -233,7 +233,7 @@ const StatusIndicator = styled.div`
     width: 12px;
     height: 12px;
     border-radius: 50%;
-    background: ${props => props.$active ? globalTheme.colors.status.success : globalTheme.colors.status.error};
+    background: ${props => props.$active ? globalTheme.colors.success : globalTheme.colors.danger};
     animation: ${props => props.$active ? pulseGlow : 'none'} 2s ease-in-out infinite;
   }
   
