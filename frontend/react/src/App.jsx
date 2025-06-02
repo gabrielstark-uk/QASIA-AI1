@@ -8,6 +8,7 @@ import AuracastDefense from './pages/AuracastDefense';
 import WirelessThreatDetection from './pages/WirelessThreatDetection';
 import ThreatVisualization3D from './pages/ThreatVisualization3D';
 import AdvancedVisualization from './pages/AdvancedVisualization';
+import SecurityAuthentication from './pages/SecurityAuthentication';
 import AudioMaster from './pages/AudioMaster';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
@@ -168,6 +169,20 @@ const Copyright = styled.div`
 // Main App Component
 const App = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
+  const [isAuthenticated, setIsAuthenticated] = React.useState(false);
+
+  React.useEffect(() => {
+    // Check if user has already been authenticated
+    const authStatus = localStorage.getItem('qasia_authenticated');
+    if (authStatus === 'true') {
+      setIsAuthenticated(true);
+    }
+  }, []);
+
+  const handleAuthenticated = () => {
+    localStorage.setItem('qasia_authenticated', 'true');
+    setIsAuthenticated(true);
+  };
 
   const toggleMobileMenu = () => {
     setIsMobileMenuOpen(!isMobileMenuOpen);
@@ -176,6 +191,23 @@ const App = () => {
   const closeMobileMenu = () => {
     setIsMobileMenuOpen(false);
   };
+
+  const handleLogout = () => {
+    localStorage.removeItem('qasia_authenticated');
+    localStorage.removeItem('qasia_security_configured');
+    setIsAuthenticated(false);
+    setIsMobileMenuOpen(false);
+  };
+
+  // Show security authentication screen if not authenticated
+  if (!isAuthenticated) {
+    return (
+      <ThemeProvider theme={globalTheme}>
+        <ElectrifiedBackground />
+        <SecurityAuthentication onAuthenticated={handleAuthenticated} />
+      </ThemeProvider>
+    );
+  }
 
   return (
     <ThemeProvider theme={globalTheme}>
@@ -196,6 +228,7 @@ const App = () => {
               <NavLink to="/3d-visualization">3D Visualization</NavLink>
               <NavLink to="/advanced-visualization">Advanced Mapping</NavLink>
               <NavLink to="/quantum-visualization">Quantum Matrix</NavLink>
+              <NavLink onClick={handleLogout} style={{cursor: 'pointer'}}>🔒 Security Reset</NavLink>
             </Nav>
 
             <MobileMenuButton onClick={toggleMobileMenu}>
@@ -210,7 +243,9 @@ const App = () => {
             <MobileNavLink to="/auracast-defense" onClick={closeMobileMenu}>Auracast Defense</MobileNavLink>
             <MobileNavLink to="/wireless-threat-detection" onClick={closeMobileMenu}>Wireless Detection</MobileNavLink>
             <MobileNavLink to="/3d-visualization" onClick={closeMobileMenu}>3D Visualization</MobileNavLink>
+            <MobileNavLink to="/advanced-visualization" onClick={closeMobileMenu}>Advanced Mapping</MobileNavLink>
             <MobileNavLink to="/quantum-visualization" onClick={closeMobileMenu}>Quantum Matrix</MobileNavLink>
+            <MobileNavLink onClick={handleLogout} style={{cursor: 'pointer'}}>🔒 Security Reset</MobileNavLink>
             <MobileNavLink to="/admin" onClick={closeMobileMenu}>Admin</MobileNavLink>
           </MobileMenu>
         </Header>
@@ -224,6 +259,7 @@ const App = () => {
               <Route path="/auracast-defense" element={<AuracastDefense />} />
               <Route path="/wireless-threat-detection" element={<WirelessThreatDetection />} />
               <Route path="/3d-visualization" element={<ThreatVisualization3D />} />
+              <Route path="/advanced-visualization" element={<AdvancedVisualization />} />
               <Route path="/quantum-visualization" element={<QuantumVisualization />} />
               <Route path="/admin" element={<AdminLogin />} />
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
