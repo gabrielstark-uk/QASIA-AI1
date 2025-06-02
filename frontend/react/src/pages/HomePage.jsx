@@ -253,14 +253,14 @@ const HomePage = () => {
           </FeatureDescription>
         </FeatureCard>
 
-        <FeatureCard as={Link} to="/quantum-visualization">
+        <FeatureCard as={Link} to="/3d-visualization">
           <FeatureIcon>
             <FaRocket />
           </FeatureIcon>
-          <FeatureTitle>Quantum Matrix</FeatureTitle>
+          <FeatureTitle>3D Visualization</FeatureTitle>
           <FeatureDescription>
-            Advanced quantum threat visualization with real-time matrix displays,
-            particle effects, and immersive threat environment mapping.
+            Enhanced 3D threat visualization with ADA safety verification, 
+            Julia mathematical processing, and real-time street view integration.
           </FeatureDescription>
         </FeatureCard>
 
@@ -304,6 +304,20 @@ const HomePage = () => {
           </StatItem>
         </StatsGrid>
       </StatsSection>
+
+      <section style={{ marginTop: '4rem' }}>
+        <h2 style={{ color: 'white', marginBottom: '2rem', textAlign: 'center' }}>
+          Quantum Matrix Visualization
+        </h2>
+        <div style={{ 
+          background: 'rgba(0, 0, 0, 0.3)', 
+          borderRadius: '15px', 
+          padding: '1rem',
+          border: '1px solid rgba(0, 255, 255, 0.2)'
+        }}>
+          <QuantumVisualization />
+        </div>
+      </section>
     </Container>
   );
 };

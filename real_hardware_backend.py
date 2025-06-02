@@ -17,6 +17,7 @@ from hardware_wireless_scanner import HardwareWirelessScanner
 from enhanced_wireless_1km_detector import Enhanced1kmDetector
 from maximum_defense_coordinator import MaximumDefenseCoordinator, get_defense_coordinator
 from enhanced_3d_bridge import get_enhanced_3d_bridge
+from drone_defense_system import get_drone_defense_system
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -58,6 +59,8 @@ class WirelessThreatHandler(BaseHTTPRequestHandler):
             self.handle_street_view()
         elif path == '/api/3d/heatmap':
             self.handle_3d_heatmap()
+        elif path == '/api/drone/status':
+            self.handle_drone_status()
         elif path == '/api/auracast/transmitters':
             self.handle_auracast_transmitters()
         elif path == '/api/auracast/blocks':
@@ -98,6 +101,10 @@ class WirelessThreatHandler(BaseHTTPRequestHandler):
             self.handle_counter_dazzler()
         elif path == '/api/defense/activate-monitoring':
             self.handle_activate_monitoring()
+        elif path == '/api/drone/scan':
+            self.handle_drone_scan()
+        elif path == '/api/drone/takeover':
+            self.handle_drone_takeover()
         else:
             self.wfile.write(json.dumps({'error': 'Endpoint not found'}).encode())
     
