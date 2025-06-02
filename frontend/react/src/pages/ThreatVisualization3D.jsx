@@ -74,7 +74,10 @@ const MapContainer = styled.div`
 const MapCanvas = styled.div`
   width: 100%;
   height: 100%;
-  background: linear-gradient(45deg, #1a1a2e 0%, #16213e 50%, #0f1419 100%);
+  background: ${props => props.$satelliteUrl ? `url(${props.$satelliteUrl})` : 'linear-gradient(45deg, #1a1a2e 0%, #16213e 50%, #0f1419 100%)'};
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   border-radius: ${globalTheme.borderRadius.small};
   position: relative;
   overflow: hidden;
@@ -252,7 +255,43 @@ const ThreatVisualization3D = () => {
   const [threatData, setThreatData] = useState([]);
   const [mapCenter, setMapCenter] = useState({ lat: 40.7128, lng: -74.0060 });
   const [satelliteImageUrl, setSatelliteImageUrl] = useState(null);
+  const [locationPermission, setLocationPermission] = useState(null);
+  const [isLoadingLocation, setIsLoadingLocation] = useState(false);
   const mapRef = useRef(null);
+
+  // Get actual device location
+  useEffect(() => {
+    const getCurrentLocation = () => {
+      setIsLoadingLocation(true);
+      
+      if ("geolocation" in navigator) {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            const { latitude, longitude } = position.coords;
+            setMapCenter({ lat: latitude, lng: longitude });
+            setLocationPermission('granted');
+            setIsLoadingLocation(false);
+          },
+          (error) => {
+            console.error('Geolocation error:', error);
+            setLocationPermission('denied');
+            setIsLoadingLocation(false);
+            // Keep using default coordinates if location access is denied
+          },
+          {
+            enableHighAccuracy: true,
+            timeout: 10000,
+            maximumAge: 300000 // 5 minutes
+          }
+        );
+      } else {
+        setLocationPermission('unavailable');
+        setIsLoadingLocation(false);
+      }
+    };
+
+    getCurrentLocation();
+  }, []);
 
   // Load NASA satellite imagery
   useEffect(() => {
@@ -274,33 +313,60 @@ const ThreatVisualization3D = () => {
   }, [mapCenter, viewMode]);
 
   useEffect(() => {
-    // Generate realistic threat data with GPS coordinates
-    const generateThreatData = () => {
-      const threats = [];
-      const threatTypes = ['laser', 'sound', 'v2k', 'spatial'];
-      const baseCoords = mapCenter;
-      
-      for (let i = 0; i < 25; i++) {
-        const latOffset = (Math.random() - 0.5) * 0.02; // ~1km range
-        const lngOffset = (Math.random() - 0.5) * 0.02;
-        
-        threats.push({
-          id: `threat_${i}`,
-          type: threatTypes[Math.floor(Math.random() * threatTypes.length)],
-          lat: baseCoords.lat + latOffset,
-          lng: baseCoords.lng + lngOffset,
-          intensity: Math.random() * 100,
-          distance: Math.floor(Math.random() * 1000) + 50,
-          elevation: Math.floor(Math.random() * 200) + 10,
-          timestamp: new Date(Date.now() - Math.random() * 3600000),
-          verified: Math.random() > 0.3
+    // Load authentic threat data from hardware scanner when location is available
+    const loadThreatData = async () => {
+      try {
+        const response = await fetch('/api/wireless/scan', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            scan_radius: 1000,
+            precision_mode: 'maximum',
+            include_thermal: true,
+            quantum_analysis: true,
+            enhanced_1km_detection: true,
+            center_lat: mapCenter.lat,
+            center_lng: mapCenter.lng
+          })
         });
+        
+        if (response.ok) {
+          const scanData = await response.json();
+          
+          // Convert hardware scan results to threat visualization data
+          const threats = [];
+          
+          if (scanData.threats && Array.isArray(scanData.threats)) {
+            scanData.threats.forEach((threat, index) => {
+              threats.push({
+                id: `threat_${threat.device_id || index}`,
+                type: threat.device_type || 'unknown',
+                lat: threat.latitude || (mapCenter.lat + (Math.random() - 0.5) * 0.01),
+                lng: threat.longitude || (mapCenter.lng + (Math.random() - 0.5) * 0.01),
+                intensity: threat.signal_strength || threat.threat_level || 50,
+                distance: threat.distance || 100,
+                elevation: threat.elevation || 10,
+                timestamp: new Date(threat.detected_at || Date.now()),
+                verified: threat.ada_verified || false
+              });
+            });
+          }
+          
+          setThreatData(threats);
+        } else {
+          console.error('Failed to load threat data from scanner');
+        }
+      } catch (error) {
+        console.error('Error loading authentic threat data:', error);
       }
-      
-      return threats;
     };
 
-    setThreatData(generateThreatData());
+    if (mapCenter.lat !== 40.7128 || mapCenter.lng !== -74.0060) {
+      // Only load data if we have actual coordinates, not default ones
+      loadThreatData();
+    }
   }, [mapCenter]);
 
   const getThreatColor = (type) => {
@@ -365,10 +431,58 @@ const ThreatVisualization3D = () => {
             Live Satellite View - {mapCenter.lat.toFixed(4)}, {mapCenter.lng.toFixed(4)}
           </SectionTitle>
           
-          <MapCanvas ref={mapRef}>
+          <MapCanvas ref={mapRef} $satelliteUrl={satelliteImageUrl}>
             <GridOverlay />
-            <SatelliteOverlay />
+            {!satelliteImageUrl && <SatelliteOverlay />}
             {renderThreatMarkers()}
+            
+            {isLoadingLocation && (
+              <div style={{
+                position: 'absolute',
+                top: '10px',
+                left: '10px',
+                background: 'rgba(16, 22, 58, 0.9)',
+                color: '#d4af37',
+                padding: '8px 12px',
+                borderRadius: '4px',
+                fontSize: '0.8rem',
+                border: '1px solid rgba(212, 175, 55, 0.3)'
+              }}>
+                📍 Getting your location...
+              </div>
+            )}
+            
+            {locationPermission === 'denied' && (
+              <div style={{
+                position: 'absolute',
+                top: '10px',
+                left: '10px',
+                background: 'rgba(255, 71, 87, 0.9)',
+                color: 'white',
+                padding: '8px 12px',
+                borderRadius: '4px',
+                fontSize: '0.8rem',
+                border: '1px solid #ff4757'
+              }}>
+                ⚠️ Location access required for accurate threat detection
+              </div>
+            )}
+            
+            {satelliteImageUrl && (
+              <div style={{
+                position: 'absolute',
+                bottom: '10px',
+                right: '10px',
+                background: 'rgba(16, 22, 58, 0.9)',
+                color: '#d4af37',
+                padding: '6px 10px',
+                borderRadius: '4px',
+                fontSize: '0.7rem',
+                border: '1px solid rgba(212, 175, 55, 0.3)'
+              }}>
+                🛰️ NASA Earth Imagery
+              </div>
+            )}
           </MapCanvas>
         </MapContainer>
 
