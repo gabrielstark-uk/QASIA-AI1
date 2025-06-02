@@ -504,10 +504,10 @@ class WirelessThreatHandler(BaseHTTPRequestHandler):
 
 def run_server():
     """Run the hardware wireless detection server"""
-    server_address = ('0.0.0.0', 5001)
+    server_address = ('0.0.0.0', 5002)
     httpd = HTTPServer(server_address, WirelessThreatHandler)
     
-    logger.info("Hardware Wireless Detection Server starting on port 5001")
+    logger.info("Hardware Wireless Detection Server starting on port 5002")
     logger.info("Real wireless interface scanning enabled")
     
     try:

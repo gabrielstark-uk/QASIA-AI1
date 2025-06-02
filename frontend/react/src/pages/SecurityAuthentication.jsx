@@ -548,7 +548,7 @@ const SecurityAuthentication = ({ onAuthenticated }) => {
           </AuthMethod>
 
           <AuthMethod $active={authMethods.blockchain.active} $configured={authMethods.blockchain.configured}>
-            <div className="icon"><FaBlockchain /></div>
+            <div className="icon"><FaLink /></div>
             <div className="title">Blockchain Logs</div>
             <div className="status">
               {authMethods.blockchain.active ? 'SYNCHRONIZED' : 'PENDING'}
@@ -580,7 +580,7 @@ const SecurityAuthentication = ({ onAuthenticated }) => {
           ))}
         </SecurityLog>
 
-        <div style={{ display: 'flex', justifyContent: center, marginTop: '2rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'center', marginTop: '2rem' }}>
           <ActionButton onClick={performAuthentication} $variant="primary">
             <FaShieldAlt /> Authenticate & Access QASIA
           </ActionButton>

@@ -33,7 +33,7 @@ class GatewayHandler(BaseHTTPRequestHandler):
             # Determine target service based on path
             if self.path.startswith('/api/'):
                 # Route API calls to hardware backend
-                target_url = f'http://localhost:5001{self.path}'
+                target_url = f'http://localhost:5002{self.path}'
             elif self.path == '/' or self.path.startswith('/wireless-threat-detection') or self.path.startswith('/security-analyzer'):
                 # Route UI requests to frontend
                 target_url = f'http://localhost:5000{self.path}'
@@ -93,7 +93,7 @@ def main():
     try:
         server = HTTPServer(('0.0.0.0', 3002), GatewayHandler)
         logger.info("External API Gateway starting on port 3002")
-        logger.info("Routing API calls to port 5001, UI requests to port 5000")
+        logger.info("Routing API calls to port 5002, UI requests to port 5000")
         server.serve_forever()
     except Exception as e:
         logger.error(f"Failed to start gateway: {e}")

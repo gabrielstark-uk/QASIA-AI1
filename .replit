@@ -30,11 +30,11 @@ args = "Quantum Backend"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "Hardware Backend"
+args = "External Gateway"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "External Gateway"
+args = "Hardware Backend"
 
 [[workflows.workflow]]
 name = "Frontend React App"
@@ -58,15 +58,6 @@ args = "python quantum_backend.py"
 waitForPort = 5001
 
 [[workflows.workflow]]
-name = "Hardware Backend"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "python real_hardware_backend.py"
-waitForPort = 5001
-
-[[workflows.workflow]]
 name = "External Gateway"
 author = "agent"
 
@@ -74,6 +65,15 @@ author = "agent"
 task = "shell.exec"
 args = "python external_gateway.py"
 waitForPort = 3002
+
+[[workflows.workflow]]
+name = "Hardware Backend"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python real_hardware_backend.py"
+waitForPort = 5002
 
 [[ports]]
 localPort = 3000
