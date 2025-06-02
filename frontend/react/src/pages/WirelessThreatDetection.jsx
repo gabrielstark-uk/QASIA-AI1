@@ -1161,7 +1161,7 @@ const WirelessThreatDetection = () => {
                 </DataRow>
                 <DataRow>
                   <span>Response Time:</span>
-                  <span style={{color: '#ffd700'}}>< 0.1 seconds</span>
+                  <span style={{color: '#ffd700'}}>&lt; 0.1 seconds</span>
                 </DataRow>
               </EmergencyData>
             </EmergencyCard>
