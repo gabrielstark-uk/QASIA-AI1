@@ -9,7 +9,7 @@ REPLIT_DISABLE_PACKAGE_LAYER = "1"
 
 [deployment]
 deploymentTarget = "autoscale"
-run = ["sh", "-c", "./deployment/start.sh"]
+run = ["sh", "-c", "cd deployment && python -c 'import os; os.environ[\"FLASK_ENV\"]=\"production\"; exec(open(\"run_production.py\").read())'"]
 build = ["sh", "-c", "chmod +x ./build-and-deploy.sh && ./build-and-deploy.sh"]
 
 [workflows]
