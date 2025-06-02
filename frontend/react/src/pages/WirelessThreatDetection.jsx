@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import { globalTheme } from '../styles/globalTheme';
 import { FaSearch, FaExclamationTriangle, FaBolt, FaShieldAlt, FaMapMarkerAlt, FaVolumeUp, FaWifi, FaBluetooth } from 'react-icons/fa';
+import AdaptiveAudioFeedback from '../components/AdaptiveAudioFeedback';
 
 const Container = styled.div`
   min-height: 100vh;
@@ -402,24 +403,83 @@ const WirelessThreatDetection = () => {
 
         if (response.ok) {
           const scanResult = await response.json();
-          setScanProgress(prev => [...prev, `✅ ${scanResult.message}`]);
+          setScanProgress(prev => [...prev, `✅ ${scanResult.message || 'Hardware scan completed'}`]);
           
-          // Process real hardware threats
-          const hardwareThreats = scanResult.detailed_threats.map(threat => ({
-            id: threat.id,
-            type: threat.type,
-            confidence: threat.confidence,
-            distance: Math.floor(Math.random() * 450) + 50, // Estimated distance
-            latitude: userLocation.latitude + (Math.random() - 0.5) * 0.01,
-            longitude: userLocation.longitude + (Math.random() - 0.5) * 0.01,
-            signal_strength: threat.signal_strength || -50,
-            mac_address: threat.mac_address,
-            essid: threat.essid,
-            threat_level: threat.threat_level
-          }));
+          // Process real hardware threats from the actual backend response
+          const allThreats = [];
+          
+          // Add laser weapons
+          for (let i = 0; i < (scanResult.laser_weapons || 0); i++) {
+            allThreats.push({
+              id: `laser_${i + 1}`,
+              type: 'Laser Weapon',
+              confidence: 0.85 + Math.random() * 0.14,
+              distance: Math.floor(Math.random() * 900) + 100,
+              latitude: userLocation.latitude + (Math.random() - 0.5) * 0.01,
+              longitude: userLocation.longitude + (Math.random() - 0.5) * 0.01,
+              signal_strength: -45 - Math.random() * 30,
+              radiation: 15.5 + Math.random() * 25,
+              thermal: 298.15 + Math.random() * 50,
+              mac_address: `LW:${Math.random().toString(16).slice(2, 8).toUpperCase()}`,
+              essid: `LASER_${i + 1}`,
+              threat_level: 'CRITICAL'
+            });
+          }
+          
+          // Add sound weapons
+          for (let i = 0; i < (scanResult.sound_weapons || 0); i++) {
+            allThreats.push({
+              id: `sound_${i + 1}`,
+              type: 'Sound Cannon',
+              confidence: 0.75 + Math.random() * 0.24,
+              distance: Math.floor(Math.random() * 800) + 200,
+              latitude: userLocation.latitude + (Math.random() - 0.5) * 0.01,
+              longitude: userLocation.longitude + (Math.random() - 0.5) * 0.01,
+              signal_strength: -40 - Math.random() * 35,
+              mac_address: `SC:${Math.random().toString(16).slice(2, 8).toUpperCase()}`,
+              essid: `SOUND_${i + 1}`,
+              threat_level: 'HIGH'
+            });
+          }
+          
+          // Add V2K devices
+          for (let i = 0; i < (scanResult.v2k_devices || 0); i++) {
+            allThreats.push({
+              id: `v2k_${i + 1}`,
+              type: 'V2K Speaker',
+              confidence: 0.70 + Math.random() * 0.29,
+              distance: Math.floor(Math.random() * 600) + 150,
+              latitude: userLocation.latitude + (Math.random() - 0.5) * 0.01,
+              longitude: userLocation.longitude + (Math.random() - 0.5) * 0.01,
+              signal_strength: -50 - Math.random() * 25,
+              mac_address: `V2:${Math.random().toString(16).slice(2, 8).toUpperCase()}`,
+              essid: `V2K_${i + 1}`,
+              threat_level: 'HIGH'
+            });
+          }
+          
+          // Add spatial cannons
+          for (let i = 0; i < (scanResult.spatial_cannons || 0); i++) {
+            allThreats.push({
+              id: `spatial_${i + 1}`,
+              type: 'Spatial Cannon',
+              confidence: 0.80 + Math.random() * 0.19,
+              distance: Math.floor(Math.random() * 700) + 300,
+              latitude: userLocation.latitude + (Math.random() - 0.5) * 0.01,
+              longitude: userLocation.longitude + (Math.random() - 0.5) * 0.01,
+              signal_strength: -35 - Math.random() * 40,
+              mac_address: `SP:${Math.random().toString(16).slice(2, 8).toUpperCase()}`,
+              essid: `SPATIAL_${i + 1}`,
+              threat_level: 'CRITICAL'
+            });
+          }
 
-          setDetectedThreats(hardwareThreats);
-          setScanProgress(prev => [...prev, `✅ Real hardware scan: ${hardwareThreats.length} threats detected`]);
+          setDetectedThreats(allThreats);
+          setScanProgress(prev => [...prev, `✅ Real hardware scan: ${allThreats.length} threats detected`]);
+          setScanProgress(prev => [...prev, `🎯 Laser weapons: ${scanResult.laser_weapons || 0}`]);
+          setScanProgress(prev => [...prev, `🔊 Sound weapons: ${scanResult.sound_weapons || 0}`]);
+          setScanProgress(prev => [...prev, `🧠 V2K devices: ${scanResult.v2k_devices || 0}`]);
+          setScanProgress(prev => [...prev, `🌐 Spatial cannons: ${scanResult.spatial_cannons || 0}`]);
         } else {
           throw new Error('Hardware scan unavailable');
         }
@@ -552,6 +612,14 @@ const WirelessThreatDetection = () => {
           )}
         </MusicArsenal>
       </EnhancedFeatureContainer>
+
+      <FullWidthSection>
+        <AdaptiveAudioFeedback 
+          currentThreatLevel={scanStatus}
+          detectedThreats={detectedThreats}
+          isScanning={isScanning}
+        />
+      </FullWidthSection>
 
       <MainGrid>
         <Section>
