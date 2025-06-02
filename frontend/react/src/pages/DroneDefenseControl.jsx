@@ -14,9 +14,9 @@ import { globalTheme } from '../styles/globalTheme';
 
 // Animations
 const pulseGlow = keyframes`
-  0% { box-shadow: 0 0 5px ${globalTheme.colors.primary.main}; }
-  50% { box-shadow: 0 0 20px ${globalTheme.colors.primary.main}, 0 0 30px ${globalTheme.colors.accent.electric}; }
-  100% { box-shadow: 0 0 5px ${globalTheme.colors.primary.main}; }
+  0% { box-shadow: 0 0 5px ${globalTheme.colors.primary}; }
+  50% { box-shadow: 0 0 20px ${globalTheme.colors.primary}, 0 0 30px ${globalTheme.colors.secondary}; }
+  100% { box-shadow: 0 0 5px ${globalTheme.colors.primary}; }
 `;
 
 const radarSweep = keyframes`
@@ -35,8 +35,8 @@ const droneMove = keyframes`
 // Styled Components
 const Container = styled.div`
   min-height: 100vh;
-  background: ${globalTheme.colors.background.dark};
-  color: ${globalTheme.colors.text.primary};
+  background: ${globalTheme.colors.mainGradient};
+  color: ${globalTheme.colors.textPrimary};
   padding: 2rem;
 `;
 
@@ -48,7 +48,7 @@ const Header = styled.div`
 const Title = styled.h1`
   font-size: 2.5rem;
   font-weight: 700;
-  background: linear-gradient(135deg, ${globalTheme.colors.primary.main}, ${globalTheme.colors.accent.electric});
+  background: linear-gradient(135deg, ${globalTheme.colors.primary}, ${globalTheme.colors.secondary});
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   margin-bottom: 0.5rem;
@@ -56,7 +56,7 @@ const Title = styled.h1`
 
 const Subtitle = styled.p`
   font-size: 1.1rem;
-  color: ${globalTheme.colors.text.secondary};
+  color: ${globalTheme.colors.textSecondary};
   max-width: 800px;
   margin: 0 auto;
 `;
@@ -74,8 +74,8 @@ const MainGrid = styled.div`
 `;
 
 const ControlPanel = styled.div`
-  background: ${globalTheme.colors.background.medium};
-  border: 1px solid ${globalTheme.colors.border.primary};
+  background: ${globalTheme.colors.cardBackground};
+  border: 1px solid ${globalTheme.colors.border};
   border-radius: 12px;
   padding: 1.5rem;
 `;
@@ -86,7 +86,7 @@ const SectionTitle = styled.h3`
   gap: 0.5rem;
   font-size: 1.3rem;
   margin-bottom: 1rem;
-  color: ${globalTheme.colors.primary.main};
+  color: ${globalTheme.colors.primary};
 `;
 
 const DroneDisplay = styled.div`
@@ -94,7 +94,7 @@ const DroneDisplay = styled.div`
   width: 100%;
   height: 400px;
   background: radial-gradient(circle at center, #0a0f1a 0%, #000 70%);
-  border: 2px solid ${globalTheme.colors.primary.main};
+  border: 2px solid ${globalTheme.colors.primary};
   border-radius: 50%;
   margin: 1rem 0;
   overflow: hidden;
@@ -106,7 +106,7 @@ const RadarOverlay = styled.div`
   left: 50%;
   width: 2px;
   height: 50%;
-  background: linear-gradient(to bottom, ${globalTheme.colors.accent.electric}, transparent);
+  background: linear-gradient(to bottom, ${globalTheme.colors.secondary}, transparent);
   transform-origin: bottom center;
   transform: translate(-50%, -100%);
   animation: ${radarSweep} 3s linear infinite;
@@ -116,7 +116,7 @@ const DroneMarker = styled.div`
   position: absolute;
   width: 16px;
   height: 16px;
-  background: ${props => props.$hostile ? globalTheme.colors.status.error : globalTheme.colors.status.success};
+  background: ${props => props.$hostile ? globalTheme.colors.danger : globalTheme.colors.success};
   border-radius: 50%;
   display: flex;
   align-items: center;
