@@ -300,10 +300,14 @@ const ThreatVisualization3D = () => {
         const response = await fetch(`/api/nasa/satellite-image?lat=${mapCenter.lat}&lng=${mapCenter.lng}`);
         if (response.ok) {
           const data = await response.json();
-          setSatelliteImageUrl(data.url);
+          if (data && data.url) {
+            setSatelliteImageUrl(data.url);
+          }
+        } else {
+          console.warn('NASA satellite imagery not available for this location');
         }
       } catch (error) {
-        console.error('Error loading NASA satellite imagery:', error);
+        console.warn('NASA satellite imagery service temporarily unavailable:', error.message);
       }
     };
 
@@ -338,7 +342,7 @@ const ThreatVisualization3D = () => {
           // Convert hardware scan results to threat visualization data
           const threats = [];
           
-          if (scanData.threats && Array.isArray(scanData.threats)) {
+          if (scanData && scanData.threats && Array.isArray(scanData.threats)) {
             scanData.threats.forEach((threat, index) => {
               threats.push({
                 id: `threat_${threat.device_id || index}`,
@@ -356,10 +360,10 @@ const ThreatVisualization3D = () => {
           
           setThreatData(threats);
         } else {
-          console.error('Failed to load threat data from scanner');
+          console.warn('Threat scanning service temporarily unavailable');
         }
       } catch (error) {
-        console.error('Error loading authentic threat data:', error);
+        console.warn('Threat detection service temporarily unavailable:', error.message);
       }
     };
 
