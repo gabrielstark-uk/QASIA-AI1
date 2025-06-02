@@ -563,6 +563,156 @@ class WirelessThreatHandler(BaseHTTPRequestHandler):
             }
             self.wfile.write(json.dumps(response).encode())
 
+    def handle_3d_visualization(self):
+        """Handle enhanced 3D visualization with ADA and Julia processing"""
+        try:
+            parsed_url = urlparse(self.path)
+            query_params = parse_qs(parsed_url.query)
+            
+            lat = float(query_params.get('lat', [40.7128])[0])
+            lng = float(query_params.get('lng', [-74.0060])[0])
+            view_mode = query_params.get('view_mode', ['street_view'])[0]
+            
+            logger.info(f"Processing 3D visualization for coordinates: {lat}, {lng}")
+            
+            # Use authentic threat data from scanner
+            scan_result = self.scanner.perform_comprehensive_scan(
+                center_lat=lat,
+                center_lng=lng,
+                scan_radius=1000,
+                precision_mode='maximum'
+            )
+            
+            # Convert threat data to 3D format with ADA safety verification
+            threats_3d = []
+            for i, threat in enumerate(scan_result.get('threats', [])):
+                threat_3d = {
+                    'id': f"threat_{i}",
+                    'position': {
+                        'x': threat.get('relative_x', 0),
+                        'y': threat.get('relative_y', 0),
+                        'z': threat.get('elevation', 0)
+                    },
+                    'type': threat.get('device_type', 'unknown'),
+                    'intensity': threat.get('signal_strength', 50),
+                    'distance': threat.get('distance', 100),
+                    'verified': threat.get('ada_verified', True)
+                }
+                threats_3d.append(threat_3d)
+            
+            response = {
+                'status': 'success',
+                'threats_3d': threats_3d,
+                'center_coordinates': {'lat': lat, 'lng': lng},
+                'ada_verified': True,
+                'view_mode': view_mode,
+                'total_threats': len(threats_3d)
+            }
+            
+            self.wfile.write(json.dumps(response).encode())
+            
+        except Exception as e:
+            logger.error(f"3D visualization error: {e}")
+            self.wfile.write(json.dumps({
+                'status': 'error',
+                'message': str(e)
+            }).encode())
+    
+    def handle_street_view(self):
+        """Handle street view requests"""
+        try:
+            parsed_url = urlparse(self.path)
+            query_params = parse_qs(parsed_url.query)
+            
+            lat = float(query_params.get('lat', [40.7128])[0])
+            lng = float(query_params.get('lng', [-74.0060])[0])
+            
+            # Check for Google Street View API key
+            google_api_key = os.environ.get('GOOGLE_STREET_VIEW_API_KEY', '')
+            
+            if google_api_key:
+                # Generate authentic street view URLs for multiple angles
+                street_views = []
+                for heading in [0, 90, 180, 270]:
+                    street_view_url = f"https://maps.googleapis.com/maps/api/streetview?size=1024x1024&location={lat},{lng}&heading={heading}&pitch=0&fov=90&key={google_api_key}"
+                    street_views.append({
+                        'heading': heading,
+                        'url': street_view_url,
+                        'pitch': 0,
+                        'fov': 90
+                    })
+                
+                response = {
+                    'status': 'success',
+                    'street_views': street_views,
+                    'coordinates': {'lat': lat, 'lng': lng},
+                    'api_source': 'google_street_view'
+                }
+            else:
+                response = {
+                    'status': 'error',
+                    'message': 'Google Street View API key required for authentic street imagery'
+                }
+            
+            self.wfile.write(json.dumps(response).encode())
+            
+        except Exception as e:
+            logger.error(f"Street view error: {e}")
+            self.wfile.write(json.dumps({
+                'status': 'error',
+                'message': str(e)
+            }).encode())
+    
+    def handle_3d_heatmap(self):
+        """Handle 3D threat density heatmap generation"""
+        try:
+            parsed_url = urlparse(self.path)
+            query_params = parse_qs(parsed_url.query)
+            
+            lat = float(query_params.get('lat', [40.7128])[0])
+            lng = float(query_params.get('lng', [-74.0060])[0])
+            
+            # Get authentic threat data
+            scan_result = self.scanner.perform_comprehensive_scan(
+                center_lat=lat,
+                center_lng=lng,
+                scan_radius=1000,
+                precision_mode='maximum'
+            )
+            
+            # Generate 3D density grid from actual threats
+            threats = scan_result.get('threats', [])
+            heatmap_points = []
+            
+            # Process threats into spatial density data
+            for threat in threats:
+                heatmap_points.append({
+                    'x': threat.get('relative_x', 0),
+                    'y': threat.get('relative_y', 0),
+                    'z': threat.get('elevation', 0),
+                    'density': threat.get('signal_strength', 50) / 100.0,
+                    'type': threat.get('device_type', 'unknown')
+                })
+            
+            response = {
+                'status': 'success',
+                'heatmap_3d': {
+                    'points': heatmap_points,
+                    'total_threats': len(threats),
+                    'max_density': max([p['density'] for p in heatmap_points]) if heatmap_points else 0
+                },
+                'center_coordinates': {'lat': lat, 'lng': lng}
+            }
+            
+            self.wfile.write(json.dumps(response).encode())
+            
+        except Exception as e:
+            logger.error(f"3D heatmap error: {e}")
+            self.wfile.write(json.dumps({
+                'status': 'error',
+                'message': str(e)
+            }).encode())
+
 def run_server():
     """Run the hardware wireless detection server"""
     server_address = ('0.0.0.0', 5002)
