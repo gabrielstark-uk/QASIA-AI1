@@ -16,6 +16,7 @@ import DroneDefenseControl from './pages/DroneDefenseControl';
 import ErrorBoundary from './components/ErrorBoundary';
 import ElectrifiedBackground from './components/ElectrifiedBackground';
 import StartupAnimation from './components/StartupAnimation';
+import AIAssistant from './components/AIAssistant';
 import { globalTheme } from './styles/globalTheme';
 import { FaChevronDown, FaCog, FaShieldAlt, FaBolt, FaRadiation, FaEye, FaBroadcastTower } from 'react-icons/fa';
 import './styles/index.css';
@@ -286,6 +287,8 @@ function App() {
                 </div>
               </FooterContainer>
             </Footer>
+
+            <AIAssistant />
           </AppContainer>
         </ErrorBoundary>
       </Router>

@@ -37,6 +37,10 @@ args = "External Gateway"
 task = "workflow.run"
 args = "Hardware Backend"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "AI Assistant Backend"
+
 [[workflows.workflow]]
 name = "Frontend React App"
 author = "agent"
@@ -76,6 +80,15 @@ task = "shell.exec"
 args = "python real_hardware_backend.py"
 waitForPort = 5002
 
+[[workflows.workflow]]
+name = "AI Assistant Backend"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python ai_assistant_backend.py"
+waitForPort = 5004
+
 [[ports]]
 localPort = 3000
 externalPort = 3001
@@ -103,3 +116,7 @@ externalPort = 3003
 [[ports]]
 localPort = 5003
 externalPort = 4200
+
+[[ports]]
+localPort = 5004
+externalPort = 5173
