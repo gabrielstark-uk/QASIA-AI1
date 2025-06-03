@@ -87,7 +87,8 @@ class GatewayHandler(BaseHTTPRequestHandler):
         self.wfile.write(error_response)
     
     def log_message(self, format, *args):
-        logger.info(f"Gateway: {format % args}")
+        # Silent logging to prevent UI display issues
+        pass
 
 def main():
     try:
