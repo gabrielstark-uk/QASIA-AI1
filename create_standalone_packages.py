@@ -588,6 +588,176 @@ def create_tar_archive(source_dir, archive_name):
     
     return archive_path
 
+def copy_native_implementations(package_dir, platform):
+    """Copy native language implementations to package"""
+    
+    if platform == 'macos':
+        # Copy Swift application
+        swift_dir = os.path.join(package_dir, 'swift')
+        os.makedirs(swift_dir, exist_ok=True)
+        if os.path.exists('swift/QuantumSecurityApp.swift'):
+            shutil.copy2('swift/QuantumSecurityApp.swift', swift_dir)
+            create_swift_build_files(swift_dir)
+    else:
+        # Copy Ruby application for Windows/Linux
+        ruby_dir = os.path.join(package_dir, 'ruby')
+        os.makedirs(ruby_dir, exist_ok=True)
+        if os.path.exists('ruby/quantum_security_app.rb'):
+            shutil.copy2('ruby/quantum_security_app.rb', ruby_dir)
+            create_ruby_gemfile(ruby_dir)
+
+def create_swift_build_files(swift_dir):
+    """Create Swift build configuration files"""
+    
+    # Create Package.swift
+    package_swift = '''// swift-tools-version: 5.9
+import PackageDescription
+
+let package = Package(
+    name: "QuantumSecurityApp",
+    platforms: [
+        .macOS(.v13)
+    ],
+    dependencies: [],
+    targets: [
+        .executableTarget(
+            name: "QuantumSecurityApp",
+            dependencies: []
+        )
+    ]
+)
+'''
+    
+    with open(os.path.join(swift_dir, 'Package.swift'), 'w') as f:
+        f.write(package_swift)
+    
+    # Create build script
+    build_script = '''#!/bin/bash
+echo "Building QASIA Swift Application..."
+swift build -c release
+echo "Build complete. Run with: swift run QuantumSecurityApp"
+'''
+    
+    build_path = os.path.join(swift_dir, 'build.sh')
+    with open(build_path, 'w') as f:
+        f.write(build_script)
+    os.chmod(build_path, 0o755)
+
+def create_ruby_gemfile(ruby_dir):
+    """Create Ruby Gemfile for dependencies"""
+    
+    gemfile = '''source 'https://rubygems.org'
+
+gem 'tk', '~> 0.4.0'
+gem 'json', '~> 2.6'
+gem 'openssl', '~> 3.0'
+
+group :development do
+  gem 'debug'
+end
+'''
+    
+    with open(os.path.join(ruby_dir, 'Gemfile'), 'w') as f:
+        f.write(gemfile)
+
+def create_swift_launcher(package_dir):
+    """Create Swift application launcher"""
+    
+    launcher_content = '''#!/bin/bash
+echo "Starting QASIA Native Swift Application..."
+echo "Platform: macOS"
+echo "Ports: 6000-6005"
+
+cd swift
+if [ ! -f "Package.swift" ]; then
+    echo "Error: Swift package not found"
+    exit 1
+fi
+
+echo "Building Swift application..."
+swift build -c release
+
+if [ $? -eq 0 ]; then
+    echo "Starting Quantum Security Platform..."
+    swift run QuantumSecurityApp
+else
+    echo "Build failed. Please check Swift installation."
+    exit 1
+fi
+'''
+    
+    launcher_file = os.path.join(package_dir, 'start-quantum-security-swift.sh')
+    with open(launcher_file, 'w') as f:
+        f.write(launcher_content)
+    os.chmod(launcher_file, 0o755)
+
+def create_ruby_launcher(package_dir, platform):
+    """Create Ruby application launcher"""
+    
+    port_base = 6010 if platform == 'windows' else 6020
+    
+    launcher_content = f'''#!/bin/bash
+echo "Starting QASIA Native Ruby Application..."
+echo "Platform: {platform.title()}"
+echo "Ports: {port_base}-{port_base + 5}"
+
+export PLATFORM={platform}
+
+cd ruby
+if [ ! -f "quantum_security_app.rb" ]; then
+    echo "Error: Ruby application not found"
+    exit 1
+fi
+
+echo "Installing Ruby dependencies..."
+if command -v bundle &> /dev/null; then
+    bundle install
+else
+    echo "Bundler not found, installing gems manually..."
+    gem install tk json openssl
+fi
+
+echo "Starting Quantum Security Platform..."
+ruby quantum_security_app.rb
+'''
+    
+    launcher_file = os.path.join(package_dir, 'start-quantum-security-ruby.sh')
+    with open(launcher_file, 'w') as f:
+        f.write(launcher_content)
+    os.chmod(launcher_file, 0o755)
+    
+    # Create Windows batch file
+    if platform == 'windows':
+        batch_content = f'''@echo off
+echo Starting QASIA Native Ruby Application...
+echo Platform: Windows
+echo Ports: {port_base}-{port_base + 5}
+
+set PLATFORM=windows
+
+cd ruby
+if not exist "quantum_security_app.rb" (
+    echo Error: Ruby application not found
+    exit /b 1
+)
+
+echo Installing Ruby dependencies...
+if exist "Gemfile" (
+    bundle install
+) else (
+    echo Bundler not found, installing gems manually...
+    gem install tk json openssl
+)
+
+echo Starting Quantum Security Platform...
+ruby quantum_security_app.rb
+pause
+'''
+        
+        batch_file = os.path.join(package_dir, 'start-quantum-security-ruby.bat')
+        with open(batch_file, 'w') as f:
+            f.write(batch_content)
+
 if __name__ == '__main__':
     print("🚀 Creating Standalone Quantum Security Platform Packages...")
     print("=" * 60)
