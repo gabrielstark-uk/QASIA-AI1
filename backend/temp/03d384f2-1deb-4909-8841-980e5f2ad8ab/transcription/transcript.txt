@@ -1,3 +1,0 @@
-[0.54s - 1.37s] Voice segment 1
-[1.37s - 2.70s] Voice segment 2
-[2.70s - 4.05s] Voice segment 3
