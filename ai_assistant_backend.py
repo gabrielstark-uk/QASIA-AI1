@@ -37,6 +37,15 @@ CORS(app)
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+# High-performance C++ AI engine integration
+try:
+    from cpp_bridge import get_cpp_qai_bridge, process_with_jarvis_intelligence
+    CPP_AI_AVAILABLE = True
+    logger.info("C++ QAI Intelligence Engine available - Jarvis sophistication enabled")
+except ImportError:
+    CPP_AI_AVAILABLE = False
+    logger.warning("C++ QAI Engine not available - using Python fallback")
+
 class SiriLikeVoiceEngine:
     """Advanced voice synthesis engine for human-like, Siri-quality speech"""
     
