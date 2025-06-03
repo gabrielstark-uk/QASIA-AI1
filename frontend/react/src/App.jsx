@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import styled, { keyframes, ThemeProvider } from 'styled-components';
 import HomePage from './pages/HomePage';
@@ -15,7 +15,9 @@ import AdminDashboard from './pages/AdminDashboard';
 import DroneDefenseControl from './pages/DroneDefenseControl';
 import ErrorBoundary from './components/ErrorBoundary';
 import ElectrifiedBackground from './components/ElectrifiedBackground';
+import StartupAnimation from './components/StartupAnimation';
 import { globalTheme } from './styles/globalTheme';
+import { FaChevronDown, FaCog, FaShieldAlt, FaBolt } from 'react-icons/fa';
 import './styles/index.css';
 
 // Animations
