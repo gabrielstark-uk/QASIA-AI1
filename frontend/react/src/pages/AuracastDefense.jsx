@@ -1,65 +1,60 @@
-import React from 'react';
-import { FaBroadcastTower, FaShieldAlt } from 'react-icons/fa';
-import AuracastBlocker from '../components/AuracastBlocker';
+import React, { useState, useEffect } from 'react';
+import styled from 'styled-components';
+import { globalTheme } from '../styles/globalTheme';
 
-const Container = {
-  minHeight: '100vh',
-  padding: '2rem',
-  background: 'transparent'
-};
+const Container = styled.div`
+  min-height: 100vh;
+  padding: 2rem;
+  background: transparent;
+`;
 
-const Header = {
-  textAlign: 'center',
-  marginBottom: '3rem'
-};
+const Header = styled.div`
+  text-align: center;
+  margin-bottom: 3rem;
+`;
 
-const Title = {
-  fontSize: '2.5rem',
-  color: '#3b82f6',
-  marginBottom: '1rem',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: '1rem',
-  fontWeight: '700'
-};
+const Title = styled.h1`
+  font-size: 3rem;
+  background: linear-gradient(45deg, ${globalTheme.colors.primaryGold}, ${globalTheme.colors.particleGlow});
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 1rem;
+  text-shadow: 0 0 30px rgba(212, 175, 55, 0.3);
+`;
 
-const Subtitle = {
-  fontSize: '1.1rem',
-  color: 'rgba(255, 255, 255, 0.8)',
-  maxWidth: '700px',
-  margin: '0 auto',
-  lineHeight: '1.6'
-};
+const Subtitle = styled.p`
+  font-size: 1.2rem;
+  color: ${globalTheme.colors.textSecondary};
+  max-width: 600px;
+  margin: 0 auto;
+`;
 
-const MainGrid = {
-  display: 'grid',
-  gridTemplateColumns: '1fr',
-  gap: '2rem',
-  maxWidth: '1200px',
-  margin: '0 auto'
-};
+const MainGrid = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
 
-const Section = {
-  background: 'rgba(0, 0, 0, 0.3)',
-  border: '1px solid rgba(59, 130, 246, 0.3)',
-  borderRadius: '16px',
-  padding: '2rem',
-  backdropFilter: 'blur(10px)',
-  position: 'relative'
-};
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+`;
 
-const SectionTitle = {
-  color: '#3b82f6',
-  marginBottom: '1.5rem',
-  fontSize: '1.4rem',
-  display: 'flex',
-  alignItems: 'center',
-  gap: '0.5rem',
-  fontWeight: '600',
-  position: 'relative',
-  zIndex: 1
-};
+const Section = styled.div`
+  background: ${globalTheme.colors.cardBackground};
+  border: 1px solid ${globalTheme.colors.border};
+  border-radius: ${globalTheme.borderRadius.large};
+  padding: 2rem;
+  backdrop-filter: blur(10px);
+`;
+
+const SectionTitle = styled.h2`
+  color: ${globalTheme.colors.primaryGold};
+  margin-bottom: 1.5rem;
+  font-size: 1.5rem;
+`;
 
 const StatusGrid = styled.div`
   display: grid;
@@ -244,13 +239,9 @@ const AuracastDefense = () => {
   return (
     <Container>
       <Header>
-        <Title>
-          <FaBroadcastTower />
-          Auracast Defense System
-        </Title>
+        <Title>⚡ Quantum Auracast Defense</Title>
         <Subtitle>
-          Advanced Auracast transmitter detection and blocking system. Protects against unwanted audio transmissions, 
-          sound cannons, and unauthorized Auracast broadcasts with military-grade precision and quantum interference capabilities.
+          Advanced quantum interference technology for blocking and neutralizing Auracast transmitters
         </Subtitle>
       </Header>
 

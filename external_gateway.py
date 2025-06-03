@@ -49,101 +49,42 @@ class GatewayHandler(BaseHTTPRequestHandler):
             else:
                 request = urllib.request.Request(target_url, method='GET')
             
-            # Copy relevant headers (excluding problematic ones)
+            # Copy relevant headers
             for header_name, header_value in self.headers.items():
-                if header_name.lower() not in ['host', 'content-length', 'connection', 'if-none-match', 'if-modified-since']:
-                    try:
-                        request.add_header(header_name, header_value)
-                    except Exception:
-                        pass  # Skip problematic headers
+                if header_name.lower() not in ['host', 'content-length']:
+                    request.add_header(header_name, header_value)
             
             # Make the request
-            try:
-                with urllib.request.urlopen(request, timeout=10) as response:
-                    status_code = response.getcode()
-                    
-                    # Handle 304 Not Modified responses gracefully
-                    if status_code == 304:
-                        self.send_response(200)
-                        self.send_header('Content-Type', 'application/json')
-                        self.send_header('Access-Control-Allow-Origin', '*')
-                        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-                        self.send_header('Access-Control-Allow-Headers', 'Content-Type, Authorization')
-                        self.end_headers()
-                        self.wfile.write(b'{"status": "success", "message": "Not modified"}')
-                        return
-                    
-                    self.send_response(status_code)
-                    
-                    # Copy response headers (excluding problematic ones)
-                    for header_name, header_value in response.headers.items():
-                        if header_name.lower() not in ['connection', 'transfer-encoding']:
-                            try:
-                                self.send_header(header_name, header_value)
-                            except Exception:
-                                pass
-                    
-                    # Add CORS headers
-                    self.send_header('Access-Control-Allow-Origin', '*')
-                    self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-                    self.send_header('Access-Control-Allow-Headers', 'Content-Type, Authorization')
-                    self.end_headers()
-                    
-                    # Copy response body safely
-                    try:
-                        response_data = response.read()
-                        self.wfile.write(response_data)
-                    except BrokenPipeError:
-                        # Client disconnected, ignore
-                        pass
-                        
-            except urllib.error.HTTPError as e:
-                if e.code == 304:
-                    # Handle 304 Not Modified
-                    self.send_response(200)
-                    self.send_header('Content-Type', 'application/json')
-                    self.send_header('Access-Control-Allow-Origin', '*')
-                    self.end_headers()
-                    self.wfile.write(b'{"status": "success", "message": "Not modified"}')
-                else:
-                    raise
+            with urllib.request.urlopen(request, timeout=30) as response:
+                self.send_response(response.getcode())
                 
-        except BrokenPipeError:
-            # Client disconnected, ignore silently
-            pass
+                # Copy response headers
+                for header_name, header_value in response.headers.items():
+                    self.send_header(header_name, header_value)
+                
+                # Add CORS headers
+                self.send_header('Access-Control-Allow-Origin', '*')
+                self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+                self.send_header('Access-Control-Allow-Headers', 'Content-Type, Authorization')
+                self.end_headers()
+                
+                # Copy response body
+                self.wfile.write(response.read())
+                
         except urllib.error.URLError as e:
-            # Only log actual errors, not client disconnections
-            if "Broken pipe" not in str(e):
-                logger.error(f"URL error: {e}")
-            try:
-                self._send_error_response(f"Service unavailable")
-            except BrokenPipeError:
-                pass
+            logger.error(f"URL error: {e}")
+            self._send_error_response(f"Service unavailable: {e}")
         except Exception as e:
-            # Only log actual errors, not client disconnections
-            if "Broken pipe" not in str(e):
-                logger.error(f"Gateway error: {e}")
-            try:
-                self._send_error_response(f"Gateway error")
-            except BrokenPipeError:
-                pass
+            logger.error(f"Gateway error: {e}")
+            self._send_error_response(f"Gateway error: {e}")
     
     def _send_error_response(self, error_message):
-        try:
-            self.send_response(500)
-            self.send_header('Content-Type', 'application/json')
-            self.send_header('Access-Control-Allow-Origin', '*')
-            self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-            self.send_header('Access-Control-Allow-Headers', 'Content-Type, Authorization')
-            self.end_headers()
-            error_response = json.dumps({'error': error_message}).encode()
-            self.wfile.write(error_response)
-        except BrokenPipeError:
-            # Client disconnected during error response, ignore
-            pass
-        except Exception:
-            # Ignore other connection errors during error response
-            pass
+        self.send_response(500)
+        self.send_header('Content-Type', 'application/json')
+        self.send_header('Access-Control-Allow-Origin', '*')
+        self.end_headers()
+        error_response = json.dumps({'error': error_message}).encode()
+        self.wfile.write(error_response)
     
     def log_message(self, format, *args):
         # Silent logging to prevent UI display issues

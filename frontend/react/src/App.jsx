@@ -186,7 +186,7 @@ const FooterLink = styled(Link)`
 `;
 
 function App() {
-  const [showStartup, setShowStartup] = useState(false);
+  const [showStartup, setShowStartup] = useState(true);
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
   const handleStartupComplete = () => {
@@ -196,6 +196,10 @@ function App() {
   const toggleDropdown = () => {
     setDropdownOpen(!dropdownOpen);
   };
+
+  if (showStartup) {
+    return <StartupAnimation onComplete={handleStartupComplete} />;
+  }
 
   return (
     <ThemeProvider theme={globalTheme}>
