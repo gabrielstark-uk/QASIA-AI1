@@ -78,6 +78,10 @@ class WirelessThreatHandler(BaseHTTPRequestHandler):
             self.handle_execute_elimination()
         elif path == '/api/universal-neutralization/voice-cloning-deactivator':
             self.handle_universal_neutralization()
+        elif path == '/api/neutralization/reports':
+            self.handle_neutralization_reports()
+        elif path == '/api/neutralization/comprehensive-report':
+            self.handle_comprehensive_neutralization_report()
         else:
             self.wfile.write(json.dumps({'error': 'Endpoint not found'}).encode())
     
