@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import { globalTheme } from '../styles/globalTheme';
+import { FaBroadcastTower, FaShieldAlt, FaRadio, FaStop, FaPlay, FaWaveSquare } from 'react-icons/fa';
+import AuracastBlocker from '../components/AuracastBlocker';
 
 const Container = styled.div`
   min-height: 100vh;
@@ -14,46 +16,63 @@ const Header = styled.div`
 `;
 
 const Title = styled.h1`
-  font-size: 3rem;
-  background: linear-gradient(45deg, ${globalTheme.colors.primaryGold}, ${globalTheme.colors.particleGlow});
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  font-size: 2.5rem;
+  color: #3b82f6;
   margin-bottom: 1rem;
-  text-shadow: 0 0 30px rgba(212, 175, 55, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  font-weight: 700;
 `;
 
 const Subtitle = styled.p`
-  font-size: 1.2rem;
-  color: ${globalTheme.colors.textSecondary};
-  max-width: 600px;
+  font-size: 1.1rem;
+  color: rgba(255, 255, 255, 0.8);
+  max-width: 700px;
   margin: 0 auto;
+  line-height: 1.6;
 `;
 
 const MainGrid = styled.div`
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 2rem;
-  max-width: 1400px;
+  max-width: 1200px;
   margin: 0 auto;
-
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr;
-  }
 `;
 
 const Section = styled.div`
-  background: ${globalTheme.colors.cardBackground};
-  border: 1px solid ${globalTheme.colors.border};
-  border-radius: ${globalTheme.borderRadius.large};
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  border-radius: 16px;
   padding: 2rem;
   backdrop-filter: blur(10px);
+  position: relative;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.05), rgba(147, 51, 234, 0.05));
+    border-radius: 16px;
+    pointer-events: none;
+  }
 `;
 
 const SectionTitle = styled.h2`
-  color: ${globalTheme.colors.primaryGold};
+  color: #3b82f6;
   margin-bottom: 1.5rem;
-  font-size: 1.5rem;
+  font-size: 1.4rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  position: relative;
+  z-index: 1;
 `;
 
 const StatusGrid = styled.div`
