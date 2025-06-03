@@ -387,6 +387,7 @@ class QAIAssistant:
 
 # API Endpoints
 @app.route('/api/ai/process-command', methods=['POST'])
+@app.route('/api/ai/command', methods=['POST'])
 def process_command():
     """Process natural language commands from the AI assistant"""
     try:
