@@ -380,30 +380,7 @@ const HomePage = () => {
         
         <DownloadGrid>
           <DownloadCard onClick={() => {
-            const link = document.createElement('a');
-            link.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(`# Quantum Security Platform v2.0.0 - macOS Package
-
-## Installation Instructions
-1. Extract this package to your desired location
-2. Open Terminal and navigate to the package directory
-3. Run: chmod +x run-quantum-security.sh
-4. Run: ./run-quantum-security.sh
-
-## Features
-- QAI Assistant with Swift integration
-- Voice recognition and synthesis
-- Real-time threat detection
-- Native macOS system integration
-
-## System Requirements
-- macOS 10.15 or later
-- Python 3.8+
-- 4GB RAM minimum
-
-Open http://localhost:5000 after starting to access the interface.
-`);
-            link.download = 'quantum-security-macos-v2.0.0-instructions.txt';
-            link.click();
+            window.open('http://localhost:5005/api/download/macos', '_blank');
           }}>
             <PlatformIcon>
               <FaApple />
@@ -420,30 +397,7 @@ Open http://localhost:5000 after starting to access the interface.
           </DownloadCard>
 
           <DownloadCard onClick={() => {
-            const link = document.createElement('a');
-            link.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(`# Quantum Security Platform v2.0.0 - Windows Package
-
-## Installation Instructions
-1. Extract this package to your desired location
-2. Double-click run-quantum-security.bat
-3. Wait for all services to start
-4. Open browser to http://localhost:5000
-
-## Features
-- Complete Electron application
-- QAI Assistant with multi-language AI
-- Real-time threat monitoring
-- Hardware-level wireless detection
-
-## System Requirements
-- Windows 10 or later
-- Python 3.8+
-- 4GB RAM minimum
-
-The application will start automatically and open the web interface.
-`);
-            link.download = 'quantum-security-windows-v2.0.0-instructions.txt';
-            link.click();
+            window.open('http://localhost:5005/api/download/windows', '_blank');
           }}>
             <PlatformIcon>
               <FaWindows />
@@ -460,30 +414,7 @@ The application will start automatically and open the web interface.
           </DownloadCard>
 
           <DownloadCard onClick={() => {
-            const link = document.createElement('a');
-            link.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(`# Quantum Security Platform v2.0.0 - Linux Package
-
-## Installation Instructions
-1. Extract this package to your desired location
-2. Open terminal in the package directory
-3. Run: chmod +x run-quantum-security.sh
-4. Run: ./run-quantum-security.sh
-
-## Features
-- Professional security environment optimization
-- Advanced CLI integration
-- Multi-language processing capabilities
-- Direct wireless interface access
-
-## System Requirements
-- Linux (Ubuntu 18.04+, CentOS 7+, or equivalent)
-- Python 3.8+
-- 4GB RAM minimum
-
-Access the interface at http://localhost:5000 after starting.
-`);
-            link.download = 'quantum-security-linux-v2.0.0-instructions.txt';
-            link.click();
+            window.open('http://localhost:5005/api/download/linux', '_blank');
           }}>
             <PlatformIcon>
               <FaLinux />

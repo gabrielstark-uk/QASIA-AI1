@@ -251,25 +251,47 @@ License: Proprietary
 
 @app.route('/api/download/<platform>')
 def download_package(platform):
-    """Generate and serve downloadable packages"""
+    """Generate and serve downloadable packages with separate ports"""
     try:
-        # Create portable package
-        package_dir = create_portable_package()
+        import subprocess
+        import tempfile
         
-        # Create archive based on platform
+        # Generate standalone packages with separate ports
+        result = subprocess.run([
+            'python3', 'create_standalone_packages.py'
+        ], capture_output=True, text=True, cwd='.')
+        
+        if result.returncode != 0:
+            return jsonify({'error': f'Package generation failed: {result.stderr}'}), 500
+        
+        # Find the appropriate archive in temp directory
+        temp_dir = tempfile.gettempdir()
+        
         if platform.lower() == 'windows':
-            archive_path = create_zip_archive(package_dir, f"quantum-security-windows-v{PACKAGE_VERSION}.zip")
+            archive_name = f"quantum-security-windows-v{PACKAGE_VERSION}.zip"
             mimetype = 'application/zip'
-        elif platform.lower() in ['macos', 'linux']:
-            archive_path = create_tar_archive(package_dir, f"quantum-security-{platform.lower()}-v{PACKAGE_VERSION}.tar.gz")
+        elif platform.lower() == 'macos':
+            archive_name = f"quantum-security-macos-v{PACKAGE_VERSION}.tar.gz"
+            mimetype = 'application/gzip'
+        elif platform.lower() == 'linux':
+            archive_name = f"quantum-security-linux-v{PACKAGE_VERSION}.tar.gz"
             mimetype = 'application/gzip'
         else:
             return jsonify({'error': 'Unsupported platform'}), 400
         
+        archive_path = None
+        for root, dirs, files in os.walk(temp_dir):
+            if archive_name in files:
+                archive_path = os.path.join(root, archive_name)
+                break
+        
+        if not archive_path or not os.path.exists(archive_path):
+            return jsonify({'error': f'Package not found: {archive_name}'}), 404
+        
         return send_file(
             archive_path,
             as_attachment=True,
-            download_name=os.path.basename(archive_path),
+            download_name=archive_name,
             mimetype=mimetype
         )
         
