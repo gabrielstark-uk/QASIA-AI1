@@ -44,15 +44,17 @@ class SiriLikeVoiceEngine:
         self.voice_engine = None
         self.openai_client = None
         self.voice_settings = {
-            'rate': 160,  # Slower, more conversational speaking rate
-            'volume': 0.75,  # Softer, more intimate volume
-            'voice_id': 'nova',  # OpenAI's most expressive and natural female voice
-            'speed': 0.85,  # Slower speed for OpenAI TTS (more natural)
-            'model': 'tts-1-hd',  # High-definition model for best quality
+            'rate': 140,  # Jarvis-like deliberate, measured pace
+            'volume': 0.8,  # Clear, confident presence
+            'voice_id': 'onyx',  # OpenAI's sophisticated male voice (more Jarvis-like)
+            'speed': 0.75,  # Deliberately slower for that signature Jarvis cadence
+            'model': 'tts-1-hd',  # High-definition model for premium clarity
             'emotional_intelligence': True,
             'natural_pauses': True,
             'emphasis_detection': True,
-            'human_like_processing': True
+            'jarvis_characteristics': True,
+            'sophisticated_tone': True,
+            'measured_delivery': True
         }
         self._initialize_voice_engines()
     
@@ -71,18 +73,22 @@ class SiriLikeVoiceEngine:
             try:
                 self.voice_engine = pyttsx3.init()
                 
-                # Configure for human-like speech
+                # Configure for Jarvis-like sophisticated speech
                 voices = self.voice_engine.getProperty('voices')
                 if voices:
-                    # Prefer female voice (more Siri-like)
-                    female_voice = None
+                    # Prefer sophisticated male voice (Jarvis-like)
+                    jarvis_voice = None
                     for voice in voices:
-                        if 'female' in voice.name.lower() or 'zira' in voice.name.lower():
-                            female_voice = voice
+                        # Look for sophisticated male voices
+                        if any(keyword in voice.name.lower() for keyword in ['male', 'david', 'mark', 'daniel']):
+                            jarvis_voice = voice
                             break
                     
-                    if female_voice:
-                        self.voice_engine.setProperty('voice', female_voice.id)
+                    if jarvis_voice:
+                        self.voice_engine.setProperty('voice', jarvis_voice.id)
+                    else:
+                        # Use first available voice if no male voice found
+                        self.voice_engine.setProperty('voice', voices[0].id)
                 
                 # Set natural speaking rate and volume
                 self.voice_engine.setProperty('rate', self.voice_settings['rate'])
@@ -93,14 +99,17 @@ class SiriLikeVoiceEngine:
                 logger.warning(f"Local TTS initialization failed: {e}")
     
     def _add_natural_pauses(self, text):
-        """Add natural pauses and emphasis for human-like speech"""
+        """Add natural pauses and emphasis for Jarvis-like sophisticated speech"""
         import re
         
-        # Add slight pauses after punctuation for natural flow
+        # Jarvis-specific speech patterns with deliberate pacing
         text = re.sub(r'([.!?])\s+', r'\1... ', text)
         text = re.sub(r'([,;:])\s+', r'\1.. ', text)
         
-        # Add emphasis to important words
+        # Add sophisticated emphasis patterns like Jarvis
+        text = re.sub(r'\b(Sir|Mr|security|threat|system|protocol)\b', r'*\1*', text)
+        
+        # Add measured pauses before important statements
         emphasis_words = ['critical', 'important', 'urgent', 'security', 'threat', 'detected']
         for word in emphasis_words:
             text = re.sub(f'\\b{word}\\b', f'*{word}*', text, flags=re.IGNORECASE)
@@ -352,7 +361,7 @@ class QAIAssistant:
         }
     
     def _generate_response(self, intent, command, system_data, threat_data, current_time):
-        """Generate intelligent, contextual responses like Jarvis"""
+        """Generate intelligent, contextual responses with Jarvis-like sophistication"""
         
         if intent == 'greeting':
             return f"Good evening. QAI artificial intelligence at your service. Multi-language processing systems online. All security systems are operational and monitoring {threat_data['total_threats']} potential threats."
