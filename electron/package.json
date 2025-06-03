@@ -1,16 +1,18 @@
 {
-  "name": "audify-ai",
-  "version": "1.0.0",
-  "description": "AI-powered audio enhancement platform with professional-grade audio processing capabilities",
-  "main": "index.js",
-  "author": "Audify AI",
+  "name": "quantum-security-platform",
+  "version": "2.0.0",
+  "description": "Quantum Security & AI Intelligence Platform with QAI Assistant",
+  "main": "quantum-security-main.js",
+  "author": "Quantum Security Team",
   "license": "Proprietary",
   "private": true,
   "build": {
-    "appId": "com.audifyai.app",
-    "productName": "Audify AI",
-    "copyright": "Copyright © 2025 Audify AI",
+    "appId": "com.quantumsecurity.platform",
+    "productName": "Quantum Security Platform",
+    "copyright": "Copyright © 2025 Quantum Security Team",
     "files": [
+      "quantum-security-main.js",
+      "quantum-preload.js",
       "index.js",
       "main.js",
       "preload.js",
@@ -18,9 +20,16 @@
     ],
     "extraResources": [
       {
-        "from": "../backend",
+        "from": "../",
         "to": "backend",
-        "filter": ["**/*", "!**/__pycache__/**", "!**/.venv/**", "!**/.git/**"]
+        "filter": [
+          "*.py",
+          "requirements.txt",
+          "ada_*.adb",
+          "ada_*.ads",
+          "qai_*.jl",
+          "qai_*.rs"
+        ]
       },
       {
         "from": "../frontend/react/dist",
