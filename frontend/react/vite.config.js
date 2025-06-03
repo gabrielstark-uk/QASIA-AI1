@@ -12,7 +12,7 @@ export default defineConfig(({ command, mode }) => {
     plugins: [react()],
     base: '/', // Set the base URL to root
     server: {
-      port: 3000,
+      port: 5000,
       host: '0.0.0.0', // Listen on all addresses
       strictPort: false, // Don't fail if port is in use
       cors: true, // Enable CORS
@@ -29,7 +29,7 @@ export default defineConfig(({ command, mode }) => {
       
       // For Replit, don't check hosts
       hmr: {
-        clientPort: 3000, // Use the server port
+        clientPort: 5000, // Use the server port
         host: '0.0.0.0',
         protocol: 'ws',
       },
@@ -119,7 +119,7 @@ export default defineConfig(({ command, mode }) => {
       include: ['react', 'react-dom', 'react-router-dom', 'styled-components']
     },
     preview: {
-      port: 3000,
+      port: 5000,
       host: '0.0.0.0',
       strictPort: false,
     },
