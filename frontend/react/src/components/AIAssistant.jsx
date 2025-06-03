@@ -201,14 +201,14 @@ const AIAssistant = () => {
   }, []);
 
   const greetUser = () => {
-    const greeting = "QASIA AI Assistant online. Quantum security systems operational. How may I assist you today?";
+    const greeting = "QAI Assistant online. Multi-language processing systems operational. ADA, Julia, and Rust modules ready. Quantum security systems monitoring. How may I assist you today?";
     setCurrentMessage(greeting);
     setIsVisible(true);
     speak(greeting);
     
     setTimeout(() => {
       setIsVisible(false);
-    }, 5000);
+    }, 6000);
   };
 
   const speak = (text) => {
@@ -251,7 +251,37 @@ const AIAssistant = () => {
   };
 
   const processCommand = async (command) => {
-    // Security system status commands
+    try {
+      // Send command to QAI backend for intelligent processing
+      const response = await fetch('/api/ai/process-command', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          command: command,
+          context: {
+            timestamp: Date.now(),
+            source: 'voice_interface'
+          }
+        })
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        return data.response;
+      } else {
+        // Fallback to local processing if QAI backend unavailable
+        return await processCommandLocally(command);
+      }
+    } catch (error) {
+      // Fallback processing if network issues
+      return await processCommandLocally(command);
+    }
+  };
+
+  const processCommandLocally = async (command) => {
+    // Local fallback processing
     if (command.includes('status') || command.includes('report')) {
       try {
         const response = await fetch('/api/security/system-status');
@@ -262,12 +292,10 @@ const AIAssistant = () => {
       }
     }
 
-    // Threat detection commands
     if (command.includes('threats') || command.includes('scan') || command.includes('detect')) {
       return "Initiating comprehensive threat scan. 5G wave detection active at 5km range. Monitoring laser weapons, sound cannons, V2K devices, and spatial weapons.";
     }
 
-    // Defense activation commands
     if (command.includes('defense') || command.includes('protect') || command.includes('shield')) {
       try {
         await fetch('/api/defense/activate-monitoring', { method: 'POST' });
@@ -277,22 +305,18 @@ const AIAssistant = () => {
       }
     }
 
-    // System information commands
-    if (command.includes('jarvis') || command.includes('hello') || command.includes('help')) {
-      return "QASIA AI at your service. I can monitor security systems, activate defenses, run threat scans, and provide real-time analysis. What do you need?";
+    if (command.includes('qai') || command.includes('hello') || command.includes('help')) {
+      return "QAI at your service. Multi-language processing systems online. I can monitor security systems, activate defenses, run threat scans, and provide real-time analysis. What do you need?";
     }
 
-    // Auracast commands
     if (command.includes('auracast') || command.includes('block') || command.includes('transmitter')) {
       return "Auracast defense systems active. Monitoring and blocking unauthorized audio transmissions. All transmitters under surveillance.";
     }
 
-    // General AI responses
     if (command.includes('thank you') || command.includes('thanks')) {
       return "You're welcome. I'm here to ensure your security systems operate at peak efficiency.";
     }
 
-    // Default intelligent response
     return `I understand you mentioned "${command}". I'm analyzing this request and monitoring all security parameters. Is there a specific system you'd like me to focus on?`;
   };
 
