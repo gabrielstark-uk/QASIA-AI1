@@ -129,12 +129,21 @@ class GatewayHandler(BaseHTTPRequestHandler):
                 pass
     
     def _send_error_response(self, error_message):
-        self.send_response(500)
-        self.send_header('Content-Type', 'application/json')
-        self.send_header('Access-Control-Allow-Origin', '*')
-        self.end_headers()
-        error_response = json.dumps({'error': error_message}).encode()
-        self.wfile.write(error_response)
+        try:
+            self.send_response(500)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+            self.send_header('Access-Control-Allow-Headers', 'Content-Type, Authorization')
+            self.end_headers()
+            error_response = json.dumps({'error': error_message}).encode()
+            self.wfile.write(error_response)
+        except BrokenPipeError:
+            # Client disconnected during error response, ignore
+            pass
+        except Exception:
+            # Ignore other connection errors during error response
+            pass
     
     def log_message(self, format, *args):
         # Silent logging to prevent UI display issues
