@@ -553,6 +553,15 @@ def create_archives():
         print(f"Creating {platform} package...")
         package_dir = create_standalone_package(platform, port_offset)
         
+        # Add native implementations
+        copy_native_implementations(package_dir, platform)
+        
+        # Add native launchers
+        if platform == 'macos':
+            create_swift_launcher(package_dir)
+        else:
+            create_ruby_launcher(package_dir, platform)
+        
         # Create platform-specific archive
         if platform == 'windows':
             archive_path = create_zip_archive(package_dir, f"quantum-security-{platform}-v2.0.0.zip")
