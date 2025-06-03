@@ -25,3 +25,4 @@ trafilatura
 netifaces
 psutil
 werkzeug==2.3.7
+pyttsx3

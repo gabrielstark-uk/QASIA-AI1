@@ -2,15 +2,33 @@
 """
 QASIA AI Assistant Backend - Jarvis-style intelligent assistant
 Provides natural language processing and real-time security system integration
+Enhanced with Siri-like human voice capabilities
 """
 
 import json
 import time
 import logging
 import requests
+import os
+import base64
+import io
+import wave
 from datetime import datetime
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_file
 from flask_cors import CORS
+
+# Advanced TTS and voice processing imports
+try:
+    import pyttsx3
+    TTS_AVAILABLE = True
+except ImportError:
+    TTS_AVAILABLE = False
+
+try:
+    from openai import OpenAI
+    OPENAI_TTS_AVAILABLE = True
+except ImportError:
+    OPENAI_TTS_AVAILABLE = False
 
 # Initialize Flask app
 app = Flask(__name__)
@@ -19,8 +37,159 @@ CORS(app)
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+class SiriLikeVoiceEngine:
+    """Advanced voice synthesis engine for human-like, Siri-quality speech"""
+    
+    def __init__(self):
+        self.voice_engine = None
+        self.openai_client = None
+        self.voice_settings = {
+            'rate': 180,  # Speaking rate (words per minute, similar to Siri)
+            'volume': 0.9,  # Volume level
+            'voice_id': 'alloy',  # OpenAI TTS voice (most Siri-like)
+            'emotional_intelligence': True,
+            'natural_pauses': True,
+            'emphasis_detection': True
+        }
+        self._initialize_voice_engines()
+    
+    def _initialize_voice_engines(self):
+        """Initialize voice synthesis engines with human-like settings"""
+        # Initialize OpenAI TTS (premium quality, most Siri-like)
+        if OPENAI_TTS_AVAILABLE and os.getenv('OPENAI_API_KEY'):
+            try:
+                self.openai_client = OpenAI(api_key=os.getenv('OPENAI_API_KEY'))
+                logger.info("OpenAI TTS initialized - Premium Siri-like voice quality enabled")
+            except Exception as e:
+                logger.warning(f"OpenAI TTS initialization failed: {e}")
+        
+        # Initialize pyttsx3 as fallback with optimized settings
+        if TTS_AVAILABLE:
+            try:
+                self.voice_engine = pyttsx3.init()
+                
+                # Configure for human-like speech
+                voices = self.voice_engine.getProperty('voices')
+                if voices:
+                    # Prefer female voice (more Siri-like)
+                    female_voice = None
+                    for voice in voices:
+                        if 'female' in voice.name.lower() or 'zira' in voice.name.lower():
+                            female_voice = voice
+                            break
+                    
+                    if female_voice:
+                        self.voice_engine.setProperty('voice', female_voice.id)
+                
+                # Set natural speaking rate and volume
+                self.voice_engine.setProperty('rate', self.voice_settings['rate'])
+                self.voice_engine.setProperty('volume', self.voice_settings['volume'])
+                
+                logger.info("Local TTS engine initialized with Siri-like settings")
+            except Exception as e:
+                logger.warning(f"Local TTS initialization failed: {e}")
+    
+    def _add_natural_pauses(self, text):
+        """Add natural pauses and emphasis for human-like speech"""
+        import re
+        
+        # Add slight pauses after punctuation for natural flow
+        text = re.sub(r'([.!?])\s+', r'\1... ', text)
+        text = re.sub(r'([,;:])\s+', r'\1.. ', text)
+        
+        # Add emphasis to important words
+        emphasis_words = ['critical', 'important', 'urgent', 'security', 'threat', 'detected']
+        for word in emphasis_words:
+            text = re.sub(f'\\b{word}\\b', f'*{word}*', text, flags=re.IGNORECASE)
+        
+        return text
+    
+    def _apply_emotional_intelligence(self, text, context=None):
+        """Apply emotional intelligence to speech patterns"""
+        # Adjust tone based on content
+        if any(word in text.lower() for word in ['threat', 'danger', 'critical', 'urgent']):
+            # More serious, slightly faster pace for alerts
+            return text.replace('.', '!'), 200
+        elif any(word in text.lower() for word in ['hello', 'good', 'ready', 'operational']):
+            # Warm, friendly tone
+            return text, 175
+        else:
+            # Normal conversational tone
+            return text, 180
+    
+    def synthesize_speech(self, text, emotional_context=None):
+        """Generate high-quality, Siri-like speech synthesis"""
+        if not text:
+            return None
+        
+        # Apply emotional intelligence
+        if self.voice_settings['emotional_intelligence']:
+            text, speaking_rate = self._apply_emotional_intelligence(text, emotional_context)
+        else:
+            speaking_rate = self.voice_settings['rate']
+        
+        # Add natural pauses
+        if self.voice_settings['natural_pauses']:
+            text = self._add_natural_pauses(text)
+        
+        # Try OpenAI TTS first (highest quality, most Siri-like)
+        if self.openai_client:
+            try:
+                response = self.openai_client.audio.speech.create(
+                    model="tts-1-hd",  # High definition model
+                    voice=self.voice_settings['voice_id'],  # alloy is most Siri-like
+                    input=text,
+                    speed=1.0 if speaking_rate <= 180 else 1.1  # Natural speed
+                )
+                
+                # Convert to base64 for web delivery
+                audio_data = response.content
+                audio_base64 = base64.b64encode(audio_data).decode('utf-8')
+                
+                return {
+                    'audio_data': audio_base64,
+                    'format': 'mp3',
+                    'engine': 'openai_tts_hd',
+                    'quality': 'premium_siri_like'
+                }
+            except Exception as e:
+                logger.warning(f"OpenAI TTS failed, falling back to local: {e}")
+        
+        # Fallback to local TTS with optimizations
+        if self.voice_engine:
+            try:
+                # Update rate for emotional context
+                self.voice_engine.setProperty('rate', speaking_rate)
+                
+                # Generate speech to temporary file
+                import tempfile
+                with tempfile.NamedTemporaryFile(delete=False, suffix='.wav') as temp_file:
+                    temp_path = temp_file.name
+                
+                self.voice_engine.save_to_file(text, temp_path)
+                self.voice_engine.runAndWait()
+                
+                # Read and encode audio file
+                with open(temp_path, 'rb') as audio_file:
+                    audio_data = audio_file.read()
+                    audio_base64 = base64.b64encode(audio_data).decode('utf-8')
+                
+                # Clean up
+                os.unlink(temp_path)
+                
+                return {
+                    'audio_data': audio_base64,
+                    'format': 'wav',
+                    'engine': 'local_tts_optimized',
+                    'quality': 'enhanced_human_like'
+                }
+            except Exception as e:
+                logger.error(f"Local TTS synthesis failed: {e}")
+        
+        return None
+
 class QAIAssistant:
-    """QAI - Multi-language AI Assistant for Quantum Security Platform"""
+    """QAI - Multi-language AI Assistant for Quantum Security Platform with Siri-like Voice"""
     
     def __init__(self):
         self.name = "QAI"
@@ -31,6 +200,7 @@ class QAIAssistant:
         self.ada_bridge = None
         self.julia_bridge = None
         self.rust_processor = None
+        self.voice_engine = SiriLikeVoiceEngine()
         self._initialize_language_bridges()
     
     def _initialize_language_bridges(self):
@@ -84,12 +254,19 @@ class QAIAssistant:
             'response': response
         })
         
+        # Generate voice synthesis for response
+        voice_data = None
+        if self.voice_engine:
+            voice_data = self.voice_engine.synthesize_speech(response, emotional_context=intent)
+        
         return {
             'response': response,
             'intent': intent,
             'system_status': system_data,
             'timestamp': current_time,
-            'voice_enabled': True
+            'voice_enabled': True,
+            'voice_data': voice_data,
+            'personality': 'siri_like_professional'
         }
     
     def _analyze_intent(self, command):
@@ -255,7 +432,88 @@ def conversation_history():
         'total_interactions': len(assistant.conversation_context)
     })
 
+@app.route('/api/ai/synthesize-speech', methods=['POST'])
+def synthesize_speech():
+    """Generate Siri-like speech synthesis for text"""
+    try:
+        data = request.get_json()
+        text = data.get('text', '')
+        emotional_context = data.get('emotional_context', 'neutral')
+        
+        if not text:
+            return jsonify({'error': 'Text is required'}), 400
+        
+        # Initialize voice engine
+        voice_engine = SiriLikeVoiceEngine()
+        voice_data = voice_engine.synthesize_speech(text, emotional_context)
+        
+        if voice_data:
+            return jsonify({
+                'success': True,
+                'voice_data': voice_data,
+                'text': text,
+                'quality': voice_data.get('quality', 'standard')
+            })
+        else:
+            return jsonify({
+                'success': False,
+                'error': 'Voice synthesis failed',
+                'fallback_text': text
+            }), 500
+            
+    except Exception as e:
+        logger.error(f"Speech synthesis error: {e}")
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        }), 500
+
+@app.route('/api/ai/voice-settings', methods=['GET', 'POST'])
+def voice_settings():
+    """Get or update voice settings"""
+    try:
+        voice_engine = SiriLikeVoiceEngine()
+        
+        if request.method == 'GET':
+            return jsonify({
+                'settings': voice_engine.voice_settings,
+                'engines_available': {
+                    'openai_tts': voice_engine.openai_client is not None,
+                    'local_tts': voice_engine.voice_engine is not None
+                }
+            })
+        
+        elif request.method == 'POST':
+            data = request.get_json()
+            
+            # Update voice settings
+            for key, value in data.items():
+                if key in voice_engine.voice_settings:
+                    voice_engine.voice_settings[key] = value
+            
+            return jsonify({
+                'success': True,
+                'updated_settings': voice_engine.voice_settings
+            })
+            
+    except Exception as e:
+        logger.error(f"Voice settings error: {e}")
+        return jsonify({'error': str(e)}), 500
+
 if __name__ == '__main__':
     logger.info("Starting QAI Assistant Backend")
     logger.info("Multi-language intelligence system initializing...")
+    
+    # Initialize and test voice capabilities
+    try:
+        voice_engine = SiriLikeVoiceEngine()
+        if voice_engine.openai_client:
+            logger.info("OpenAI TTS - Premium Siri-like voice quality available")
+        elif voice_engine.voice_engine:
+            logger.info("Local TTS - Enhanced human-like voice quality available")
+        else:
+            logger.warning("No TTS engines available - voice synthesis disabled")
+    except Exception as e:
+        logger.warning(f"Voice engine initialization warning: {e}")
+    
     app.run(host='0.0.0.0', port=5004, debug=True)
