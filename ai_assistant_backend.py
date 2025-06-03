@@ -44,12 +44,15 @@ class SiriLikeVoiceEngine:
         self.voice_engine = None
         self.openai_client = None
         self.voice_settings = {
-            'rate': 180,  # Speaking rate (words per minute, similar to Siri)
-            'volume': 0.9,  # Volume level
-            'voice_id': 'alloy',  # OpenAI TTS voice (most Siri-like)
+            'rate': 160,  # Slower, more conversational speaking rate
+            'volume': 0.75,  # Softer, more intimate volume
+            'voice_id': 'nova',  # OpenAI's most expressive and natural female voice
+            'speed': 0.85,  # Slower speed for OpenAI TTS (more natural)
+            'model': 'tts-1-hd',  # High-definition model for best quality
             'emotional_intelligence': True,
             'natural_pauses': True,
-            'emphasis_detection': True
+            'emphasis_detection': True,
+            'human_like_processing': True
         }
         self._initialize_voice_engines()
     
