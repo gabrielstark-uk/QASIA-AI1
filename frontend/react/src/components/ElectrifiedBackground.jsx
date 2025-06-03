@@ -52,7 +52,7 @@ const BackgroundContainer = styled.div`
   left: 0;
   width: 100vw;
   height: 100vh;
-  background: #000000;
+  background: radial-gradient(circle at center, #001122 0%, #000000 100%);
   overflow: hidden;
   z-index: -1;
   pointer-events: none;
@@ -60,20 +60,23 @@ const BackgroundContainer = styled.div`
 
 const WaveLayer = styled.div`
   position: absolute;
-  width: 200%;
-  height: 30%;
+  width: 300%;
+  height: 40%;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(212, 175, 55, 0.08) 30%,
-    rgba(247, 220, 111, 0.12) 50%,
-    rgba(212, 175, 55, 0.08) 70%,
+    rgba(0, 255, 255, 0.1) 20%,
+    rgba(0, 255, 255, 0.2) 40%,
+    rgba(0, 128, 255, 0.15) 50%,
+    rgba(0, 255, 255, 0.2) 60%,
+    rgba(0, 255, 255, 0.1) 80%,
     transparent 100%
   );
   animation: ${waveFlow} ${props => props.$flowDuration}s infinite linear;
   animation-delay: ${props => props.$flowDelay}s;
   top: ${props => props.$topPosition}%;
   transform: skewY(${props => props.$skewAngle}deg);
+  opacity: 0.6;
 `;
 
 const ParticleContainer = styled.div`
