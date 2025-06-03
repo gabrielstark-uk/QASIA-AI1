@@ -41,6 +41,10 @@ args = "Hardware Backend"
 task = "workflow.run"
 args = "AI Assistant Backend"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Download Service"
+
 [[workflows.workflow]]
 name = "Frontend React App"
 author = "agent"
@@ -89,6 +93,15 @@ task = "shell.exec"
 args = "python ai_assistant_backend.py"
 waitForPort = 5004
 
+[[workflows.workflow]]
+name = "Download Service"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python download_handler.py"
+waitForPort = 5005
+
 [[ports]]
 localPort = 3000
 externalPort = 3001
@@ -120,3 +133,7 @@ externalPort = 4200
 [[ports]]
 localPort = 5004
 externalPort = 5173
+
+[[ports]]
+localPort = 5005
+externalPort = 6000
