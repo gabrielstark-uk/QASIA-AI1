@@ -14,7 +14,12 @@ import {
   FaRocket,
   FaEye,
   FaBroadcastTower,
-  FaCog
+  FaCog,
+  FaDownload,
+  FaDesktop,
+  FaApple,
+  FaWindows,
+  FaLinux
 } from 'react-icons/fa';
 
 // Animations
@@ -163,6 +168,93 @@ const StatLabel = styled.div`
   font-size: 1rem;
 `;
 
+const DownloadSection = styled.section`
+  background: linear-gradient(135deg, rgba(0, 255, 255, 0.1) 0%, rgba(0, 100, 255, 0.1) 100%);
+  border-radius: 20px;
+  padding: 3rem;
+  text-align: center;
+  margin-bottom: 4rem;
+  border: 1px solid rgba(0, 255, 255, 0.3);
+`;
+
+const DownloadTitle = styled.h2`
+  color: white;
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+  font-weight: 700;
+`;
+
+const DownloadSubtitle = styled.p`
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 1.2rem;
+  margin-bottom: 3rem;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+`;
+
+const DownloadGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2rem;
+  max-width: 900px;
+  margin: 0 auto;
+`;
+
+const DownloadCard = styled.div`
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(0, 255, 255, 0.3);
+  border-radius: 16px;
+  padding: 2rem;
+  transition: all 0.3s ease;
+  cursor: pointer;
+
+  &:hover {
+    border-color: rgba(0, 255, 255, 0.6);
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0, 255, 255, 0.25);
+  }
+`;
+
+const PlatformIcon = styled.div`
+  font-size: 3rem;
+  color: #00FFFF;
+  margin-bottom: 1rem;
+`;
+
+const PlatformName = styled.h3`
+  color: white;
+  font-size: 1.4rem;
+  margin-bottom: 0.5rem;
+`;
+
+const PlatformDescription = styled.p`
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.9rem;
+  margin-bottom: 1.5rem;
+`;
+
+const DownloadButton = styled.button`
+  background: linear-gradient(135deg, #00FFFF 0%, #0099FF 100%);
+  color: #000;
+  border: none;
+  border-radius: 8px;
+  padding: 0.8rem 1.5rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 auto;
+
+  &:hover {
+    transform: scale(1.05);
+    box-shadow: 0 5px 20px rgba(0, 255, 255, 0.4);
+  }
+`;
+
 const HomePage = () => {
   const [systemStats, setSystemStats] = useState({
     threatsDetected: 0,
@@ -275,6 +367,76 @@ const HomePage = () => {
           </FeatureDescription>
         </FeatureCard>
       </FeaturesGrid>
+
+      <DownloadSection>
+        <DownloadTitle>
+          <FaDownload style={{ marginRight: '1rem' }} />
+          Download Quantum Security Platform
+        </DownloadTitle>
+        <DownloadSubtitle>
+          Get the complete desktop application with QAI Assistant, multi-language AI processing, 
+          and advanced threat detection capabilities for offline use.
+        </DownloadSubtitle>
+        
+        <DownloadGrid>
+          <DownloadCard onClick={() => window.open('#', '_blank')}>
+            <PlatformIcon>
+              <FaApple />
+            </PlatformIcon>
+            <PlatformName>macOS</PlatformName>
+            <PlatformDescription>
+              Native Swift integration with advanced voice recognition and system-level security features.
+              Includes QAI Assistant with full Jarvis-style interaction.
+            </PlatformDescription>
+            <DownloadButton>
+              <FaDownload />
+              Download for Mac
+            </DownloadButton>
+          </DownloadCard>
+
+          <DownloadCard onClick={() => window.open('#', '_blank')}>
+            <PlatformIcon>
+              <FaWindows />
+            </PlatformIcon>
+            <PlatformName>Windows</PlatformName>
+            <PlatformDescription>
+              Full Electron application with complete quantum security suite and real-time threat monitoring.
+              Hardware-level wireless detection included.
+            </PlatformDescription>
+            <DownloadButton>
+              <FaDownload />
+              Download for Windows
+            </DownloadButton>
+          </DownloadCard>
+
+          <DownloadCard onClick={() => window.open('#', '_blank')}>
+            <PlatformIcon>
+              <FaLinux />
+            </PlatformIcon>
+            <PlatformName>Linux</PlatformName>
+            <PlatformDescription>
+              Optimized for professional security environments with advanced CLI integration and 
+              multi-language processing capabilities.
+            </PlatformDescription>
+            <DownloadButton>
+              <FaDownload />
+              Download for Linux
+            </DownloadButton>
+          </DownloadCard>
+        </DownloadGrid>
+
+        <div style={{ marginTop: '2rem', padding: '1.5rem', background: 'rgba(0, 0, 0, 0.2)', borderRadius: '12px' }}>
+          <h4 style={{ color: '#00FFFF', marginBottom: '1rem' }}>🚀 Version 2.0.0 Features</h4>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', color: 'rgba(255, 255, 255, 0.8)' }}>
+            <div>• QAI Multi-language AI Assistant</div>
+            <div>• Real-time threat detection</div>
+            <div>• Voice recognition & synthesis</div>
+            <div>• Cross-platform compatibility</div>
+            <div>• Offline security processing</div>
+            <div>• Native system integration</div>
+          </div>
+        </div>
+      </DownloadSection>
 
       <StatsSection>
         <h2 style={{ color: 'white', marginBottom: '1rem' }}>System Performance</h2>
