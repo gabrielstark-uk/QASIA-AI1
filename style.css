@@ -1,0 +1,405 @@
+/* MacOS Sonoma-inspired styles with full red gradient theme */
+
+/* Main page background and containers */
+.stApp {
+    background: linear-gradient(135deg, #FF3B30 0%, #FF2D55 25%, #FF9500 100%);
+    background-attachment: fixed;
+}
+
+.main {
+    padding: 1rem 2rem;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 0;
+}
+
+/* Headers in MacOS Sonoma style */
+h1, h2, h3 {
+    font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 600;
+}
+
+h1 {
+    color: #1D1D1F;
+    background: linear-gradient(90deg, #FF3B30 0%, #FF2D55 50%, #FF9500 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #E5E5E5;
+    margin-bottom: 2rem;
+    font-size: 2.5rem;
+}
+
+/* Cards in macOS frosted glass style with red accents */
+.element-container, div.stTabs [data-baseweb="tab-panel"] {
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 59, 48, 0.2);
+}
+
+/* Buttons - macOS style */
+.stButton > button {
+    border-radius: 10px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+    letter-spacing: 0.02em;
+}
+
+.stButton > button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Primary buttons - macOS style red gradient */
+.stButton > button[data-baseweb="button"][kind="primary"] {
+    background: linear-gradient(90deg, #FF3B30 0%, #FF2D55 50%, #FF9500 100%);
+    color: white;
+    border: none;
+    font-weight: 600;
+}
+
+/* Secondary buttons - macOS style outline */
+.stButton > button[data-baseweb="button"]:not([kind="primary"]) {
+    border: 1px solid #E5E5E5;
+    background: rgba(255, 255, 255, 0.8);
+    color: #1D1D1F;
+}
+
+/* Sliders - Logic Pro / Final Cut Pro style */
+.stSlider [data-baseweb="slider"] {
+    margin-top: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.stSlider [data-baseweb="slider"] [data-testid="stThumbValue"] {
+    background: linear-gradient(90deg, #FF3B30 0%, #FF9500 100%);
+    border: 2px solid white;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Logic Pro style controls container */
+.pro-controls {
+    background: #1D1D1F;
+    background-image: linear-gradient(to bottom, #2D2D2F 0%, #1D1D1F 100%);
+    color: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    border: 1px solid #3D3D3F;
+}
+
+.pro-controls h4 {
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.3rem;
+}
+
+.pro-controls .stSlider [data-baseweb="slider"] {
+    margin-top: 0.3rem;
+    margin-bottom: 1rem;
+}
+
+.pro-controls .stSlider [data-baseweb="slider"] [data-testid="stThumbValue"] {
+    background: linear-gradient(90deg, #FF3B30 0%, #FF9500 100%);
+}
+
+.pro-controls .stSlider [data-baseweb="slider"] [data-testid="stTrack"] {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.pro-controls .stSlider [data-baseweb="slider"] [data-testid="stFilledTrack"] {
+    background: linear-gradient(90deg, #FF3B30 0%, #FF9500 100%);
+}
+
+/* File uploader - macOS style */
+[data-testid="stFileUploader"] {
+    border: 2px dashed #E5E5E5;
+    border-radius: 12px;
+    padding: 1.5rem;
+    background: rgba(255, 255, 255, 0.5);
+    transition: all 0.2s ease;
+}
+
+[data-testid="stFileUploader"]:hover {
+    border-color: #FF3B30;
+    background: rgba(255, 59, 48, 0.05);
+}
+
+/* Expanders - Logic Pro style */
+.streamlit-expanderHeader {
+    font-weight: 500;
+    color: #F5F5F7;
+    background: #2D2D2F;
+    border-radius: 8px;
+    padding: 0.6rem 1rem;
+    border: 1px solid #3D3D3F;
+}
+
+.streamlit-expanderContent {
+    border: 1px solid #E5E5E5;
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.7);
+}
+
+/* Audio player */
+audio {
+    width: 100%;
+    border-radius: 8px;
+    margin-top: 0.5rem;
+    margin-bottom: 1rem;
+    background: #1D1D1F;
+    height: 40px;
+}
+
+/* Progress bars - macOS style */
+.stProgress > div > div > div {
+    background: linear-gradient(90deg, #FF3B30 0%, #FF9500 100%);
+    border-radius: 8px;
+}
+
+/* Custom tabs - macOS style */
+.stTabs [data-baseweb="tab-list"] {
+    gap: 0.5rem;
+    border-bottom: 1px solid #E5E5E5;
+}
+
+.stTabs [data-baseweb="tab"] {
+    border-radius: 8px 8px 0 0;
+    padding: 0.5rem 1rem;
+    font-weight: 500;
+    color: #1D1D1F;
+    background: rgba(255, 255, 255, 0.6);
+}
+
+.stTabs [data-baseweb="tab"][aria-selected="true"] {
+    background: white;
+    color: #FF3B30;
+    font-weight: 600;
+}
+
+.stTabs [data-baseweb="tab-highlight"] {
+    background: linear-gradient(90deg, #FF3B30 0%, #FF9500 100%);
+    height: 3px;
+}
+
+/* Info boxes */
+.stAlert {
+    border-radius: 8px;
+    border: none;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    background: rgba(255, 255, 255, 0.7);
+}
+
+/* Visualizations */
+.element-container div.stPlotlyChart, .element-container canvas {
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    background: white;
+    padding: 1rem;
+}
+
+/* Logic Pro meter UI elements */
+.meter-container {
+    background: #1D1D1F;
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.meter-label {
+    color: #F5F5F7;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    margin-bottom: 0.2rem;
+}
+
+.meter-bar {
+    height: 20px;
+    background: linear-gradient(90deg, #FF3B30 0%, #FF9500 100%);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 0.5rem;
+    color: white;
+    font-weight: bold;
+    font-size: 0.8rem;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* Sidebar styles */
+[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #1D1D1F 0%, #2D2D2F 100%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: white;
+}
+
+[data-testid="stSidebar"] > div:first-child {
+    border-right: 1px solid #3D3D3F;
+}
+
+[data-testid="stSidebar"] header {
+    background: linear-gradient(90deg, #FF3B30 0%, #FF9500 100%);
+    padding: 1.5rem 1rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid #FF3B30;
+}
+
+[data-testid="stSidebar"] header h1 {
+    color: white;
+    background: none;
+    -webkit-text-fill-color: white;
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+/* Label colors in sidebar */
+[data-testid="stSidebar"] label, 
+[data-testid="stSidebar"] .stRadio label,
+[data-testid="stSidebar"] .stSelectbox label,
+[data-testid="stSidebar"] .stSubheader {
+    color: white !important;
+}
+
+[data-testid="stSidebar"] .stRadio > div {
+    color: white;
+}
+
+[data-testid="stSidebar"] .stCaption {
+    color: rgba(255, 255, 255, 0.7) !important;
+}
+
+/* Make sidebar components stand out with red accents */
+[data-testid="stSidebar"] .stRadio > div > label > div[data-testid="stMarkdownContainer"] > p {
+    color: white;
+}
+
+/* Radio buttons in sidebar */
+[data-testid="stSidebar"] .stRadio [role="radiogroup"] {
+    background-color: rgba(255, 59, 48, 0.1);
+    border-radius: 8px;
+    padding: 0.5rem;
+}
+
+/* Caption text */
+.caption-text {
+    font-size: 0.8rem;
+    color: #6E6E73;
+    margin-bottom: 1rem;
+    font-style: italic;
+}
+
+/* Documentation block */
+.docs-container {
+    background: #F5F5F7;
+    border-radius: 8px;
+    padding: 1rem;
+    margin: 1rem 0;
+    border-left: 4px solid #FF3B30;
+}
+
+.docs-container h4 {
+    color: #1D1D1F;
+    margin-bottom: 0.5rem;
+}
+
+.docs-container p {
+    color: #6E6E73;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+/* Final Cut Pro style timeline */
+.timeline-container {
+    background: #1D1D1F;
+    border-radius: 8px;
+    padding: 1rem;
+    margin: 1rem 0;
+    position: relative;
+    height: 100px;
+    overflow: hidden;
+}
+
+.timeline-ruler {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 20px;
+    display: flex;
+    border-bottom: 1px solid #3D3D3F;
+}
+
+.timeline-marker {
+    width: 1px;
+    height: 10px;
+    background: #6E6E73;
+    margin-right: 50px;
+}
+
+.timeline-clip {
+    position: absolute;
+    top: 30px;
+    height: 50px;
+    background: linear-gradient(90deg, #FF3B30 0%, #FF9500 100%);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    font-size: 0.8rem;
+}
+
+/* Logic Pro / Final Cut Pro knobs */
+.knob-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 1rem 0;
+}
+
+.knob {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: #2D2D2F;
+    border: 2px solid #3D3D3F;
+    position: relative;
+    margin-bottom: 0.5rem;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.knob::after {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: 50%;
+    width: 2px;
+    height: 20px;
+    background: #FF3B30;
+    transform-origin: bottom;
+}
+
+.knob-label {
+    color: #F5F5F7;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+}
