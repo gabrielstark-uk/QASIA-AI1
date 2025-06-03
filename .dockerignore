@@ -1,64 +1,93 @@
-
-# Node modules
-node_modules/
-*/node_modules/
-.npm/
-.cache/
-
 # Development files
 .git/
+.gitignore
+README.md
+*.md
+
+# Node modules and build artifacts
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Python cache and virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+.pythonlibs/
+
+# IDE files
 .vscode/
 .idea/
-*.log
-*.tmp
+*.swp
+*.swo
+
+# OS files
 .DS_Store
+Thumbs.db
 
-# Frontend source (only include dist)
-frontend/react/src/
-frontend/react/public/
-frontend/react/.vite/
+# Logs
+*.log
+logs/
+quantum_security_core.log
+quantum_security_startup.log
+tech_reference_updates.log
 
-# Backend development files
-backend/temp/
-backend/logs/
-backend/__pycache__/
-backend/**/__pycache__/
-
-# Python cache
-*.pyc
-**/*.pyc
-__pycache__/
-**/__pycache__/
-
-# Large development dependencies
+# Large language bridge files
+language_bridges/
+core-java/
+cpp_src/
+julia/
+r/
+kotlin-android/
+ios-app/
 electron/
 desktop-app/
-ios-app/
-cpp_src/
-core-java/
-kotlin-android/
+django_backend/
 
-# Documentation and examples
-*.md
-docs/
-examples/
-attached_assets/
+# Large data files
+*.wav
+*.mp3
+*.mp4
+*.avi
+*.mov
+*.mkv
 
-# Test files
-**/test*
-**/tests/
-**/*test*
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
 
-# Lock files
+# Package lock files (will be regenerated)
 package-lock.json
 yarn.lock
-uv.lock
-
-# Build artifacts
-dist/
-build/
-coverage/
 
 # Environment files
+.env
 .env.local
-.env.development
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Deployment artifacts
+deployment/
+hostingbuild.image_tag
