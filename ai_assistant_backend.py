@@ -253,9 +253,67 @@ class QAIAssistant:
             logger.warning("Rust processor not available - using Python fallback")
         
     def process_command(self, command, context=None):
-        """Process natural language commands with intelligent responses"""
-        command_lower = command.lower()
+        """Process natural language commands with sophisticated Jarvis-like intelligence"""
         current_time = datetime.now().strftime("%H:%M")
+        
+        # Use C++ QAI Intelligence Engine for maximum sophistication
+        if CPP_AI_AVAILABLE:
+            try:
+                # Create intelligence context
+                intelligence_context = {
+                    'type': 'user_interaction',
+                    'parameters': {
+                        'timestamp': current_time,
+                        'previous_commands': str(len(self.conversation_context))
+                    },
+                    'confidence': 0.9,
+                    'session_id': 'qai_session'
+                }
+                
+                # Process with sophisticated Jarvis intelligence
+                jarvis_response = process_with_jarvis_intelligence(command, intelligence_context)
+                
+                # Get real-time system data for enhanced response
+                system_data = self._get_system_status()
+                threat_data = self._get_threat_data()
+                
+                # Enhance response with real-time data
+                enhanced_response = jarvis_response.get('text', 'Processing your request with quantum precision.')
+                threats_count = system_data.get('threats_detected', 0)
+                if isinstance(threats_count, (int, float)) and threats_count > 0:
+                    enhanced_response += f" Security status: {threats_count} potential threats detected."
+                
+                # Store sophisticated conversation context
+                self.conversation_context.append({
+                    'timestamp': current_time,
+                    'command': command,
+                    'intent': jarvis_response.get('metadata', {}).get('intent', 'unknown'),
+                    'response': enhanced_response,
+                    'confidence': jarvis_response.get('confidence', 0.85),
+                    'jarvis_enhanced': True
+                })
+                
+                # Generate voice synthesis for sophisticated response
+                voice_data = None
+                if self.voice_engine:
+                    voice_data = self.voice_engine.synthesize_speech(enhanced_response, emotional_context=jarvis_response.get('tone', 'professional'))
+                
+                return {
+                    'response': enhanced_response,
+                    'voice_data': voice_data,
+                    'intent': jarvis_response.get('metadata', {}).get('intent', 'unknown'),
+                    'confidence': jarvis_response.get('confidence', 0.85),
+                    'suggested_actions': jarvis_response.get('suggested_actions', []),
+                    'jarvis_enhanced': True,
+                    'voice_emphasis_pattern': jarvis_response.get('voice_emphasis_pattern', ''),
+                    'timestamp': current_time
+                }
+                
+            except Exception as e:
+                logger.warning(f"C++ QAI Engine error: {e}, falling back to standard processing")
+        
+        # Fallback to standard processing
+        command_lower = command.lower()
         
         # Analyze command intent
         intent = self._analyze_intent(command_lower)
@@ -272,7 +330,8 @@ class QAIAssistant:
             'timestamp': current_time,
             'command': command,
             'intent': intent,
-            'response': response
+            'response': response,
+            'jarvis_enhanced': False
         })
         
         # Generate voice synthesis for response
