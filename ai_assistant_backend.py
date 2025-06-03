@@ -19,15 +19,47 @@ CORS(app)
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-class QASIAAssistant:
-    """Jarvis-style AI Assistant for Quantum Security Platform"""
+class QAIAssistant:
+    """QAI - Multi-language AI Assistant for Quantum Security Platform"""
     
     def __init__(self):
-        self.name = "QASIA"
+        self.name = "QAI"
         self.personality = "professional_security_ai"
         self.last_threat_count = 0
         self.system_status = "operational"
         self.conversation_context = []
+        self.ada_bridge = None
+        self.julia_bridge = None
+        self.rust_processor = None
+        self._initialize_language_bridges()
+    
+    def _initialize_language_bridges(self):
+        """Initialize multi-language processing bridges"""
+        try:
+            # Import ADA bridge
+            from ada_bridge import get_ada_bridge
+            self.ada_bridge = get_ada_bridge()
+            logger.info("ADA bridge initialized for safety-critical processing")
+        except:
+            logger.warning("ADA bridge not available - using Python fallback")
+            
+        try:
+            # Import Julia bridge
+            from julia_bridge import JuliaBridge
+            self.julia_bridge = JuliaBridge()
+            logger.info("Julia bridge initialized for high-performance computing")
+        except:
+            logger.warning("Julia bridge not available - using Python fallback")
+            
+        try:
+            # Import Rust processor
+            import subprocess
+            # Check if Rust is available
+            subprocess.run(['rustc', '--version'], check=True, capture_output=True)
+            self.rust_processor = True
+            logger.info("Rust processor available for memory-safe operations")
+        except:
+            logger.warning("Rust processor not available - using Python fallback")
         
     def process_command(self, command, context=None):
         """Process natural language commands with intelligent responses"""
@@ -143,7 +175,7 @@ class QASIAAssistant:
         """Generate intelligent, contextual responses like Jarvis"""
         
         if intent == 'greeting':
-            return f"Good evening. QASIA artificial intelligence at your service. All security systems are operational and monitoring {threat_data['total_threats']} potential threats."
+            return f"Good evening. QAI artificial intelligence at your service. Multi-language processing systems online. All security systems are operational and monitoring {threat_data['total_threats']} potential threats."
         
         elif intent == 'security_status':
             return f"Security status report: All systems operational. Quantum defense matrix is active with {threat_data['total_threats']} threats under surveillance. {threat_data['laser_weapons']} laser weapons, {threat_data['sound_weapons']} sound devices, {threat_data['v2k_devices']} V2K transmitters, and {threat_data['spatial_cannons']} spatial weapons detected within {threat_data['scan_radius']} radius."
@@ -185,7 +217,7 @@ def process_command():
         command = data.get('command', '')
         context = data.get('context', {})
         
-        assistant = QASIAAssistant()
+        assistant = QAIAssistant()
         response = assistant.process_command(command, context)
         
         return jsonify(response)
@@ -203,7 +235,7 @@ def ai_status():
     """Get AI assistant status"""
     return jsonify({
         'status': 'online',
-        'name': 'QASIA',
+        'name': 'QAI',
         'capabilities': [
             'voice_recognition',
             'natural_language_processing',
@@ -217,13 +249,13 @@ def ai_status():
 @app.route('/api/ai/conversation-history', methods=['GET'])
 def conversation_history():
     """Get recent conversation history"""
-    assistant = QASIAAssistant()
+    assistant = QAIAssistant()
     return jsonify({
         'history': assistant.conversation_context[-10:],  # Last 10 interactions
         'total_interactions': len(assistant.conversation_context)
     })
 
 if __name__ == '__main__':
-    logger.info("Starting QASIA AI Assistant Backend")
-    logger.info("Jarvis-style intelligence system initializing...")
+    logger.info("Starting QAI Assistant Backend")
+    logger.info("Multi-language intelligence system initializing...")
     app.run(host='0.0.0.0', port=5004, debug=True)
