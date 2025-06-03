@@ -32,23 +32,25 @@ const float = keyframes`
 // Styled Components
 const Container = styled.div`
   min-height: 100vh;
-  background: ${props => props.theme.colors.mainGradient};
-  color: ${props => props.theme.colors.textPrimary};
   padding: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
 `;
 
 const HeroSection = styled.section`
   text-align: center;
   padding: 4rem 0;
-  max-width: 1200px;
-  margin: 0 auto 4rem auto;
+  background: radial-gradient(circle at center, rgba(0, 255, 255, 0.1) 0%, transparent 50%);
+  border-radius: 20px;
+  margin-bottom: 4rem;
 `;
 
 const Title = styled.h1`
   font-size: 3.5rem;
   font-weight: 700;
-  background: linear-gradient(135deg, ${props => props.theme.colors.primary}, ${props => props.theme.colors.secondary});
+  background: linear-gradient(90deg, #00FFFF, #0080FF, #00FFFF);
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
   margin-bottom: 1rem;
   animation: ${pulseGlow} 3s ease-in-out infinite;
