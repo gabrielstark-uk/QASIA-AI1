@@ -19,6 +19,7 @@ from maximum_defense_coordinator import MaximumDefenseCoordinator, get_defense_c
 from enhanced_3d_bridge import get_enhanced_3d_bridge
 from drone_defense_system import get_drone_defense_system
 from fiveg_5km_detector import get_fiveg_5km_detector
+from comprehensive_threat_reporter import generate_neutralization_report, get_recent_neutralization_reports
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
