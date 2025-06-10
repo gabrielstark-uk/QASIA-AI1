@@ -9,7 +9,7 @@ REPLIT_DISABLE_PACKAGE_LAYER = "1"
 
 [deployment]
 deploymentTarget = "gce"
-run = ["sh", "-c", "chmod +x ./deployment/start.sh && ./deployment/start.sh"]
+run = ["sh", "-c", "cd deployment && python run_production.py"]
 build = ["sh", "-c", "chmod +x ./build-and-deploy.sh && ./build-and-deploy.sh"]
 ignorePorts = true
 
@@ -137,3 +137,11 @@ externalPort = 5173
 [[ports]]
 localPort = 5005
 externalPort = 6000
+
+[[ports]]
+localPort = 5006
+externalPort = 6800
+
+[[ports]]
+localPort = 5007
+externalPort = 8000
