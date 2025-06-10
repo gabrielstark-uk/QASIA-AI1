@@ -68,6 +68,8 @@ class WirelessThreatHandler(BaseHTTPRequestHandler):
             self.handle_auracast_transmitters()
         elif path == '/api/auracast/blocks':
             self.handle_auracast_blocks()
+        elif path == '/api/auracast/start':
+            self.handle_auracast_start()
         elif path == '/api/auth/status':
             self.handle_auth_status()
         elif path == '/api/defense/activate-maximum':
@@ -112,6 +114,12 @@ class WirelessThreatHandler(BaseHTTPRequestHandler):
             self.handle_drone_scan()
         elif path == '/api/drone/takeover':
             self.handle_drone_takeover()
+        elif path == '/api/auracast/start':
+            self.handle_auracast_start_post()
+        elif path.startswith('/api/auracast/block-transmitter/'):
+            self.handle_auracast_block_transmitter()
+        elif path == '/api/auracast/enhanced-neutralization':
+            self.handle_enhanced_auracast_neutralization()
         else:
             self.wfile.write(json.dumps({'error': 'Endpoint not found'}).encode())
     
