@@ -13,12 +13,13 @@ import AudioMaster from './pages/AudioMaster';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
 import DroneDefenseControl from './pages/DroneDefenseControl';
+import SatelliteTracking from './pages/SatelliteTracking';
 import ErrorBoundary from './components/ErrorBoundary';
 import ElectrifiedBackground from './components/ElectrifiedBackground';
 import StartupAnimation from './components/StartupAnimation';
 import AIAssistant from './components/AIAssistant';
 import { globalTheme } from './styles/globalTheme';
-import { FaChevronDown, FaCog, FaShieldAlt, FaBolt, FaRadiation, FaEye, FaBroadcastTower } from 'react-icons/fa';
+import { FaChevronDown, FaCog, FaShieldAlt, FaBolt, FaRadiation, FaEye, FaBroadcastTower, FaSatellite } from 'react-icons/fa';
 import './styles/index.css';
 
 // Animations
@@ -244,6 +245,10 @@ function App() {
                       <FaBroadcastTower />
                       Wireless Detection
                     </DropdownItem>
+                    <DropdownItem to="/satellite-tracking" onClick={() => setDropdownOpen(false)}>
+                      <FaSatellite />
+                      Satellite Network
+                    </DropdownItem>
                     <DropdownItem to="/auracast-defense" onClick={() => setDropdownOpen(false)}>
                       <FaShieldAlt />
                       Auracast Defense
@@ -271,6 +276,7 @@ function App() {
                 <Route path="/admin-login" element={<AdminLogin />} />
                 <Route path="/admin-dashboard" element={<AdminDashboard />} />
                 <Route path="/drone-defense" element={<DroneDefenseControl />} />
+                <Route path="/satellite-tracking" element={<SatelliteTracking />} />
               </Routes>
             </Content>
 
