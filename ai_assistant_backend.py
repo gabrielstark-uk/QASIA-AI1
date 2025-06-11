@@ -597,4 +597,4 @@ if __name__ == '__main__':
     except Exception as e:
         logger.warning(f"Voice engine initialization warning: {e}")
     
-    app.run(host='0.0.0.0', port=5004, debug=True)
+    app.run(host='0.0.0.0', port=5010, debug=True)

@@ -594,4 +594,4 @@ if __name__ == '__main__':
     logger.info("Millimeter precision tracking for sound cannons and dazzlers")
     logger.info("Emergency lost mode with authentic NASA satellite connectivity")
     
-    app.run(host='0.0.0.0', port=5005, debug=True)
+    app.run(host='0.0.0.0', port=5012, debug=True)

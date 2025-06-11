@@ -646,4 +646,4 @@ if __name__ == '__main__':
     logger.info("Starting Quantum Facial Recognition Backend")
     logger.info("Multi-language support: Julia mathematical analysis, Ada safety verification")
     logger.info("Server running on port 5004")
-    app.run(host='0.0.0.0', port=5004, debug=False)
+    app.run(host='0.0.0.0', port=5011, debug=False)

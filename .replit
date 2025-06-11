@@ -193,3 +193,15 @@ externalPort = 6800
 [[ports]]
 localPort = 5009
 externalPort = 4200
+
+[[ports]]
+localPort = 5010
+externalPort = 8000
+
+[[ports]]
+localPort = 5013
+externalPort = 8008
+
+[[ports]]
+localPort = 5014
+externalPort = 8080

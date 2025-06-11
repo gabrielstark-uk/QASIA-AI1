@@ -615,4 +615,4 @@ if __name__ == '__main__':
     logger.info("Real-time street-level monitoring with satellite integration")
     logger.info("Visual tracking for sound cannons and dazzlers")
     
-    app.run(host='0.0.0.0', port=5006, debug=True)
+    app.run(host='0.0.0.0', port=5013, debug=True)
