@@ -204,4 +204,14 @@ if __name__ == '__main__':
     logger.info("Authentic NASA satellite connectivity enabled")
     logger.info("Real-time satellite tracking and GPS coordination")
     
-    app.run(host='0.0.0.0', port=5009, debug=True)
+    # Ensure proper port binding
+    import socket
+    try:
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        sock.bind(('0.0.0.0', 5009))
+        sock.close()
+        logger.info("✅ Port 5009 available - Starting NASA service")
+    except Exception as e:
+        logger.error(f"❌ Port 5009 binding issue: {e}")
+    
+    app.run(host='0.0.0.0', port=5009, debug=True, threaded=True)

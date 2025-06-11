@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styled, { keyframes } from 'styled-components';
-import { FaSatellite, FaGlobe, FaRocket, FaShieldAlt, FaEye, FaMapMarkerAlt, FaLayerGroup, FaWifi, FaLock, FaBroadcastTower } from 'react-icons/fa';
+import { FaSatellite, FaGlobe, FaRocket, FaShieldAlt, FaEye, FaMapMarkerAlt, FaLayerGroup, FaWifi, FaLock, FaBroadcastTower, FaLocationArrow } from 'react-icons/fa';
 import { globalTheme } from '../styles/globalTheme';
+import axios from 'axios';
 
 // Animations
 const orbit = keyframes`
@@ -332,32 +333,31 @@ function SatelliteTracking() {
     }));
   };
 
-  // Fetch real satellite data from NASA-authenticated satellite system
+  // Fetch real NASA satellite data from authenticated satellite system
   const fetchSatelliteData = async () => {
     try {
       const [trackingResponse, statsResponse] = await Promise.all([
-        fetch('http://localhost:5007/api/satellites/tracking'),
-        fetch('http://localhost:5007/api/satellites/data')
+        axios.get('http://localhost:5009/api/satellites/tracking'),
+        axios.get('http://localhost:5009/api/satellites/data')
       ]);
 
-      if (trackingResponse.ok && statsResponse.ok) {
-        const trackingData = await trackingResponse.json();
-        const statsData = await statsResponse.json();
+      if (trackingResponse.status === 200 && statsResponse.status === 200) {
+        const trackingData = trackingResponse.data;
+        const statsData = statsResponse.data;
         
         setSatellites(trackingData.satellites || []);
-        setStats(statsData.stats || {
-          totalSatellites: 0,
-          activeSatellites: 0,
-          coverage: 0,
-          threats: 0,
-          signalStrength: 0
+        setStats({
+          totalSatellites: statsData.stats?.totalSatellites || 0,
+          activeSatellites: statsData.stats?.activeSatellites || 0,
+          coverage: statsData.stats?.coverage || 0,
+          threats: statsData.stats?.threats || 0,
+          signalStrength: statsData.stats?.signalStrength || 0,
+          nasa_authenticated: trackingData.nasa_authenticated || false
         });
         setAlerts(statsData.alerts || []);
-      } else {
-        console.error('API request failed:', trackingResponse.status, statsResponse.status);
       }
     } catch (error) {
-      console.error('Error fetching satellite data:', error);
+      console.error('Error fetching NASA satellite data:', error);
     } finally {
       setLoading(false);
     }
