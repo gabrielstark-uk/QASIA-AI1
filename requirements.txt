@@ -26,3 +26,8 @@ netifaces
 psutil
 werkzeug==2.3.7
 pyttsx3
+dlib
+face-recognition
+mediapipe
+opencv-python
+scikit-image
