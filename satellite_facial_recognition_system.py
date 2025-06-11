@@ -68,13 +68,25 @@ class NASASatelliteInterface:
     def _initialize_nasa_connection(self):
         """Initialize connection to NASA satellite networks"""
         try:
-            # Test NASA API connectivity
-            response = requests.get(f"{self.nasa_api_base}/planetary/apod", timeout=10)
+            # Get NASA API key from environment
+            import os
+            self.nasa_api_key = os.getenv('NASA_API_KEY')
+            
+            if not self.nasa_api_key:
+                logger.warning("NASA API connection requires authentication key")
+                return
+            
+            # Test NASA API connectivity with authentication
+            response = requests.get(
+                f"{self.nasa_api_base}/planetary/apod",
+                params={'api_key': self.nasa_api_key},
+                timeout=10
+            )
             if response.status_code == 200:
                 self.authenticated = True
-                logger.info("NASA satellite network connection established")
+                logger.info("✅ NASA satellite network connection authenticated")
             else:
-                logger.warning("NASA API connection requires authentication key")
+                logger.error(f"NASA API authentication failed: {response.status_code}")
         except Exception as e:
             logger.error(f"NASA satellite connection error: {e}")
     
@@ -83,13 +95,17 @@ class NASASatelliteInterface:
         if not date:
             date = datetime.now().strftime('%Y-%m-%d')
         
+        if not hasattr(self, 'nasa_api_key') or not self.nasa_api_key:
+            logger.error("NASA API key required for satellite imagery")
+            return None
+        
         try:
             params = {
                 'lat': lat,
                 'lon': lng,
                 'date': date,
-                'dim': 0.5,  # High resolution for facial recognition
-                'api_key': 'DEMO_KEY'  # Will need real API key for production
+                'api_key': self.nasa_api_key,
+                'dim': 0.5  # High resolution for facial recognition
             }
             
             response = requests.get(

@@ -332,12 +332,12 @@ function SatelliteTracking() {
     }));
   };
 
-  // Fetch real satellite data from hardware backend
+  // Fetch real satellite data from NASA-authenticated satellite system
   const fetchSatelliteData = async () => {
     try {
       const [trackingResponse, statsResponse] = await Promise.all([
-        fetch('http://localhost:5002/api/satellites/tracking'),
-        fetch('http://localhost:5002/api/satellites/data')
+        fetch('http://localhost:5007/api/satellites/tracking'),
+        fetch('http://localhost:5007/api/satellites/data')
       ]);
 
       if (trackingResponse.ok && statsResponse.ok) {

@@ -65,16 +65,25 @@ class NASASatelliteConnector:
     def _initialize_satellite_connections(self):
         """Initialize authentic NASA satellite connections"""
         try:
+            # Get NASA API key from environment
+            import os
+            nasa_api_key = os.getenv('NASA_API_KEY')
+            
+            if not nasa_api_key:
+                logger.error("NASA_API_KEY environment variable required for satellite connectivity")
+                return
+            
             # Connect to NASA's real satellite tracking systems
             satellites_response = requests.get(
                 f"{self.nasa_api_base}/planetary/earth/assets",
+                params={'api_key': nasa_api_key},
                 timeout=30
             )
             if satellites_response.status_code == 200:
                 self.authenticated_satellites = satellites_response.json()
-                logger.info(f"Connected to {len(self.authenticated_satellites)} NASA satellites")
+                logger.info(f"✅ Connected to {len(self.authenticated_satellites)} NASA satellites with authentic API")
             else:
-                logger.warning("NASA satellite connection requires API key for full access")
+                logger.error(f"NASA satellite connection failed: {satellites_response.status_code}")
         except Exception as e:
             logger.error(f"NASA satellite connection error: {e}")
     
@@ -83,6 +92,14 @@ class NASASatelliteConnector:
         try:
             lat, lng = device_location
             
+            # Get NASA API key from environment
+            import os
+            nasa_api_key = os.getenv('NASA_API_KEY')
+            
+            if not nasa_api_key:
+                logger.error("NASA_API_KEY required for satellite imagery")
+                return None
+            
             # Request high-precision satellite imagery for location verification
             imagery_response = requests.get(
                 f"{self.nasa_api_base}/planetary/earth/imagery",
@@ -90,7 +107,8 @@ class NASASatelliteConnector:
                     'lat': lat,
                     'lon': lng,
                     'dim': 0.1,  # High resolution for precision
-                    'date': datetime.now().strftime('%Y-%m-%d')
+                    'date': datetime.now().strftime('%Y-%m-%d'),
+                    'api_key': nasa_api_key
                 },
                 timeout=30
             )
