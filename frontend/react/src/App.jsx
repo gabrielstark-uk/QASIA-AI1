@@ -119,9 +119,9 @@ const DropdownMenu = styled.div`
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   z-index: 1000;
   margin-top: 0.5rem;
-  opacity: ${props => props.isOpen ? 1 : 0};
-  visibility: ${props => props.isOpen ? 'visible' : 'hidden'};
-  transform: translateY(${props => props.isOpen ? '0' : '-10px'});
+  opacity: ${props => props.$isOpen ? 1 : 0};
+  visibility: ${props => props.$isOpen ? 'visible' : 'hidden'};
+  transform: translateY(${props => props.$isOpen ? '0' : '-10px'});
   transition: all 0.3s ease;
 `;
 
@@ -224,7 +224,7 @@ function App() {
                     Menu
                     <FaChevronDown />
                   </DropdownButton>
-                  <DropdownMenu isOpen={dropdownOpen}>
+                  <DropdownMenu $isOpen={dropdownOpen}>
                     <DropdownItem to="/" onClick={() => setDropdownOpen(false)}>
                       <FaShieldAlt />
                       Home

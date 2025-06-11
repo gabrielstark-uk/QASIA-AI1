@@ -1011,7 +1011,7 @@ const AuracastDetector = () => {
               </SwitchLabel>
             </SwitchContainer>
             
-            <StatusBadge active={isDetecting}>
+            <StatusBadge $active={isDetecting}>
               {isDetecting ? <FaWifi /> : <FaStopCircle />}
               {isDetecting ? 'Active Detection' : 'Detection Inactive'}
             </StatusBadge>
@@ -1034,19 +1034,19 @@ const AuracastDetector = () => {
           
           <Tabs>
             <Tab 
-              active={activeTab === 'transmitters'} 
+              $active={activeTab === 'transmitters'} 
               onClick={() => setActiveTab('transmitters')}
             >
               Transmitters
             </Tab>
             <Tab 
-              active={activeTab === 'jammers'} 
+              $active={activeTab === 'jammers'} 
               onClick={() => setActiveTab('jammers')}
             >
               Active Jammers
             </Tab>
             <Tab 
-              active={activeTab === 'blocker'} 
+              $active={activeTab === 'blocker'} 
               onClick={() => setActiveTab('blocker')}
             >
               UNPRECEDENTED BLOCKER
@@ -1241,7 +1241,7 @@ const AuracastDetector = () => {
           </SectionTitle>
           
           <div>
-            <StatusBadge active={isMonitoring}>
+            <StatusBadge $active={isMonitoring}>
               {isMonitoring ? <FaChartLine /> : <FaStopCircle />}
               {isMonitoring ? 'Active Monitoring' : 'Monitoring Inactive'}
             </StatusBadge>
