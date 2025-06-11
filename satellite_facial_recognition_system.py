@@ -643,4 +643,4 @@ if __name__ == '__main__':
     logger.info("Real NASA satellite connectivity with facial recognition")
     logger.info("Millimeter precision GPS tracking for sound cannons and dazzlers")
     
-    app.run(host='0.0.0.0', port=5005, debug=True)
+    app.run(host='0.0.0.0', port=5007, debug=True)

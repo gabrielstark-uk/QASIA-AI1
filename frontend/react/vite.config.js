@@ -48,6 +48,30 @@ export default defineConfig(({ command, mode }) => {
       
       // Proxy API requests to the Flask backend
       proxy: {
+        '/api/street': {
+          target: 'http://localhost:5006',
+          changeOrigin: true,
+          secure: false,
+          ws: true,
+          rewrite: (path) => path.replace(/^\/api/, '/api'),
+          configure: (proxy, _options) => {
+            proxy.on('error', (err, _req, _res) => {
+              // Silent error handling for street view
+            });
+          },
+        },
+        '/api/satellite': {
+          target: 'http://localhost:5005',
+          changeOrigin: true,
+          secure: false,
+          ws: true,
+          rewrite: (path) => path.replace(/^\/api/, '/api'),
+          configure: (proxy, _options) => {
+            proxy.on('error', (err, _req, _res) => {
+              // Silent error handling for satellite
+            });
+          },
+        },
         '/api': {
           target: 'http://localhost:5002',
           changeOrigin: true,

@@ -282,6 +282,7 @@ function App() {
                 <Route path="/admin-dashboard" element={<AdminDashboard />} />
                 <Route path="/drone-defense" element={<DroneDefenseControl />} />
                 <Route path="/satellite-tracking" element={<SatelliteTracking />} />
+                <Route path="/live-street-view" element={<LiveStreetView />} />
               </Routes>
             </Content>
 

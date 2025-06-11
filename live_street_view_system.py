@@ -11,6 +11,7 @@ import json
 import threading
 import requests
 import logging
+import uuid
 from datetime import datetime
 from dataclasses import dataclass, asdict
 from typing import Dict, List, Any, Optional, Tuple
@@ -305,10 +306,10 @@ class LiveStreetViewEngine:
     def _store_device_detection(self, device: StreetLevelDevice, feed_id: str):
         """Store device detection in database"""
         cursor = self.conn.cursor()
-        detection_id = f"det_{device.device_id}_{int(time.time())}"
+        detection_id = str(uuid.uuid4())  # Use UUID for guaranteed uniqueness
         
         cursor.execute('''
-            INSERT INTO street_device_detections 
+            INSERT OR REPLACE INTO street_device_detections 
             (detection_id, device_id, device_type, feed_id, pixel_x, pixel_y, 
              confidence, detection_timestamp, emergency_status)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -329,10 +330,10 @@ class LiveStreetViewEngine:
                          severity: str = "INFO", device_id: str = None):
         """Log street-level events"""
         cursor = self.conn.cursor()
-        event_id = f"evt_{int(time.time() * 1000)}"
+        event_id = str(uuid.uuid4())  # Use UUID for guaranteed uniqueness
         
         cursor.execute('''
-            INSERT INTO live_events 
+            INSERT OR REPLACE INTO live_events 
             (event_id, event_type, feed_id, device_id, description, 
              event_timestamp, severity_level)
             VALUES (?, ?, ?, ?, ?, ?, ?)

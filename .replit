@@ -53,6 +53,10 @@ args = "Rust Satellite Backend"
 task = "workflow.run"
 args = "Live Street View System"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Satellite Facial Recognition"
+
 [[workflows.workflow]]
 name = "Frontend React App"
 author = "agent"
@@ -127,6 +131,15 @@ author = "agent"
 task = "shell.exec"
 args = "python live_street_view_system.py"
 waitForPort = 5006
+
+[[workflows.workflow]]
+name = "Satellite Facial Recognition"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python satellite_facial_recognition_system.py"
+waitForPort = 5005
 
 [[ports]]
 localPort = 3000
