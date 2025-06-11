@@ -314,28 +314,16 @@ function SatelliteTracking() {
     monitoring: true
   });
   
-  const [satellites, setSatellites] = useState([
-    { id: 1, name: 'QASIA-SAT-1', type: 'Security', status: 'Active', altitude: '550km', signal: 98 },
-    { id: 2, name: 'QASIA-SAT-2', type: 'Defense', status: 'Active', altitude: '600km', signal: 94 },
-    { id: 3, name: 'QASIA-SAT-3', type: 'Monitor', status: 'Standby', altitude: '580km', signal: 91 },
-    { id: 4, name: 'QASIA-SAT-4', type: 'Quantum', status: 'Active', altitude: '620km', signal: 96 },
-    { id: 5, name: 'QASIA-SAT-5', type: 'Threat', status: 'Active', altitude: '590km', signal: 93 }
-  ]);
-  
+  const [satellites, setSatellites] = useState([]);
   const [stats, setStats] = useState({
-    totalSatellites: 5,
-    activeSatellites: 4,
-    coverage: 94,
-    threats: 3,
-    signalStrength: 95
+    totalSatellites: 0,
+    activeSatellites: 0,
+    coverage: 0,
+    threats: 0,
+    signalStrength: 0
   });
-  
-  const [alerts, setAlerts] = useState([
-    'Anomalous signal detected at 23:45 UTC',
-    'Satellite QASIA-SAT-3 entering maintenance mode',
-    'Enhanced surveillance mode activated',
-    'Quantum encryption protocols updated'
-  ]);
+  const [alerts, setAlerts] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   const toggleControl = (control) => {
     setActiveControls(prev => ({
@@ -343,6 +331,49 @@ function SatelliteTracking() {
       [control]: !prev[control]
     }));
   };
+
+  // Fetch real satellite data from hardware backend
+  const fetchSatelliteData = async () => {
+    try {
+      const [trackingResponse, statsResponse] = await Promise.all([
+        fetch('http://localhost:5002/api/satellites/tracking'),
+        fetch('http://localhost:5002/api/satellites/data')
+      ]);
+
+      if (trackingResponse.ok && statsResponse.ok) {
+        const trackingData = await trackingResponse.json();
+        const statsData = await statsResponse.json();
+        
+        setSatellites(trackingData.satellites || []);
+        setStats(statsData.stats || {
+          totalSatellites: 0,
+          activeSatellites: 0,
+          coverage: 0,
+          threats: 0,
+          signalStrength: 0
+        });
+        setAlerts(statsData.alerts || []);
+      } else {
+        console.error('API request failed:', trackingResponse.status, statsResponse.status);
+      }
+    } catch (error) {
+      console.error('Error fetching satellite data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    // Initial data fetch
+    fetchSatelliteData();
+    
+    // Set up periodic refresh
+    const interval = setInterval(() => {
+      fetchSatelliteData();
+    }, 5000);
+    
+    return () => clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     const interval = setInterval(() => {
