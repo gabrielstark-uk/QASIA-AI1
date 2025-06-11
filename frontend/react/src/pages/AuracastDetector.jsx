@@ -507,7 +507,7 @@ const StatusBadge = styled.div`
   border-radius: 30px;
   font-size: 14px;
   font-weight: 600;
-  background-color: ${props => props.active ? '#5cb85c' : '#f0ad4e'};
+  background-color: ${props => props.$active ? '#5cb85c' : '#f0ad4e'};
   color: white;
   margin-right: 10px;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
@@ -516,8 +516,8 @@ const StatusBadge = styled.div`
     margin-right: 6px;
   }
   
-  ${props => props.active && css`
-    animation: ${css`${pulse} 2s infinite`};
+  ${props => props.$active && css`
+    animation: ${pulse} 2s infinite;
   `}
 `;
 
@@ -709,41 +709,75 @@ const AuracastDetector = () => {
     });
   };
 
-  // Fetch transmitters function
+  // Fetch transmitters function - connects to real hardware backend
   const fetchTransmitters = async () => {
     try {
-      const fetchedTransmitters = await auracastApi.getTransmitters();
-      setTransmitters(fetchedTransmitters);
-      
-      // Auto-disable sound cannons if option is enabled
-      if (autoStopEnabled) {
-        for (const transmitter of fetchedTransmitters) {
-          if (transmitter.type === 'sound_cannon') {
-            await auracastApi.disableSoundCannon(transmitter.id);
-          }
-        }
+      const response = await fetch('/api/auracast/transmitters');
+      if (!response.ok) {
+        throw new Error('Failed to fetch real hardware transmitters');
       }
+      const data = await response.json();
+      
+      // Process authentic hardware scan results
+      const realTransmitters = data.transmitters || [];
+      setTransmitters(realTransmitters);
+      
+      // Update stats based on real hardware data
+      setStats(prev => ({
+        ...prev,
+        totalDetected: realTransmitters.length,
+        activeTransmitters: realTransmitters.filter(t => t.threat_level === 'HIGH').length
+      }));
+      
     } catch (error) {
-      console.error('Failed to fetch transmitters:', error);
+      console.error('Real hardware transmitter scan failed:', error);
+      setTransmitters([]); // Clear data on error - no fallback to mock data
     }
   };
   
-  // Fetch active jammers
+  // Fetch active blocks from real hardware backend
   const fetchJammers = async () => {
     try {
-      const fetchedJammers = await auracastApi.getActiveJammers();
-      setJammers(fetchedJammers);
+      const response = await fetch('/api/auracast/blocks');
+      if (!response.ok) {
+        throw new Error('Failed to fetch real hardware blocking data');
+      }
+      const data = await response.json();
+      
+      // Process real hardware blocking status
+      const realBlocks = data.active_blocks || [];
+      setJammers(realBlocks);
+      
+      // Update stats with authentic blocking data
+      setStats(prev => ({
+        ...prev,
+        soundCannonsBlocked: realBlocks.length
+      }));
+      
     } catch (error) {
-      console.error('Failed to fetch jammers:', error);
+      console.error('Real hardware blocking status failed:', error);
+      setJammers([]); // Clear data on error - no fallback to synthetic data
     }
   };
 
-  // Start detection and monitoring
+  // Start detection and monitoring - connects to real hardware backend
   const handleStartDetection = async () => {
     setIsLoading(true);
     try {
-      // Start auracast detection
-      await auracastApi.startDetection(1.0, autoStopEnabled);
+      // Start real hardware scanning
+      const response = await fetch('/api/auracast/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          scanning_intensity: 1.0, 
+          auto_block_enabled: autoStopEnabled 
+        })
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to start real hardware scanning');
+      }
+      
       setIsDetecting(true);
       
       // Start real-time monitoring
