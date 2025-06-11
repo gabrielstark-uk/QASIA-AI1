@@ -57,6 +57,10 @@ args = "Live Street View System"
 task = "workflow.run"
 args = "Satellite Facial Recognition"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "NASA Satellite Integration"
+
 [[workflows.workflow]]
 name = "Frontend React App"
 author = "agent"
@@ -139,7 +143,16 @@ author = "agent"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "python satellite_facial_recognition_system.py"
-waitForPort = 5005
+waitForPort = 5008
+
+[[workflows.workflow]]
+name = "NASA Satellite Integration"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python nasa_satellite_integration.py"
+waitForPort = 5009
 
 [[ports]]
 localPort = 3000
