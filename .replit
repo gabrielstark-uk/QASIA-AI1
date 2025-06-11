@@ -49,6 +49,10 @@ args = "Download Service"
 task = "workflow.run"
 args = "Rust Satellite Backend"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Live Street View System"
+
 [[workflows.workflow]]
 name = "Frontend React App"
 author = "agent"
@@ -114,6 +118,15 @@ author = "agent"
 task = "shell.exec"
 args = "cd satellite_tracker && cargo run"
 waitForPort = 5003
+
+[[workflows.workflow]]
+name = "Live Street View System"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python live_street_view_system.py"
+waitForPort = 5006
 
 [[ports]]
 localPort = 3000

@@ -14,12 +14,13 @@ import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
 import DroneDefenseControl from './pages/DroneDefenseControl';
 import SatelliteTracking from './pages/SatelliteTracking';
+import LiveStreetView from './pages/LiveStreetView';
 import ErrorBoundary from './components/ErrorBoundary';
 import ElectrifiedBackground from './components/ElectrifiedBackground';
 import StartupAnimation from './components/StartupAnimation';
 import AIAssistant from './components/AIAssistant';
 import { globalTheme } from './styles/globalTheme';
-import { FaChevronDown, FaCog, FaShieldAlt, FaBolt, FaRadiation, FaEye, FaBroadcastTower, FaSatellite } from 'react-icons/fa';
+import { FaChevronDown, FaCog, FaShieldAlt, FaBolt, FaRadiation, FaEye, FaBroadcastTower, FaSatellite, FaVideo } from 'react-icons/fa';
 import './styles/index.css';
 
 // Animations
@@ -248,6 +249,10 @@ function App() {
                     <DropdownItem to="/satellite-tracking" onClick={() => setDropdownOpen(false)}>
                       <FaSatellite />
                       Satellite Network
+                    </DropdownItem>
+                    <DropdownItem to="/live-street-view" onClick={() => setDropdownOpen(false)}>
+                      <FaVideo />
+                      Live Street View
                     </DropdownItem>
                     <DropdownItem to="/auracast-defense" onClick={() => setDropdownOpen(false)}>
                       <FaShieldAlt />
