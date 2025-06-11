@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styled, { keyframes } from 'styled-components';
-import { FaVideo, FaExclamationTriangle, FaMapMarkerAlt, FaEye, FaBroadcastTower, FaShieldAlt } from 'react-icons/fa';
+import { FaVideo, FaExclamationTriangle, FaMapMarkerAlt, FaEye, FaBroadcastTower, FaShieldAlt, FaLocationArrow } from 'react-icons/fa';
 
 const pulse = keyframes`
   0% { opacity: 1; }
@@ -255,16 +255,119 @@ const RefreshButton = styled.button`
   }
 `;
 
+const LocationPermissionModal = styled.div`
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+`;
+
+const PermissionCard = styled.div`
+  background: linear-gradient(135deg, #1a1a3a 0%, #2d2d5a 100%);
+  border: 2px solid #00ff88;
+  border-radius: 20px;
+  padding: 40px;
+  text-align: center;
+  max-width: 500px;
+  margin: 20px;
+`;
+
+const PermissionTitle = styled.h2`
+  color: #00ff88;
+  margin-bottom: 20px;
+  font-size: 1.8rem;
+`;
+
+const PermissionText = styled.p`
+  color: #ccc;
+  margin-bottom: 30px;
+  line-height: 1.6;
+  font-size: 1.1rem;
+`;
+
+const PermissionButton = styled.button`
+  background: linear-gradient(45deg, #00ff88, #0088ff);
+  border: none;
+  color: white;
+  padding: 15px 30px;
+  border-radius: 25px;
+  font-size: 1.1rem;
+  font-weight: bold;
+  cursor: pointer;
+  margin: 0 10px;
+  transition: transform 0.2s ease;
+
+  &:hover {
+    transform: scale(1.05);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+`;
+
 const LiveStreetView = () => {
   const [systemStatus, setSystemStatus] = useState(null);
   const [feeds, setFeeds] = useState({});
   const [devices, setDevices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [userLocation, setUserLocation] = useState(null);
+  const [locationPermission, setLocationPermission] = useState('prompt');
+  const [showLocationModal, setShowLocationModal] = useState(true);
+
+  const requestLocationPermission = async () => {
+    if (!navigator.geolocation) {
+      setError('Geolocation is not supported by this browser');
+      setLocationPermission('denied');
+      return;
+    }
+
+    try {
+      const position = await new Promise((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 0
+        });
+      });
+
+      const { latitude, longitude } = position.coords;
+      setUserLocation({ lat: latitude, lng: longitude, accuracy: position.coords.accuracy });
+      setLocationPermission('granted');
+      setShowLocationModal(false);
+      
+      // Store location for use in API calls
+      sessionStorage.setItem('userLocation', JSON.stringify({ lat: latitude, lng: longitude }));
+      
+    } catch (err) {
+      console.error('Location permission denied or error:', err);
+      setError('Location access is required for satellite tracking and street monitoring');
+      setLocationPermission('denied');
+    }
+  };
+
+  const getLocationHeaders = () => {
+    const headers = {};
+    if (userLocation) {
+      headers['User-Latitude'] = userLocation.lat.toString();
+      headers['User-Longitude'] = userLocation.lng.toString();
+    }
+    return headers;
+  };
 
   const fetchSystemStatus = async () => {
     try {
-      const response = await fetch('/api/street/system-status');
+      const response = await fetch('/api/street/system-status', {
+        headers: getLocationHeaders()
+      });
       if (!response.ok) throw new Error('Failed to fetch system status');
       const data = await response.json();
       setSystemStatus(data);
@@ -276,7 +379,9 @@ const LiveStreetView = () => {
 
   const fetchFeeds = async () => {
     try {
-      const response = await fetch('/api/street/feeds');
+      const response = await fetch('/api/street/feeds', {
+        headers: getLocationHeaders()
+      });
       if (!response.ok) throw new Error('Failed to fetch feeds');
       const data = await response.json();
       setFeeds(data.feeds || {});
@@ -288,7 +393,9 @@ const LiveStreetView = () => {
 
   const fetchDevices = async () => {
     try {
-      const response = await fetch('/api/street/devices');
+      const response = await fetch('/api/street/devices', {
+        headers: getLocationHeaders()
+      });
       if (!response.ok) throw new Error('Failed to fetch devices');
       const data = await response.json();
       setDevices(data.devices || []);
@@ -332,13 +439,24 @@ const LiveStreetView = () => {
   };
 
   useEffect(() => {
-    refreshData();
+    // Check if location permission was already granted
+    const savedLocation = sessionStorage.getItem('userLocation');
+    if (savedLocation) {
+      setUserLocation(JSON.parse(savedLocation));
+      setLocationPermission('granted');
+      setShowLocationModal(false);
+    }
     
-    // Auto-refresh every 5 seconds
-    const interval = setInterval(refreshData, 5000);
-    
-    return () => clearInterval(interval);
-  }, []);
+    // Only fetch data if location permission is granted
+    if (locationPermission === 'granted' || savedLocation) {
+      refreshData();
+      
+      // Auto-refresh every 5 seconds
+      const interval = setInterval(refreshData, 5000);
+      
+      return () => clearInterval(interval);
+    }
+  }, [locationPermission]);
 
   if (loading && !systemStatus) {
     return (
@@ -371,11 +489,63 @@ const LiveStreetView = () => {
     return acc;
   }, {});
 
+  // Show location permission modal if needed
+  if (showLocationModal && locationPermission === 'prompt') {
+    return (
+      <LocationPermissionModal>
+        <PermissionCard>
+          <FaLocationArrow size={50} style={{ color: '#00ff88', marginBottom: '20px' }} />
+          <PermissionTitle>Location Access Required</PermissionTitle>
+          <PermissionText>
+            This quantum security system requires your precise GPS location to:
+            <br />• Track sound cannons and dazzlers with millimeter precision
+            <br />• Enable NASA satellite connectivity for real-time monitoring
+            <br />• Provide street-level visual confirmation of threats
+            <br />• Activate emergency lost mode with immediate GPS transmission
+          </PermissionText>
+          <div>
+            <PermissionButton onClick={requestLocationPermission}>
+              Allow Location Access
+            </PermissionButton>
+            <PermissionButton 
+              onClick={() => {setLocationPermission('denied'); setShowLocationModal(false);}}
+              style={{ background: 'linear-gradient(45deg, #ff4757, #ff3742)' }}
+            >
+              Deny Access
+            </PermissionButton>
+          </div>
+        </PermissionCard>
+      </LocationPermissionModal>
+    );
+  }
+
+  if (locationPermission === 'denied') {
+    return (
+      <Container>
+        <Header>
+          <Title>Live Street View System</Title>
+          <Subtitle style={{ color: '#ff4757' }}>
+            Location access is required for satellite tracking and street monitoring
+          </Subtitle>
+          <PermissionButton onClick={() => setShowLocationModal(true)}>
+            Enable Location Access
+          </PermissionButton>
+        </Header>
+      </Container>
+    );
+  }
+
   return (
     <Container>
       <Header>
         <Title>Live Street View System</Title>
         <Subtitle>Real-time street monitoring with satellite integration</Subtitle>
+        {userLocation && (
+          <div style={{ color: '#00ff88', fontSize: '0.9rem', marginTop: '10px' }}>
+            Location: {userLocation.lat.toFixed(6)}, {userLocation.lng.toFixed(6)} 
+            (±{userLocation.accuracy?.toFixed(0)}m accuracy)
+          </div>
+        )}
       </Header>
 
       <StatusBar>
