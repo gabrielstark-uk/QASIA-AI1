@@ -24,11 +24,11 @@ class QuantumAnimationEngine {
       // Initialize Java zero-latency animation engine
       this.javaEngine = new JavaAnimationProcessor();
       
-      console.log('🔮 Quantum Animation Engine initialized with multi-language support');
-      console.log('📐 Julia mathematical precision engine: ACTIVE');
-      console.log('⚡ Java zero-latency processor: ACTIVE');
+      console.log('Quantum Animation Engine initialized with multi-language support');
+      console.log('Julia mathematical precision engine: ACTIVE');
+      console.log('Java zero-latency processor: ACTIVE');
     } catch (error) {
-      console.warn('⚠️ Falling back to JavaScript-only animations:', error.message);
+      console.warn('Falling back to JavaScript-only animations:', error.message);
     }
   }
 

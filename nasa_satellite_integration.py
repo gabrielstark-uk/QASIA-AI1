@@ -208,10 +208,10 @@ if __name__ == '__main__':
     import socket
     try:
         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        sock.bind(('0.0.0.0', 5009))
+        sock.bind(('0.0.0.0', 5015))
         sock.close()
-        logger.info("✅ Port 5009 available - Starting NASA service")
+        logger.info("✅ Port 5015 available - Starting NASA service")
     except Exception as e:
-        logger.error(f"❌ Port 5009 binding issue: {e}")
+        logger.error(f"❌ Port 5015 binding issue: {e}")
     
-    app.run(host='0.0.0.0', port=5009, debug=True, threaded=True)
+    app.run(host='0.0.0.0', port=5015, debug=True, threaded=True)
