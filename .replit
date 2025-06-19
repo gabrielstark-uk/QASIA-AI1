@@ -14,7 +14,7 @@ build = ["sh", "-c", "chmod +x ./build-and-deploy.sh && ./build-and-deploy.sh"]
 ignorePorts = true
 
 [workflows]
-runButton = "Project"
+runButton = "Frontend React App"
 
 [[workflows.workflow]]
 name = "Project"
