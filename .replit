@@ -14,7 +14,7 @@ build = ["sh", "-c", "chmod +x ./build-and-deploy.sh && ./build-and-deploy.sh"]
 ignorePorts = true
 
 [workflows]
-runButton = "Frontend React App"
+runButton = "Project"
 
 [[workflows.workflow]]
 name = "Project"
@@ -32,10 +32,6 @@ args = "Quantum Backend"
 [[workflows.workflow.tasks]]
 task = "workflow.run"
 args = "External Gateway"
-
-[[workflows.workflow.tasks]]
-task = "workflow.run"
-args = "Hardware Backend"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
@@ -60,6 +56,10 @@ args = "Satellite Facial Recognition"
 [[workflows.workflow.tasks]]
 task = "workflow.run"
 args = "NASA Satellite Integration"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Hardware Backend"
 
 [[workflows.workflow]]
 name = "Frontend React App"
@@ -90,15 +90,6 @@ author = "agent"
 task = "shell.exec"
 args = "python external_gateway.py"
 waitForPort = 3002
-
-[[workflows.workflow]]
-name = "Hardware Backend"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "python real_hardware_backend.py"
-waitForPort = 5002
 
 [[workflows.workflow]]
 name = "AI Assistant Backend"
@@ -153,6 +144,15 @@ author = "agent"
 task = "shell.exec"
 args = "python nasa_satellite_integration.py"
 waitForPort = 5009
+
+[[workflows.workflow]]
+name = "Hardware Backend"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python hardware_backend_fixed.py"
+waitForPort = 5002
 
 [[ports]]
 localPort = 3002

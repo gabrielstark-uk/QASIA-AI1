@@ -1579,6 +1579,7 @@ def generate_neutralization_report():
 
 def run_server():
     """Run the hardware wireless detection server"""
+    # Force reload - laser status method fix
     server_address = ('0.0.0.0', 5002)
     httpd = HTTPServer(server_address, WirelessThreatHandler)
     
