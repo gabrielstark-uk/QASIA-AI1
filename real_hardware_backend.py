@@ -21,6 +21,7 @@ from drone_defense_system import get_drone_defense_system
 from fiveg_5km_detector import get_fiveg_5km_detector
 from comprehensive_threat_reporter import generate_neutralization_report, get_recent_neutralization_reports
 from auracast_real_detector import get_real_auracast_detector
+from ada_laser_destructor import get_ada_laser_destructor
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -30,6 +31,7 @@ class WirelessThreatHandler(BaseHTTPRequestHandler):
     scanner = Enhanced1kmDetector()
     fiveg_detector = get_fiveg_5km_detector()
     real_auracast_detector = get_real_auracast_detector()
+    ada_laser_destructor = get_ada_laser_destructor()
     
     def do_GET(self):
         """Handle GET requests"""
@@ -92,6 +94,12 @@ class WirelessThreatHandler(BaseHTTPRequestHandler):
             self.handle_satellite_status()
         elif path == '/api/satellites/data':
             self.handle_satellite_data()
+        elif path == '/api/ada-laser/status':
+            self.handle_ada_laser_status()
+        elif path == '/api/ada-laser/scan-targets':
+            self.handle_ada_laser_scan()
+        elif path == '/api/ada-laser/destruction-log':
+            self.handle_ada_laser_log()
         else:
             self.wfile.write(json.dumps({'error': 'Endpoint not found'}).encode())
     
@@ -128,6 +136,12 @@ class WirelessThreatHandler(BaseHTTPRequestHandler):
             self.handle_auracast_block_transmitter()
         elif path == '/api/auracast/enhanced-neutralization':
             self.handle_enhanced_auracast_neutralization()
+        elif path == '/api/ada-laser/destroy-target':
+            self.handle_ada_laser_destroy_target()
+        elif path == '/api/ada-laser/area-sweep':
+            self.handle_ada_laser_area_sweep()
+        elif path == '/api/ada-laser/compile-module':
+            self.handle_ada_laser_compile()
         else:
             self.wfile.write(json.dumps({'error': 'Endpoint not found'}).encode())
     
@@ -1306,6 +1320,180 @@ def generate_neutralization_report():
                 'timestamp': datetime.now().isoformat()
             })
         return satellites
+
+    def handle_ada_laser_status(self):
+        """Handle ADA laser destructor system status"""
+        try:
+            status = self.ada_laser_destructor.get_destruction_status()
+            self.wfile.write(json.dumps(status).encode())
+        except Exception as e:
+            logger.error(f"ADA laser status error: {e}")
+            self.wfile.write(json.dumps({'error': str(e)}).encode())
+
+    def handle_ada_laser_scan(self):
+        """Handle 3km laser target scanning"""
+        try:
+            targets = self.ada_laser_destructor.scan_laser_targets_3km()
+            response = {
+                'status': 'scan_complete',
+                'timestamp': datetime.now().isoformat(),
+                'scan_radius': '3km',
+                'targets_found': len(targets),
+                'targets': [
+                    {
+                        'target_id': target.target_id,
+                        'laser_type': target.laser_type,
+                        'power_level': target.power_level,
+                        'frequency': target.frequency,
+                        'location': target.location,
+                        'distance': target.distance,
+                        'threat_level': target.threat_level.value,
+                        'verified': target.verified,
+                        'destruction_method': target.destruction_method.value if target.destruction_method else None,
+                        'estimated_destruction_time': target.estimated_destruction_time
+                    } for target in targets
+                ]
+            }
+            self.wfile.write(json.dumps(response).encode())
+        except Exception as e:
+            logger.error(f"ADA laser scan error: {e}")
+            self.wfile.write(json.dumps({'error': str(e)}).encode())
+
+    def handle_ada_laser_log(self):
+        """Handle ADA laser destruction log"""
+        try:
+            log_data = {
+                'destruction_log': [],
+                'system_status': self.ada_laser_destructor.get_destruction_status(),
+                'timestamp': datetime.now().isoformat()
+            }
+            self.wfile.write(json.dumps(log_data).encode())
+        except Exception as e:
+            logger.error(f"ADA laser log error: {e}")
+            self.wfile.write(json.dumps({'error': str(e)}).encode())
+
+    def handle_ada_laser_destroy_target(self):
+        """Handle single target destruction"""
+        try:
+            content_length = int(self.headers['Content-Length'])
+            post_data = self.rfile.read(content_length)
+            data = json.loads(post_data.decode())
+            
+            target_id = data.get('target_id')
+            if not target_id:
+                self.wfile.write(json.dumps({'error': 'Target ID required'}).encode())
+                return
+            
+            # Scan for targets first
+            targets = self.ada_laser_destructor.scan_laser_targets_3km()
+            target = next((t for t in targets if t.target_id == target_id), None)
+            
+            if not target:
+                self.wfile.write(json.dumps({'error': 'Target not found'}).encode())
+                return
+            
+            # Execute destruction
+            result = self.ada_laser_destructor.execute_laser_destruction(target)
+            self.wfile.write(json.dumps(result).encode())
+            
+        except Exception as e:
+            logger.error(f"ADA laser destruction error: {e}")
+            self.wfile.write(json.dumps({'error': str(e)}).encode())
+
+    def handle_ada_laser_area_sweep(self):
+        """Handle 3km area sweep destruction"""
+        try:
+            result = self.ada_laser_destructor.execute_area_sweep()
+            self.wfile.write(json.dumps(result).encode())
+        except Exception as e:
+            logger.error(f"ADA laser area sweep error: {e}")
+            self.wfile.write(json.dumps({'error': str(e)}).encode())
+
+    def handle_ada_laser_compile(self):
+        """Handle ADA module compilation"""
+        try:
+            content_length = int(self.headers['Content-Length'])
+            post_data = self.rfile.read(content_length)
+            data = json.loads(post_data.decode())
+            
+            ada_source = data.get('ada_source', '')
+            module_name = data.get('module_name', 'laser_module')
+            
+            success = self.ada_laser_destructor.compile_ada_destruction_module(ada_source, module_name)
+            
+            response = {
+                'compilation_success': success,
+                'module_name': module_name,
+                'timestamp': datetime.now().isoformat(),
+                'ada_available': self.ada_laser_destructor._check_ada_availability()
+            }
+            
+            self.wfile.write(json.dumps(response).encode())
+            
+        except Exception as e:
+            logger.error(f"ADA compilation error: {e}")
+            self.wfile.write(json.dumps({'error': str(e)}).encode())
+
+    def handle_ada_laser_status(self):
+        """Handle ADA laser destructor system status"""
+        try:
+            status = self.ada_laser_destructor.get_destruction_status()
+            self.wfile.write(json.dumps(status).encode())
+        except Exception as e:
+            logger.error(f"ADA laser status error: {e}")
+            self.wfile.write(json.dumps({'error': str(e)}).encode())
+
+    def handle_ada_laser_scan(self):
+        """Handle 3km laser target scanning"""
+        try:
+            targets = self.ada_laser_destructor.scan_laser_targets_3km()
+            
+            # Convert LaserTarget objects to dictionaries
+            targets_data = []
+            for target in targets:
+                targets_data.append({
+                    'target_id': target.target_id,
+                    'laser_type': target.laser_type,
+                    'power_level': target.power_level,
+                    'frequency': target.frequency,
+                    'location': target.location,
+                    'distance': target.distance,
+                    'threat_level': target.threat_level.value,
+                    'verified': target.verified,
+                    'destruction_method': target.destruction_method.value if target.destruction_method else None,
+                    'estimated_destruction_time': target.estimated_destruction_time
+                })
+            
+            response = {
+                'targets_found': len(targets),
+                'targets': targets_data,
+                'scan_timestamp': datetime.now().isoformat(),
+                'range_meters': 3000
+            }
+            
+            self.wfile.write(json.dumps(response).encode())
+            
+        except Exception as e:
+            logger.error(f"ADA laser scan error: {e}")
+            self.wfile.write(json.dumps({'error': str(e)}).encode())
+
+    def handle_ada_laser_log(self):
+        """Handle ADA laser destruction log"""
+        try:
+            # This would typically read from a log file or database
+            # For now, return basic system information
+            log_data = {
+                'system_status': 'OPERATIONAL',
+                'recent_destructions': [],
+                'total_destructions': self.ada_laser_destructor.get_destruction_status().get('total_destructions', 0),
+                'log_timestamp': datetime.now().isoformat()
+            }
+            
+            self.wfile.write(json.dumps(log_data).encode())
+            
+        except Exception as e:
+            logger.error(f"ADA laser log error: {e}")
+            self.wfile.write(json.dumps({'error': str(e)}).encode())
 
 def run_server():
     """Run the hardware wireless detection server"""
