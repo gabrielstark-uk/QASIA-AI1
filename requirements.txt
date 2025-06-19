@@ -31,3 +31,4 @@ face-recognition
 mediapipe
 opencv-python
 scikit-image
+twilio

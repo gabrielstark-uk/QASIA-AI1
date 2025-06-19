@@ -15,6 +15,7 @@ import AdminDashboard from './pages/AdminDashboard';
 import DroneDefenseControl from './pages/DroneDefenseControl';
 import SatelliteTracking from './pages/SatelliteTracking';
 import LiveStreetView from './pages/LiveStreetView';
+import LaserWeaponDefense from './pages/LaserWeaponDefense';
 import ErrorBoundary from './components/ErrorBoundary';
 import ElectrifiedBackground from './components/ElectrifiedBackground';
 import StartupAnimation from './components/StartupAnimation';
@@ -254,6 +255,10 @@ function App() {
                       <FaVideo />
                       Live Street View
                     </DropdownItem>
+                    <DropdownItem to="/laser-weapon-defense" onClick={() => setDropdownOpen(false)}>
+                      <FaBolt />
+                      Laser Weapon Defense
+                    </DropdownItem>
                     <DropdownItem to="/auracast-defense" onClick={() => setDropdownOpen(false)}>
                       <FaShieldAlt />
                       Auracast Defense
@@ -283,6 +288,7 @@ function App() {
                 <Route path="/drone-defense" element={<DroneDefenseControl />} />
                 <Route path="/satellite-tracking" element={<SatelliteTracking />} />
                 <Route path="/live-street-view" element={<LiveStreetView />} />
+                <Route path="/laser-weapon-defense" element={<LaserWeaponDefense />} />
               </Routes>
             </Content>
 

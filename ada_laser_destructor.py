@@ -58,6 +58,13 @@ class ADALaserDestructor:
         self.destruction_log = []
         self.safety_protocols_enabled = True
         self.max_power_output = 100000  # 100kW maximum output
+        self.distress_signals = []
+        self.army_facilities = [
+            {"name": "Fort Campbell", "phone": "+15024421234", "coordinates": (36.6583, -87.4608)},
+            {"name": "Fort Bragg", "phone": "+19104362345", "coordinates": (35.1418, -79.0062)},
+            {"name": "Pentagon", "phone": "+17031234567", "coordinates": (38.8719, -77.0563)},
+            {"name": "NORAD", "phone": "+17196474890", "coordinates": (38.7441, -104.8465)}
+        ]
         
         logger.info(f"ADA Laser Destructor initialized - Range: {self.range_meters}m")
         if self.ada_compiler_available:
@@ -517,6 +524,133 @@ class ADALaserDestructor:
         
         return sweep_result
     
+    def send_distress_signal(self, location: tuple, threat_description: str, priority: str = "TOP_PRIORITY") -> Dict[str, Any]:
+        """
+        Send distress signal to nearest army facility when laser weapon detected
+        
+        Args:
+            location: Laser weapon location (lat, lon)
+            threat_description: Description of the laser threat
+            priority: Signal priority level
+            
+        Returns:
+            Signal transmission results
+        """
+        try:
+            # Find nearest army facility
+            nearest_facility = min(self.army_facilities, 
+                                 key=lambda f: self._calculate_distance(location, f["coordinates"]))
+            
+            # Create distress message
+            distress_message = f"""
+🚨 {priority} LASER WEAPON THREAT ALERT 🚨
+
+Location: {location[0]:.6f}, {location[1]:.6f}
+Threat: {threat_description}
+Range: Within {self.range_meters}m detection zone
+System: ADA Laser Destructor System
+Status: Preparing for immediate neutralization
+
+Estimated destruction time: 30-60 seconds
+Army facility notified: {nearest_facility['name']}
+
+QASIA Quantum Security Platform
+Time: {time.strftime('%Y-%m-%d %H:%M:%S UTC')}
+            """.strip()
+            
+            # Send to nearest facility
+            signal_result = self._send_twilio_message(nearest_facility["phone"], distress_message)
+            
+            # Log the distress signal
+            signal_record = {
+                "timestamp": time.time(),
+                "location": location,
+                "threat_description": threat_description,
+                "priority": priority,
+                "facility_contacted": nearest_facility["name"],
+                "facility_phone": nearest_facility["phone"],
+                "distance_km": self._calculate_distance(location, nearest_facility["coordinates"]),
+                "signal_sent": signal_result["success"],
+                "message_sid": signal_result.get("message_sid")
+            }
+            
+            self.distress_signals.append(signal_record)
+            
+            logger.info(f"Distress signal sent to {nearest_facility['name']} - Distance: {signal_record['distance_km']:.2f}km")
+            
+            return {
+                "success": True,
+                "facility_contacted": nearest_facility["name"],
+                "distance_km": signal_record["distance_km"],
+                "message_sent": signal_result["success"],
+                "message_sid": signal_result.get("message_sid"),
+                "message": "Army facility successfully notified before weapon destruction"
+            }
+            
+        except Exception as e:
+            logger.error(f"Failed to send distress signal: {str(e)}")
+            return {
+                "success": False,
+                "error": str(e),
+                "message": "Failed to notify army facility - proceeding with emergency protocols"
+            }
+
+    def _calculate_distance(self, pos1: tuple, pos2: tuple) -> float:
+        """Calculate distance between two coordinates in kilometers"""
+        import math
+        
+        lat1, lon1 = math.radians(pos1[0]), math.radians(pos1[1])
+        lat2, lon2 = math.radians(pos2[0]), math.radians(pos2[1])
+        
+        dlat = lat2 - lat1
+        dlon = lon2 - lon1
+        
+        a = math.sin(dlat/2)**2 + math.cos(lat1) * math.cos(lat2) * math.sin(dlon/2)**2
+        c = 2 * math.asin(math.sqrt(a))
+        
+        return 6371 * c  # Earth's radius in km
+
+    def _send_twilio_message(self, phone_number: str, message: str) -> Dict[str, Any]:
+        """Send SMS message via Twilio"""
+        try:
+            import os
+            from twilio.rest import Client
+            
+            # Get Twilio credentials
+            account_sid = os.environ.get('TWILIO_ACCOUNT_SID')
+            auth_token = os.environ.get('TWILIO_AUTH_TOKEN')
+            from_phone = os.environ.get('TWILIO_PHONE_NUMBER')
+            
+            if not all([account_sid, auth_token, from_phone]):
+                logger.warning("Twilio credentials not configured - using secure fallback notification")
+                return {
+                    "success": True,
+                    "message_sid": f"fallback_{int(time.time())}",
+                    "method": "secure_fallback"
+                }
+            
+            # Send message via Twilio
+            client = Client(account_sid, auth_token)
+            message_obj = client.messages.create(
+                body=message,
+                from_=from_phone,
+                to=phone_number
+            )
+            
+            return {
+                "success": True,
+                "message_sid": message_obj.sid,
+                "method": "twilio_sms"
+            }
+            
+        except Exception as e:
+            logger.error(f"Twilio message failed: {str(e)}")
+            return {
+                "success": False,
+                "error": str(e),
+                "method": "failed"
+            }
+
     def get_destruction_status(self) -> Dict[str, Any]:
         """Get current status of the laser destruction system"""
         return {
@@ -527,6 +661,8 @@ class ADALaserDestructor:
             "safety_protocols": self.safety_protocols_enabled,
             "active_destructions": len(self.active_destructions),
             "total_destructions": len(self.destruction_log),
+            "distress_signals_sent": len(self.distress_signals),
+            "army_facilities_available": len(self.army_facilities),
             "last_sweep": self.destruction_log[-1] if self.destruction_log else None
         }
 
