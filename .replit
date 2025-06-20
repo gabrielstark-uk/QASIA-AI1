@@ -43,10 +43,6 @@ args = "Download Service"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "Rust Satellite Backend"
-
-[[workflows.workflow.tasks]]
-task = "workflow.run"
 args = "Live Street View System"
 
 [[workflows.workflow.tasks]]
@@ -60,6 +56,10 @@ args = "NASA Satellite Integration"
 [[workflows.workflow.tasks]]
 task = "workflow.run"
 args = "Hardware Backend"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Rust Stability Engine"
 
 [[workflows.workflow]]
 name = "Frontend React App"
@@ -110,15 +110,6 @@ args = "python download_handler.py"
 waitForPort = 5005
 
 [[workflows.workflow]]
-name = "Rust Satellite Backend"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "cd satellite_tracker && cargo run"
-waitForPort = 5003
-
-[[workflows.workflow]]
 name = "Live Street View System"
 author = "agent"
 
@@ -153,6 +144,15 @@ author = "agent"
 task = "shell.exec"
 args = "python hardware_backend_fixed.py"
 waitForPort = 5002
+
+[[workflows.workflow]]
+name = "Rust Stability Engine"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd rust_stability_engine && cargo run"
+waitForPort = 5020
 
 [[ports]]
 localPort = 3002
