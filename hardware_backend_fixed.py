@@ -470,11 +470,25 @@ class FixedWirelessThreatHandler(BaseHTTPRequestHandler):
 
 def run_fixed_server():
     """Run the fixed hardware wireless detection server"""
-    server_address = ('0.0.0.0', 5002)
-    httpd = HTTPServer(server_address, FixedWirelessThreatHandler)
-    logger.info("Fixed Hardware Wireless Detection Server starting on port 5002")
-    logger.info("ADA Laser Destructor system ready for operation")
-    httpd.serve_forever()
+    # Try multiple ports if 5002 is busy
+    ports_to_try = [5002, 5016, 5017, 5018]
+    
+    for port in ports_to_try:
+        try:
+            server_address = ('0.0.0.0', port)
+            httpd = HTTPServer(server_address, FixedWirelessThreatHandler)
+            logger.info(f"Fixed Hardware Wireless Detection Server starting on port {port}")
+            logger.info("ADA Laser Destructor system ready for operation")
+            httpd.serve_forever()
+            break
+        except OSError as e:
+            if e.errno == 98:  # Address already in use
+                logger.info(f"Port {port} in use, trying next port...")
+                continue
+            else:
+                raise e
+    else:
+        logger.error("All ports are in use, cannot start server")
 
 if __name__ == "__main__":
     run_fixed_server()

@@ -17,12 +17,13 @@ import SatelliteTracking from './pages/SatelliteTracking';
 import LiveStreetView from './pages/LiveStreetView';
 import LaserWeaponDefense from './pages/LaserWeaponDefense';
 import PhoneTracker from './pages/PhoneTracker';
+import SecurityStatusDashboard from './pages/SecurityStatusDashboard';
 import ErrorBoundary from './components/ErrorBoundary';
 import ElectrifiedBackground from './components/ElectrifiedBackground';
 import StartupAnimation from './components/StartupAnimation';
 import AIAssistant from './components/AIAssistant';
 import { globalTheme } from './styles/globalTheme';
-import { FaChevronDown, FaCog, FaShieldAlt, FaBolt, FaRadiation, FaEye, FaBroadcastTower, FaSatellite, FaVideo, FaPhone } from 'react-icons/fa';
+import { FaChevronDown, FaCog, FaShieldAlt, FaBolt, FaRadiation, FaEye, FaBroadcastTower, FaSatellite, FaVideo, FaPhone, FaTachometerAlt } from 'react-icons/fa';
 import './styles/index.css';
 
 // Animations
@@ -295,6 +296,7 @@ function App() {
                 <Route path="/live-street-view" element={<LiveStreetView />} />
                 <Route path="/laser-weapon-defense" element={<LaserWeaponDefense />} />
                 <Route path="/phone-tracker" element={<PhoneTracker />} />
+                <Route path="/security-dashboard" element={<SecurityStatusDashboard />} />
               </Routes>
             </Content>
 
