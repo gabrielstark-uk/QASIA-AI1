@@ -19,7 +19,10 @@ import {
   FaDesktop,
   FaApple,
   FaWindows,
-  FaLinux
+  FaLinux,
+  FaPhone,
+  FaSatellite,
+  FaVideo
 } from 'react-icons/fa';
 
 // Animations
@@ -40,6 +43,14 @@ const Container = styled.div`
   padding: 2rem;
   max-width: 1200px;
   margin: 0 auto;
+  
+  @media (max-width: 768px) {
+    padding: 1rem;
+  }
+  
+  @media (max-width: 480px) {
+    padding: 0.5rem;
+  }
 `;
 
 const HeroSection = styled.section`
@@ -48,6 +59,18 @@ const HeroSection = styled.section`
   background: radial-gradient(circle at center, rgba(0, 255, 255, 0.1) 0%, transparent 50%);
   border-radius: 20px;
   margin-bottom: 4rem;
+  
+  @media (max-width: 768px) {
+    padding: 3rem 1rem;
+    margin-bottom: 3rem;
+    border-radius: 16px;
+  }
+  
+  @media (max-width: 480px) {
+    padding: 2rem 0.5rem;
+    margin-bottom: 2rem;
+    border-radius: 12px;
+  }
 `;
 
 const Title = styled.h1`
@@ -100,6 +123,17 @@ const FeaturesGrid = styled.div`
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 2rem;
   margin-bottom: 4rem;
+  
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+  }
+  
+  @media (max-width: 480px) {
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
 `;
 
 const FeatureCard = styled.div`
@@ -116,6 +150,16 @@ const FeatureCard = styled.div`
     border-color: rgba(0, 255, 255, 0.5);
     transform: translateY(-5px);
     box-shadow: 0 10px 30px rgba(0, 255, 255, 0.2);
+  }
+  
+  @media (max-width: 768px) {
+    padding: 1.5rem;
+    border-radius: 12px;
+  }
+  
+  @media (max-width: 480px) {
+    padding: 1rem;
+    border-radius: 8px;
   }
 `;
 
@@ -301,6 +345,17 @@ const HomePage = () => {
       </HeroSection>
 
       <FeaturesGrid>
+        <FeatureCard as={Link} to="/phone-tracker">
+          <FeatureIcon>
+            <FaPhone />
+          </FeatureIcon>
+          <FeatureTitle>UK Phone Tracker</FeatureTitle>
+          <FeatureDescription>
+            ADA safety-critical UK phone tracking with authentic carrier networks,
+            Julia mathematical analysis, and Rust satellite integration for precise location data.
+          </FeatureDescription>
+        </FeatureCard>
+
         <FeatureCard as={Link} to="/audio-master">
           <FeatureIcon>
             <FaMicrophone />

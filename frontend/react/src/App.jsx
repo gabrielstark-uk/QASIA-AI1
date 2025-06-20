@@ -16,12 +16,13 @@ import DroneDefenseControl from './pages/DroneDefenseControl';
 import SatelliteTracking from './pages/SatelliteTracking';
 import LiveStreetView from './pages/LiveStreetView';
 import LaserWeaponDefense from './pages/LaserWeaponDefense';
+import PhoneTracker from './pages/PhoneTracker';
 import ErrorBoundary from './components/ErrorBoundary';
 import ElectrifiedBackground from './components/ElectrifiedBackground';
 import StartupAnimation from './components/StartupAnimation';
 import AIAssistant from './components/AIAssistant';
 import { globalTheme } from './styles/globalTheme';
-import { FaChevronDown, FaCog, FaShieldAlt, FaBolt, FaRadiation, FaEye, FaBroadcastTower, FaSatellite, FaVideo } from 'react-icons/fa';
+import { FaChevronDown, FaCog, FaShieldAlt, FaBolt, FaRadiation, FaEye, FaBroadcastTower, FaSatellite, FaVideo, FaPhone } from 'react-icons/fa';
 import './styles/index.css';
 
 // Animations
@@ -259,6 +260,10 @@ function App() {
                       <FaBolt />
                       Laser Weapon Defense
                     </DropdownItem>
+                    <DropdownItem to="/phone-tracker" onClick={() => setDropdownOpen(false)}>
+                      <FaPhone />
+                      UK Phone Tracker
+                    </DropdownItem>
                     <DropdownItem to="/auracast-defense" onClick={() => setDropdownOpen(false)}>
                       <FaShieldAlt />
                       Auracast Defense
@@ -289,6 +294,7 @@ function App() {
                 <Route path="/satellite-tracking" element={<SatelliteTracking />} />
                 <Route path="/live-street-view" element={<LiveStreetView />} />
                 <Route path="/laser-weapon-defense" element={<LaserWeaponDefense />} />
+                <Route path="/phone-tracker" element={<PhoneTracker />} />
               </Routes>
             </Content>
 

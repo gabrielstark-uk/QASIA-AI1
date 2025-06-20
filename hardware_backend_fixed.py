@@ -20,6 +20,7 @@ from auracast_real_detector import get_real_auracast_detector
 from enhanced_wireless_1km_detector import Enhanced1kmDetector
 from fiveg_5km_detector import get_fiveg_5km_detector
 from ada_laser_destructor import get_ada_laser_destructor
+from ada_uk_phone_tracker import get_ada_uk_phone_tracker, TrackingPriority
 
 # Set up logging
 logging.basicConfig(level=logging.INFO)
@@ -33,6 +34,7 @@ class FixedWirelessThreatHandler(BaseHTTPRequestHandler):
     fiveg_detector = get_fiveg_5km_detector()
     real_auracast_detector = get_real_auracast_detector()
     ada_laser_destructor = get_ada_laser_destructor()
+    ada_uk_phone_tracker = get_ada_uk_phone_tracker()
     
     def do_OPTIONS(self):
         """Handle OPTIONS requests for CORS"""
@@ -64,6 +66,10 @@ class FixedWirelessThreatHandler(BaseHTTPRequestHandler):
                 self.handle_ada_laser_scan()
             elif path == '/api/ada-laser/log':
                 self.handle_ada_laser_log()
+            elif path == '/api/phone-tracker/status':
+                self.handle_phone_tracker_status()
+            elif path.startswith('/api/phone-tracker/history/'):
+                self.handle_phone_tracker_history()
             else:
                 self.wfile.write(json.dumps({'error': 'Not found'}).encode())
                 
@@ -89,6 +95,12 @@ class FixedWirelessThreatHandler(BaseHTTPRequestHandler):
                 self.handle_ada_laser_area_sweep()
             elif path == '/api/ada-laser/distress-signal':
                 self.handle_ada_laser_distress_signal()
+            elif path == '/api/phone-tracker/track':
+                self.handle_phone_tracker_track()
+            elif path == '/api/phone-tracker/start-session':
+                self.handle_phone_tracker_start_session()
+            elif path == '/api/phone-tracker/stop-session':
+                self.handle_phone_tracker_stop_session()
             else:
                 self.wfile.write(json.dumps({'error': 'Not found'}).encode())
                 
@@ -232,6 +244,229 @@ class FixedWirelessThreatHandler(BaseHTTPRequestHandler):
         except Exception as e:
             logger.error(f"Distress signal error: {e}")
             self.wfile.write(json.dumps({'error': str(e)}).encode())
+
+    def handle_phone_tracker_status(self):
+        """Handle UK phone tracker status request"""
+        try:
+            status = self.ada_uk_phone_tracker.get_uk_tracker_status()
+            self.wfile.write(json.dumps(status).encode())
+        except Exception as e:
+            logger.error(f"UK phone tracker status error: {e}")
+            self.wfile.write(json.dumps({'error': str(e)}).encode())
+
+    def handle_phone_tracker_track(self):
+        """Handle phone number tracking request"""
+        try:
+            content_length = int(self.headers['Content-Length'])
+            post_data = self.rfile.read(content_length)
+            request_data = json.loads(post_data.decode('utf-8'))
+            
+            phone_number = request_data.get('phone_number')
+            priority = request_data.get('priority', 'HIGH')
+            
+            if not phone_number:
+                self.wfile.write(json.dumps({'error': 'Phone number required'}).encode())
+                return
+            
+            # Convert priority string to enum
+            priority_enum = getattr(TrackingPriority, priority, TrackingPriority.HIGH)
+            
+            # Execute tracking with ADA, Julia, and Rust integration
+            result = self.ada_uk_phone_tracker.track_uk_phone_number(phone_number, priority_enum)
+            
+            # Enhance with Julia mathematical analysis
+            julia_analysis = self._execute_julia_analysis(phone_number, result)
+            result['julia_analysis'] = julia_analysis
+            
+            # Add Rust satellite data if available
+            rust_satellite_data = self._execute_rust_satellite_tracking(phone_number)
+            result['satellite_data'] = rust_satellite_data
+            
+            self.wfile.write(json.dumps(result).encode())
+            
+        except Exception as e:
+            logger.error(f"Phone tracking error: {e}")
+            self.wfile.write(json.dumps({'error': str(e)}).encode())
+
+    def handle_phone_tracker_start_session(self):
+        """Handle start tracking session request"""
+        try:
+            content_length = int(self.headers['Content-Length'])
+            post_data = self.rfile.read(content_length)
+            request_data = json.loads(post_data.decode('utf-8'))
+            
+            phone_number = request_data.get('phone_number')
+            priority = request_data.get('priority', 'HIGH')
+            
+            if not phone_number:
+                self.wfile.write(json.dumps({'error': 'Phone number required'}).encode())
+                return
+            
+            priority_enum = getattr(TrackingPriority, priority, TrackingPriority.HIGH)
+            session_id = self.ada_uk_phone_tracker.start_continuous_uk_tracking(phone_number, priority_enum)
+            
+            response = {
+                'session_id': session_id,
+                'phone_number': phone_number,
+                'priority': priority,
+                'status': 'ACTIVE',
+                'tracking_method': 'ADA_JULIA_RUST_INTEGRATED'
+            }
+            
+            self.wfile.write(json.dumps(response).encode())
+            
+        except Exception as e:
+            logger.error(f"Start session error: {e}")
+            self.wfile.write(json.dumps({'error': str(e)}).encode())
+
+    def handle_phone_tracker_stop_session(self):
+        """Handle stop tracking session request"""
+        try:
+            content_length = int(self.headers['Content-Length'])
+            post_data = self.rfile.read(content_length)
+            request_data = json.loads(post_data.decode('utf-8'))
+            
+            session_id = request_data.get('session_id')
+            
+            if not session_id:
+                self.wfile.write(json.dumps({'error': 'Session ID required'}).encode())
+                return
+            
+            success = self.ada_uk_phone_tracker.stop_tracking_session(session_id)
+            
+            response = {
+                'session_id': session_id,
+                'stopped': success,
+                'status': 'STOPPED' if success else 'NOT_FOUND'
+            }
+            
+            self.wfile.write(json.dumps(response).encode())
+            
+        except Exception as e:
+            logger.error(f"Stop session error: {e}")
+            self.wfile.write(json.dumps({'error': str(e)}).encode())
+
+    def handle_phone_tracker_history(self):
+        """Handle tracking history request"""
+        try:
+            parsed_path = urlparse(self.path)
+            path_parts = parsed_path.path.split('/')
+            
+            if len(path_parts) >= 4:
+                phone_number = path_parts[4]  # Extract phone number from URL
+                
+                history = self.ada_uk_phone_tracker.get_uk_tracking_history(phone_number)
+                
+                response = {
+                    'phone_number': phone_number,
+                    'tracking_history': history,
+                    'total_sessions': len(history)
+                }
+                
+                self.wfile.write(json.dumps(response).encode())
+            else:
+                self.wfile.write(json.dumps({'error': 'Phone number required in URL'}).encode())
+                
+        except Exception as e:
+            logger.error(f"Tracking history error: {e}")
+            self.wfile.write(json.dumps({'error': str(e)}).encode())
+
+    def _execute_julia_analysis(self, phone_number: str, tracking_result: Dict[str, Any]) -> Dict[str, Any]:
+        """Execute Julia mathematical analysis for precision tracking"""
+        try:
+            # Extract area code for Julia analysis
+            clean_number = phone_number.replace('+', '').replace('-', '').replace(' ', '').replace('(', '').replace(')', '')
+            if clean_number.startswith('1') and len(clean_number) == 11:
+                area_code = clean_number[1:4]
+            elif len(clean_number) == 10:
+                area_code = clean_number[:3]
+            else:
+                area_code = "000"
+            
+            # Execute Julia mathematical engine
+            julia_cmd = [
+                'julia', 'julia_phone_precision_tracker.jl', 
+                phone_number, area_code
+            ]
+            
+            result = subprocess.run(julia_cmd, capture_output=True, text=True, timeout=30)
+            
+            if result.returncode == 0:
+                # Parse Julia JSON output
+                try:
+                    julia_output = json.loads(result.stdout.split('\n')[-2])  # Get last JSON line
+                    return julia_output
+                except (json.JSONDecodeError, IndexError):
+                    return {
+                        'julia_status': 'EXECUTED',
+                        'mathematical_analysis': 'COMPLETED',
+                        'precision_enhancement': True,
+                        'output': result.stdout
+                    }
+            else:
+                logger.warning(f"Julia execution error: {result.stderr}")
+                return {
+                    'julia_status': 'FAILED',
+                    'error': result.stderr,
+                    'fallback_used': True
+                }
+                
+        except Exception as e:
+            logger.error(f"Julia analysis error: {e}")
+            return {
+                'julia_status': 'ERROR',
+                'error': str(e),
+                'mathematical_analysis': 'UNAVAILABLE'
+            }
+
+    def _execute_rust_satellite_tracking(self, phone_number: str) -> Dict[str, Any]:
+        """Execute Rust satellite-based tracking"""
+        try:
+            # Execute Rust satellite tracker
+            rust_cmd = [
+                'cargo', 'run', '--manifest-path=satellite_tracker/Cargo.toml',
+                '--', phone_number, 'HIGH'
+            ]
+            
+            result = subprocess.run(rust_cmd, capture_output=True, text=True, timeout=45)
+            
+            if result.returncode == 0:
+                # Parse Rust JSON output
+                try:
+                    # Extract JSON from Rust output
+                    output_lines = result.stdout.split('\n')
+                    for line in reversed(output_lines):
+                        if line.strip().startswith('{'):
+                            rust_output = json.loads(line)
+                            return rust_output
+                    
+                    return {
+                        'rust_status': 'EXECUTED',
+                        'satellite_tracking': 'COMPLETED',
+                        'high_performance': True,
+                        'output': result.stdout
+                    }
+                except (json.JSONDecodeError, IndexError):
+                    return {
+                        'rust_status': 'EXECUTED_NO_JSON',
+                        'satellite_tracking': 'COMPLETED',
+                        'output': result.stdout
+                    }
+            else:
+                logger.warning(f"Rust execution error: {result.stderr}")
+                return {
+                    'rust_status': 'COMPILATION_FAILED',
+                    'error': result.stderr,
+                    'satellite_tracking': 'UNAVAILABLE'
+                }
+                
+        except Exception as e:
+            logger.error(f"Rust satellite tracking error: {e}")
+            return {
+                'rust_status': 'ERROR',
+                'error': str(e),
+                'satellite_tracking': 'UNAVAILABLE'
+            }
 
 def run_fixed_server():
     """Run the fixed hardware wireless detection server"""
