@@ -1,13 +1,16 @@
 /**
- * API utility functions for making requests to the backend
+ * Ultra-Fast API utility functions with zero-latency optimization
  */
+
+import fastApiClient from './FastApiClient.js';
+import zeroLatencyOptimizer from './ZeroLatencyOptimizer.js';
 
 const API_BASE_URL = process.env.NODE_ENV === 'production' 
   ? '/api' 
-  : 'http://localhost:80/api';
+  : 'http://localhost:3002/api';
 
 /**
- * Make a request to the API
+ * Make a high-performance request to the API with optimization
  * @param {string} endpoint - The API endpoint
  * @param {object} options - Request options
  * @returns {Promise} Response promise
@@ -15,31 +18,27 @@ const API_BASE_URL = process.env.NODE_ENV === 'production'
 export const requestAPI = async (endpoint, options = {}) => {
   const url = `${API_BASE_URL}${endpoint}`;
   
-  const defaultOptions = {
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  };
-
-  const requestOptions = {
-    ...defaultOptions,
-    ...options,
-    headers: {
-      ...defaultOptions.headers,
-      ...options.headers,
-    },
-  };
-
   try {
-    const response = await fetch(url, requestOptions);
+    // Use zero-latency optimizer for maximum performance
+    const response = await zeroLatencyOptimizer.fastFetch(url, {
+      headers: {
+        'Content-Type': 'application/json',
+        ...options.headers,
+      },
+      ...options
+    });
     
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-    
-    return await response.json();
+    return response;
   } catch (error) {
     console.error('API request failed:', error);
+    
+    // Fallback to standard fetch with retry logic
+    const retryCount = options.retryCount || 0;
+    if (retryCount < 3) {
+      await new Promise(resolve => setTimeout(resolve, Math.pow(2, retryCount) * 100));
+      return requestAPI(endpoint, { ...options, retryCount: retryCount + 1 });
+    }
+    
     throw error;
   }
 };

@@ -51,15 +51,15 @@ args = "Satellite Facial Recognition"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "NASA Satellite Integration"
-
-[[workflows.workflow.tasks]]
-task = "workflow.run"
 args = "Hardware Backend"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "Rust Stability Engine"
+args = "24/7 Neutralization System"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Abuse Detection System"
 
 [[workflows.workflow]]
 name = "Frontend React App"
@@ -128,15 +128,6 @@ args = "python satellite_facial_recognition_system.py"
 waitForPort = 5014
 
 [[workflows.workflow]]
-name = "NASA Satellite Integration"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "python nasa_satellite_integration.py"
-waitForPort = 5009
-
-[[workflows.workflow]]
 name = "Hardware Backend"
 author = "agent"
 
@@ -146,13 +137,21 @@ args = "python hardware_backend_fixed.py"
 waitForPort = 5002
 
 [[workflows.workflow]]
-name = "Rust Stability Engine"
+name = "24/7 Neutralization System"
 author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "cd rust_stability_engine && cargo run"
-waitForPort = 5020
+args = "python continuous_24_7_neutralizer.py"
+
+[[workflows.workflow]]
+name = "Abuse Detection System"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python abuse_detection_backend.py"
+waitForPort = 3003
 
 [[ports]]
 localPort = 3002

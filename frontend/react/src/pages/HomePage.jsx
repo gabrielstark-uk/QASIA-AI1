@@ -1,8 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import styled, { keyframes } from 'styled-components';
 import QuantumVisualization from './QuantumVisualization';
 import HomepageSecurityDashboard from '../components/HomepageSecurityDashboard';
+import RealTimeNeutralizationMonitor from '../components/RealTimeNeutralizationMonitor';
+import EnvironmentAbuseMonitor from '../components/EnvironmentAbuseMonitor';
+import PerformanceMetricsDashboard from '../components/PerformanceMetricsDashboard';
+import { use24_7Monitoring } from '../hooks/useQuantumOptimization';
+import zeroLatencyOptimizer from '../utils/ZeroLatencyOptimizer';
 import { 
   FaShieldAlt, 
   FaBolt, 
@@ -502,6 +507,21 @@ const HomePage = () => {
 
       {/* Real-time Security Dashboard */}
       <HomepageSecurityDashboard />
+
+      {/* 24/7 Neutralization Monitor */}
+      <Suspense fallback={<div style={{ color: '#00ff41', textAlign: 'center', padding: '2rem' }}>Loading real-time monitoring...</div>}>
+        <RealTimeNeutralizationMonitor />
+      </Suspense>
+
+      {/* Environment Abuse Detection Monitor */}
+      <Suspense fallback={<div style={{ color: '#ff8c42', textAlign: 'center', padding: '2rem' }}>Loading abuse detection...</div>}>
+        <EnvironmentAbuseMonitor />
+      </Suspense>
+
+      {/* Performance Metrics Dashboard */}
+      <Suspense fallback={<div style={{ color: '#00ffff', textAlign: 'center', padding: '2rem' }}>Loading performance metrics...</div>}>
+        <PerformanceMetricsDashboard />
+      </Suspense>
 
       <StatsSection>
         <h2 style={{ color: 'white', marginBottom: '1rem' }}>System Performance</h2>
