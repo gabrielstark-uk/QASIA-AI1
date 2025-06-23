@@ -105,31 +105,31 @@ class QuantumDefenseEngine:
     def _check_ada_availability(self):
         """Check if ADA compiler is available"""
         try:
-            result = subprocess.run(['gnat', '--version'], capture_output=True, text=True)
+            result = subprocess.run(['gnat', '--version'], capture_output=True, text=True, shell=False, timeout=10)
             return result.returncode == 0
-        except FileNotFoundError:
+        except (FileNotFoundError, subprocess.TimeoutExpired):
             return False
     
     def _check_julia_availability(self):
         """Check if Julia is available"""
         try:
-            result = subprocess.run(['julia', '--version'], capture_output=True, text=True)
+            result = subprocess.run(['julia', '--version'], capture_output=True, text=True, shell=False, timeout=10)
             return result.returncode == 0
-        except FileNotFoundError:
+        except (FileNotFoundError, subprocess.TimeoutExpired):
             return False
     
     def _check_r_availability(self):
         """Check if R is available"""
         try:
-            result = subprocess.run(['R', '--version'], capture_output=True, text=True)
+            result = subprocess.run(['R', '--version'], capture_output=True, text=True, shell=False, timeout=10)
             return result.returncode == 0
-        except FileNotFoundError:
+        except (FileNotFoundError, subprocess.TimeoutExpired):
             return False
     
     def _check_cpp_availability(self):
         """Check if C++ compiler is available"""
         try:
-            result = subprocess.run(['g++', '--version'], capture_output=True, text=True)
+            result = subprocess.run(['g++', '--version'], capture_output=True, text=True, shell=False, timeout=10)
             return result.returncode == 0
         except FileNotFoundError:
             return False

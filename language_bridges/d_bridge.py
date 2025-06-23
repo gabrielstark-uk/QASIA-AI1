@@ -43,11 +43,14 @@ class DBridge:
     def _check_d_available(self) -> bool:
         """Check if D compiler is installed and available."""
         try:
+            # Use explicit command list with shell=False for security
             result = subprocess.run(
                 ['dmd', '--version'],
                 capture_output=True,
                 text=True,
-                check=False
+                check=False,
+                shell=False,
+                timeout=10
             )
             
             if result.returncode == 0:

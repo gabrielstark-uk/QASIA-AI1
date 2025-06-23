@@ -50,11 +50,13 @@ class ChuckBridge:
         Check if ChucK is installed on the system
         """
         try:
+            # Secure subprocess call with explicit arguments
             process = subprocess.run(["chuck", "--version"], 
                                    stdout=subprocess.PIPE, 
                                    stderr=subprocess.PIPE,
                                    text=True,
-                                   timeout=2)
+                                   timeout=2,
+                                   shell=False)
             return process.returncode == 0
         except (subprocess.SubprocessError, FileNotFoundError):
             return False
@@ -67,11 +69,13 @@ class ChuckBridge:
             return None
             
         try:
-            # Try to find chuck in PATH
+            # Try to find chuck in PATH - secure subprocess call
             process = subprocess.run(["which", "chuck"], 
                                    stdout=subprocess.PIPE, 
                                    stderr=subprocess.PIPE,
-                                   text=True)
+                                   text=True,
+                                   shell=False,
+                                   timeout=5)
             if process.returncode == 0:
                 return process.stdout.strip()
         except subprocess.SubprocessError:
@@ -139,12 +143,19 @@ recorder.closeFile();
             rec_file_path = ck_file_path
             
         try:
-            # Execute the ChucK code
-            process = subprocess.run([self.chuck_path, rec_file_path], 
+            # Execute the ChucK code - filter out None values
+            cmd = [path for path in [self.chuck_path, rec_file_path] if path is not None]
+            if not cmd or len(cmd) < 2:
+                logger.error("Invalid ChucK command - missing executable or file path")
+                return None
+                
+            timeout = max(10, duration + 5) if duration else 15  # Ensure timeout is defined
+            process = subprocess.run(cmd, 
                                     stdout=subprocess.PIPE, 
                                     stderr=subprocess.PIPE,
                                     text=True,
-                                    timeout=duration + 5)  # Allow some extra time for processing
+                                    shell=False,
+                                    timeout=timeout)
                                     
             if process.returncode != 0:
                 logger.error(f"ChucK execution failed: {process.stderr}")
@@ -205,11 +216,17 @@ recorder.closeFile();
             ck_file_path = ck_file.name
             
         try:
-            # Start the ChucK process
-            process = subprocess.Popen([self.chuck_path, ck_file_path], 
+            # Start the ChucK process - filter out None values
+            cmd = [path for path in [self.chuck_path, ck_file_path] if path is not None]
+            if not cmd or len(cmd) < 2:
+                logger.error("Invalid ChucK command - missing executable or file path")
+                return None
+                
+            process = subprocess.Popen(cmd, 
                                      stdout=subprocess.PIPE, 
                                      stderr=subprocess.PIPE,
-                                     text=True)
+                                     text=True,
+                                     shell=False)
                                      
             # Store the process and file path for later cleanup
             self.running_processes[process_id] = {
@@ -276,6 +293,10 @@ recorder.closeFile();
             logger.error("ChucK is not installed. Cannot process audio.")
             return None
             
+        # Set timeout early for all code paths
+        duration = len(audio_array) / sample_rate
+        timeout = max(10, duration * 2)
+        
         # Create temporary files for input and output
         with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as in_file:
             input_path = in_file.name
@@ -322,14 +343,20 @@ output.closeFile();
             ck_file_path = ck_file.name
             
         try:
-            # Execute the ChucK code
+            # Execute the ChucK code - filter out None values
+            cmd = [path for path in [self.chuck_path, ck_file_path] if path is not None]
+            if not cmd or len(cmd) < 2:
+                logger.error("Invalid ChucK command - missing executable or file path")
+                return None
+                
             duration = len(audio_array) / sample_rate  # Estimate duration in seconds
             timeout = max(10, duration * 2)  # Allow extra time for processing
             
-            process = subprocess.run([self.chuck_path, ck_file_path], 
+            process = subprocess.run(cmd, 
                                     stdout=subprocess.PIPE, 
                                     stderr=subprocess.PIPE,
                                     text=True,
+                                    shell=False,
                                     timeout=timeout)
                                     
             if process.returncode != 0:

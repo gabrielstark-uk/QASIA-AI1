@@ -102,7 +102,10 @@ class ADALaserDestructor:
                 f.write(ada_source)
                 ada_file = f.name
             
-            # Compile with safety-critical settings
+            # Compile with safety-critical settings - sanitized command construction
+            import shlex
+            safe_ada_file = shlex.quote(ada_file)
+            
             compile_cmd = [
                 'gnat', 'compile',
                 '-gnatwa',  # Enable all warnings
@@ -110,7 +113,7 @@ class ADALaserDestructor:
                 '-gnaty',   # Enable style checks
                 '-gnat2012', # Use Ada 2012 standard
                 '-O3',      # Optimize for performance
-                ada_file
+                safe_ada_file
             ]
             
             result = subprocess.run(compile_cmd, capture_output=True, text=True, timeout=30)

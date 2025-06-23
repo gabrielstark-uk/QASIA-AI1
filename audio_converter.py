@@ -62,11 +62,11 @@ class AudioConverter:
             # Special handling for video files
             if self.is_video_format(file_extension):
                 logger.info(f"Using FFmpeg to extract audio from video file: {temp_input_path}")
-                # Use FFmpeg directly to extract audio from video
+                # Use FFmpeg directly to extract audio from video - secure subprocess call
                 subprocess.run(
                     ['ffmpeg', '-i', temp_input_path, '-vn', '-acodec', 'pcm_s16le', 
                      '-ar', '44100', '-ac', '2', '-y', temp_output_path],
-                    check=True, capture_output=True
+                    check=True, capture_output=True, shell=False, timeout=30
                 )
                 
                 # Read the WAV file
@@ -76,11 +76,11 @@ class AudioConverter:
             # Special handling for m4a files that often cause issues with pydub
             if file_extension == 'm4a':
                 logger.info(f"Using FFmpeg directly for m4a file: {temp_input_path}")
-                # Use FFmpeg directly for m4a files
+                # Use FFmpeg directly for m4a files - secure subprocess call
                 subprocess.run(
                     ['ffmpeg', '-i', temp_input_path, '-acodec', 'pcm_s16le', 
                      '-ar', '44100', '-ac', '2', '-y', temp_output_path],
-                    check=True, capture_output=True
+                    check=True, capture_output=True, shell=False, timeout=30
                 )
                 
                 # Read the WAV file
@@ -98,11 +98,11 @@ class AudioConverter:
                 return audio_array, sample_rate, temp_output_path
             except Exception as e:
                 logger.warning(f"Pydub conversion failed: {str(e)}. Falling back to FFmpeg.")
-                # Fallback to FFmpeg if pydub fails
+                # Fallback to FFmpeg if pydub fails - secure subprocess call
                 subprocess.run(
                     ['ffmpeg', '-i', temp_input_path, '-acodec', 'pcm_s16le', 
                      '-ar', '44100', '-ac', '2', '-y', temp_output_path],
-                    check=True, capture_output=True
+                    check=True, capture_output=True, shell=False, timeout=30
                 )
                 
                 # Read the WAV file
@@ -157,11 +157,11 @@ class AudioConverter:
             # Special handling for video files
             if self.is_video_format(file_extension):
                 logger.info(f"Using FFmpeg to extract audio from video file: {input_path}")
-                # Use FFmpeg directly to extract audio from video
+                # Use FFmpeg directly to extract audio from video - secure subprocess call
                 subprocess.run(
                     ['ffmpeg', '-i', input_path, '-vn', '-acodec', 'pcm_s16le', 
                      '-ar', '44100', '-ac', '2', '-y', temp_output_path],
-                    check=True, capture_output=True
+                    check=True, capture_output=True, shell=False, timeout=30
                 )
                 
                 # Read the WAV file
@@ -171,11 +171,11 @@ class AudioConverter:
             # Special handling for m4a files that often cause issues with pydub
             if file_extension == 'm4a':
                 logger.info(f"Using FFmpeg directly for m4a file: {input_path}")
-                # Use FFmpeg directly for m4a files
+                # Use FFmpeg directly for m4a files - secure subprocess call
                 subprocess.run(
                     ['ffmpeg', '-i', input_path, '-acodec', 'pcm_s16le', 
                      '-ar', '44100', '-ac', '2', '-y', temp_output_path],
-                    check=True, capture_output=True
+                    check=True, capture_output=True, shell=False, timeout=30
                 )
                 
                 # Read the WAV file
@@ -193,11 +193,11 @@ class AudioConverter:
                 return audio_array, sample_rate, temp_output_path
             except Exception as e:
                 logger.warning(f"Pydub conversion failed: {str(e)}. Falling back to FFmpeg.")
-                # Fallback to FFmpeg if pydub fails
+                # Fallback to FFmpeg if pydub fails - secure subprocess call
                 subprocess.run(
                     ['ffmpeg', '-i', input_path, '-acodec', 'pcm_s16le', 
                      '-ar', '44100', '-ac', '2', '-y', temp_output_path],
-                    check=True, capture_output=True
+                    check=True, capture_output=True, shell=False, timeout=30
                 )
                 
                 # Read the WAV file
