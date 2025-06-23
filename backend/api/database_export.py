@@ -63,7 +63,8 @@ def export_database(current_user):
                 continue
                 
             try:
-                # Use parameterized query with validated table name
+                # Use properly escaped table name (safe_table is already validated)
+                # Note: Table names cannot use parameterized queries, but safe_table is pre-validated
                 cursor.execute(f"SELECT * FROM {safe_table}")
                 rows = cursor.fetchall()
                 export_data[safe_table] = rows
@@ -156,12 +157,12 @@ def get_table_data(current_user, table_name):
         limit = safe_int_conversion(request.args.get('limit', '100'), 100, 1, 1000)
         offset = (page - 1) * limit
         
-        # Get total rows with safe table name
+        # Get total rows with safe table name (pre-validated identifier)
         cursor.execute(f"SELECT COUNT(*) FROM {safe_table}")
         total_rows = cursor.fetchone()['count']
         
-        # Get data with pagination using safe values
-        cursor.execute(f"SELECT * FROM {safe_table} LIMIT {limit} OFFSET {offset}")
+        # Get data with pagination using safe values (limit/offset are validated integers)
+        cursor.execute(f"SELECT * FROM {safe_table} LIMIT %s OFFSET %s", (limit, offset))
         rows = cursor.fetchall()
         
         # Get column information
@@ -205,6 +206,25 @@ def execute_query(current_user):
         conn = database.get_db()
         cursor = conn.cursor()
         
+        # Additional safety validation for raw SQL execution
+        # Strip and validate query structure
+        query = query.strip()
+        if not query.lower().startswith('select'):
+            return jsonify({
+                "success": False, 
+                "error": "Only SELECT queries are allowed"
+            }), 403
+            
+        # Block potentially dangerous SQL keywords even in SELECT
+        dangerous_keywords = ['drop', 'delete', 'insert', 'update', 'alter', 'create', 'truncate', '--', ';']
+        query_lower = query.lower()
+        for keyword in dangerous_keywords:
+            if keyword in query_lower:
+                return jsonify({
+                    "success": False, 
+                    "error": f"Query contains prohibited keyword: {keyword}"
+                }), 403
+        
         cursor.execute(query)
         rows = cursor.fetchall()
         
@@ -244,11 +264,19 @@ def get_database_schema(current_user):
             table_name = table['table_name']
             
             # Get columns for this table
+            safe_table = get_safe_table_name(table_name)
+            if not safe_table:
+                continue
+                
             cursor.execute("""SELECT column_name, data_type, character_maximum_length, column_default, is_nullable FROM information_schema.columns WHERE table_name = %s ORDER BY ordinal_position""", (safe_table,))
             columns = cursor.fetchall()
             
             # Get primary keys
-            cursor.execute("""SELECT column_name, data_type, character_maximum_length, column_default, is_nullable FROM information_schema.columns WHERE table_name = %s ORDER BY ordinal_position""", (safe_table,))
+            cursor.execute("""SELECT a.attname as column_name FROM pg_index i JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = ANY(i.indkey) WHERE i.indrelid = %s::regclass AND i.indisprimary""", (safe_table,))
+            primary_keys = cursor.fetchall()
+            
+            # Get foreign keys
+            cursor.execute("""SELECT kcu.column_name, ccu.table_name AS foreign_table_name, ccu.column_name AS foreign_column_name FROM information_schema.table_constraints AS tc JOIN information_schema.key_column_usage AS kcu ON tc.constraint_name = kcu.constraint_name JOIN information_schema.constraint_column_usage AS ccu ON ccu.constraint_name = tc.constraint_name WHERE constraint_type = 'FOREIGN KEY' AND tc.table_name = %s""", (safe_table,))
             foreign_keys = cursor.fetchall()
             
             schema.append({

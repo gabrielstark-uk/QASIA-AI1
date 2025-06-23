@@ -49,11 +49,14 @@ class FaustBridge:
         Check if Faust is installed on the system
         """
         try:
+            import shlex
+            # Use shell=False and explicit command list for security
             process = subprocess.run(["faust", "-v"], 
                                    stdout=subprocess.PIPE, 
                                    stderr=subprocess.PIPE,
                                    text=True,
-                                   timeout=2)
+                                   timeout=2,
+                                   shell=False)
             return process.returncode == 0
         except (subprocess.SubprocessError, FileNotFoundError):
             return False

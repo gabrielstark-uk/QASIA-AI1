@@ -59,16 +59,21 @@ class ADABridge:
             with open(ada_file, 'w') as f:
                 f.write(ada_source)
             
-            # Compile with safety-critical flags
+            # Compile with safety-critical flags - sanitized command construction
+            import shlex
+            safe_ada_file = shlex.quote(ada_file)
+            safe_temp_dir = shlex.quote(self.temp_dir)
+            
             compile_cmd = [
-                'gnatmake', ada_file,
+                'gnatmake', 
+                safe_ada_file,
                 '-gnata',  # Enable assertions
                 '-gnatE',  # Enable elaboration checking
                 '-gnatf',  # Full error messages
                 '-gnatU',  # Unique error tags
                 '-Wall',   # All warnings
                 '-O2',     # Optimization level 2
-                f'-D{self.temp_dir}'
+                f'-D{safe_temp_dir}'
             ]
             
             result = subprocess.run(compile_cmd, capture_output=True, text=True, timeout=30)

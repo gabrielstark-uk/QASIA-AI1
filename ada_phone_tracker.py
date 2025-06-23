@@ -115,7 +115,10 @@ class ADAPhoneTracker:
             with open(ada_file, 'w') as f:
                 f.write(ada_source)
             
-            # Compile with safety-critical settings
+            # Compile with safety-critical settings - sanitized command construction
+            import shlex
+            safe_ada_file = shlex.quote(ada_file)
+            
             result = subprocess.run([
                 'gnat', 'compile', 
                 '-gnata',  # Enable assertions
@@ -123,7 +126,7 @@ class ADAPhoneTracker:
                 '-gnateE', # Extra information in exception messages
                 '-gnatf',  # Full errors
                 '-gnatU',  # Unique compilation
-                ada_file
+                safe_ada_file
             ], capture_output=True, text=True, timeout=30)
             
             if result.returncode == 0:

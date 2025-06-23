@@ -87,18 +87,18 @@ class ADAUKPhoneTracker:
     def _check_ada_availability(self) -> bool:
         """Check if ADA compiler (GNAT) is available"""
         try:
-            result = subprocess.run(['gnat', '--version'], capture_output=True, text=True)
+            result = subprocess.run(['gnat', '--version'], capture_output=True, text=True, shell=False, timeout=10)
             return result.returncode == 0
-        except FileNotFoundError:
+        except (FileNotFoundError, subprocess.TimeoutExpired):
             return False
     
     def _initialize_uk_carrier_apis(self) -> Dict[str, str]:
         """Initialize connections to real UK carrier APIs"""
         return {
-            'twilio_uk': os.getenv('TWILIO_ACCOUNT_SID'),
-            'numverify_uk': os.getenv('NUMVERIFY_API_KEY'),
-            'uk_carrier_lookup': os.getenv('UK_CARRIER_API_KEY'),
-            'ofcom_api': os.getenv('OFCOM_API_KEY')
+            'twilio_uk': os.getenv('TWILIO_ACCOUNT_SID') or '',
+            'numverify_uk': os.getenv('NUMVERIFY_API_KEY') or '',
+            'uk_carrier_lookup': os.getenv('UK_CARRIER_API_KEY') or '',
+            'ofcom_api': os.getenv('OFCOM_API_KEY') or ''
         }
     
     def compile_ada_uk_tracking_module(self, ada_source: str, module_name: str) -> bool:
@@ -127,7 +127,7 @@ class ADAUKPhoneTracker:
                 '-gnat2012', '-O2', ada_file
             ]
             
-            result = subprocess.run(compile_cmd, capture_output=True, text=True)
+            result = subprocess.run(compile_cmd, capture_output=True, text=True, shell=False, timeout=30)
             
             if result.returncode == 0:
                 logger.info(f"ADA module {module_name} compiled successfully")
