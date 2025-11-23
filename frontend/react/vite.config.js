@@ -17,15 +17,8 @@ export default defineConfig(({ command, mode }) => {
       strictPort: false, // Don't fail if port is in use
       cors: true, // Enable CORS
       
-      // Allow all hosts for Replit - use an array of specific hosts plus .replit.dev domains
-      allowedHosts: [
-        'all', 
-        '24f450ef-5749-4eb6-9918-d6e7a6b79d30-00-1xfhkuj1w6ej3.kirk.replit.dev',
-        '*.replit.dev',
-        '*.repl.co',
-        'localhost',
-        '127.0.0.1',
-      ],
+      // Allow all hosts for Replit dynamic URLs
+      allowedHosts: 'all',
       
       // For Replit, don't check hosts
       hmr: {

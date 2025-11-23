@@ -20,6 +20,24 @@ except ImportError:
     DEFENSE_MATRIX_AVAILABLE = False
     print("Advanced Defense Matrix not available")
 
+# Import hardware detector for real threat data
+try:
+    from enhanced_wireless_1km_detector import Enhanced1kmDetector
+    hardware_detector = Enhanced1kmDetector()
+    HARDWARE_DETECTOR_AVAILABLE = True
+except ImportError:
+    HARDWARE_DETECTOR_AVAILABLE = False
+    hardware_detector = None
+    print("Hardware detector not available")
+
+# Import auracast detector for real auracast data
+try:
+    from auracast_real_detector import get_real_auracast_detector
+    AURACAST_AVAILABLE = True
+except ImportError:
+    AURACAST_AVAILABLE = False
+    print("Auracast detector not available")
+
 # Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -626,22 +644,29 @@ def get_real_time_threats():
     try:
         # Get current threats with GPS coordinates
         threats = []
-        current_threats = hardware_detector.get_current_threats()
         
-        for threat_id, threat_data in current_threats.items():
-            threat_info = {
-                'id': threat_id,
-                'type': threat_data.get('type', 'unknown'),
-                'severity': threat_data.get('severity', 0.5),
-                'x': threat_data.get('gps_x', 0),
-                'y': threat_data.get('gps_y', 0),
-                'initialX': threat_data.get('gps_x', 0),
-                'initialY': threat_data.get('gps_y', 0),
-                'timestamp': threat_data.get('timestamp', time.time()),
-                'distance': threat_data.get('distance', 0),
-                'signal_strength': threat_data.get('signal_strength', 0)
-            }
-            threats.append(threat_info)
+        if HARDWARE_DETECTOR_AVAILABLE and hardware_detector:
+            # Detect all types of threats
+            laser_threats = hardware_detector.detect_all_laser_weapons_1km()
+            sound_threats = hardware_detector.detect_all_sound_weapons_1km()
+            
+            # Combine all threats
+            all_threats = laser_threats + sound_threats
+            
+            for idx, threat_data in enumerate(all_threats):
+                threat_info = {
+                    'id': threat_data.get('id', f'threat_{idx}'),
+                    'type': threat_data.get('type', 'unknown'),
+                    'severity': threat_data.get('threat_level', 0.5),
+                    'x': threat_data.get('gps_x', threat_data.get('x', 500)),
+                    'y': threat_data.get('gps_y', threat_data.get('y', 300)),
+                    'initialX': threat_data.get('gps_x', threat_data.get('x', 500)),
+                    'initialY': threat_data.get('gps_y', threat_data.get('y', 300)),
+                    'timestamp': threat_data.get('timestamp', time.time()),
+                    'distance': threat_data.get('distance_meters', 0),
+                    'signal_strength': threat_data.get('power_dbm', 0)
+                }
+                threats.append(threat_info)
         
         return jsonify({
             'status': 'success',
@@ -662,20 +687,40 @@ def get_real_time_threats():
 def get_real_time_auracast():
     """Get real-time auracast data for zero latency animations"""
     try:
-        # Format for animation system
+        # Get real auracast data from detector
         formatted_transmitters = []
-        for transmitter in auracast_transmitters:
-            transmitter_info = {
-                'id': transmitter.get('id', 'unknown'),
-                'x': random.randint(50, 950),
-                'y': random.randint(50, 550),
-                'frequency': transmitter.get('frequency', 2400),
-                'blocked': transmitter.get('blocked', False),
-                'power_dbm': transmitter.get('power_dbm', 0),
-                'distance_m': transmitter.get('distance_m', 0),
-                'threat_level': transmitter.get('threat_level', 'low')
-            }
-            formatted_transmitters.append(transmitter_info)
+        
+        if AURACAST_AVAILABLE:
+            real_auracast = get_real_auracast_detector()
+            detected_transmitters = real_auracast.scan_real_auracast_transmitters()
+            
+            for transmitter in detected_transmitters:
+                # AuracastTransmitter has gps_x, gps_y, frequency, power_dbm, blocked, etc.
+                transmitter_info = {
+                    'id': transmitter.device_id if hasattr(transmitter, 'device_id') else 'unknown',
+                    'x': transmitter.gps_x if hasattr(transmitter, 'gps_x') else 500,
+                    'y': transmitter.gps_y if hasattr(transmitter, 'gps_y') else 300,
+                    'frequency': transmitter.frequency if hasattr(transmitter, 'frequency') else 2400,
+                    'blocked': transmitter.blocked if hasattr(transmitter, 'blocked') else False,
+                    'power_dbm': transmitter.power_dbm if hasattr(transmitter, 'power_dbm') else 0,
+                    'distance_m': transmitter.distance_m if hasattr(transmitter, 'distance_m') else 0,
+                    'threat_level': 'high' if hasattr(transmitter, 'blocked') and not transmitter.blocked else 'low'
+                }
+                formatted_transmitters.append(transmitter_info)
+        else:
+            # Fallback to stored transmitters with GPS coordinates
+            for transmitter in auracast_transmitters:
+                transmitter_info = {
+                    'id': transmitter.get('id', 'unknown'),
+                    'x': transmitter.get('gps_x', transmitter.get('x', 500)),
+                    'y': transmitter.get('gps_y', transmitter.get('y', 300)),
+                    'frequency': transmitter.get('frequency', 2400),
+                    'blocked': transmitter.get('blocked', False),
+                    'power_dbm': transmitter.get('power_dbm', 0),
+                    'distance_m': transmitter.get('distance_m', 0),
+                    'threat_level': transmitter.get('threat_level', 'low')
+                }
+                formatted_transmitters.append(transmitter_info)
         
         return jsonify({
             'status': 'success',
@@ -696,21 +741,28 @@ def get_real_time_auracast():
 def get_real_time_quantum():
     """Get real-time quantum effects data for zero latency animations"""
     try:
-        # Get quantum interference data
+        # Get real quantum interference data from defense matrix
         quantum_effects = []
         
-        # Add active quantum field effects
-        for i in range(random.randint(1, 3)):
-            effect_info = {
-                'id': f'quantum_effect_{i}',
-                'type': 'interference',
-                'interference': random.uniform(0.3, 0.9),
-                'x': random.randint(100, 900),
-                'y': random.randint(100, 500),
-                'strength': random.uniform(0.4, 0.8),
-                'frequency': random.randint(2400, 2500)
-            }
-            quantum_effects.append(effect_info)
+        if DEFENSE_MATRIX_AVAILABLE:
+            defense_matrix = get_advanced_defense_matrix()
+            # Use the internal quantum coherence analysis method
+            quantum_interferences = defense_matrix._quantum_coherence_analysis()
+            
+            # Extract quantum interference effects from real scan data
+            for idx, interference in enumerate(quantum_interferences):
+                # Map location tuple to x, y coordinates
+                location = interference.get('location', (500, 300))
+                effect_info = {
+                    'id': f'quantum_effect_{idx}',
+                    'type': interference.get('type', 'interference'),
+                    'interference': interference.get('coherence_level', 0.5),
+                    'x': location[0] if isinstance(location, tuple) else 500,
+                    'y': location[1] if isinstance(location, tuple) else 300,
+                    'strength': interference.get('confidence', 0.5),
+                    'frequency': interference.get('frequency', 1e10)
+                }
+                quantum_effects.append(effect_info)
         
         return jsonify({
             'status': 'success',
