@@ -6,6 +6,7 @@ import HomepageSecurityDashboard from '../components/HomepageSecurityDashboard';
 import RealTimeNeutralizationMonitor from '../components/RealTimeNeutralizationMonitor';
 import EnvironmentAbuseMonitor from '../components/EnvironmentAbuseMonitor';
 import PerformanceMetricsDashboard from '../components/PerformanceMetricsDashboard';
+import SentinelAIWidget from '../components/SentinelAIWidget';
 import { use24_7Monitoring } from '../hooks/useQuantumOptimization';
 import zeroLatencyOptimizer from '../utils/ZeroLatencyOptimizer';
 import { 
@@ -349,6 +350,9 @@ const HomePage = () => {
           <FaChevronRight />
         </CTAButton>
       </HeroSection>
+
+      {/* Sentinel AI Platform Widget */}
+      <SentinelAIWidget />
 
       <FeaturesGrid>
         <FeatureCard as={Link} to="/phone-tracker">
