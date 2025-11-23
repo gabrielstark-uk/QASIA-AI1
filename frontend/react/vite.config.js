@@ -13,11 +13,14 @@ export default defineConfig(({ command, mode }) => {
     base: '/', // Set the base URL to root
     server: {
       port: 5000,
-      host: true, // Accept connections from any host (Replit dynamic URLs)
+      host: '0.0.0.0', // Listen on all network interfaces
       strictPort: false, // Don't fail if port is in use
       cors: true, // Enable CORS
       
-      // For Replit, don't check hosts
+      // Allow Replit's dynamic hostnames (Vite 6 security feature)
+      allowedHosts: ['.repl.co', '.replit.dev'],
+      
+      // For Replit, configure HMR
       hmr: {
         clientPort: 5000, // Use the server port
         protocol: 'ws',

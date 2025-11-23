@@ -14,6 +14,18 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from typing import Dict, Any, List
 from urllib.parse import parse_qs, urlparse
 
+# Import database manager
+try:
+    from db_manager import DatabaseManager
+    db = DatabaseManager()
+    DB_AVAILABLE = True
+    logger_temp = logging.getLogger(__name__)
+    logger_temp.info("PostgreSQL database connected successfully in Hardware Backend")
+except Exception as e:
+    DB_AVAILABLE = False
+    db = None
+    print(f"Hardware Backend database connection failed: {e}")
+
 # Import all the security modules
 from advanced_defense_matrix import get_advanced_defense_matrix
 from auracast_real_detector import get_real_auracast_detector
@@ -60,6 +72,10 @@ class FixedWirelessThreatHandler(BaseHTTPRequestHandler):
                 self.handle_auth_status()
             elif path == '/api/security/system-status':
                 self.handle_system_status()
+            elif path == '/api/wireless/scan':
+                self.handle_wireless_comprehensive_scan()
+            elif path == '/api/wireless/threats':
+                self.handle_get_wireless_threats()
             elif path == '/api/ada-laser/status':
                 self.handle_ada_laser_status()
             elif path == '/api/ada-laser/scan':
