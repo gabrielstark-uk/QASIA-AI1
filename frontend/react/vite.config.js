@@ -13,17 +13,13 @@ export default defineConfig(({ command, mode }) => {
     base: '/', // Set the base URL to root
     server: {
       port: 5000,
-      host: '0.0.0.0', // Listen on all addresses
+      host: true, // Accept connections from any host (Replit dynamic URLs)
       strictPort: false, // Don't fail if port is in use
       cors: true, // Enable CORS
-      
-      // Allow all hosts for Replit dynamic URLs
-      allowedHosts: 'all',
       
       // For Replit, don't check hosts
       hmr: {
         clientPort: 5000, // Use the server port
-        host: '0.0.0.0',
         protocol: 'ws',
       },
       
