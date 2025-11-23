@@ -18,12 +18,13 @@ import LiveStreetView from './pages/LiveStreetView';
 import LaserWeaponDefense from './pages/LaserWeaponDefense';
 import PhoneTracker from './pages/PhoneTracker';
 import SecurityStatusDashboard from './pages/SecurityStatusDashboard';
+import SentinelAI from './pages/SentinelAI';
 import ErrorBoundary from './components/ErrorBoundary';
 import ElectrifiedBackground from './components/ElectrifiedBackground';
 import StartupAnimation from './components/StartupAnimation';
 import AIAssistant from './components/AIAssistant';
 import { globalTheme } from './styles/globalTheme';
-import { FaChevronDown, FaCog, FaShieldAlt, FaBolt, FaRadiation, FaEye, FaBroadcastTower, FaSatellite, FaVideo, FaPhone, FaTachometerAlt } from 'react-icons/fa';
+import { FaChevronDown, FaCog, FaShieldAlt, FaBolt, FaRadiation, FaEye, FaBroadcastTower, FaSatellite, FaVideo, FaPhone, FaTachometerAlt, FaBrain } from 'react-icons/fa';
 import './styles/index.css';
 
 // Animations
@@ -233,6 +234,10 @@ function App() {
                       <FaShieldAlt />
                       Home
                     </DropdownItem>
+                    <DropdownItem to="/sentinel-ai" onClick={() => setDropdownOpen(false)}>
+                      <FaBrain />
+                      Sentinel AI Platform
+                    </DropdownItem>
                     <DropdownItem to="/security-analyzer" onClick={() => setDropdownOpen(false)}>
                       <FaBolt />
                       Security Analyzer
@@ -281,6 +286,7 @@ function App() {
             <Content>
               <Routes>
                 <Route path="/" element={<HomePage />} />
+                <Route path="/sentinel-ai" element={<SentinelAI />} />
                 <Route path="/security-analyzer" element={<SecurityAnalyzer />} />
                 <Route path="/quantum-visualization" element={<QuantumVisualization />} />
                 <Route path="/auracast-defense" element={<AuracastDefense />} />
