@@ -3,6 +3,8 @@ import styled, { keyframes } from 'styled-components';
 import { useThreatData } from '../contexts/ThreatDataContext';
 import aiAssistantApi from '../api/aiAssistantApi';
 import transmissionApi from '../api/transmissionApi';
+import MusicPlayer from '../components/MusicPlayer';
+import LiveTransmission from '../components/LiveTransmission';
 import { 
   FaShieldAlt, 
   FaBrain, 
@@ -27,7 +29,8 @@ import {
   FaVideo,
   FaMicrophone,
   FaPlay,
-  FaStop
+  FaStop,
+  FaMusic
 } from 'react-icons/fa';
 
 const pulseGlow = keyframes`
@@ -668,6 +671,10 @@ const SentinelAI = () => {
             <FaBrain style={{ marginRight: '0.5rem' }} />
             AI Assistant
           </Tab>
+          <Tab active={activeTab === 'music'} onClick={() => setActiveTab('music')}>
+            <FaMusic style={{ marginRight: '0.5rem' }} />
+            Music
+          </Tab>
           <Tab active={activeTab === 'system-status'} onClick={() => setActiveTab('system-status')}>
             <FaCog style={{ marginRight: '0.5rem' }} />
             System Status
@@ -889,6 +896,35 @@ const SentinelAI = () => {
                   </ThreatGrid>
                 </>
               )}
+            </>
+          )}
+
+          {activeTab === 'music' && (
+            <>
+              <SectionTitle><FaMusic /> Defensive Audio Countermeasures</SectionTitle>
+              
+              <LiveTransmission detectedThreats={allThreats} />
+              
+              <div style={{ 
+                background: 'rgba(138, 43, 226, 0.1)', 
+                border: '1px solid rgba(138, 43, 226, 0.3)',
+                borderRadius: '12px',
+                padding: '1.5rem',
+                marginBottom: '2rem'
+              }}>
+                <h4 style={{ color: '#8a2be2', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <FaShieldAlt /> Music Broadcasting System
+                </h4>
+                <p style={{ color: 'rgba(255, 255, 255, 0.8)', lineHeight: '1.6', marginBottom: '1rem' }}>
+                  Broadcast specific songs via wireless waves directly to detected threat locations as defensive countermeasures.
+                  Tracks marked as "COUNTERMEASURE" can be transmitted to neutralize threat sources.
+                </p>
+                <p style={{ color: 'rgba(255, 255, 255, 0.7)', fontSize: '0.9rem' }}>
+                  ⚡ Real-time transmission • 📡 10km wireless range • 🎵 Audio payload delivery
+                </p>
+              </div>
+              
+              <MusicPlayer detectedThreats={allThreats} />
             </>
           )}
 
