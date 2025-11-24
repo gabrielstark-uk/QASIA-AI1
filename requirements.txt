@@ -32,3 +32,4 @@ mediapipe
 opencv-python
 scikit-image
 twilio
+pyjwt

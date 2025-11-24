@@ -2,6 +2,7 @@
 """
 Quantum Security Platform Backend
 Clean, focused quantum threat detection and security monitoring
+WITH COMPREHENSIVE SECURITY & AUTHENTICATION
 """
 
 import os
@@ -11,6 +12,15 @@ import random
 from datetime import datetime
 from flask import Flask, request, jsonify
 from flask_cors import CORS
+
+# Import security manager for authentication and protection
+try:
+    from security_manager import security_manager, require_auth, optional_auth
+    SECURITY_AVAILABLE = True
+    print("✓ Security Manager loaded - authentication and rate limiting enabled")
+except ImportError:
+    SECURITY_AVAILABLE = False
+    print("Security manager not available - endpoints will be unprotected")
 
 # Import database manager
 try:
@@ -1486,6 +1496,7 @@ def issue_tsunami_alert():
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/transmissions/devices', methods=['GET'])
+@optional_auth
 def get_transmission_devices():
     """Get available transmission devices within radius"""
     try:
@@ -1505,6 +1516,7 @@ def get_transmission_devices():
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/transmissions/sessions', methods=['GET'])
+@optional_auth
 def get_transmission_sessions():
     """Get broadcast sessions"""
     try:
@@ -1522,10 +1534,19 @@ def get_transmission_sessions():
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/transmissions/broadcast', methods=['POST'])
+@require_auth(['write', 'admin'])
 def start_transmission_broadcast():
-    """Start a transmission broadcast"""
+    """Start a transmission broadcast - REQUIRES AUTHENTICATION"""
     try:
         data = request.get_json()
+        
+        # Log authorized transmission
+        if SECURITY_AVAILABLE:
+            security_manager.log_security_event(
+                'TRANSMISSION_BROADCAST_INITIATED',
+                {'user_id': g.user_id, 'message_length': len(data.get('message', ''))},
+                'INFO'
+            )
         message = data.get('message', '')
         broadcast_type = data.get('type', 'general')
         priority = data.get('priority', 'NORMAL')
@@ -1553,10 +1574,19 @@ def start_transmission_broadcast():
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/transmissions/intercom', methods=['POST'])
+@require_auth(['write', 'admin'])
 def send_intercom_broadcast():
-    """Send security intercom broadcast"""
+    """Send security intercom broadcast - REQUIRES AUTHENTICATION"""
     try:
         data = request.get_json()
+        
+        # Log authorized intercom broadcast
+        if SECURITY_AVAILABLE:
+            security_manager.log_security_event(
+                'SECURITY_INTERCOM_BROADCAST',
+                {'user_id': g.user_id, 'message_length': len(data.get('message', ''))},
+                'WARNING'
+            )
         message = data.get('message', '')
         priority = data.get('priority', 'HIGH')
         radius_m = data.get('radius_m', 10000)
@@ -1581,10 +1611,19 @@ def send_intercom_broadcast():
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/transmissions/tsunami', methods=['POST'])
+@require_auth(['write', 'admin'])
 def send_tsunami_alert():
-    """Send tsunami alert broadcast"""
+    """Send tsunami alert broadcast - REQUIRES AUTHENTICATION"""
     try:
         data = request.get_json()
+        
+        # Log authorized tsunami alert
+        if SECURITY_AVAILABLE:
+            security_manager.log_security_event(
+                'TSUNAMI_ALERT_BROADCAST',
+                {'user_id': g.user_id, 'severity': data.get('severity', 'CRITICAL')},
+                'CRITICAL'
+            )
         message = data.get('message', '')
         severity = data.get('severity', 'CRITICAL')
         radius_m = data.get('radius_m', 10000)
