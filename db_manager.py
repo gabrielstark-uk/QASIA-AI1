@@ -227,6 +227,185 @@ class DatabaseManager:
                 )
             """)
             
+            # Security Events Table (API key usage, auth attempts, access logs)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS security_events (
+                    id SERIAL PRIMARY KEY,
+                    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    event_type VARCHAR(50) NOT NULL,
+                    api_key_preview VARCHAR(20),
+                    user_id VARCHAR(100),
+                    ip_address VARCHAR(50),
+                    endpoint VARCHAR(200),
+                    method VARCHAR(10),
+                    status_code INTEGER,
+                    success BOOLEAN,
+                    error_message TEXT,
+                    request_headers JSONB,
+                    response_time_ms FLOAT,
+                    data JSONB
+                )
+            """)
+            
+            # Music Broadcasts Table (countermeasure song broadcasts)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS music_broadcasts (
+                    id SERIAL PRIMARY KEY,
+                    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    session_id VARCHAR(100) UNIQUE NOT NULL,
+                    track_name VARCHAR(200) NOT NULL,
+                    artist VARCHAR(200),
+                    duration_seconds INTEGER,
+                    broadcast_type VARCHAR(50) DEFAULT 'countermeasure',
+                    target_threat_ids JSONB,
+                    target_locations JSONB,
+                    transmission_power_w FLOAT,
+                    frequency_range VARCHAR(100),
+                    broadcast_radius_m INTEGER,
+                    devices_reached INTEGER DEFAULT 0,
+                    status VARCHAR(50) DEFAULT 'active',
+                    started_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    completed_at TIMESTAMP,
+                    effectiveness_score FLOAT,
+                    operator_id VARCHAR(100),
+                    data JSONB
+                )
+            """)
+            
+            # Music Library Table (available countermeasure tracks)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS music_library (
+                    id SERIAL PRIMARY KEY,
+                    track_id VARCHAR(100) UNIQUE NOT NULL,
+                    title VARCHAR(200) NOT NULL,
+                    artist VARCHAR(200),
+                    album VARCHAR(200),
+                    duration_seconds INTEGER,
+                    genre VARCHAR(100),
+                    bpm INTEGER,
+                    frequency_profile JSONB,
+                    countermeasure_type VARCHAR(100),
+                    effectiveness_rating FLOAT,
+                    file_path VARCHAR(500),
+                    streaming_url VARCHAR(500),
+                    is_active BOOLEAN DEFAULT TRUE,
+                    play_count INTEGER DEFAULT 0,
+                    last_played TIMESTAMP,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    data JSONB
+                )
+            """)
+            
+            # Live Transmission Sessions Table (voice broadcasts)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS live_transmission_sessions (
+                    id SERIAL PRIMARY KEY,
+                    session_id VARCHAR(100) UNIQUE NOT NULL,
+                    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    operator_id VARCHAR(100),
+                    operator_name VARCHAR(200),
+                    target_threat_id VARCHAR(100),
+                    target_threat_type VARCHAR(100),
+                    target_location JSONB,
+                    transmission_range_m INTEGER,
+                    message_content TEXT,
+                    audio_duration_seconds FLOAT,
+                    transmission_power_w FLOAT,
+                    frequency_mhz FLOAT,
+                    status VARCHAR(50) DEFAULT 'active',
+                    started_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    ended_at TIMESTAMP,
+                    acknowledgement_received BOOLEAN DEFAULT FALSE,
+                    response_received TEXT,
+                    effectiveness_rating FLOAT,
+                    data JSONB
+                )
+            """)
+            
+            # System Configuration Table (API keys, settings, preferences)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS system_configuration (
+                    id SERIAL PRIMARY KEY,
+                    config_key VARCHAR(100) UNIQUE NOT NULL,
+                    config_value TEXT,
+                    config_type VARCHAR(50) DEFAULT 'string',
+                    is_sensitive BOOLEAN DEFAULT FALSE,
+                    encrypted BOOLEAN DEFAULT FALSE,
+                    environment VARCHAR(50) DEFAULT 'all',
+                    description TEXT,
+                    last_modified TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    modified_by VARCHAR(100),
+                    version INTEGER DEFAULT 1,
+                    data JSONB
+                )
+            """)
+            
+            # API Keys Table (hashed storage with audit trail)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS api_keys (
+                    id SERIAL PRIMARY KEY,
+                    key_id VARCHAR(100) UNIQUE NOT NULL,
+                    key_hash VARCHAR(256) NOT NULL,
+                    key_preview VARCHAR(20),
+                    user_id VARCHAR(100),
+                    key_type VARCHAR(50) DEFAULT 'standard',
+                    permissions JSONB DEFAULT '["read"]',
+                    is_active BOOLEAN DEFAULT TRUE,
+                    rate_limit_per_minute INTEGER DEFAULT 60,
+                    last_used TIMESTAMP,
+                    use_count INTEGER DEFAULT 0,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    expires_at TIMESTAMP,
+                    revoked_at TIMESTAMP,
+                    revoked_reason TEXT,
+                    data JSONB
+                )
+            """)
+            
+            # Threat Locations Table (unified location storage with coordinates)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS threat_locations (
+                    id SERIAL PRIMARY KEY,
+                    threat_id INTEGER NOT NULL,
+                    threat_table VARCHAR(50) NOT NULL,
+                    latitude FLOAT NOT NULL,
+                    longitude FLOAT NOT NULL,
+                    altitude FLOAT,
+                    accuracy_m FLOAT,
+                    address VARCHAR(500),
+                    city VARCHAR(100),
+                    country VARCHAR(100),
+                    geohash VARCHAR(20),
+                    bearing FLOAT,
+                    speed_mps FLOAT,
+                    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    source VARCHAR(100),
+                    data JSONB
+                )
+            """)
+            
+            # Tracked Individuals Table (for facial recognition tracking)
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS tracked_individuals (
+                    id SERIAL PRIMARY KEY,
+                    person_id VARCHAR(100) UNIQUE NOT NULL,
+                    name VARCHAR(200),
+                    aliases JSONB,
+                    threat_level VARCHAR(20) DEFAULT 'unknown',
+                    first_detected TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    last_detected TIMESTAMP,
+                    detection_count INTEGER DEFAULT 1,
+                    face_encoding BYTEA,
+                    known_locations JSONB,
+                    associated_threats JSONB,
+                    notes TEXT,
+                    status VARCHAR(50) DEFAULT 'active',
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    data JSONB
+                )
+            """)
+            
             # Create indexes for better query performance
             cur.execute("CREATE INDEX IF NOT EXISTS idx_quantum_timestamp ON quantum_threats(timestamp)")
             cur.execute("CREATE INDEX IF NOT EXISTS idx_wireless_timestamp ON wireless_threats(timestamp)")
@@ -235,6 +414,18 @@ class DatabaseManager:
             cur.execute("CREATE INDEX IF NOT EXISTS idx_abuse_timestamp ON abuse_events(timestamp)")
             cur.execute("CREATE INDEX IF NOT EXISTS idx_neutralization_timestamp ON neutralization_actions(timestamp)")
             cur.execute("CREATE INDEX IF NOT EXISTS idx_metrics_timestamp ON system_metrics(timestamp)")
+            
+            # Security and broadcast indexes
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_security_events_timestamp ON security_events(timestamp)")
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_security_events_type ON security_events(event_type)")
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_security_events_api_key ON security_events(api_key_preview)")
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_music_broadcasts_timestamp ON music_broadcasts(timestamp)")
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_music_broadcasts_status ON music_broadcasts(status)")
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_live_transmission_timestamp ON live_transmission_sessions(timestamp)")
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_live_transmission_status ON live_transmission_sessions(status)")
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_api_keys_active ON api_keys(is_active)")
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_threat_locations_coords ON threat_locations(latitude, longitude)")
+            cur.execute("CREATE INDEX IF NOT EXISTS idx_tracked_individuals_person ON tracked_individuals(person_id)")
             
             # Broadcast system indexes
             cur.execute("CREATE INDEX IF NOT EXISTS idx_speaker_device_id ON speaker_devices(device_id)")
@@ -872,6 +1063,704 @@ class DatabaseManager:
                     LIMIT %s
                 """, (limit,))
             return cur.fetchall()
+        finally:
+            cur.close()
+            conn.close()
+    
+    # Security Events Methods
+    def insert_security_event(self, event_data):
+        """Insert a security event (API usage, auth attempt, etc.)"""
+        conn = self.get_connection()
+        cur = conn.cursor()
+        try:
+            cur.execute("""
+                INSERT INTO security_events 
+                (event_type, api_key_preview, user_id, ip_address, endpoint, method, 
+                 status_code, success, error_message, request_headers, response_time_ms, data)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                RETURNING id
+            """, (
+                event_data.get('event_type'),
+                event_data.get('api_key_preview'),
+                event_data.get('user_id'),
+                event_data.get('ip_address'),
+                event_data.get('endpoint'),
+                event_data.get('method'),
+                event_data.get('status_code'),
+                event_data.get('success'),
+                event_data.get('error_message'),
+                json.dumps(event_data.get('request_headers', {})),
+                event_data.get('response_time_ms'),
+                json.dumps(event_data.get('extra_data', {}))
+            ))
+            event_id = cur.fetchone()[0]
+            conn.commit()
+            return event_id
+        except Exception as e:
+            print(f"Error inserting security event: {e}")
+            conn.rollback()
+            return None
+        finally:
+            cur.close()
+            conn.close()
+    
+    def get_security_events(self, event_type=None, limit=100, since=None):
+        """Get security events"""
+        conn = self.get_connection()
+        cur = conn.cursor(cursor_factory=RealDictCursor)
+        try:
+            conditions = []
+            params = []
+            
+            if event_type:
+                conditions.append("event_type = %s")
+                params.append(event_type)
+            if since:
+                conditions.append("timestamp > %s")
+                params.append(since)
+            
+            where_clause = " AND ".join(conditions) if conditions else "1=1"
+            params.append(limit)
+            
+            cur.execute(f"""
+                SELECT * FROM security_events 
+                WHERE {where_clause}
+                ORDER BY timestamp DESC 
+                LIMIT %s
+            """, params)
+            return cur.fetchall()
+        finally:
+            cur.close()
+            conn.close()
+    
+    # Music Broadcast Methods
+    def insert_music_broadcast(self, broadcast_data):
+        """Insert a music broadcast session"""
+        conn = self.get_connection()
+        cur = conn.cursor()
+        try:
+            cur.execute("""
+                INSERT INTO music_broadcasts 
+                (session_id, track_name, artist, duration_seconds, broadcast_type, 
+                 target_threat_ids, target_locations, transmission_power_w, frequency_range,
+                 broadcast_radius_m, operator_id, data)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                RETURNING id
+            """, (
+                broadcast_data.get('session_id'),
+                broadcast_data.get('track_name'),
+                broadcast_data.get('artist'),
+                broadcast_data.get('duration_seconds'),
+                broadcast_data.get('broadcast_type', 'countermeasure'),
+                json.dumps(broadcast_data.get('target_threat_ids', [])),
+                json.dumps(broadcast_data.get('target_locations', [])),
+                broadcast_data.get('transmission_power_w'),
+                broadcast_data.get('frequency_range'),
+                broadcast_data.get('broadcast_radius_m'),
+                broadcast_data.get('operator_id'),
+                json.dumps(broadcast_data.get('extra_data', {}))
+            ))
+            broadcast_id = cur.fetchone()[0]
+            conn.commit()
+            return broadcast_id
+        except Exception as e:
+            print(f"Error inserting music broadcast: {e}")
+            conn.rollback()
+            return None
+        finally:
+            cur.close()
+            conn.close()
+    
+    def update_music_broadcast(self, session_id, updates):
+        """Update music broadcast with results"""
+        conn = self.get_connection()
+        cur = conn.cursor()
+        try:
+            set_clauses = []
+            values = []
+            
+            for key in ['devices_reached', 'status', 'completed_at', 'effectiveness_score']:
+                if key in updates:
+                    set_clauses.append(f"{key} = %s")
+                    values.append(updates[key])
+            
+            if not set_clauses:
+                return True
+            
+            values.append(session_id)
+            query = f"UPDATE music_broadcasts SET {', '.join(set_clauses)} WHERE session_id = %s"
+            
+            cur.execute(query, values)
+            conn.commit()
+            return True
+        except Exception as e:
+            print(f"Error updating music broadcast: {e}")
+            conn.rollback()
+            return False
+        finally:
+            cur.close()
+            conn.close()
+    
+    def get_music_broadcasts(self, limit=50, status=None):
+        """Get music broadcast sessions"""
+        conn = self.get_connection()
+        cur = conn.cursor(cursor_factory=RealDictCursor)
+        try:
+            if status:
+                cur.execute("""
+                    SELECT * FROM music_broadcasts 
+                    WHERE status = %s
+                    ORDER BY timestamp DESC 
+                    LIMIT %s
+                """, (status, limit))
+            else:
+                cur.execute("""
+                    SELECT * FROM music_broadcasts 
+                    ORDER BY timestamp DESC 
+                    LIMIT %s
+                """, (limit,))
+            return cur.fetchall()
+        finally:
+            cur.close()
+            conn.close()
+    
+    # Music Library Methods
+    def insert_music_track(self, track_data):
+        """Insert a track into the music library"""
+        conn = self.get_connection()
+        cur = conn.cursor()
+        try:
+            cur.execute("""
+                INSERT INTO music_library 
+                (track_id, title, artist, album, duration_seconds, genre, bpm,
+                 frequency_profile, countermeasure_type, effectiveness_rating,
+                 file_path, streaming_url, data)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                ON CONFLICT (track_id) DO UPDATE SET
+                    play_count = music_library.play_count,
+                    last_played = music_library.last_played
+                RETURNING id
+            """, (
+                track_data.get('track_id'),
+                track_data.get('title'),
+                track_data.get('artist'),
+                track_data.get('album'),
+                track_data.get('duration_seconds'),
+                track_data.get('genre'),
+                track_data.get('bpm'),
+                json.dumps(track_data.get('frequency_profile', {})),
+                track_data.get('countermeasure_type'),
+                track_data.get('effectiveness_rating'),
+                track_data.get('file_path'),
+                track_data.get('streaming_url'),
+                json.dumps(track_data.get('extra_data', {}))
+            ))
+            track_id = cur.fetchone()[0]
+            conn.commit()
+            return track_id
+        except Exception as e:
+            print(f"Error inserting music track: {e}")
+            conn.rollback()
+            return None
+        finally:
+            cur.close()
+            conn.close()
+    
+    def get_music_library(self, genre=None, countermeasure_type=None, limit=100):
+        """Get tracks from music library"""
+        conn = self.get_connection()
+        cur = conn.cursor(cursor_factory=RealDictCursor)
+        try:
+            conditions = ["is_active = TRUE"]
+            params = []
+            
+            if genre:
+                conditions.append("genre = %s")
+                params.append(genre)
+            if countermeasure_type:
+                conditions.append("countermeasure_type = %s")
+                params.append(countermeasure_type)
+            
+            where_clause = " AND ".join(conditions)
+            params.append(limit)
+            
+            cur.execute(f"""
+                SELECT * FROM music_library 
+                WHERE {where_clause}
+                ORDER BY effectiveness_rating DESC, play_count DESC 
+                LIMIT %s
+            """, params)
+            return cur.fetchall()
+        finally:
+            cur.close()
+            conn.close()
+    
+    def update_track_play_count(self, track_id):
+        """Update track play count and last played time"""
+        conn = self.get_connection()
+        cur = conn.cursor()
+        try:
+            cur.execute("""
+                UPDATE music_library 
+                SET play_count = play_count + 1, last_played = CURRENT_TIMESTAMP
+                WHERE track_id = %s
+            """, (track_id,))
+            conn.commit()
+            return True
+        except Exception as e:
+            print(f"Error updating track play count: {e}")
+            conn.rollback()
+            return False
+        finally:
+            cur.close()
+            conn.close()
+    
+    # Live Transmission Session Methods
+    def insert_live_transmission(self, session_data):
+        """Insert a live transmission session"""
+        conn = self.get_connection()
+        cur = conn.cursor()
+        try:
+            cur.execute("""
+                INSERT INTO live_transmission_sessions 
+                (session_id, operator_id, operator_name, target_threat_id, target_threat_type,
+                 target_location, transmission_range_m, message_content, audio_duration_seconds,
+                 transmission_power_w, frequency_mhz, data)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                RETURNING id
+            """, (
+                session_data.get('session_id'),
+                session_data.get('operator_id'),
+                session_data.get('operator_name'),
+                session_data.get('target_threat_id'),
+                session_data.get('target_threat_type'),
+                json.dumps(session_data.get('target_location', {})),
+                session_data.get('transmission_range_m'),
+                session_data.get('message_content'),
+                session_data.get('audio_duration_seconds'),
+                session_data.get('transmission_power_w'),
+                session_data.get('frequency_mhz'),
+                json.dumps(session_data.get('extra_data', {}))
+            ))
+            session_id = cur.fetchone()[0]
+            conn.commit()
+            return session_id
+        except Exception as e:
+            print(f"Error inserting live transmission: {e}")
+            conn.rollback()
+            return None
+        finally:
+            cur.close()
+            conn.close()
+    
+    def update_live_transmission(self, session_id, updates):
+        """Update live transmission session"""
+        conn = self.get_connection()
+        cur = conn.cursor()
+        try:
+            set_clauses = []
+            values = []
+            
+            for key in ['status', 'ended_at', 'acknowledgement_received', 'response_received', 'effectiveness_rating']:
+                if key in updates:
+                    set_clauses.append(f"{key} = %s")
+                    values.append(updates[key])
+            
+            if not set_clauses:
+                return True
+            
+            values.append(session_id)
+            query = f"UPDATE live_transmission_sessions SET {', '.join(set_clauses)} WHERE session_id = %s"
+            
+            cur.execute(query, values)
+            conn.commit()
+            return True
+        except Exception as e:
+            print(f"Error updating live transmission: {e}")
+            conn.rollback()
+            return False
+        finally:
+            cur.close()
+            conn.close()
+    
+    def get_live_transmissions(self, limit=50, status=None, operator_id=None):
+        """Get live transmission sessions"""
+        conn = self.get_connection()
+        cur = conn.cursor(cursor_factory=RealDictCursor)
+        try:
+            conditions = []
+            params = []
+            
+            if status:
+                conditions.append("status = %s")
+                params.append(status)
+            if operator_id:
+                conditions.append("operator_id = %s")
+                params.append(operator_id)
+            
+            where_clause = " AND ".join(conditions) if conditions else "1=1"
+            params.append(limit)
+            
+            cur.execute(f"""
+                SELECT * FROM live_transmission_sessions 
+                WHERE {where_clause}
+                ORDER BY timestamp DESC 
+                LIMIT %s
+            """, params)
+            return cur.fetchall()
+        finally:
+            cur.close()
+            conn.close()
+    
+    # System Configuration Methods
+    def set_config(self, key, value, config_type='string', is_sensitive=False, description=None, modified_by=None):
+        """Set a system configuration value"""
+        conn = self.get_connection()
+        cur = conn.cursor()
+        try:
+            cur.execute("""
+                INSERT INTO system_configuration 
+                (config_key, config_value, config_type, is_sensitive, description, modified_by)
+                VALUES (%s, %s, %s, %s, %s, %s)
+                ON CONFLICT (config_key) DO UPDATE SET
+                    config_value = EXCLUDED.config_value,
+                    config_type = EXCLUDED.config_type,
+                    is_sensitive = EXCLUDED.is_sensitive,
+                    description = COALESCE(EXCLUDED.description, system_configuration.description),
+                    last_modified = CURRENT_TIMESTAMP,
+                    modified_by = EXCLUDED.modified_by,
+                    version = system_configuration.version + 1
+                RETURNING id
+            """, (key, value, config_type, is_sensitive, description, modified_by))
+            config_id = cur.fetchone()[0]
+            conn.commit()
+            return config_id
+        except Exception as e:
+            print(f"Error setting config: {e}")
+            conn.rollback()
+            return None
+        finally:
+            cur.close()
+            conn.close()
+    
+    def get_config(self, key):
+        """Get a system configuration value"""
+        conn = self.get_connection()
+        cur = conn.cursor(cursor_factory=RealDictCursor)
+        try:
+            cur.execute("SELECT * FROM system_configuration WHERE config_key = %s", (key,))
+            result = cur.fetchone()
+            return result
+        finally:
+            cur.close()
+            conn.close()
+    
+    def get_all_configs(self, include_sensitive=False):
+        """Get all system configuration values"""
+        conn = self.get_connection()
+        cur = conn.cursor(cursor_factory=RealDictCursor)
+        try:
+            if include_sensitive:
+                cur.execute("SELECT * FROM system_configuration ORDER BY config_key")
+            else:
+                cur.execute("SELECT * FROM system_configuration WHERE is_sensitive = FALSE ORDER BY config_key")
+            return cur.fetchall()
+        finally:
+            cur.close()
+            conn.close()
+    
+    # API Keys Methods
+    def insert_api_key(self, key_data):
+        """Insert a new API key (stores hash, not plaintext)"""
+        conn = self.get_connection()
+        cur = conn.cursor()
+        try:
+            cur.execute("""
+                INSERT INTO api_keys 
+                (key_id, key_hash, key_preview, user_id, key_type, permissions, 
+                 rate_limit_per_minute, expires_at, data)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                RETURNING id
+            """, (
+                key_data.get('key_id'),
+                key_data.get('key_hash'),
+                key_data.get('key_preview'),
+                key_data.get('user_id'),
+                key_data.get('key_type', 'standard'),
+                json.dumps(key_data.get('permissions', ['read'])),
+                key_data.get('rate_limit_per_minute', 60),
+                key_data.get('expires_at'),
+                json.dumps(key_data.get('extra_data', {}))
+            ))
+            api_key_id = cur.fetchone()[0]
+            conn.commit()
+            return api_key_id
+        except Exception as e:
+            print(f"Error inserting API key: {e}")
+            conn.rollback()
+            return None
+        finally:
+            cur.close()
+            conn.close()
+    
+    def update_api_key_usage(self, key_id):
+        """Update API key last used and use count"""
+        conn = self.get_connection()
+        cur = conn.cursor()
+        try:
+            cur.execute("""
+                UPDATE api_keys 
+                SET last_used = CURRENT_TIMESTAMP, use_count = use_count + 1
+                WHERE key_id = %s AND is_active = TRUE
+            """, (key_id,))
+            conn.commit()
+            return True
+        except Exception as e:
+            print(f"Error updating API key usage: {e}")
+            conn.rollback()
+            return False
+        finally:
+            cur.close()
+            conn.close()
+    
+    def revoke_api_key(self, key_id, reason=None):
+        """Revoke an API key"""
+        conn = self.get_connection()
+        cur = conn.cursor()
+        try:
+            cur.execute("""
+                UPDATE api_keys 
+                SET is_active = FALSE, revoked_at = CURRENT_TIMESTAMP, revoked_reason = %s
+                WHERE key_id = %s
+            """, (reason, key_id))
+            conn.commit()
+            return True
+        except Exception as e:
+            print(f"Error revoking API key: {e}")
+            conn.rollback()
+            return False
+        finally:
+            cur.close()
+            conn.close()
+    
+    def get_api_keys(self, user_id=None, active_only=True):
+        """Get API keys"""
+        conn = self.get_connection()
+        cur = conn.cursor(cursor_factory=RealDictCursor)
+        try:
+            conditions = []
+            params = []
+            
+            if user_id:
+                conditions.append("user_id = %s")
+                params.append(user_id)
+            if active_only:
+                conditions.append("is_active = TRUE")
+            
+            where_clause = " AND ".join(conditions) if conditions else "1=1"
+            
+            cur.execute(f"""
+                SELECT id, key_id, key_preview, user_id, key_type, permissions,
+                       is_active, rate_limit_per_minute, last_used, use_count,
+                       created_at, expires_at, revoked_at, revoked_reason
+                FROM api_keys 
+                WHERE {where_clause}
+                ORDER BY created_at DESC
+            """, params)
+            return cur.fetchall()
+        finally:
+            cur.close()
+            conn.close()
+    
+    # Threat Location Methods
+    def insert_threat_location(self, location_data):
+        """Insert a threat location"""
+        conn = self.get_connection()
+        cur = conn.cursor()
+        try:
+            cur.execute("""
+                INSERT INTO threat_locations 
+                (threat_id, threat_table, latitude, longitude, altitude, accuracy_m,
+                 address, city, country, geohash, bearing, speed_mps, source, data)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                RETURNING id
+            """, (
+                location_data.get('threat_id'),
+                location_data.get('threat_table'),
+                location_data.get('latitude'),
+                location_data.get('longitude'),
+                location_data.get('altitude'),
+                location_data.get('accuracy_m'),
+                location_data.get('address'),
+                location_data.get('city'),
+                location_data.get('country'),
+                location_data.get('geohash'),
+                location_data.get('bearing'),
+                location_data.get('speed_mps'),
+                location_data.get('source'),
+                json.dumps(location_data.get('extra_data', {}))
+            ))
+            location_id = cur.fetchone()[0]
+            conn.commit()
+            return location_id
+        except Exception as e:
+            print(f"Error inserting threat location: {e}")
+            conn.rollback()
+            return None
+        finally:
+            cur.close()
+            conn.close()
+    
+    def get_threat_locations(self, threat_table=None, limit=100, since=None):
+        """Get threat locations"""
+        conn = self.get_connection()
+        cur = conn.cursor(cursor_factory=RealDictCursor)
+        try:
+            conditions = []
+            params = []
+            
+            if threat_table:
+                conditions.append("threat_table = %s")
+                params.append(threat_table)
+            if since:
+                conditions.append("timestamp > %s")
+                params.append(since)
+            
+            where_clause = " AND ".join(conditions) if conditions else "1=1"
+            params.append(limit)
+            
+            cur.execute(f"""
+                SELECT * FROM threat_locations 
+                WHERE {where_clause}
+                ORDER BY timestamp DESC 
+                LIMIT %s
+            """, params)
+            return cur.fetchall()
+        finally:
+            cur.close()
+            conn.close()
+    
+    # Tracked Individuals Methods
+    def insert_tracked_individual(self, individual_data):
+        """Insert or update a tracked individual"""
+        conn = self.get_connection()
+        cur = conn.cursor()
+        try:
+            cur.execute("""
+                INSERT INTO tracked_individuals 
+                (person_id, name, aliases, threat_level, face_encoding, 
+                 known_locations, associated_threats, notes, data)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                ON CONFLICT (person_id) DO UPDATE SET
+                    last_detected = CURRENT_TIMESTAMP,
+                    detection_count = tracked_individuals.detection_count + 1,
+                    known_locations = COALESCE(EXCLUDED.known_locations, tracked_individuals.known_locations),
+                    updated_at = CURRENT_TIMESTAMP
+                RETURNING id
+            """, (
+                individual_data.get('person_id'),
+                individual_data.get('name'),
+                json.dumps(individual_data.get('aliases', [])),
+                individual_data.get('threat_level', 'unknown'),
+                individual_data.get('face_encoding'),
+                json.dumps(individual_data.get('known_locations', [])),
+                json.dumps(individual_data.get('associated_threats', [])),
+                individual_data.get('notes'),
+                json.dumps(individual_data.get('extra_data', {}))
+            ))
+            individual_id = cur.fetchone()[0]
+            conn.commit()
+            return individual_id
+        except Exception as e:
+            print(f"Error inserting tracked individual: {e}")
+            conn.rollback()
+            return None
+        finally:
+            cur.close()
+            conn.close()
+    
+    def get_tracked_individuals(self, threat_level=None, status=None, limit=100):
+        """Get tracked individuals"""
+        conn = self.get_connection()
+        cur = conn.cursor(cursor_factory=RealDictCursor)
+        try:
+            conditions = []
+            params = []
+            
+            if threat_level:
+                conditions.append("threat_level = %s")
+                params.append(threat_level)
+            if status:
+                conditions.append("status = %s")
+                params.append(status)
+            
+            where_clause = " AND ".join(conditions) if conditions else "1=1"
+            params.append(limit)
+            
+            cur.execute(f"""
+                SELECT id, person_id, name, aliases, threat_level, first_detected,
+                       last_detected, detection_count, known_locations, associated_threats,
+                       notes, status, created_at, updated_at
+                FROM tracked_individuals 
+                WHERE {where_clause}
+                ORDER BY last_detected DESC 
+                LIMIT %s
+            """, params)
+            return cur.fetchall()
+        finally:
+            cur.close()
+            conn.close()
+    
+    def get_comprehensive_statistics(self):
+        """Get comprehensive statistics across all tables"""
+        conn = self.get_connection()
+        cur = conn.cursor(cursor_factory=RealDictCursor)
+        try:
+            stats = {}
+            
+            # Threat counts (24h)
+            tables = ['quantum_threats', 'wireless_threats', 'satellite_threats', 
+                      'facial_recognition_events', 'abuse_events']
+            for table in tables:
+                cur.execute(f"SELECT COUNT(*) as count FROM {table} WHERE timestamp > NOW() - INTERVAL '24 hours'")
+                stats[f'{table}_24h'] = cur.fetchone()['count']
+                cur.execute(f"SELECT COUNT(*) as count FROM {table}")
+                stats[f'{table}_total'] = cur.fetchone()['count']
+            
+            # Security events
+            cur.execute("SELECT COUNT(*) as count FROM security_events WHERE timestamp > NOW() - INTERVAL '24 hours'")
+            stats['security_events_24h'] = cur.fetchone()['count']
+            
+            # Music broadcasts
+            cur.execute("SELECT COUNT(*) as count FROM music_broadcasts WHERE timestamp > NOW() - INTERVAL '24 hours'")
+            stats['music_broadcasts_24h'] = cur.fetchone()['count']
+            
+            # Live transmissions
+            cur.execute("SELECT COUNT(*) as count FROM live_transmission_sessions WHERE timestamp > NOW() - INTERVAL '24 hours'")
+            stats['live_transmissions_24h'] = cur.fetchone()['count']
+            
+            # Neutralization success rate
+            cur.execute("""
+                SELECT 
+                    COUNT(*) as total,
+                    SUM(CASE WHEN success THEN 1 ELSE 0 END) as successful
+                FROM neutralization_actions 
+                WHERE timestamp > NOW() - INTERVAL '24 hours'
+            """)
+            result = cur.fetchone()
+            stats['neutralization_total_24h'] = result['total']
+            stats['neutralization_success_24h'] = result['successful'] or 0
+            stats['neutralization_rate_24h'] = round((result['successful'] or 0) / max(result['total'], 1) * 100, 1)
+            
+            # Tracked individuals
+            cur.execute("SELECT COUNT(*) as count FROM tracked_individuals WHERE status = 'active'")
+            stats['active_tracked_individuals'] = cur.fetchone()['count']
+            
+            # API key usage
+            cur.execute("SELECT SUM(use_count) as total FROM api_keys WHERE is_active = TRUE")
+            stats['total_api_calls'] = cur.fetchone()['total'] or 0
+            
+            return stats
         finally:
             cur.close()
             conn.close()
