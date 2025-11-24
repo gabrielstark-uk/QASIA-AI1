@@ -16,7 +16,9 @@ import {
   FaSync,
   FaBolt,
   FaServer,
-  FaEye
+  FaEye,
+  FaBullhorn,
+  FaWater
 } from 'react-icons/fa';
 
 const pulseGlow = keyframes`
@@ -640,6 +642,56 @@ const SentinelAI = () => {
             disabled={actionLoading}
           >
             <FaExclamationTriangle /> Map Attack Chain
+          </ActionButton>
+        </FeatureCard>
+
+        <FeatureCard>
+          <FeatureHeader>
+            <FeatureIcon><FaBullhorn /></FeatureIcon>
+            <FeatureName>Security Intercom</FeatureName>
+          </FeatureHeader>
+          <FeatureDescription>
+            Two-way audio communication system with encrypted broadcasts. Emergency alerts, security announcements, and facility-wide messaging with AES-256 encryption.
+          </FeatureDescription>
+          <FeatureStatus>
+            <FaCheckCircle size={12} />
+            HD Audio | Encrypted
+          </FeatureStatus>
+          <ActionButton 
+            onClick={() => executeAction('/api/sentinel/intercom/broadcast', 
+              { 
+                message: 'Security test broadcast', 
+                channel: 'Security',
+                priority: 'HIGH'
+              }, 
+              'Intercom Broadcast'
+            )}
+            disabled={actionLoading}
+          >
+            <FaBullhorn /> Broadcast Message
+          </ActionButton>
+        </FeatureCard>
+
+        <FeatureCard>
+          <FeatureHeader>
+            <FeatureIcon><FaWater /></FeatureIcon>
+            <FeatureName>Tsunami Alert System</FeatureName>
+          </FeatureHeader>
+          <FeatureDescription>
+            Real-time seismic and ocean monitoring with 42 sensors. Provides 15-45 minute advance tsunami warnings for Pacific Coast + 500km inland coverage.
+          </FeatureDescription>
+          <FeatureStatus>
+            <FaCheckCircle size={12} />
+            42 Sensors Online
+          </FeatureStatus>
+          <ActionButton 
+            onClick={() => executeAction('/api/sentinel/tsunami/monitor', 
+              {}, 
+              'Tsunami Monitoring'
+            )}
+            disabled={actionLoading}
+          >
+            <FaWater /> Check Tsunami Status
           </ActionButton>
         </FeatureCard>
       </FeaturesGrid>
