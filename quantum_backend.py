@@ -131,6 +131,31 @@ def health_check():
         "version": "2.0.0"
     })
 
+@app.route('/api/security/key-status', methods=['GET'])
+def get_api_key_status():
+    """
+    Get API key configuration status (does not return the actual key)
+    SECURITY: Read-only status check, no authentication required
+    """
+    try:
+        if not SECURITY_AVAILABLE:
+            return jsonify({"error": "Security manager not available"}), 500
+        
+        master_key = security_manager.get_master_api_key()
+        
+        return jsonify({
+            "success": True,
+            "configured": bool(master_key),
+            "key_preview": f"{master_key[:8]}...{master_key[-4:]}" if master_key else None,
+            "user_id": "qasia_admin",
+            "permissions": ['read', 'write', 'admin'],
+            "message": "Master API key is configured. Check server console logs on first startup to retrieve the full key.",
+            "retrieval_method": "Console logs only - key displayed on server startup"
+        })
+    except Exception as e:
+        logger.error(f"Key status check error: {e}")
+        return jsonify({"error": str(e)}), 500
+
 @app.route('/api/security/system-status', methods=['GET'])
 @optional_auth
 def get_system_status():

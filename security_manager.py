@@ -44,9 +44,13 @@ class SecurityManager:
         self.audit_log: List[Dict] = []
         self.intrusion_attempts: Dict[str, int] = defaultdict(int)
         self.lock = threading.Lock()
+        self.master_api_key: Optional[str] = None
         
         # Load persistent data
         self._load_security_config()
+        
+        # Auto-generate master API key if none exists
+        self._ensure_master_api_key()
         
         logger.info("Security Manager initialized")
         logger.info(f"JWT expiration: {JWT_EXPIRATION_HOURS} hours")
@@ -60,8 +64,11 @@ class SecurityManager:
                     config = json.load(f)
                     self.api_keys = config.get('api_keys', {})
                     self.whitelisted_ips = set(config.get('whitelisted_ips', []))
+                    self.master_api_key = config.get('master_api_key')
                     logger.info(f"Loaded {len(self.api_keys)} API keys")
                     logger.info(f"Loaded {len(self.whitelisted_ips)} whitelisted IPs")
+                    if self.master_api_key:
+                        logger.info("Master API key loaded from configuration")
         except Exception as e:
             logger.warning(f"Could not load security config: {e}")
     
@@ -70,12 +77,48 @@ class SecurityManager:
         try:
             config = {
                 'api_keys': self.api_keys,
-                'whitelisted_ips': list(self.whitelisted_ips)
+                'whitelisted_ips': list(self.whitelisted_ips),
+                'master_api_key': self.master_api_key
             }
             with open('security_config.json', 'w') as f:
                 json.dump(config, f, indent=2)
         except Exception as e:
             logger.error(f"Could not save security config: {e}")
+    
+    def _ensure_master_api_key(self):
+        """Auto-generate master API key if one doesn't exist"""
+        if not self.master_api_key or not self.api_keys:
+            # Generate new master key
+            master_key = self.generate_api_key(
+                user_id='qasia_admin',
+                description='Auto-generated Master API Key',
+                permissions=['read', 'write', 'admin']
+            )
+            
+            self.master_api_key = master_key
+            self._save_security_config()
+            
+            # Log to console for user retrieval
+            print("\n" + "="*80)
+            print("🔐 QASIA MASTER API KEY GENERATED")
+            print("="*80)
+            print(f"API Key: {master_key}")
+            print("")
+            print("IMPORTANT:")
+            print("  • This key has been automatically generated and saved")
+            print("  • Copy this key and save it securely")
+            print("  • It will be used to authenticate protected endpoints")
+            print("  • Stored in: security_config.json")
+            print("  • Add to browser localStorage as 'api_key' or use X-API-Key header")
+            print("="*80 + "\n")
+            
+            logger.warning(f"🔐 Master API key generated: {master_key[:16]}...{master_key[-8:]}")
+        else:
+            logger.info(f"Master API key exists: {self.master_api_key[:16]}...{self.master_api_key[-8:]}")
+    
+    def get_master_api_key(self) -> Optional[str]:
+        """Get the master API key (admin access only)"""
+        return self.master_api_key
     
     def generate_api_key(self, user_id: str, description: str = "", permissions: List[str] = None) -> str:
         """Generate a new API key"""
