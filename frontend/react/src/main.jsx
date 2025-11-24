@@ -7,6 +7,7 @@ import { SubscriptionProvider } from './contexts/SubscriptionContext';
 import { PaymentProvider } from './contexts/PaymentContext';
 import { DarkModeProvider } from './contexts/DarkModeContext';
 import { AuthProvider } from './contexts/AuthContext';
+import { ThreatDataProvider } from './contexts/ThreatDataContext';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
@@ -18,25 +19,27 @@ root.render(
   <React.StrictMode>
     <DarkModeProvider>
       <AuthProvider>
-        <PriceProvider currency="GBP">
-          <PaymentProvider>
-            <SubscriptionProvider>
-              <App />
-              <ToastContainer
-                position="top-right"
-                autoClose={5000}
-                hideProgressBar={false}
-                newestOnTop
-                closeOnClick
-                rtl={false}
-                pauseOnFocusLoss
-                draggable
-                pauseOnHover
-                theme="dark"
-              />
-            </SubscriptionProvider>
-          </PaymentProvider>
-        </PriceProvider>
+        <ThreatDataProvider>
+          <PriceProvider currency="GBP">
+            <PaymentProvider>
+              <SubscriptionProvider>
+                <App />
+                <ToastContainer
+                  position="top-right"
+                  autoClose={5000}
+                  hideProgressBar={false}
+                  newestOnTop
+                  closeOnClick
+                  rtl={false}
+                  pauseOnFocusLoss
+                  draggable
+                  pauseOnHover
+                  theme="dark"
+                />
+              </SubscriptionProvider>
+            </PaymentProvider>
+          </PriceProvider>
+        </ThreatDataProvider>
       </AuthProvider>
     </DarkModeProvider>
   </React.StrictMode>

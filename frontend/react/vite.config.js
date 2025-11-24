@@ -38,14 +38,13 @@ export default defineConfig(({ command, mode }) => {
         interval: 1000,
       },
       
-      // Proxy API requests to the Flask backend
+      // Proxy API requests to the Flask backends (specific routes first, general last)
       proxy: {
         '/api/street': {
-          target: 'http://localhost:5006',
+          target: 'http://localhost:5013',
           changeOrigin: true,
           secure: false,
           ws: true,
-          rewrite: (path) => path.replace(/^\/api/, '/api'),
           configure: (proxy, _options) => {
             proxy.on('error', (err, _req, _res) => {
               // Silent error handling for street view
@@ -53,26 +52,57 @@ export default defineConfig(({ command, mode }) => {
           },
         },
         '/api/satellite': {
-          target: 'http://localhost:5005',
+          target: 'http://localhost:5014',
           changeOrigin: true,
           secure: false,
           ws: true,
-          rewrite: (path) => path.replace(/^\/api/, '/api'),
           configure: (proxy, _options) => {
             proxy.on('error', (err, _req, _res) => {
               // Silent error handling for satellite
             });
           },
         },
-        '/api': {
-          target: 'http://localhost:5002',
+        '/api/facial': {
+          target: 'http://localhost:5014',
           changeOrigin: true,
           secure: false,
-          ws: true,  // Support WebSockets
-          rewrite: (path) => path.replace(/^\/api/, '/api'),
+          ws: true,
           configure: (proxy, _options) => {
             proxy.on('error', (err, _req, _res) => {
-              // Silent error handling
+              // Silent error handling for facial recognition
+            });
+          },
+        },
+        '/api/ai': {
+          target: 'http://localhost:5010',
+          changeOrigin: true,
+          secure: false,
+          ws: true,
+          configure: (proxy, _options) => {
+            proxy.on('error', (err, _req, _res) => {
+              // Silent error handling for AI assistant
+            });
+          },
+        },
+        '/api/abuse-detection': {
+          target: 'http://localhost:3003',
+          changeOrigin: true,
+          secure: false,
+          ws: true,
+          configure: (proxy, _options) => {
+            proxy.on('error', (err, _req, _res) => {
+              // Silent error handling for abuse detection
+            });
+          },
+        },
+        '/api': {
+          target: 'http://localhost:5003',
+          changeOrigin: true,
+          secure: false,
+          ws: true,
+          configure: (proxy, _options) => {
+            proxy.on('error', (err, _req, _res) => {
+              // Silent error handling for quantum backend
             });
           },
         },
