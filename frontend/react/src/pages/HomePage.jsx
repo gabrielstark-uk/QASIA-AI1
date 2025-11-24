@@ -8,6 +8,7 @@ import PerformanceMetricsDashboard from '../components/PerformanceMetricsDashboa
 import SentinelAIWidget from '../components/SentinelAIWidget';
 import { use24_7Monitoring } from '../hooks/useQuantumOptimization';
 import zeroLatencyOptimizer from '../utils/ZeroLatencyOptimizer';
+import { useThreatData } from '../contexts/ThreatDataContext';
 import { 
   FaShieldAlt, 
   FaBolt, 
@@ -306,34 +307,38 @@ const DownloadButton = styled.button`
 `;
 
 const HomePage = () => {
-  const [systemStats, setSystemStats] = useState({
-    threatsDetected: 0,
-    threatsNeutralized: 0,
-    protectionRadius: '2km',
-    precision: '1mm GPS'
-  });
+  const { 
+    quantumData, 
+    hardwareData, 
+    satelliteData,
+    streetViewData,
+    abuseDetectionData,
+    transmissionData,
+    systemHealth,
+    getTotalThreats,
+    getActiveBroadcasts
+  } = useThreatData();
 
-  useEffect(() => {
-    // Fetch system status
-    const fetchSystemStatus = async () => {
-      try {
-        const response = await fetch('/api/security/system-status');
-        const data = await response.json();
-        setSystemStats({
-          threatsDetected: data.threats_detected || 0,
-          threatsNeutralized: data.threats_neutralized || 0,
-          protectionRadius: `${data.protection_radius || 2000}m`,
-          precision: data.precision_level || '1mm GPS'
-        });
-      } catch (error) {
-        console.log('System status will be available when connected');
-      }
-    };
+  const totalThreats = getTotalThreats();
+  const activeBroadcasts = getActiveBroadcasts();
+  
+  const getSystemHealthColor = (health) => {
+    switch(health) {
+      case 'operational': return '#00ff00';
+      case 'degraded': return '#ffaa00';
+      case 'critical': return '#ff0000';
+      default: return '#888888';
+    }
+  };
 
-    fetchSystemStatus();
-    const interval = setInterval(fetchSystemStatus, 10000);
-    return () => clearInterval(interval);
-  }, []);
+  const getSystemHealthLabel = (health) => {
+    switch(health) {
+      case 'operational': return 'Operational';
+      case 'degraded': return 'Degraded';
+      case 'critical': return 'Critical';
+      default: return 'Unknown';
+    }
+  };
 
   return (
     <Container>
@@ -514,32 +519,133 @@ const HomePage = () => {
       </Suspense>
 
       <StatsSection>
-        <h2 style={{ color: 'white', marginBottom: '1rem' }}>System Performance</h2>
-        <p style={{ color: 'rgba(255, 255, 255, 0.7)' }}>
-          Real-time quantum security metrics and protection statistics
+        <h2 style={{ color: 'white', marginBottom: '0.5rem' }}>System Performance</h2>
+        <p style={{ color: 'rgba(255, 255, 255, 0.7)', marginBottom: '1rem' }}>
+          Real-time quantum security metrics from all backend systems
         </p>
+        
+        <div style={{ 
+          marginBottom: '2rem',
+          padding: '1rem',
+          background: 'rgba(0, 0, 0, 0.2)',
+          borderRadius: '10px',
+          border: `2px solid ${getSystemHealthColor(systemHealth.overall)}`
+        }}>
+          <div style={{ 
+            color: getSystemHealthColor(systemHealth.overall),
+            fontSize: '1.2rem',
+            fontWeight: 'bold',
+            marginBottom: '0.5rem'
+          }}>
+            Overall System: {getSystemHealthLabel(systemHealth.overall)}
+          </div>
+          <div style={{ 
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+            gap: '0.5rem',
+            fontSize: '0.9rem',
+            color: 'rgba(255, 255, 255, 0.8)'
+          }}>
+            <div>
+              <span style={{ color: getSystemHealthColor(systemHealth.quantum) }}>●</span> Quantum
+            </div>
+            <div>
+              <span style={{ color: getSystemHealthColor(systemHealth.hardware) }}>●</span> Hardware
+            </div>
+            <div>
+              <span style={{ color: getSystemHealthColor(systemHealth.satellite) }}>●</span> Satellite
+            </div>
+            <div>
+              <span style={{ color: getSystemHealthColor(systemHealth.streetView) }}>●</span> Street View
+            </div>
+            <div>
+              <span style={{ color: getSystemHealthColor(systemHealth.abuseDetection) }}>●</span> Abuse Detection
+            </div>
+            <div>
+              <span style={{ color: getSystemHealthColor(systemHealth.transmission) }}>●</span> Transmission
+            </div>
+          </div>
+        </div>
         
         <StatsGrid>
           <StatItem>
-            <StatNumber>{systemStats.threatsDetected}</StatNumber>
-            <StatLabel>Threats Detected</StatLabel>
+            <StatNumber>{totalThreats}</StatNumber>
+            <StatLabel>Total Threats</StatLabel>
           </StatItem>
           
           <StatItem>
-            <StatNumber>{systemStats.threatsNeutralized}</StatNumber>
-            <StatLabel>Threats Neutralized</StatLabel>
+            <StatNumber>{quantumData.threats?.length || 0}</StatNumber>
+            <StatLabel>Quantum Threats</StatLabel>
           </StatItem>
           
           <StatItem>
-            <StatNumber>{systemStats.protectionRadius}</StatNumber>
-            <StatLabel>Protection Radius</StatLabel>
+            <StatNumber>{hardwareData.wirelessThreats?.length || 0}</StatNumber>
+            <StatLabel>Wireless Threats</StatLabel>
           </StatItem>
           
           <StatItem>
-            <StatNumber>{systemStats.precision}</StatNumber>
-            <StatLabel>GPS Precision</StatLabel>
+            <StatNumber>{satelliteData.detections?.length || 0}</StatNumber>
+            <StatLabel>Satellite Detections</StatLabel>
+          </StatItem>
+
+          <StatItem>
+            <StatNumber>{abuseDetectionData.recentDetections?.length || 0}</StatNumber>
+            <StatLabel>Abuse Detections</StatLabel>
+          </StatItem>
+
+          <StatItem>
+            <StatNumber>{activeBroadcasts.length}</StatNumber>
+            <StatLabel>Active Broadcasts</StatLabel>
+          </StatItem>
+
+          <StatItem>
+            <StatNumber>{transmissionData.devices?.length || 0}</StatNumber>
+            <StatLabel>Broadcast Devices</StatLabel>
+          </StatItem>
+
+          <StatItem>
+            <StatNumber>10km</StatNumber>
+            <StatLabel>Broadcast Radius</StatLabel>
           </StatItem>
         </StatsGrid>
+
+        <div style={{ 
+          marginTop: '2rem',
+          padding: '1.5rem',
+          background: 'rgba(0, 255, 255, 0.05)',
+          borderRadius: '12px',
+          border: '1px solid rgba(0, 255, 255, 0.3)'
+        }}>
+          <h3 style={{ color: '#00FFFF', marginBottom: '1rem', fontSize: '1.2rem' }}>
+            Backend Systems Status
+          </h3>
+          <div style={{ 
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+            gap: '1rem',
+            color: 'rgba(255, 255, 255, 0.9)',
+            fontSize: '0.95rem'
+          }}>
+            <div>
+              <strong>Quantum Security:</strong> {quantumData.loading ? 'Loading...' : quantumData.status?.active ? '✓ Active' : '✗ Inactive'}
+            </div>
+            <div>
+              <strong>Hardware Scanner:</strong> {hardwareData.loading ? 'Loading...' : hardwareData.status?.active ? '✓ Active' : '✗ Inactive'}
+            </div>
+            <div>
+              <strong>Satellite Tracking:</strong> {satelliteData.loading ? 'Loading...' : satelliteData.status?.active ? '✓ Active' : '✗ Inactive'}
+            </div>
+            <div>
+              <strong>Street View:</strong> {streetViewData.loading ? 'Loading...' : streetViewData.feeds?.length > 0 ? `✓ ${streetViewData.feeds.length} Feeds` : '✗ No Feeds'}
+            </div>
+            <div>
+              <strong>Abuse Detection:</strong> {abuseDetectionData.loading ? 'Loading...' : abuseDetectionData.status?.active ? '✓ Active' : '✗ Inactive'}
+            </div>
+            <div>
+              <strong>Transmission:</strong> {transmissionData.loading ? 'Loading...' : transmissionData.devices?.length > 0 ? `✓ ${transmissionData.devices.length} Devices` : '✗ No Devices'}
+            </div>
+          </div>
+        </div>
       </StatsSection>
 
       {/* Sentinel AI Platform Widget */}
