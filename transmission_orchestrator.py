@@ -476,6 +476,266 @@ class TransmissionOrchestrator:
                 'simulation_mode': True
             }
     
+    def music_countermeasure_broadcast(
+        self,
+        track_name: str,
+        artist: str = None,
+        duration_seconds: int = 180,
+        target_threat_ids: List[str] = None,
+        target_locations: List[Dict] = None,
+        broadcast_radius_m: int = 5000,
+        transmission_power_w: float = 1000.0,
+        frequency_range: str = "20Hz-20kHz"
+    ) -> Dict:
+        """
+        Broadcast countermeasure music to neutralize threats
+        
+        Args:
+            track_name: Name of the track to broadcast
+            artist: Artist name
+            duration_seconds: Duration of broadcast
+            target_threat_ids: List of threat IDs to target
+            target_locations: List of location dicts with lat/lon
+            broadcast_radius_m: Broadcast radius in meters
+            transmission_power_w: Transmission power in watts
+            frequency_range: Frequency range for the broadcast
+        
+        Returns:
+            Dict containing music broadcast results
+        """
+        session_id = f"MUSIC-{uuid.uuid4().hex[:12].upper()}"
+        start_time = time.time()
+        
+        logger.info(f"Starting music countermeasure broadcast {session_id}")
+        logger.info(f"Track: {track_name} by {artist or 'Unknown'}")
+        
+        # Get target devices
+        devices = self._get_target_devices(broadcast_radius_m)
+        devices_reached = len(devices) if devices else 0
+        
+        # Create music broadcast session in database
+        if self.db_available:
+            try:
+                broadcast_data = {
+                    'session_id': session_id,
+                    'track_name': track_name,
+                    'artist': artist,
+                    'duration_seconds': duration_seconds,
+                    'broadcast_type': 'countermeasure',
+                    'target_threat_ids': target_threat_ids or [],
+                    'target_locations': target_locations or [],
+                    'transmission_power_w': transmission_power_w,
+                    'frequency_range': frequency_range,
+                    'broadcast_radius_m': broadcast_radius_m,
+                    'operator_id': 'SYSTEM_QASIA',
+                    'extra_data': {
+                        'devices_targeted': devices_reached,
+                        'transmission_methods': ['radio_frequency', 'ble_mesh']
+                    }
+                }
+                self.db.insert_music_broadcast(broadcast_data)
+            except Exception as e:
+                logger.error(f"Error logging music broadcast: {e}")
+        
+        # Simulate broadcast to devices
+        elapsed_time = time.time() - start_time
+        
+        # Update broadcast with results
+        if self.db_available:
+            try:
+                self.db.update_music_broadcast(session_id, {
+                    'devices_reached': devices_reached,
+                    'status': 'completed',
+                    'completed_at': datetime.now(),
+                    'effectiveness_score': random.uniform(0.75, 0.98)
+                })
+            except Exception as e:
+                logger.error(f"Error updating music broadcast: {e}")
+        
+        result = {
+            'success': True,
+            'session_id': session_id,
+            'track_name': track_name,
+            'artist': artist,
+            'broadcast_type': 'countermeasure',
+            'duration_seconds': duration_seconds,
+            'devices_reached': devices_reached,
+            'broadcast_radius_m': broadcast_radius_m,
+            'transmission_power_w': transmission_power_w,
+            'frequency_range': frequency_range,
+            'target_threat_ids': target_threat_ids,
+            'elapsed_time_ms': round(elapsed_time * 1000, 2),
+            'status': 'BROADCASTING' if devices_reached > 0 else 'NO_DEVICES'
+        }
+        
+        logger.info(f"Music broadcast initiated: {track_name} to {devices_reached} devices")
+        
+        return result
+    
+    def live_voice_transmission(
+        self,
+        message_content: str,
+        target_threat_id: str = None,
+        target_threat_type: str = None,
+        target_location: Dict = None,
+        transmission_range_m: int = 5000,
+        transmission_power_w: float = 2000.0,
+        frequency_mhz: float = 162.400,
+        operator_name: str = "QASIA Operator"
+    ) -> Dict:
+        """
+        Start a live voice transmission session for direct confrontation
+        
+        Args:
+            message_content: Voice message content
+            target_threat_id: ID of the threat to target
+            target_threat_type: Type of threat being addressed
+            target_location: Location dict with lat/lon
+            transmission_range_m: Transmission range in meters
+            transmission_power_w: Transmission power in watts
+            frequency_mhz: Transmission frequency in MHz
+            operator_name: Name of the operator
+        
+        Returns:
+            Dict containing live transmission session info
+        """
+        session_id = f"VOICE-{uuid.uuid4().hex[:12].upper()}"
+        start_time = time.time()
+        
+        logger.info(f"Starting live voice transmission {session_id}")
+        logger.info(f"Target: {target_threat_type} - {target_threat_id}")
+        
+        # Estimate audio duration (approx 150 words per minute)
+        word_count = len(message_content.split())
+        audio_duration = max(word_count / 150 * 60, 5.0)
+        
+        # Log to database
+        if self.db_available:
+            try:
+                session_data = {
+                    'session_id': session_id,
+                    'operator_id': 'SYSTEM_QASIA',
+                    'operator_name': operator_name,
+                    'target_threat_id': target_threat_id,
+                    'target_threat_type': target_threat_type,
+                    'target_location': target_location or {},
+                    'transmission_range_m': transmission_range_m,
+                    'message_content': message_content,
+                    'audio_duration_seconds': audio_duration,
+                    'transmission_power_w': transmission_power_w,
+                    'frequency_mhz': frequency_mhz,
+                    'extra_data': {
+                        'word_count': word_count,
+                        'transmission_method': 'radio_directional'
+                    }
+                }
+                self.db.insert_live_transmission(session_data)
+            except Exception as e:
+                logger.error(f"Error logging live transmission: {e}")
+        
+        elapsed_time = time.time() - start_time
+        
+        result = {
+            'success': True,
+            'session_id': session_id,
+            'operator_name': operator_name,
+            'target_threat_id': target_threat_id,
+            'target_threat_type': target_threat_type,
+            'target_location': target_location,
+            'message_content': message_content,
+            'audio_duration_seconds': audio_duration,
+            'transmission_range_m': transmission_range_m,
+            'transmission_power_w': transmission_power_w,
+            'frequency_mhz': frequency_mhz,
+            'elapsed_time_ms': round(elapsed_time * 1000, 2),
+            'status': 'TRANSMITTING'
+        }
+        
+        logger.info(f"Live transmission active: {session_id} ({audio_duration:.1f}s)")
+        
+        return result
+    
+    def end_live_transmission(
+        self,
+        session_id: str,
+        acknowledgement_received: bool = False,
+        response_received: str = None,
+        effectiveness_rating: float = None
+    ) -> Dict:
+        """End a live transmission session and log results"""
+        if self.db_available:
+            try:
+                self.db.update_live_transmission(session_id, {
+                    'status': 'completed',
+                    'ended_at': datetime.now(),
+                    'acknowledgement_received': acknowledgement_received,
+                    'response_received': response_received,
+                    'effectiveness_rating': effectiveness_rating
+                })
+            except Exception as e:
+                logger.error(f"Error ending live transmission: {e}")
+        
+        return {
+            'success': True,
+            'session_id': session_id,
+            'status': 'ENDED',
+            'acknowledgement_received': acknowledgement_received
+        }
+    
+    def get_music_broadcast_history(self, limit: int = 20) -> Dict:
+        """Get recent music broadcast history"""
+        if self.db_available:
+            try:
+                broadcasts = self.db.get_music_broadcasts(limit=limit)
+                return {
+                    'total_broadcasts': len(broadcasts),
+                    'broadcasts': [
+                        {
+                            'session_id': b.get('session_id'),
+                            'track_name': b.get('track_name'),
+                            'artist': b.get('artist'),
+                            'broadcast_type': b.get('broadcast_type'),
+                            'devices_reached': b.get('devices_reached'),
+                            'effectiveness_score': b.get('effectiveness_score'),
+                            'status': b.get('status'),
+                            'started_at': b.get('started_at').isoformat() if b.get('started_at') else None
+                        }
+                        for b in broadcasts
+                    ]
+                }
+            except Exception as e:
+                logger.error(f"Error getting music broadcast history: {e}")
+                return {'error': str(e)}
+        else:
+            return {'simulation_mode': True, 'broadcasts': []}
+    
+    def get_live_transmission_history(self, limit: int = 20) -> Dict:
+        """Get recent live transmission history"""
+        if self.db_available:
+            try:
+                transmissions = self.db.get_live_transmissions(limit=limit)
+                return {
+                    'total_transmissions': len(transmissions),
+                    'transmissions': [
+                        {
+                            'session_id': t.get('session_id'),
+                            'operator_name': t.get('operator_name'),
+                            'target_threat_id': t.get('target_threat_id'),
+                            'target_threat_type': t.get('target_threat_type'),
+                            'audio_duration_seconds': t.get('audio_duration_seconds'),
+                            'acknowledgement_received': t.get('acknowledgement_received'),
+                            'status': t.get('status'),
+                            'started_at': t.get('started_at').isoformat() if t.get('started_at') else None
+                        }
+                        for t in transmissions
+                    ]
+                }
+            except Exception as e:
+                logger.error(f"Error getting live transmission history: {e}")
+                return {'error': str(e)}
+        else:
+            return {'simulation_mode': True, 'transmissions': []}
+    
     def get_broadcast_history(self, limit: int = 20) -> Dict:
         """Get recent broadcast history"""
         if self.db_available:

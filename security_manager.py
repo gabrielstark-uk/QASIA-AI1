@@ -2,6 +2,7 @@
 QASIA - Quantum Audio & Security Intelligence AI
 Comprehensive Security Manager
 Handles authentication, authorization, rate limiting, and intrusion detection
+Uses PostgreSQL database for secure hashed API key storage and security event logging
 """
 
 import jwt
@@ -21,6 +22,17 @@ import re
 
 logger = logging.getLogger(__name__)
 
+# Import database manager for secure storage
+try:
+    from db_manager import DatabaseManager
+    db = DatabaseManager()
+    DB_AVAILABLE = True
+    logger.info("SecurityManager: PostgreSQL database connected for secure storage")
+except Exception as e:
+    DB_AVAILABLE = False
+    db = None
+    logger.warning(f"SecurityManager: Database not available, using fallback: {e}")
+
 # Security configuration
 SECRET_KEY = os.getenv('QASIA_SECRET_KEY', secrets.token_hex(32))
 JWT_ALGORITHM = 'HS256'
@@ -31,6 +43,17 @@ API_KEY_LENGTH = 64
 RATE_LIMIT_WINDOW = 60  # seconds
 RATE_LIMIT_MAX_REQUESTS = 100  # requests per window
 RATE_LIMIT_BAN_DURATION = 300  # seconds
+
+def hash_api_key(api_key: str) -> str:
+    """Hash an API key using SHA-256 with salt"""
+    salt = "qasia_secure_salt_2024"
+    return hashlib.sha256(f"{salt}{api_key}".encode()).hexdigest()
+
+def get_key_preview(api_key: str) -> str:
+    """Get a preview of the API key for display (first 8 chars...last 4 chars)"""
+    if len(api_key) < 16:
+        return api_key[:4] + "..."
+    return f"{api_key[:8]}...{api_key[-4:]}"
 
 class SecurityManager:
     """Comprehensive security manager for QASIA system"""
@@ -45,6 +68,7 @@ class SecurityManager:
         self.intrusion_attempts: Dict[str, int] = defaultdict(int)
         self.lock = threading.Lock()
         self.master_api_key: Optional[str] = None
+        self._needs_migration = False
         
         # Load persistent data
         self._load_security_config()
@@ -62,23 +86,62 @@ class SecurityManager:
             if os.path.exists('security_config.json'):
                 with open('security_config.json', 'r') as f:
                     config = json.load(f)
-                    self.api_keys = config.get('api_keys', {})
+                    
+                    # Load whitelisted IPs
                     self.whitelisted_ips = set(config.get('whitelisted_ips', []))
-                    self.master_api_key = config.get('master_api_key')
-                    logger.info(f"Loaded {len(self.api_keys)} API keys")
                     logger.info(f"Loaded {len(self.whitelisted_ips)} whitelisted IPs")
-                    if self.master_api_key:
-                        logger.info("Master API key loaded from configuration")
+                    
+                    # Check for legacy plaintext keys (migrate them)
+                    if 'api_keys' in config:
+                        # Legacy format - migrate to hashed
+                        self.api_keys = config.get('api_keys', {})
+                        self.master_api_key = config.get('master_api_key')
+                        if self.master_api_key:
+                            logger.info("Loaded legacy master API key (will be hashed on save)")
+                        # Trigger migration save
+                        self._needs_migration = True
+                    elif 'api_keys_hashed' in config:
+                        # New secure format - keys are stored in database
+                        # We need to regenerate master key if not in memory
+                        self.master_api_key = None
+                        logger.info("Loaded hashed config (API keys stored securely in database)")
+                        
+                        # Try to load keys from database
+                        if DB_AVAILABLE and db:
+                            try:
+                                db_keys = db.get_api_keys(active_only=True)
+                                logger.info(f"Found {len(db_keys)} active API keys in database")
+                            except Exception as e:
+                                logger.warning(f"Could not load API keys from database: {e}")
+                    else:
+                        self.api_keys = {}
+                        self.master_api_key = None
         except Exception as e:
             logger.warning(f"Could not load security config: {e}")
+            self.api_keys = {}
+            self.master_api_key = None
     
     def _save_security_config(self):
-        """Save security configuration to file"""
+        """Save security configuration to file - ONLY non-sensitive data"""
         try:
+            # SECURITY: Do NOT save plaintext API keys
+            # Save only hashed key mappings and non-sensitive configuration
+            safe_api_keys = {}
+            for key, data in self.api_keys.items():
+                safe_api_keys[hash_api_key(key)] = {
+                    'key_preview': get_key_preview(key),
+                    'user_id': data.get('user_id'),
+                    'description': data.get('description'),
+                    'permissions': data.get('permissions'),
+                    'created_at': data.get('created_at'),
+                    'key_id': data.get('key_id')
+                }
+            
             config = {
-                'api_keys': self.api_keys,
+                'api_keys_hashed': safe_api_keys,
                 'whitelisted_ips': list(self.whitelisted_ips),
-                'master_api_key': self.master_api_key
+                'master_api_key_preview': get_key_preview(self.master_api_key) if self.master_api_key else None,
+                'master_api_key_hash': hash_api_key(self.master_api_key) if self.master_api_key else None
             }
             with open('security_config.json', 'w') as f:
                 json.dump(config, f, indent=2)
@@ -121,10 +184,15 @@ class SecurityManager:
         return self.master_api_key
     
     def generate_api_key(self, user_id: str, description: str = "", permissions: List[str] = None) -> str:
-        """Generate a new API key"""
+        """Generate a new API key with secure database storage"""
         api_key = secrets.token_hex(API_KEY_LENGTH // 2)
+        key_hash = hash_api_key(api_key)
+        key_preview = get_key_preview(api_key)
+        key_id = secrets.token_hex(16)
         
+        # Store in-memory for quick validation
         self.api_keys[api_key] = {
+            'key_id': key_id,
             'user_id': user_id,
             'description': description,
             'permissions': permissions or ['read'],
@@ -133,13 +201,35 @@ class SecurityManager:
             'usage_count': 0
         }
         
+        # Store hashed version in database for secure persistence
+        if DB_AVAILABLE and db:
+            try:
+                db.insert_api_key({
+                    'key_id': key_id,
+                    'key_hash': key_hash,
+                    'key_preview': key_preview,
+                    'user_id': user_id,
+                    'key_type': 'admin' if 'admin' in (permissions or []) else 'standard',
+                    'permissions': permissions or ['read'],
+                    'rate_limit_per_minute': 100 if 'admin' in (permissions or []) else 60,
+                    'extra_data': {'description': description}
+                })
+                logger.info(f"API key stored securely in database for user: {user_id}")
+            except Exception as e:
+                logger.error(f"Failed to store API key in database: {e}")
+        
+        # Also save to file as backup (for migration period)
         self._save_security_config()
         logger.info(f"Generated API key for user: {user_id}")
         
         return api_key
     
     def validate_api_key(self, api_key: str) -> Tuple[bool, Optional[Dict]]:
-        """Validate an API key"""
+        """Validate an API key and log the security event"""
+        valid = False
+        key_data = None
+        
+        # Check in-memory cache first
         if api_key in self.api_keys:
             key_data = self.api_keys[api_key]
             
@@ -147,9 +237,58 @@ class SecurityManager:
             key_data['last_used'] = datetime.utcnow().isoformat()
             key_data['usage_count'] += 1
             
-            return True, key_data
+            valid = True
+            
+            # Update database usage count
+            if DB_AVAILABLE and db and 'key_id' in key_data:
+                try:
+                    db.update_api_key_usage(key_data['key_id'])
+                except Exception as e:
+                    logger.error(f"Failed to update API key usage in database: {e}")
         
-        return False, None
+        # Log security event for API key validation
+        self._log_security_event('api_key_validation', {
+            'success': valid,
+            'key_preview': get_key_preview(api_key) if valid else 'INVALID',
+            'user_id': key_data.get('user_id') if key_data else None
+        })
+        
+        return valid, key_data
+    
+    def _log_security_event(self, event_type: str, event_data: dict):
+        """Log a security event to the database"""
+        if not DB_AVAILABLE or not db:
+            return
+        
+        try:
+            ip_address = None
+            endpoint = None
+            method = None
+            
+            # Try to get request context info
+            try:
+                from flask import request
+                if request:
+                    ip_address = request.remote_addr
+                    endpoint = request.path
+                    method = request.method
+            except:
+                pass
+            
+            db.insert_security_event({
+                'event_type': event_type,
+                'api_key_preview': event_data.get('key_preview'),
+                'user_id': event_data.get('user_id'),
+                'ip_address': ip_address,
+                'endpoint': endpoint,
+                'method': method,
+                'status_code': event_data.get('status_code'),
+                'success': event_data.get('success', True),
+                'error_message': event_data.get('error_message'),
+                'extra_data': event_data
+            })
+        except Exception as e:
+            logger.error(f"Failed to log security event: {e}")
     
     def generate_jwt_token(self, user_id: str, permissions: List[str] = None) -> str:
         """Generate a JWT token"""
@@ -209,10 +348,26 @@ class SecurityManager:
                 # Rate limit exceeded
                 self.intrusion_attempts[identifier] += 1
                 
+                # Log rate limit violation
+                self._log_security_event('rate_limit_exceeded', {
+                    'success': False,
+                    'ip_address': identifier.split(':')[0],
+                    'request_count': request_count,
+                    'intrusion_attempts': self.intrusion_attempts[identifier]
+                })
+                
                 # Ban if too many intrusion attempts
                 if self.intrusion_attempts[identifier] >= 5:
                     self.banned_ips[identifier] = current_time + RATE_LIMIT_BAN_DURATION
                     logger.critical(f"IP banned for {RATE_LIMIT_BAN_DURATION}s: {identifier}")
+                    
+                    # Log IP ban
+                    self._log_security_event('ip_banned', {
+                        'success': False,
+                        'ip_address': identifier.split(':')[0],
+                        'ban_duration': RATE_LIMIT_BAN_DURATION,
+                        'error_message': 'Too many rate limit violations'
+                    })
                 
                 return False, 0
             
