@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import styled, { keyframes } from 'styled-components';
 import { FaSatellite, FaGlobe, FaRocket, FaShieldAlt, FaEye, FaMapMarkerAlt, FaLayerGroup, FaWifi, FaLock, FaBroadcastTower, FaLocationArrow } from 'react-icons/fa';
 import { globalTheme } from '../styles/globalTheme';
+import { useThreatData } from '../contexts/ThreatDataContext';
 import axios from 'axios';
 
 // Animations
@@ -308,6 +309,8 @@ const AlertItem = styled.div`
 `;
 
 function SatelliteTracking() {
+  const { satelliteData, systemHealth, refreshAllData } = useThreatData();
+  
   const [activeControls, setActiveControls] = useState({
     tracking: true,
     scanning: false,
@@ -320,11 +323,16 @@ function SatelliteTracking() {
     totalSatellites: 0,
     activeSatellites: 0,
     coverage: 0,
-    threats: 0,
+    threats: satelliteData.detections?.length || 0,
     signalStrength: 0
   });
   const [alerts, setAlerts] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  // Merge backend detections with local data
+  const allDetections = React.useMemo(() => {
+    return satelliteData.detections || [];
+  }, [satelliteData.detections]);
 
   const toggleControl = (control) => {
     setActiveControls(prev => ({
@@ -333,47 +341,33 @@ function SatelliteTracking() {
     }));
   };
 
-  // Fetch real NASA satellite data from authenticated satellite system
-  const fetchSatelliteData = async () => {
-    try {
-      const [trackingResponse, statsResponse] = await Promise.all([
-        axios.get('http://localhost:5009/api/satellites/tracking'),
-        axios.get('http://localhost:5009/api/satellites/data')
-      ]);
-
-      if (trackingResponse.status === 200 && statsResponse.status === 200) {
-        const trackingData = trackingResponse.data;
-        const statsData = statsResponse.data;
-        
-        setSatellites(trackingData.satellites || []);
-        setStats({
-          totalSatellites: statsData.stats?.totalSatellites || 0,
-          activeSatellites: statsData.stats?.activeSatellites || 0,
-          coverage: statsData.stats?.coverage || 0,
-          threats: statsData.stats?.threats || 0,
-          signalStrength: statsData.stats?.signalStrength || 0,
-          nasa_authenticated: trackingData.nasa_authenticated || false
-        });
-        setAlerts(statsData.alerts || []);
-      }
-    } catch (error) {
-      console.error('Error fetching NASA satellite data:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
+  // Use ThreatDataContext instead of direct axios calls
   useEffect(() => {
-    // Initial data fetch
-    fetchSatelliteData();
-    
-    // Set up periodic refresh
-    const interval = setInterval(() => {
-      fetchSatelliteData();
-    }, 5000);
-    
-    return () => clearInterval(interval);
-  }, []);
+    if (satelliteData.detections) {
+      setStats(prev => ({
+        ...prev,
+        threats: satelliteData.detections.length
+      }));
+    }
+    if (satelliteData.tracking) {
+      setStats(prev => ({
+        ...prev,
+        totalSatellites: satelliteData.tracking.totalSatellites || 0,
+        activeSatellites: satelliteData.tracking.activeSatellites || 0,
+        coverage: satelliteData.tracking.coverage || 0,
+        signalStrength: satelliteData.tracking.signalStrength || 0
+      }));
+      // Populate satellites from context
+      if (satelliteData.tracking.satellites) {
+        setSatellites(satelliteData.tracking.satellites);
+      }
+    }
+    // Populate alerts from context
+    if (satelliteData.alerts) {
+      setAlerts(satelliteData.alerts);
+    }
+    setLoading(satelliteData.loading);
+  }, [satelliteData]);
 
   useEffect(() => {
     const interval = setInterval(() => {
