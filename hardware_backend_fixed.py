@@ -145,6 +145,51 @@ class FixedWirelessThreatHandler(BaseHTTPRequestHandler):
         }
         self.wfile.write(json.dumps(response).encode())
 
+    def handle_get_wireless_threats(self):
+        """Handle wireless threats GET request"""
+        try:
+            # Get real wireless threats from comprehensive scanner
+            scan_results = self.scanner.comprehensive_1km_threat_scan()
+            
+            # Extract and format all threats from scan results
+            threats_data = []
+            
+            # Combine all threat types from the comprehensive scan
+            all_threats = []
+            if scan_results:
+                all_threats.extend(scan_results.get('wireless_threats', []))
+                all_threats.extend(scan_results.get('bluetooth_threats', []))
+                all_threats.extend(scan_results.get('laser_weapons_detected', []))
+                all_threats.extend(scan_results.get('sound_weapons_detected', []))
+                all_threats.extend(scan_results.get('v2k_devices_detected', []))
+                all_threats.extend(scan_results.get('spatially_encoded_cannons', []))
+            
+            # Format threats for API response
+            for threat in all_threats:
+                threats_data.append({
+                    'id': threat.get('id', ''),
+                    'type': threat.get('type', 'UNKNOWN'),
+                    'distance': threat.get('distance', 0),
+                    'signal_strength': threat.get('signal_strength', 0),
+                    'frequency': threat.get('frequency', 0),
+                    'threat_level': threat.get('threat_level', 'MEDIUM'),
+                    'detected_at': threat.get('detected_at', datetime.now().isoformat()),
+                    'location': threat.get('location', [0, 0])
+                })
+            
+            response = {
+                'threats': threats_data,
+                'total_count': len(threats_data),
+                'scan_timestamp': datetime.now().isoformat(),
+                'scan_range_m': 1000
+            }
+            
+            self.wfile.write(json.dumps(response).encode())
+            
+        except Exception as e:
+            logger.error(f"Get wireless threats error: {e}")
+            self.wfile.write(json.dumps({'error': str(e), 'threats': [], 'total_count': 0}).encode())
+
     def handle_ada_laser_status(self):
         """Handle ADA laser destructor system status"""
         try:

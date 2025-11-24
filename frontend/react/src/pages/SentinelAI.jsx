@@ -547,9 +547,18 @@ const SentinelAI = () => {
     try {
       let result;
       if (broadcastType === 'intercom') {
-        result = await transmissionApi.broadcastIntercom(broadcastMessage, 'all', broadcastPriority);
+        result = await transmissionApi.sendIntercomBroadcast({
+          message: broadcastMessage,
+          priority: broadcastPriority,
+          override_all: true
+        });
       } else {
-        result = await transmissionApi.broadcastTsunami(broadcastMessage, 'all');
+        result = await transmissionApi.sendTsunamiAlert({
+          message: broadcastMessage,
+          alert_level: 'CRITICAL',
+          location: [0, 0],
+          alert_type: 'TSUNAMI'
+        });
       }
       
       setBroadcastResult({ success: true, data: result });
