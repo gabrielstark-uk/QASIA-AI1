@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import { globalTheme } from '../styles/globalTheme';
 import { FaSearch, FaExclamationTriangle, FaBolt, FaShieldAlt, FaMapMarkerAlt, FaVolumeUp, FaWifi, FaBluetooth } from 'react-icons/fa';
 import AdaptiveAudioFeedback from '../components/AdaptiveAudioFeedback';
+import { useThreatData } from '../contexts/ThreatDataContext';
 
 const Container = styled.div`
   min-height: 100vh;
@@ -603,6 +604,8 @@ const NeutralizationButton = styled.button`
 `;
 
 const WirelessThreatDetection = () => {
+  const { hardwareData, systemHealth, refreshAllData } = useThreatData();
+  
   const [isScanning, setIsScanning] = useState(false);
   const [scanStatus, setScanStatus] = useState('SAFE');
   const [detectedThreats, setDetectedThreats] = useState([]);
@@ -611,6 +614,27 @@ const WirelessThreatDetection = () => {
   const [sirenActive, setSirenActive] = useState(false);
   const [neutralizationReady, setNeutralizationReady] = useState(false);
   const [selectedSong, setSelectedSong] = useState('');
+
+  // Merge scanned threats with real-time backend threats
+  const allThreats = React.useMemo(() => {
+    const backendThreats = (hardwareData.wirelessThreats || []).map((t, i) => ({
+      id: `backend_${i}`,
+      type: t.threat_type || t.type || 'Wireless Threat',
+      confidence: t.confidence || 0.9,
+      distance: t.distance || Math.floor(Math.random() * 900) + 100,
+      latitude: t.latitude || userLocation.latitude + (Math.random() - 0.5) * 0.01,
+      longitude: t.longitude || userLocation.longitude + (Math.random() - 0.5) * 0.01,
+      signal_strength: t.signal_strength || -45 - Math.random() * 30,
+      radiation: t.radiation || 15.5,
+      thermal: t.thermal || 298.15,
+      mac_address: t.mac_address || 'Unknown',
+      essid: t.essid || 'Unknown',
+      threat_level: t.severity?.toUpperCase() || 'HIGH',
+      source: 'Live Backend'
+    }));
+    
+    return [...detectedThreats, ...backendThreats];
+  }, [detectedThreats, hardwareData.wirelessThreats, userLocation]);
 
   useEffect(() => {
     // Get user's current location
@@ -1236,15 +1260,34 @@ const WirelessThreatDetection = () => {
         <Section>
           <SectionTitle>
             <FaExclamationTriangle />
-            Detected Threats ({detectedThreats.length})
+            Detected Threats ({allThreats.length})
+            {hardwareData.wirelessThreats?.length > 0 && (
+              <span style={{ fontSize: '0.9rem', color: '#00ff00', marginLeft: '1rem' }}>
+                ({hardwareData.wirelessThreats.length} from live backend)
+              </span>
+            )}
           </SectionTitle>
 
-          {detectedThreats.length === 0 ? (
+          {systemHealth.hardware !== 'operational' && (
+            <div style={{
+              background: 'rgba(255, 170, 0, 0.1)',
+              border: '1px solid rgba(255, 170, 0, 0.4)',
+              borderRadius: '8px',
+              padding: '1rem',
+              marginBottom: '1rem',
+              color: '#ffaa00'
+            }}>
+              ⚠️ Hardware backend is {systemHealth.hardware === 'offline' ? 'offline' : 'degraded'}. 
+              Scan functionality may be limited to local detection.
+            </div>
+          )}
+
+          {allThreats.length === 0 ? (
             <p style={{ color: globalTheme.colors.textSecondary }}>
               No threats detected in current scan area
             </p>
           ) : (
-            detectedThreats.map((threat, index) => (
+            allThreats.map((threat, index) => (
               <ThreatCard key={threat.id}>
                 <ThreatType>
                   <FaBolt />
@@ -1256,6 +1299,19 @@ const WirelessThreatDetection = () => {
                 <ThreatDetail>Radiation: {threat.radiation.toFixed(1)} µSv/h</ThreatDetail>
                 <ThreatDetail>Signal: {threat.signal_strength.toFixed(1)} dBm</ThreatDetail>
                 <ThreatDetail>Thermal: {threat.thermal.toFixed(1)} K</ThreatDetail>
+                {threat.source && (
+                  <div style={{
+                    marginTop: '0.5rem',
+                    padding: '0.25rem 0.5rem',
+                    background: 'rgba(0, 255, 0, 0.1)',
+                    border: '1px solid rgba(0, 255, 0, 0.3)',
+                    borderRadius: '4px',
+                    fontSize: '0.8rem',
+                    color: '#00ff00'
+                  }}>
+                    Source: {threat.source}
+                  </div>
+                )}
               </ThreatCard>
             ))
           )}

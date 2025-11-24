@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styled, { keyframes } from 'styled-components';
-import { FaVideo, FaExclamationTriangle, FaMapMarkerAlt, FaEye, FaBroadcastTower, FaShieldAlt, FaLocationArrow } from 'react-icons/fa';
+import { FaVideo, FaExclamationTriangle, FaMapMarkerAlt, FaEye, FaBroadcastTower, FaShieldAlt, FaLocationArrow, FaCheckCircle, FaTimes } from 'react-icons/fa';
+import { useThreatData } from '../contexts/ThreatDataContext';
 
 const pulse = keyframes`
   0% { opacity: 1; }
@@ -314,6 +315,8 @@ const PermissionButton = styled.button`
 `;
 
 const LiveStreetView = () => {
+  const { streetViewData, systemHealth, refreshAllData } = useThreatData();
+  
   const [systemStatus, setSystemStatus] = useState(null);
   const [feeds, setFeeds] = useState({});
   const [devices, setDevices] = useState([]);
@@ -322,6 +325,10 @@ const LiveStreetView = () => {
   const [userLocation, setUserLocation] = useState(null);
   const [locationPermission, setLocationPermission] = useState('prompt');
   const [showLocationModal, setShowLocationModal] = useState(true);
+
+  // Use context data directly instead of merging with local state
+  const allFeeds = streetViewData.feeds || [];
+  const allDevices = streetViewData.devices || [];
 
   const requestLocationPermission = async () => {
     if (!navigator.geolocation) {
@@ -363,47 +370,13 @@ const LiveStreetView = () => {
     return headers;
   };
 
-  const fetchSystemStatus = async () => {
-    try {
-      const response = await fetch('/api/street/system-status', {
-        headers: getLocationHeaders()
-      });
-      if (!response.ok) throw new Error('Failed to fetch system status');
-      const data = await response.json();
-      setSystemStatus(data);
-    } catch (err) {
-      console.error('Error fetching system status:', err);
-      setError(err.message);
+  // Use ThreatDataContext directly
+  useEffect(() => {
+    if (streetViewData.status) {
+      setSystemStatus(streetViewData.status);
     }
-  };
-
-  const fetchFeeds = async () => {
-    try {
-      const response = await fetch('/api/street/feeds', {
-        headers: getLocationHeaders()
-      });
-      if (!response.ok) throw new Error('Failed to fetch feeds');
-      const data = await response.json();
-      setFeeds(data.feeds || {});
-    } catch (err) {
-      console.error('Error fetching feeds:', err);
-      setError(err.message);
-    }
-  };
-
-  const fetchDevices = async () => {
-    try {
-      const response = await fetch('/api/street/devices', {
-        headers: getLocationHeaders()
-      });
-      if (!response.ok) throw new Error('Failed to fetch devices');
-      const data = await response.json();
-      setDevices(data.devices || []);
-    } catch (err) {
-      console.error('Error fetching devices:', err);
-      setError(err.message);
-    }
-  };
+    setLoading(streetViewData.loading);
+  }, [streetViewData]);
 
   const activateEmergency = async (deviceId) => {
     try {
@@ -413,28 +386,13 @@ const LiveStreetView = () => {
       if (!response.ok) throw new Error('Failed to activate emergency');
       const result = await response.json();
       
-      // Refresh data after emergency activation
-      await Promise.all([fetchFeeds(), fetchDevices()]);
+      // Refresh data from context after emergency activation
+      await refreshAllData();
       
       alert(`Emergency activated for device ${deviceId}`);
     } catch (err) {
       console.error('Error activating emergency:', err);
       alert('Failed to activate emergency mode');
-    }
-  };
-
-  const refreshData = async () => {
-    setLoading(true);
-    try {
-      await Promise.all([
-        fetchSystemStatus(),
-        fetchFeeds(),
-        fetchDevices()
-      ]);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
     }
   };
 
