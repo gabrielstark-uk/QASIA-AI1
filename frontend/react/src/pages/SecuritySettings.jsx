@@ -224,7 +224,7 @@ const SecuritySettings = () => {
 
   const fetchKeyStatus = async () => {
     try {
-      const response = await fetch('http://localhost:5003/api/security/key-status');
+      const response = await fetch('/api/security/key-status');
       const data = await response.json();
       if (response.ok) {
         setKeyStatus(data);
@@ -269,7 +269,7 @@ const SecuritySettings = () => {
     setError('');
     
     try {
-      const response = await fetch('http://localhost:5003/api/security/system-status', {
+      const response = await fetch('/api/security/system-status', {
         headers: {
           'X-API-Key': keyToTest
         }
