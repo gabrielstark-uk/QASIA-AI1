@@ -10,7 +10,7 @@ import logging
 import time
 import random
 from datetime import datetime
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, g
 from flask_cors import CORS
 
 # Import security manager for authentication and protection
@@ -132,6 +132,7 @@ def health_check():
     })
 
 @app.route('/api/security/system-status', methods=['GET'])
+@optional_auth
 def get_system_status():
     """Get quantum security system status"""
     return jsonify({
@@ -148,9 +149,16 @@ def get_system_status():
     })
 
 @app.route('/api/security/activate', methods=['POST'])
+@require_auth(['write', 'admin'])
 def activate_security_system():
-    """Activate universal quantum protection"""
+    """Activate universal quantum protection - REQUIRES AUTHENTICATION"""
     try:
+        if SECURITY_AVAILABLE:
+            security_manager.log_security_event(
+                'SECURITY_SYSTEM_ACTIVATED',
+                {'user_id': g.user_id},
+                'WARNING'
+            )
         quantum_system_state["active"] = True
         quantum_system_state["last_scan"] = datetime.now().isoformat()
         
@@ -173,9 +181,16 @@ def activate_security_system():
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/security/scan', methods=['POST'])
+@require_auth(['write', 'admin'])
 def comprehensive_scan():
-    """Perform comprehensive threat scan"""
+    """Perform comprehensive threat scan - REQUIRES AUTHENTICATION"""
     try:
+        if SECURITY_AVAILABLE:
+            security_manager.log_security_event(
+                'THREAT_SCAN_INITIATED',
+                {'user_id': g.user_id},
+                'INFO'
+            )
         data = request.get_json() or {}
         scan_type = data.get('type', 'comprehensive')
         
@@ -225,6 +240,7 @@ def comprehensive_scan():
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/security/threat-history', methods=['GET'])
+@optional_auth
 def get_threat_history():
     """Get threat detection history"""
     db_threats = []
@@ -245,9 +261,16 @@ def get_threat_history():
     })
 
 @app.route('/api/precision/detect-all-threats', methods=['POST'])
+@require_auth(['write', 'admin'])
 def detect_all_threats():
-    """GPS precision threat detection"""
+    """GPS precision threat detection - REQUIRES AUTHENTICATION"""
     try:
+        if SECURITY_AVAILABLE:
+            security_manager.log_security_event(
+                'PRECISION_DETECTION_INITIATED',
+                {'user_id': g.user_id},
+                'INFO'
+            )
         data = request.get_json()
         latitude = data.get('latitude', 0)
         longitude = data.get('longitude', 0)
@@ -291,9 +314,16 @@ def detect_all_threats():
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/precision/detect-dazzlers', methods=['POST'])
+@require_auth(['write', 'admin'])
 def detect_dazzlers():
-    """Detect dazzler/laser devices with precision"""
+    """Detect dazzler/laser devices with precision - REQUIRES AUTHENTICATION"""
     try:
+        if SECURITY_AVAILABLE:
+            security_manager.log_security_event(
+                'DAZZLER_DETECTION_INITIATED',
+                {'user_id': g.user_id},
+                'INFO'
+            )
         data = request.get_json()
         latitude = data.get('latitude', 0)
         longitude = data.get('longitude', 0)
@@ -332,9 +362,16 @@ def detect_dazzlers():
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/precision/detect-electromagnetic', methods=['POST'])
+@require_auth(['write', 'admin'])
 def detect_electromagnetic():
-    """Detect electromagnetic devices"""
+    """Detect electromagnetic devices - REQUIRES AUTHENTICATION"""
     try:
+        if SECURITY_AVAILABLE:
+            security_manager.log_security_event(
+                'EM_DETECTION_INITIATED',
+                {'user_id': g.user_id},
+                'INFO'
+            )
         data = request.get_json()
         latitude = data.get('latitude', 0)
         longitude = data.get('longitude', 0)
@@ -373,9 +410,16 @@ def detect_electromagnetic():
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/neutralize', methods=['POST'])
+@require_auth(['write', 'admin'])
 def neutralize_threat():
-    """Neutralize detected threat"""
+    """Neutralize detected threat - REQUIRES AUTHENTICATION"""
     try:
+        if SECURITY_AVAILABLE:
+            security_manager.log_security_event(
+                'THREAT_NEUTRALIZATION',
+                {'user_id': g.user_id},
+                'WARNING'
+            )
         data = request.get_json()
         threat_id = data.get('threat_id')
         
@@ -459,6 +503,7 @@ def get_quantum_matrix():
 
 # Legacy Defense API endpoints for original SecurityAnalyzer compatibility
 @app.route('/api/defense/system-status', methods=['GET'])
+@optional_auth
 def defense_system_status():
     """Legacy endpoint for defense system status"""
     return jsonify({
@@ -473,6 +518,7 @@ def defense_system_status():
     })
 
 @app.route('/api/defense/threat-history', methods=['GET'])
+@optional_auth
 def defense_threat_history():
     """Legacy endpoint for threat history"""
     return jsonify({
@@ -483,9 +529,16 @@ def defense_threat_history():
     })
 
 @app.route('/api/defense/activate-monitoring', methods=['POST'])
+@require_auth(['write', 'admin'])
 def activate_defense_monitoring():
-    """Legacy endpoint for activating defense monitoring"""
+    """Legacy endpoint for activating defense monitoring - REQUIRES AUTHENTICATION"""
     try:
+        if SECURITY_AVAILABLE:
+            security_manager.log_security_event(
+                'DEFENSE_MONITORING_ACTIVATED',
+                {'user_id': g.user_id},
+                'WARNING'
+            )
         data = request.get_json() or {}
         quantum_system_state["active"] = True
         quantum_system_state["last_scan"] = datetime.now().isoformat()
@@ -565,9 +618,16 @@ def get_auracast_blocks():
     })
 
 @app.route('/api/auracast/start-detection', methods=['POST'])
+@require_auth(['write', 'admin'])
 def start_auracast_detection():
-    """Start Auracast detection"""
+    """Start Auracast detection - REQUIRES AUTHENTICATION"""
     try:
+        if SECURITY_AVAILABLE:
+            security_manager.log_security_event(
+                'AURACAST_DETECTION_STARTED',
+                {'user_id': g.user_id},
+                'INFO'
+            )
         auracast_state["active"] = True
         auracast_state["last_scan"] = datetime.now().isoformat()
         
@@ -581,9 +641,16 @@ def start_auracast_detection():
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/auracast/stop-detection', methods=['POST'])
+@require_auth(['write', 'admin'])
 def stop_auracast_detection():
-    """Stop Auracast detection"""
+    """Stop Auracast detection - REQUIRES AUTHENTICATION"""
     try:
+        if SECURITY_AVAILABLE:
+            security_manager.log_security_event(
+                'AURACAST_DETECTION_STOPPED',
+                {'user_id': g.user_id},
+                'INFO'
+            )
         auracast_state["active"] = False
         
         return jsonify({
@@ -594,9 +661,16 @@ def stop_auracast_detection():
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/auracast/start', methods=['POST'])
+@require_auth(['write', 'admin'])
 def start_auracast_blocker():
-    """Start Auracast blocker protection"""
+    """Start Auracast blocker protection - REQUIRES AUTHENTICATION"""
     try:
+        if SECURITY_AVAILABLE:
+            security_manager.log_security_event(
+                'AURACAST_BLOCKER_ACTIVATED',
+                {'user_id': g.user_id},
+                'WARNING'
+            )
         data = request.get_json() or {}
         sensitivity = data.get('sensitivity', {})
         
@@ -617,9 +691,16 @@ def start_auracast_blocker():
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/auracast/block-transmitter/<transmitter_id>', methods=['POST'])
+@require_auth(['write', 'admin'])
 def block_transmitter(transmitter_id):
-    """Block specific Auracast transmitter"""
+    """Block specific Auracast transmitter - REQUIRES AUTHENTICATION"""
     try:
+        if SECURITY_AVAILABLE:
+            security_manager.log_security_event(
+                'AURACAST_TRANSMITTER_BLOCKED',
+                {'user_id': g.user_id, 'transmitter_id': transmitter_id},
+                'WARNING'
+            )
         data = request.get_json() or {}
         duration = data.get('duration')
         
@@ -654,9 +735,16 @@ def block_transmitter(transmitter_id):
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/auracast/blocks/<block_id>', methods=['DELETE'])
+@require_auth(['write', 'admin'])
 def remove_auracast_block(block_id):
-    """Remove/disable specific Auracast block"""
+    """Remove/disable specific Auracast block - REQUIRES AUTHENTICATION"""
     try:
+        if SECURITY_AVAILABLE:
+            security_manager.log_security_event(
+                'AURACAST_BLOCK_REMOVED',
+                {'user_id': g.user_id, 'block_id': block_id},
+                'WARNING'
+            )
         global active_blocks
         
         # Remove the block
@@ -680,9 +768,16 @@ def remove_auracast_block(block_id):
 
 # Counter-dazzler API endpoints
 @app.route('/api/counter-dazzler/activate', methods=['POST'])
+@require_auth(['write', 'admin'])
 def activate_counter_dazzler():
-    """Activate counter-dazzler protection"""
+    """Activate counter-dazzler protection - REQUIRES AUTHENTICATION"""
     try:
+        if SECURITY_AVAILABLE:
+            security_manager.log_security_event(
+                'COUNTER_DAZZLER_ACTIVATED',
+                {'user_id': g.user_id},
+                'WARNING'
+            )
         data = request.get_json() or {}
         
         return jsonify({
@@ -698,9 +793,16 @@ def activate_counter_dazzler():
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/universal-neutralization/voice-cloning-deactivator', methods=['POST'])
+@require_auth(['write', 'admin'])
 def voice_cloning_deactivator():
-    """Activate voice cloning deactivator"""
+    """Activate voice cloning deactivator - REQUIRES AUTHENTICATION"""
     try:
+        if SECURITY_AVAILABLE:
+            security_manager.log_security_event(
+                'VOICE_CLONING_DEACTIVATOR_ACTIVATED',
+                {'user_id': g.user_id},
+                'WARNING'
+            )
         data = request.get_json() or {}
         
         return jsonify({
@@ -858,9 +960,16 @@ def get_real_time_quantum():
 
 # Wireless Threat Detection API Endpoints
 @app.route('/api/wireless/scan', methods=['POST'])
+@require_auth(['write', 'admin'])
 def start_wireless_scan():
-    """Start wireless threat detection scan"""
+    """Start wireless threat detection scan - REQUIRES AUTHENTICATION"""
     try:
+        if SECURITY_AVAILABLE:
+            security_manager.log_security_event(
+                'WIRELESS_SCAN_INITIATED',
+                {'user_id': g.user_id},
+                'INFO'
+            )
         if DEFENSE_MATRIX_AVAILABLE:
             defense_matrix = get_advanced_defense_matrix()
             scan_result = defense_matrix.force_neutralization_test()
@@ -886,6 +995,7 @@ def start_wireless_scan():
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/wireless/status', methods=['GET'])
+@optional_auth
 def get_wireless_status():
     """Get wireless threat detection system status"""
     try:
@@ -918,9 +1028,16 @@ def get_wireless_status():
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/wireless/neutralize', methods=['POST'])
+@require_auth(['write', 'admin'])
 def neutralize_threats():
-    """Neutralize detected wireless threats"""
+    """Neutralize detected wireless threats - REQUIRES AUTHENTICATION"""
     try:
+        if SECURITY_AVAILABLE:
+            security_manager.log_security_event(
+                'WIRELESS_THREAT_NEUTRALIZATION',
+                {'user_id': g.user_id},
+                'CRITICAL'
+            )
         if DEFENSE_MATRIX_AVAILABLE:
             defense_matrix = get_advanced_defense_matrix()
             neutralization_result = defense_matrix.force_neutralization_test()
@@ -945,9 +1062,16 @@ def neutralize_threats():
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/wireless/activate-maximum-protection', methods=['POST'])
+@require_auth(['write', 'admin'])
 def activate_maximum_wireless_protection():
-    """Activate maximum protection against external interference"""
+    """Activate maximum protection against external interference - REQUIRES AUTHENTICATION"""
     try:
+        if SECURITY_AVAILABLE:
+            security_manager.log_security_event(
+                'MAXIMUM_PROTECTION_ACTIVATED',
+                {'user_id': g.user_id},
+                'CRITICAL'
+            )
         if DEFENSE_MATRIX_AVAILABLE:
             status = activate_maximum_protection()
             
@@ -984,6 +1108,7 @@ sentinel_state = {
 }
 
 @app.route('/api/sentinel/status', methods=['GET'])
+@optional_auth
 def get_sentinel_status():
     """Get Sentinel AI system status"""
     return jsonify({
@@ -1012,9 +1137,16 @@ def get_sentinel_status():
     })
 
 @app.route('/api/sentinel/detect-threat', methods=['POST'])
+@require_auth(['write', 'admin'])
 def sentinel_detect_threat():
-    """AI-powered threat detection using behavioral analysis"""
+    """AI-powered threat detection using behavioral analysis - REQUIRES AUTHENTICATION"""
     try:
+        if SECURITY_AVAILABLE:
+            security_manager.log_security_event(
+                'SENTINEL_THREAT_DETECTION',
+                {'user_id': g.user_id},
+                'INFO'
+            )
         data = request.get_json() or {}
         
         threat = {
@@ -1061,9 +1193,16 @@ def sentinel_detect_threat():
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/sentinel/autonomous-response', methods=['POST'])
+@require_auth(['write', 'admin'])
 def sentinel_autonomous_response():
-    """Execute autonomous threat response"""
+    """Execute autonomous threat response - REQUIRES AUTHENTICATION"""
     try:
+        if SECURITY_AVAILABLE:
+            security_manager.log_security_event(
+                'AUTONOMOUS_RESPONSE_EXECUTED',
+                {'user_id': g.user_id},
+                'CRITICAL'
+            )
         data = request.get_json() or {}
         threat_id = data.get('threat_id')
         
@@ -1101,9 +1240,16 @@ def sentinel_autonomous_response():
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/sentinel/purple-ai/investigate', methods=['POST'])
+@require_auth(['write', 'admin'])
 def purple_ai_investigate():
-    """Purple AI autonomous investigation"""
+    """Purple AI autonomous investigation - REQUIRES AUTHENTICATION"""
     try:
+        if SECURITY_AVAILABLE:
+            security_manager.log_security_event(
+                'PURPLE_AI_INVESTIGATION',
+                {'user_id': g.user_id},
+                'INFO'
+            )
         data = request.get_json() or {}
         threat_id = data.get('threat_id')
         
@@ -1135,9 +1281,16 @@ def purple_ai_investigate():
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/sentinel/cloud/scan', methods=['POST'])
+@require_auth(['write', 'admin'])
 def scan_cloud_workloads():
-    """Scan cloud workloads for vulnerabilities"""
+    """Scan cloud workloads for vulnerabilities - REQUIRES AUTHENTICATION"""
     try:
+        if SECURITY_AVAILABLE:
+            security_manager.log_security_event(
+                'CLOUD_WORKLOAD_SCAN',
+                {'user_id': g.user_id},
+                'INFO'
+            )
         data = request.get_json() or {}
         provider = data.get('provider', 'AWS')
         
@@ -1166,9 +1319,16 @@ def scan_cloud_workloads():
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/sentinel/ransomware/detect', methods=['POST'])
+@require_auth(['write', 'admin'])
 def detect_ransomware():
-    """Ransomware detection and auto-rollback"""
+    """Ransomware detection and auto-rollback - REQUIRES AUTHENTICATION"""
     try:
+        if SECURITY_AVAILABLE:
+            security_manager.log_security_event(
+                'RANSOMWARE_DETECTION',
+                {'user_id': g.user_id},
+                'CRITICAL'
+            )
         response = {
             "detected": True,
             "ransomware_type": random.choice(["LockBit", "Ryuk", "REvil", "WannaCry"]),
@@ -1198,9 +1358,16 @@ def detect_ransomware():
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/sentinel/ranger/discover', methods=['POST'])
+@require_auth(['write', 'admin'])
 def ranger_discover():
-    """Ranger IoT device discovery"""
+    """Ranger IoT device discovery - REQUIRES AUTHENTICATION"""
     try:
+        if SECURITY_AVAILABLE:
+            security_manager.log_security_event(
+                'RANGER_IOT_DISCOVERY',
+                {'user_id': g.user_id},
+                'INFO'
+            )
         data = request.get_json() or {}
         network_range = data.get('network_range', '192.168.1.0/24')
         
@@ -1231,9 +1398,16 @@ def ranger_discover():
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/sentinel/ueba/analyze', methods=['POST'])
+@require_auth(['write', 'admin'])
 def ueba_analyze():
-    """User and Entity Behavior Analytics"""
+    """User and Entity Behavior Analytics - REQUIRES AUTHENTICATION"""
     try:
+        if SECURITY_AVAILABLE:
+            security_manager.log_security_event(
+                'UEBA_ANALYSIS',
+                {'user_id': g.user_id},
+                'INFO'
+            )
         data = request.get_json() or {}
         user_id = data.get('user_id', 'user123')
         
@@ -1284,9 +1458,16 @@ def get_intercom_status():
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/sentinel/intercom/broadcast', methods=['POST'])
+@require_auth(['write', 'admin'])
 def broadcast_intercom():
-    """Broadcast message via intercom with forceful transmission to directional speakers"""
+    """Broadcast message via intercom with forceful transmission to directional speakers - REQUIRES AUTHENTICATION"""
     try:
+        if SECURITY_AVAILABLE:
+            security_manager.log_security_event(
+                'INTERCOM_BROADCAST',
+                {'user_id': g.user_id},
+                'WARNING'
+            )
         data = request.get_json() or {}
         message = data.get('message', '')
         channel = data.get('channel', 'General')
@@ -1336,9 +1517,16 @@ def broadcast_intercom():
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/sentinel/intercom/activate', methods=['POST'])
+@require_auth(['write', 'admin'])
 def activate_intercom():
-    """Activate/deactivate intercom system"""
+    """Activate/deactivate intercom system - REQUIRES AUTHENTICATION"""
     try:
+        if SECURITY_AVAILABLE:
+            security_manager.log_security_event(
+                'INTERCOM_ACTIVATION',
+                {'user_id': g.user_id},
+                'WARNING'
+            )
         data = request.get_json() or {}
         activate = data.get('activate', True)
         
@@ -1427,9 +1615,16 @@ def monitor_tsunami():
         return jsonify({"error": str(e)}), 500
 
 @app.route('/api/sentinel/tsunami/alert', methods=['POST'])
+@require_auth(['write', 'admin'])
 def issue_tsunami_alert():
-    """Issue tsunami alert with forceful siren broadcast to all directional speakers"""
+    """Issue tsunami alert with forceful siren broadcast to all directional speakers - REQUIRES AUTHENTICATION"""
     try:
+        if SECURITY_AVAILABLE:
+            security_manager.log_security_event(
+                'TSUNAMI_ALERT_ISSUED',
+                {'user_id': g.user_id},
+                'CRITICAL'
+            )
         data = request.get_json() or {}
         alert_level = data.get('alert_level', 'WATCH')
         radius_m = data.get('radius_m', 10000)  # Default 10km

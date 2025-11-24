@@ -1,4 +1,5 @@
 import { API_URL } from './apiConfig';
+import { getAuthHeaders } from './authConfig';
 
 const TRANSMISSION_BASE = `${API_URL}/api/transmissions`;
 
@@ -21,9 +22,12 @@ class TransmissionApi {
   async startBroadcast(data) {
     const response = await fetch(`${TRANSMISSION_BASE}/broadcast`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: getAuthHeaders(),
       body: JSON.stringify(data)
     });
+    if (!response.ok) {
+      throw new Error(`Broadcast failed: ${response.status} ${response.statusText}`);
+    }
     return response.json();
   }
 
@@ -42,18 +46,24 @@ class TransmissionApi {
   async sendTsunamiAlert(data) {
     const response = await fetch(`${TRANSMISSION_BASE}/tsunami`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: getAuthHeaders(),
       body: JSON.stringify(data)
     });
+    if (!response.ok) {
+      throw new Error(`Tsunami alert failed: ${response.status} ${response.statusText}`);
+    }
     return response.json();
   }
 
   async sendIntercomBroadcast(data) {
     const response = await fetch(`${TRANSMISSION_BASE}/intercom`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: getAuthHeaders(),
       body: JSON.stringify(data)
     });
+    if (!response.ok) {
+      throw new Error(`Intercom broadcast failed: ${response.status} ${response.statusText}`);
+    }
     return response.json();
   }
 
