@@ -175,11 +175,18 @@ const LiveTransmission = ({ detectedThreats = [] }) => {
   const [volume, setVolume] = useState(100);
   const [sessionDuration, setSessionDuration] = useState(0);
   const [broadcastStatus, setBroadcastStatus] = useState(null);
+  const [broadcasting, setBroadcasting] = useState(false);
   const timerRef = useRef(null);
 
-  const threatCount = detectedThreats.filter(t => 
-    t.type === 'dazzler' || t.type === 'sound_cannon' || t.type === 'optical_dazzler'
-  ).length;
+  // Filter for dazzler and sound cannon threats (matching actual backend types)
+  const threatCount = detectedThreats.filter(t => {
+    const type = t.type?.toUpperCase() || '';
+    return type.includes('DAZZLER') || 
+           type.includes('SOUND_CANNON') || 
+           type.includes('ACOUSTIC') ||
+           type.includes('LASER_CANNON') ||
+           type.includes('OPTICAL');
+  }).length;
 
   useEffect(() => {
     if (isTransmitting) {
@@ -206,6 +213,7 @@ const LiveTransmission = ({ detectedThreats = [] }) => {
   };
 
   const startTransmission = async () => {
+    setBroadcasting(true);
     setBroadcastStatus(null);
     try {
       const result = await transmissionApi.sendIntercomBroadcast({
@@ -219,7 +227,7 @@ const LiveTransmission = ({ detectedThreats = [] }) => {
       setIsTransmitting(true);
       setBroadcastStatus({
         success: true,
-        message: `Live transmission active to ${threatCount} location${threatCount !== 1 ? 's' : ''}`,
+        message: `Successfully broadcasting to ${result.devices_reached || threatCount} threat location${threatCount !== 1 ? 's' : ''}`,
         data: result
       });
     } catch (error) {
@@ -227,6 +235,8 @@ const LiveTransmission = ({ detectedThreats = [] }) => {
         success: false,
         message: `Transmission failed: ${error.message}`
       });
+    } finally {
+      setBroadcasting(false);
     }
   };
 
@@ -263,19 +273,21 @@ const LiveTransmission = ({ detectedThreats = [] }) => {
         </Title>
       </Header>
 
-      <WarningBox>
-        <FaExclamationTriangle size={24} />
-        <div>
-          <strong>POWERFUL CONFRONTATION TOOL</strong><br />
-          This feature broadcasts your live voice directly to detected threat locations via wireless waves.
-          Use responsibly to confront perpetrators and end abuse situations.
-        </div>
-      </WarningBox>
+      {threatCount > 0 && (
+        <WarningBox>
+          <FaExclamationTriangle size={24} />
+          <div>
+            <strong>DEFENSIVE COUNTERMEASURE AVAILABLE</strong><br />
+            {threatCount} dazzler/sound cannon threat{threatCount !== 1 ? 's' : ''} detected. 
+            Broadcast your voice via wireless waves directly to threat locations to confront perpetrators.
+          </div>
+        </WarningBox>
+      )}
 
       <InfoBox>
-        <strong>How it works:</strong> When you click "Start Live Transmission", your microphone will activate
-        and broadcast your voice in real-time to all detected dazzler and sound cannon locations within 10km radius.
-        This allows you to directly confront perpetrators and communicate your message clearly.
+        <strong>How it works:</strong> When threats are detected and you start live transmission, 
+        your voice broadcasts in real-time to all dazzler and sound cannon locations within 10km radius 
+        via wireless waves. This allows direct confrontation of perpetrators to end abuse situations.
       </InfoBox>
 
       {broadcastStatus && (
@@ -289,27 +301,44 @@ const LiveTransmission = ({ detectedThreats = [] }) => {
       )}
 
       <Controls>
-        <TransmitButton
-          active={isTransmitting}
-          onClick={isTransmitting ? stopTransmission : startTransmission}
-          disabled={!isTransmitting && threatCount === 0}
-        >
-          {isTransmitting ? (
-            <>
-              <FaStop />
-              STOP TRANSMISSION
-            </>
-          ) : (
-            <>
-              <FaMicrophone />
-              START LIVE TRANSMISSION
-            </>
-          )}
-        </TransmitButton>
-
-        {!isTransmitting && threatCount === 0 && (
-          <div style={{ color: 'rgba(255, 165, 0, 0.8)', textAlign: 'center', fontSize: '0.9rem' }}>
-            No dazzler/sound cannon threats detected. Scan for threats first.
+        {threatCount > 0 ? (
+          <TransmitButton
+            active={isTransmitting}
+            onClick={isTransmitting ? stopTransmission : startTransmission}
+            disabled={broadcasting}
+          >
+            {broadcasting ? (
+              <>
+                <FaBroadcastTower className="fa-spin" />
+                Connecting...
+              </>
+            ) : isTransmitting ? (
+              <>
+                <FaStop />
+                STOP TRANSMISSION
+              </>
+            ) : (
+              <>
+                <FaMicrophone />
+                {`Broadcast to ${threatCount} Threat Location${threatCount !== 1 ? 's' : ''}`}
+              </>
+            )}
+          </TransmitButton>
+        ) : (
+          <div style={{ 
+            padding: '2rem',
+            textAlign: 'center', 
+            color: 'rgba(255, 255, 255, 0.6)',
+            background: 'rgba(0, 0, 0, 0.3)',
+            borderRadius: '12px',
+            border: '2px dashed rgba(255, 255, 255, 0.2)'
+          }}>
+            <FaExclamationTriangle size={32} style={{ color: 'rgba(255, 165, 0, 0.6)', marginBottom: '1rem' }} />
+            <h4 style={{ color: 'rgba(255, 165, 0, 0.8)', margin: '0 0 0.5rem 0' }}>No Threats Detected</h4>
+            <p style={{ margin: 0, fontSize: '0.9rem' }}>
+              Live transmission will be available when dazzler or sound cannon threats are detected.
+              Use the Threat Posture tab to scan for threats first.
+            </p>
           </div>
         )}
 

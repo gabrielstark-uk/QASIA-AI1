@@ -303,9 +303,15 @@ const MusicPlayer = ({ detectedThreats = [] }) => {
   const track = PLAYLIST[currentTrack];
   
   // Count dazzlers and sound cannons
-  const threatCount = detectedThreats.filter(t => 
-    t.type === 'dazzler' || t.type === 'sound_cannon' || t.type === 'optical_dazzler'
-  ).length;
+  // Filter for dazzler and sound cannon threats (matching actual backend types)
+  const threatCount = detectedThreats.filter(t => {
+    const type = t.type?.toUpperCase() || '';
+    return type.includes('DAZZLER') || 
+           type.includes('SOUND_CANNON') || 
+           type.includes('ACOUSTIC') ||
+           type.includes('LASER_CANNON') ||
+           type.includes('OPTICAL');
+  }).length;
 
   const formatTime = (seconds) => {
     if (isNaN(seconds)) return '0:00';
