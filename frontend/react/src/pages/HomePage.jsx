@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import styled, { keyframes } from 'styled-components';
 import QuantumVisualization from './QuantumVisualization';
 import HomepageSecurityDashboard from '../components/HomepageSecurityDashboard';
-import RealTimeNeutralizationMonitor from '../components/RealTimeNeutralizationMonitor';
 import EnvironmentAbuseMonitor from '../components/EnvironmentAbuseMonitor';
 import PerformanceMetricsDashboard from '../components/PerformanceMetricsDashboard';
 import SentinelAIWidget from '../components/SentinelAIWidget';
@@ -351,9 +350,6 @@ const HomePage = () => {
         </CTAButton>
       </HeroSection>
 
-      {/* Sentinel AI Platform Widget */}
-      <SentinelAIWidget />
-
       <FeaturesGrid>
         <FeatureCard as={Link} to="/phone-tracker">
           <FeatureIcon>
@@ -435,87 +431,77 @@ const HomePage = () => {
 
       <DownloadSection>
         <DownloadTitle>
-          <FaDownload style={{ marginRight: '1rem' }} />
-          Download Quantum Security Platform
+          <FaDownload style={{ marginRight: '0.5rem' }} />
+          Download Desktop Application
         </DownloadTitle>
         <DownloadSubtitle>
-          Get the complete desktop application with QAI Assistant, multi-language AI processing, 
-          and advanced threat detection capabilities for offline use.
+          Full-featured quantum security platform with QAI Assistant, offline processing, and advanced threat detection.
         </DownloadSubtitle>
         
         <DownloadGrid>
-          <DownloadCard onClick={() => {
-            window.open('http://localhost:5005/api/download/macos', '_blank');
-          }}>
-            <PlatformIcon>
-              <FaApple />
-            </PlatformIcon>
+          <DownloadCard onClick={() => window.open('http://localhost:5005/api/download/macos', '_blank')}>
+            <PlatformIcon><FaApple /></PlatformIcon>
             <PlatformName>macOS</PlatformName>
             <PlatformDescription>
-              Native Swift integration with advanced voice recognition and system-level security features.
-              Includes QAI Assistant with full Jarvis-style interaction.
+              Native Swift integration with Jarvis-style QAI Assistant and advanced voice recognition.
             </PlatformDescription>
             <DownloadButton>
-              <FaDownload />
-              Download for Mac
+              <FaDownload /> Download for Mac
             </DownloadButton>
           </DownloadCard>
 
-          <DownloadCard onClick={() => {
-            window.open('http://localhost:5005/api/download/windows', '_blank');
-          }}>
-            <PlatformIcon>
-              <FaWindows />
-            </PlatformIcon>
+          <DownloadCard onClick={() => window.open('http://localhost:5005/api/download/windows', '_blank')}>
+            <PlatformIcon><FaWindows /></PlatformIcon>
             <PlatformName>Windows</PlatformName>
             <PlatformDescription>
-              Full Electron application with complete quantum security suite and real-time threat monitoring.
-              Hardware-level wireless detection included.
+              Complete quantum security suite with hardware-level wireless detection.
             </PlatformDescription>
             <DownloadButton>
-              <FaDownload />
-              Download for Windows
+              <FaDownload /> Download for Windows
             </DownloadButton>
           </DownloadCard>
 
-          <DownloadCard onClick={() => {
-            window.open('http://localhost:5005/api/download/linux', '_blank');
-          }}>
-            <PlatformIcon>
-              <FaLinux />
-            </PlatformIcon>
+          <DownloadCard onClick={() => window.open('http://localhost:5005/api/download/linux', '_blank')}>
+            <PlatformIcon><FaLinux /></PlatformIcon>
             <PlatformName>Linux</PlatformName>
             <PlatformDescription>
-              Optimized for professional security environments with advanced CLI integration and 
-              multi-language processing capabilities.
+              Professional-grade security with advanced CLI and multi-language processing.
             </PlatformDescription>
             <DownloadButton>
-              <FaDownload />
-              Download for Linux
+              <FaDownload /> Download for Linux
             </DownloadButton>
           </DownloadCard>
         </DownloadGrid>
 
-        <div style={{ marginTop: '2rem', padding: '1.5rem', background: 'rgba(0, 0, 0, 0.2)', borderRadius: '12px' }}>
-          <h4 style={{ color: '#00FFFF', marginBottom: '1rem' }}>🚀 Version 2.0.0 Features</h4>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', color: 'rgba(255, 255, 255, 0.8)' }}>
-            <div>• QAI Multi-language AI Assistant</div>
+        <div style={{ 
+          marginTop: '2rem', 
+          padding: '1.2rem', 
+          background: 'rgba(0, 0, 0, 0.3)', 
+          borderRadius: '12px',
+          border: '1px solid rgba(0, 255, 255, 0.2)'
+        }}>
+          <h4 style={{ color: '#00FFFF', marginBottom: '0.8rem', fontSize: '1.1rem' }}>
+            ✨ Version 2.0.0 - Key Features
+          </h4>
+          <div style={{ 
+            display: 'grid', 
+            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', 
+            gap: '0.8rem', 
+            color: 'rgba(255, 255, 255, 0.85)',
+            fontSize: '0.95rem'
+          }}>
+            <div>• QAI Multi-language AI</div>
             <div>• Real-time threat detection</div>
-            <div>• Voice recognition & synthesis</div>
-            <div>• Cross-platform compatibility</div>
-            <div>• Offline security processing</div>
-            <div>• Native system integration</div>
+            <div>• Voice recognition & TTS</div>
+            <div>• Cross-platform support</div>
+            <div>• Offline security</div>
+            <div>• Native integration</div>
           </div>
         </div>
       </DownloadSection>
 
-      {/* Real-time Security Dashboard */}
+      {/* Real-time Security Dashboard with 24/7 Neutralization */}
       <HomepageSecurityDashboard />
-
-      {/* 24/7 Neutralization Monitor */}
-      <Suspense fallback={<div style={{ color: '#00ff41', textAlign: 'center', padding: '2rem' }}>Loading real-time monitoring...</div>}>
-        <RealTimeNeutralizationMonitor />
-      </Suspense>
 
       {/* Environment Abuse Detection Monitor */}
       <Suspense fallback={<div style={{ color: '#ff8c42', textAlign: 'center', padding: '2rem' }}>Loading abuse detection...</div>}>
@@ -555,6 +541,9 @@ const HomePage = () => {
           </StatItem>
         </StatsGrid>
       </StatsSection>
+
+      {/* Sentinel AI Platform Widget */}
+      <SentinelAIWidget />
 
       <section style={{ marginTop: '4rem' }}>
         <h2 style={{ color: 'white', marginBottom: '2rem', textAlign: 'center' }}>

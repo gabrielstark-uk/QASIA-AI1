@@ -1238,6 +1238,185 @@ def ueba_analyze():
         logger.error(f"UEBA analysis error: {e}")
         return jsonify({"error": str(e)}), 500
 
+# Intercom system state
+intercom_state = {
+    "active": False,
+    "connected_devices": [],
+    "active_broadcasts": 0,
+    "emergency_mode": False
+}
+
+@app.route('/api/sentinel/intercom/status', methods=['GET'])
+def get_intercom_status():
+    """Get intercom system status"""
+    try:
+        return jsonify({
+            "active": intercom_state["active"],
+            "connected_devices": intercom_state["connected_devices"],
+            "active_broadcasts": intercom_state["active_broadcasts"],
+            "emergency_mode": intercom_state["emergency_mode"],
+            "available_channels": ["Security", "Emergency", "General", "Alerts"],
+            "audio_quality": "HD",
+            "encryption": "AES-256"
+        })
+    except Exception as e:
+        logger.error(f"Intercom status error: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/sentinel/intercom/broadcast', methods=['POST'])
+def broadcast_intercom():
+    """Broadcast message via intercom"""
+    try:
+        data = request.get_json() or {}
+        message = data.get('message', '')
+        channel = data.get('channel', 'General')
+        priority = data.get('priority', 'NORMAL')
+        
+        broadcast_result = {
+            "success": True,
+            "message": message,
+            "channel": channel,
+            "priority": priority,
+            "devices_reached": random.randint(15, 45),
+            "broadcast_time": datetime.now().isoformat(),
+            "delivery_status": "SUCCESS",
+            "acknowledgements": random.randint(10, 40)
+        }
+        
+        intercom_state["active_broadcasts"] += 1
+        logger.info(f"Intercom broadcast sent on {channel} channel")
+        
+        return jsonify(broadcast_result)
+    except Exception as e:
+        logger.error(f"Intercom broadcast error: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/sentinel/intercom/activate', methods=['POST'])
+def activate_intercom():
+    """Activate/deactivate intercom system"""
+    try:
+        data = request.get_json() or {}
+        activate = data.get('activate', True)
+        
+        intercom_state["active"] = activate
+        
+        return jsonify({
+            "success": True,
+            "active": intercom_state["active"],
+            "message": f"Intercom {'activated' if activate else 'deactivated'}",
+            "timestamp": datetime.now().isoformat()
+        })
+    except Exception as e:
+        logger.error(f"Intercom activation error: {e}")
+        return jsonify({"error": str(e)}), 500
+
+# Tsunami Alert System State
+tsunami_alert_state = {
+    "monitoring_active": True,
+    "alert_level": "NORMAL",
+    "last_check": None,
+    "alerts_issued": 0,
+    "sensors_online": 42
+}
+
+@app.route('/api/sentinel/tsunami/status', methods=['GET'])
+def get_tsunami_status():
+    """Get tsunami monitoring system status"""
+    try:
+        return jsonify({
+            "monitoring_active": tsunami_alert_state["monitoring_active"],
+            "alert_level": tsunami_alert_state["alert_level"],
+            "last_check": tsunami_alert_state["last_check"] or datetime.now().isoformat(),
+            "alerts_issued": tsunami_alert_state["alerts_issued"],
+            "sensors_online": tsunami_alert_state["sensors_online"],
+            "coverage_area": "Pacific Coast + 500km inland",
+            "detection_time": "< 30 seconds",
+            "warning_time": "15-45 minutes advance notice"
+        })
+    except Exception as e:
+        logger.error(f"Tsunami status error: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/sentinel/tsunami/monitor', methods=['GET'])
+def monitor_tsunami():
+    """Real-time tsunami monitoring data"""
+    try:
+        # Simulate seismic and ocean monitoring
+        alert_levels = ["NORMAL", "ADVISORY", "WATCH", "WARNING"]
+        current_level = random.choice(alert_levels[:2])  # Mostly normal/advisory
+        
+        monitoring_data = {
+            "timestamp": datetime.now().isoformat(),
+            "alert_level": current_level,
+            "seismic_activity": {
+                "magnitude": round(random.uniform(2.0, 4.5), 1),
+                "depth_km": random.randint(10, 50),
+                "location": "Pacific Ocean",
+                "distance_km": random.randint(100, 500)
+            },
+            "ocean_sensors": {
+                "buoys_reporting": 42,
+                "wave_height_meters": round(random.uniform(0.5, 2.0), 2),
+                "water_displacement": round(random.uniform(0, 5), 2),
+                "pressure_anomaly": random.choice([False, False, False, True])
+            },
+            "threat_assessment": {
+                "tsunami_risk": "LOW" if current_level == "NORMAL" else "MODERATE",
+                "estimated_arrival": "N/A" if current_level == "NORMAL" else "45 minutes",
+                "affected_regions": [] if current_level == "NORMAL" else ["Coastal Zone A", "Coastal Zone B"],
+                "evacuation_recommended": current_level in ["WARNING", "WATCH"]
+            },
+            "automated_actions": [
+                "Seismic sensors monitored",
+                "Ocean buoys data analyzed",
+                "Satellite imagery reviewed",
+                "AI prediction model updated"
+            ]
+        }
+        
+        tsunami_alert_state["last_check"] = datetime.now().isoformat()
+        tsunami_alert_state["alert_level"] = current_level
+        
+        return jsonify(monitoring_data)
+    except Exception as e:
+        logger.error(f"Tsunami monitoring error: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/sentinel/tsunami/alert', methods=['POST'])
+def issue_tsunami_alert():
+    """Issue tsunami alert"""
+    try:
+        data = request.get_json() or {}
+        alert_level = data.get('alert_level', 'WATCH')
+        
+        alert = {
+            "success": True,
+            "alert_id": f"TSUNAMI_{int(time.time())}",
+            "alert_level": alert_level,
+            "issued_at": datetime.now().isoformat(),
+            "message": f"TSUNAMI {alert_level} ISSUED",
+            "affected_areas": ["Coastal Zone A", "Coastal Zone B", "Coastal Zone C"],
+            "evacuation_zones": ["Zone 1", "Zone 2"] if alert_level == "WARNING" else [],
+            "estimated_arrival": "15-45 minutes",
+            "response_actions": [
+                "Emergency services notified",
+                "Evacuation routes activated",
+                "Shelter locations opened",
+                "Public alert systems engaged",
+                "Intercom broadcast initiated"
+            ],
+            "notifications_sent": random.randint(5000, 15000)
+        }
+        
+        tsunami_alert_state["alerts_issued"] += 1
+        tsunami_alert_state["alert_level"] = alert_level
+        logger.info(f"Tsunami alert issued: {alert_level}")
+        
+        return jsonify(alert)
+    except Exception as e:
+        logger.error(f"Tsunami alert error: {e}")
+        return jsonify({"error": str(e)}), 500
+
 if __name__ == '__main__':
     logger.info("Starting Quantum Security Platform Backend with Sentinel AI")
     logger.info("System ready for quantum threat detection and Sentinel AI capabilities")

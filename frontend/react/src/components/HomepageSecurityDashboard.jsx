@@ -275,7 +275,8 @@ export default function HomepageSecurityDashboard() {
         fetch('/api/phone-tracker/status'),
         fetch('/api/laser-defense/status'),
         fetch('/api/wireless/status'),
-        fetch('/api/threats/recent')
+        fetch('/api/threats/recent'),
+        fetch('http://localhost:5008/api/neutralization/status')
       ]);
 
       const statusData = {};
@@ -303,6 +304,11 @@ export default function HomepageSecurityDashboard() {
       if (responses[4].status === 'fulfilled' && responses[4].value.ok) {
         const threatsData = await responses[4].value.json();
         setThreats(threatsData.threats || []);
+      }
+      
+      if (responses[5].status === 'fulfilled' && responses[5].value.ok) {
+        const neutralizationData = await responses[5].value.json();
+        statusData.neutralization = neutralizationData;
       }
 
       setSystemStatus(statusData);
@@ -505,6 +511,34 @@ export default function HomepageSecurityDashboard() {
             <MetricItem>
               <div className="metric-value">5</div>
               <div className="metric-label">Blocked</div>
+            </MetricItem>
+          </MetricsRow>
+        </SystemCard>
+
+        {/* 24/7 Neutralization System */}
+        <SystemCard>
+          <SystemHeader>
+            <h3>
+              <FaBolt className="icon" />
+              24/7 Neutralization
+            </h3>
+            <StatusIndicator status={getSystemStatus('neutralization')}>
+              <div className="status-dot"></div>
+              <span className="status-text">{getSystemStatus('neutralization')}</span>
+            </StatusIndicator>
+          </SystemHeader>
+          <MetricsRow>
+            <MetricItem>
+              <div className="metric-value">{systemStatus.neutralization?.threats_detected || '0'}</div>
+              <div className="metric-label">Detected</div>
+            </MetricItem>
+            <MetricItem>
+              <div className="metric-value">{systemStatus.neutralization?.threats_neutralized || '0'}</div>
+              <div className="metric-label">Neutralized</div>
+            </MetricItem>
+            <MetricItem>
+              <div className="metric-value">{systemStatus.neutralization?.scan_range || '50'}km</div>
+              <div className="metric-label">Range</div>
             </MetricItem>
           </MetricsRow>
         </SystemCard>

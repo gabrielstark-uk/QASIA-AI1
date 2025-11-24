@@ -6,17 +6,33 @@ import json
 
 class DatabaseManager:
     def __init__(self):
-        self.database_url = os.environ.get('DATABASE_URL')
+        self.database_url = os.environ.get('DATABASE_URL', '').strip()
         if not self.database_url:
-            raise ValueError("DATABASE_URL environment variable not set")
-        self.init_tables()
+            print("⚠️  WARNING: DATABASE_URL is not set or empty")
+            print("   Database features will be disabled")
+            print("   To fix: Set DATABASE_URL secret in Replit Secrets tool")
+            self.connection_available = False
+            return
+        
+        self.connection_available = True
+        try:
+            self.init_tables()
+        except Exception as e:
+            print(f"⚠️  WARNING: Database initialization failed: {e}")
+            print("   Database features will be disabled")
+            self.connection_available = False
     
     def get_connection(self):
         """Get a database connection"""
+        if not self.connection_available:
+            raise RuntimeError("Database connection not available - DATABASE_URL not set")
         return psycopg2.connect(self.database_url)
     
     def init_tables(self):
         """Initialize all database tables"""
+        if not self.connection_available:
+            return
+        
         conn = self.get_connection()
         cur = conn.cursor()
         
