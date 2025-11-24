@@ -1485,6 +1485,101 @@ def issue_tsunami_alert():
         logger.error(f"Tsunami alert error: {e}")
         return jsonify({"error": str(e)}), 500
 
+@app.route('/api/transmissions/devices', methods=['GET'])
+def get_transmission_devices():
+    """Get available transmission devices within radius"""
+    try:
+        radius = int(request.args.get('radius', 10000))
+        if TRANSMISSION_ORCHESTRATOR_AVAILABLE and orchestrator:
+            # Get all device status (all devices are within 10km coverage)
+            result = orchestrator.get_device_status()
+            return jsonify(result)
+        else:
+            return jsonify({
+                'simulation_mode': True,
+                'devices': [],
+                'error': 'Transmission orchestrator not available'
+            })
+    except Exception as e:
+        logger.error(f"Get devices error: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/transmissions/sessions', methods=['GET'])
+def get_transmission_sessions():
+    """Get broadcast sessions"""
+    try:
+        status = request.args.get('status', 'all')
+        if TRANSMISSION_ORCHESTRATOR_AVAILABLE and orchestrator:
+            result = orchestrator.get_broadcast_history(limit=50)
+            return jsonify(result)
+        else:
+            return jsonify({
+                'simulation_mode': True,
+                'sessions': []
+            })
+    except Exception as e:
+        logger.error(f"Get sessions error: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/transmissions/broadcast', methods=['POST'])
+def start_transmission_broadcast():
+    """Start a transmission broadcast"""
+    try:
+        data = request.get_json()
+        message = data.get('message', '')
+        broadcast_type = data.get('type', 'general')
+        priority = data.get('priority', 'NORMAL')
+        radius_m = data.get('radius_m', 10000)
+        override_all = data.get('override_all', False)
+        
+        if TRANSMISSION_ORCHESTRATOR_AVAILABLE and orchestrator:
+            result = orchestrator.forceful_broadcast(
+                message=message,
+                broadcast_type=broadcast_type,
+                priority=priority,
+                radius_m=radius_m,
+                override_all=override_all
+            )
+            return jsonify(result)
+        else:
+            return jsonify({
+                'simulation_mode': True,
+                'session_id': f'SIM_{int(time.time())}',
+                'success': False,
+                'error': 'Transmission orchestrator not available'
+            })
+    except Exception as e:
+        logger.error(f"Start broadcast error: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/transmissions/intercom', methods=['POST'])
+def send_intercom_broadcast():
+    """Send security intercom broadcast"""
+    try:
+        data = request.get_json()
+        message = data.get('message', '')
+        priority = data.get('priority', 'HIGH')
+        radius_m = data.get('radius_m', 10000)
+        
+        if TRANSMISSION_ORCHESTRATOR_AVAILABLE and orchestrator:
+            result = orchestrator.forceful_broadcast(
+                message=message,
+                broadcast_type='security_intercom',
+                priority=priority,
+                radius_m=radius_m,
+                override_all=True
+            )
+            return jsonify(result)
+        else:
+            return jsonify({
+                'simulation_mode': True,
+                'success': False,
+                'error': 'Transmission orchestrator not available'
+            })
+    except Exception as e:
+        logger.error(f"Intercom broadcast error: {e}")
+        return jsonify({"error": str(e)}), 500
+
 if __name__ == '__main__':
     logger.info("Starting Quantum Security Platform Backend with Sentinel AI")
     logger.info("System ready for quantum threat detection and Sentinel AI capabilities")

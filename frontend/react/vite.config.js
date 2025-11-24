@@ -95,6 +95,50 @@ export default defineConfig(({ command, mode }) => {
             });
           },
         },
+        '/api/wireless': {
+          target: 'http://localhost:5002',
+          changeOrigin: true,
+          secure: false,
+          ws: true,
+          configure: (proxy, _options) => {
+            proxy.on('error', (err, _req, _res) => {
+              // Silent error handling for wireless/hardware backend
+            });
+          },
+        },
+        '/api/ada-laser': {
+          target: 'http://localhost:5002',
+          changeOrigin: true,
+          secure: false,
+          ws: true,
+          configure: (proxy, _options) => {
+            proxy.on('error', (err, _req, _res) => {
+              // Silent error handling for ada-laser/hardware backend
+            });
+          },
+        },
+        '/api/phone-tracker': {
+          target: 'http://localhost:5002',
+          changeOrigin: true,
+          secure: false,
+          ws: true,
+          configure: (proxy, _options) => {
+            proxy.on('error', (err, _req, _res) => {
+              // Silent error handling for phone-tracker/hardware backend
+            });
+          },
+        },
+        '/api/transmissions': {
+          target: 'http://localhost:5003',
+          changeOrigin: true,
+          secure: false,
+          ws: true,
+          configure: (proxy, _options) => {
+            proxy.on('error', (err, _req, _res) => {
+              // Silent error handling for transmissions
+            });
+          },
+        },
         '/api': {
           target: 'http://localhost:5003',
           changeOrigin: true,
