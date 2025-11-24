@@ -1580,9 +1580,37 @@ def send_intercom_broadcast():
         logger.error(f"Intercom broadcast error: {e}")
         return jsonify({"error": str(e)}), 500
 
+@app.route('/api/transmissions/tsunami', methods=['POST'])
+def send_tsunami_alert():
+    """Send tsunami alert broadcast"""
+    try:
+        data = request.get_json()
+        message = data.get('message', '')
+        severity = data.get('severity', 'CRITICAL')
+        radius_m = data.get('radius_m', 10000)
+        
+        if TRANSMISSION_ORCHESTRATOR_AVAILABLE and orchestrator:
+            result = orchestrator.forceful_broadcast(
+                message=message,
+                broadcast_type='tsunami_alert',
+                priority=severity,
+                radius_m=radius_m,
+                override_all=True
+            )
+            return jsonify(result)
+        else:
+            return jsonify({
+                'simulation_mode': True,
+                'success': False,
+                'error': 'Transmission orchestrator not available'
+            })
+    except Exception as e:
+        logger.error(f"Tsunami alert broadcast error: {e}")
+        return jsonify({"error": str(e)}), 500
+
 if __name__ == '__main__':
     logger.info("Starting Quantum Security Platform Backend with Sentinel AI")
     logger.info("System ready for quantum threat detection and Sentinel AI capabilities")
     logger.info("Sentinel AI Features: Purple AI, EDR/XDR, Cloud Protection, Ransomware Defense, UEBA")
     # Use port 5003 to avoid conflicts with Hardware Backend (5001) and workflow expectations
-    app.run(host='0.0.0.0', port=5003, debug=True)
+    app.run(host='0.0.0.0', port=5003, debug=False)
