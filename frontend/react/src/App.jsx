@@ -19,6 +19,7 @@ import LaserWeaponDefense from './pages/LaserWeaponDefense';
 import PhoneTracker from './pages/PhoneTracker';
 import SecurityStatusDashboard from './pages/SecurityStatusDashboard';
 import SentinelAI from './pages/SentinelAI';
+import SecuritySettings from './pages/SecuritySettings';
 import ErrorBoundary from './components/ErrorBoundary';
 import ElectrifiedBackground from './components/ElectrifiedBackground';
 import StartupAnimation from './components/StartupAnimation';
@@ -278,6 +279,10 @@ function App() {
                       <FaCog />
                       Audio Master
                     </DropdownItem>
+                    <DropdownItem to="/security-settings" onClick={() => setDropdownOpen(false)}>
+                      <FaShieldAlt />
+                      Security Settings
+                    </DropdownItem>
                   </DropdownMenu>
                 </DropdownContainer>
               </NavContainer>
@@ -303,6 +308,7 @@ function App() {
                 <Route path="/laser-weapon-defense" element={<LaserWeaponDefense />} />
                 <Route path="/phone-tracker" element={<PhoneTracker />} />
                 <Route path="/security-dashboard" element={<SecurityStatusDashboard />} />
+                <Route path="/security-settings" element={<SecuritySettings />} />
               </Routes>
             </Content>
 

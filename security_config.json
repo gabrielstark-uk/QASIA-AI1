@@ -1,0 +1,18 @@
+{
+  "api_keys": {
+    "fed4e467997aba955edad874117e3ed175959ea55389b5f3f9ab57e3dab88d1e": {
+      "user_id": "qasia_admin",
+      "description": "Auto-generated Master API Key",
+      "permissions": [
+        "read",
+        "write",
+        "admin"
+      ],
+      "created_at": "2025-11-24T20:04:11.104142",
+      "last_used": null,
+      "usage_count": 0
+    }
+  },
+  "whitelisted_ips": [],
+  "master_api_key": "fed4e467997aba955edad874117e3ed175959ea55389b5f3f9ab57e3dab88d1e"
+}
