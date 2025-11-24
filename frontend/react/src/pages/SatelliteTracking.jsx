@@ -3,7 +3,6 @@ import styled, { keyframes } from 'styled-components';
 import { FaSatellite, FaGlobe, FaRocket, FaShieldAlt, FaEye, FaMapMarkerAlt, FaLayerGroup, FaWifi, FaLock, FaBroadcastTower, FaLocationArrow } from 'react-icons/fa';
 import { globalTheme } from '../styles/globalTheme';
 import { useThreatData } from '../contexts/ThreatDataContext';
-import axios from 'axios';
 
 // Animations
 const orbit = keyframes`
