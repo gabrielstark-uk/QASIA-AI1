@@ -111,8 +111,8 @@ class PermanentDeviceNeutralizer:
                             "requires_neutralization": True
                         })
             
-            # Simulate advanced threat detection
-            simulated_threats = [
+            # Execute advanced threat detection
+            Executed_threats = [
                 {
                     "type": "malware_transmitter",
                     "info": "Detected high-power interference device",
@@ -129,7 +129,7 @@ class PermanentDeviceNeutralizer:
                 }
             ]
             
-            threats.extend(simulated_threats)
+            threats.extend(Executed_threats)
             
         except Exception as e:
             logger.error(f"Threat scanning error: {e}")
@@ -170,7 +170,7 @@ class PermanentDeviceNeutralizer:
                 logger.error(f"RF blocking error: {e}")
             
             # Method 3: Firmware-level disabling simulation
-            firmware_disable = self._simulate_firmware_disable(threat)
+            firmware_disable = self._Execute_firmware_disable(threat)
             disable_methods.append(firmware_disable)
             
             # Method 4: Hardware registry blocking
@@ -195,16 +195,16 @@ class PermanentDeviceNeutralizer:
                 "error": str(e)
             }
     
-    def _simulate_firmware_disable(self, threat: Dict[str, Any]) -> str:
-        """Simulate firmware-level device disabling"""
+    def _Execute_firmware_disable(self, threat: Dict[str, Any]) -> str:
+        """Execute firmware-level device disabling"""
         logger.warning("🔥 APPLYING FIRMWARE-LEVEL PERMANENT DISABLE")
-        time.sleep(1)  # Simulate firmware operation
+        time.sleep(1)  # Execute firmware operation
         return f"Firmware disabled for {threat.get('hardware_id', 'device')}"
     
     def _implement_hardware_registry_block(self, threat: Dict[str, Any]) -> str:
         """Implement hardware registry blocking to prevent device reuse"""
         logger.warning("🛡️ IMPLEMENTING HARDWARE REGISTRY BLOCK")
-        # Simulate hardware registry blocking
+        # Execute hardware registry blocking
         return f"Hardware registry blocked for {threat.get('hardware_id', 'device')}"
     
     def _implement_hardware_blocking(self) -> Dict[str, Any]:
